@@ -35,6 +35,11 @@ p{margin:0}
 .eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 .lead{color:var(--muted);max-width:65ch;font-size:1.05rem}
 .intro{display:grid;gap:14px;margin-bottom:24px}
+.introbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.langsw button{font-family:var(--display);font-weight:600;font-size:.82rem;letter-spacing:.04em;padding:6px 14px;background:transparent;color:var(--muted);border:0;cursor:pointer}
+.langsw button.on{background:var(--gold);color:#1b1206}
+.langsw button:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
 
 /* ---------- stage ---------- */
 .stage{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#04050f;border:1px solid var(--line);outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
@@ -220,7 +225,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 
 <div class="wrap">
   <header class="intro">
-    <p class="eyebrow">Galaxy Defence · spelbar prototyp</p>
+    <div class="introbar"><p class="eyebrow">Galaxy Defence · spelbar prototyp</p><div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div></div>
     <h1>Försvara Jorden mot det som kommer genom porten</h1>
     <p class="lead">Du börjar med ett enda skepp och ett enkelt vapen, och Jorden saknar försvar. Svärmar jagar dig från första sekunden, och om Solsmeden förstörs är det slut. Varje nivå och varje byggfas gör dig lite starkare.</p>
   </header>
@@ -234,6 +239,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <p class="tsub">Något har vaknat djupt under Tharsis. Håll ut i 20 rundor och skydda Jorden.</p>
         <button class="btn primary big" id="startBtn" type="button">Starta</button>
         <p class="hint">Dator: W A S D · Mobil: tumstyrning · Med ljud</p>
+        <div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div>
       </div>
       <div class="boost" id="boost" hidden>
         <div class="boost-head"><span class="eyebrow" id="boostLvl">Nivå 2</span><h3 id="boostTitle">Välj en förstärkning</h3></div>
@@ -708,9 +714,9 @@ function starTile(){
 /* ---------- HUD helpers ---------- */
 function rr(ctx, x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 function panel(ctx, x, y, w, h, r = 10){ rr(ctx, x, y, w, h, r); ctx.fillStyle = 'rgba(9,11,30,0.68)'; ctx.fill(); ctx.strokeStyle = 'rgba(130,150,255,0.18)'; ctx.lineWidth = 1; ctx.stroke(); }
-function txt(ctx, s, x, y, size, col, w = 600, align = 'left', font = FD){ ctx.font = `${w} ${size}px ${font}`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+function txt(ctx, s, x, y, size, col, w = 600, align = 'left', font = FD){ ctx.font = `${w} ${size}px ${font}`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(tr(s), x, y); }
 function bar(ctx, x, y, w, h, f, col, bg = 'rgba(255,255,255,0.09)'){ rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = bg; ctx.fill(); f = clamp(f, 0, 1); if (f > 0) { rr(ctx, x, y, Math.max(h, w * f), h, h / 2); ctx.fillStyle = col; ctx.fill(); } }
-function chip(ctx, cx, y, s, col, size = 11){ ctx.font = `600 ${size}px ${FD}`; const w = ctx.measureText(s).width + 22; rr(ctx, cx - w / 2, y, w, size + 13, (size + 13) / 2);
+function chip(ctx, cx, y, s, col, size = 11){ s = tr(s); ctx.font = `600 ${size}px ${FD}`; const w = ctx.measureText(s).width + 22; rr(ctx, cx - w / 2, y, w, size + 13, (size + 13) / 2);
   ctx.fillStyle = 'rgba(9,11,30,0.75)'; ctx.fill(); ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; txt(ctx, s, cx, y + size + 3.5, size, col, 600, 'center'); }
 function icon(ctx, k, x, y, r){
   ctx.save(); ctx.translate(x, y);
@@ -726,6 +732,219 @@ function icon(ctx, k, x, y, r){
 function drawSpriteUI(ctx, sp, x, y, size, ang){ ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = size / Math.max(sp.w, sp.h); ctx.drawImage(sp.c, -sp.w * k / 2, -sp.h * k / 2, sp.w * k, sp.h * k); ctx.restore(); }
 function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
 
+
+/* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
+let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
+const EN = {
+  // page
+  'Galaxy Defence · spelbar prototyp':'Galaxy Defence · playable prototype',
+  'Försvara Jorden mot det som kommer genom porten':'Defend Earth from what comes through the gate',
+  'Du börjar med ett enda skepp och ett enkelt vapen, och Jorden saknar försvar. Svärmar jagar dig från första sekunden, och om Solsmeden förstörs är det slut. Varje nivå och varje byggfas gör dig lite starkare.':'You start with a single ship and one simple weapon, and Earth has no defenses. Swarms hunt you from the first second, and if the Sunsmith is destroyed, it is over. Every level and every build phase makes you a little stronger.',
+  'Spelbar prototyp':'Playable prototype', 'Spelvy':'Game view', 'Kapitel 1':'Chapter 1', 'Porten på Mars':'The Gate on Mars',
+  'Något har vaknat djupt under Tharsis. Håll ut i 20 rundor och skydda Jorden.':'Something has woken deep beneath Tharsis. Hold out for 20 rounds and protect Earth.',
+  'Starta':'Start', 'Dator: W A S D · Mobil: tumstyrning · Med ljud':'Computer: W A S D · Mobile: thumb controls · With sound',
+  'Byggfas':'Build phase', 'Tiden står still medan du bygger.':'Time stands still while you build.', 'Hela solsystemet':'Whole solar system', 'Översikt':'Overview',
+  'Hoppa över introt och tipsen':'Skip the intro and tips', 'Hoppa över':'Skip', 'Fortsätt':'Continue', 'Omgången är slut':'The run is over', 'Spela igen':'Play again',
+  'Pausa':'Pause', 'Ljud: på':'Sound: on', 'Ljud: av':'Sound: off', 'Zooma ut':'Zoom out', 'Zooma in':'Zoom in', 'Helskärm':'Fullscreen',
+  'flyga':'fly', 'Mellanslag':'Space', 'rusning':'dash', 'fortsätt':'continue', 'välj kort':'pick card', 'paus':'pause', 'ljud':'sound',
+  'Testläge':'Test mode', 'Genvägar för att prova spelet snabbare. De finns inte i det riktiga spelet.':'Shortcuts for trying the game faster. They are not part of the real game.',
+  'Avsluta rundan':'End the round', '+500 resurser':'+500 resources', '+1 nivå':'+1 level', 'Hoppa till runda 10 (Modern)':'Jump to round 10 (the Mother)',
+  'Antal fiender':'Number of enemies', 'Fiendernas tålighet':'Enemy toughness', 'Fiendernas skada':'Enemy damage', 'Erfarenhet per kristall':'Experience per crystal',
+  'Reglagen gäller direkt, även mitt i en runda. Tålighet påverkar fiender som kommer efter ändringen.':'The sliders apply right away, even mid-round. Toughness affects enemies that arrive after the change.',
+  'Återställ':'Reset', 'Så växer du':'How you grow', 'Från ett ensamt skepp till en hel försvarslinje':'From a lone ship to a full line of defense',
+  'En omgång är 20 rundor. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Förlorar du börjar du om från runda 1.':'A run is 20 rounds. Each round is short and intense, and after every round time stands still while you build. If you lose, you start over from round 1.',
+  'Under en omgång':'During a run', 'Du börjar svag.':'You start weak.',
+  'Ett skepp, en pulskanon och inget försvar runt Jorden. Svärmar av skärvor jagar dig från första sekunden.':'One ship, one pulse cannon and no defenses around Earth. Swarms of shards hunt you from the first second.',
+  'Kristaller ger nivåer.':'Crystals give levels.', 'Varje ny nivå ger tre förstärkningar att välja mellan, men högst ett av korten är ett nytt vapen.':'Every new level offers three upgrades to choose from, but at most one card is a new weapon.',
+  'Vapenplatser öppnas efter hand.':'Weapon slots open over time.', 'Plats två på nivå 4, tre på nivå 8 och fyra på nivå 13. Nya vapen är svaga först och växer med nivåerna.':'Slot two at level 4, three at level 8 and four at level 13. New weapons start weak and grow with their levels.',
+  'Nya krafter.':'New powers.', 'Solstrålen låses upp på nivå 5 och Solflamman på nivå 10.':'The Sunbeam unlocks at level 5 and the Solar Flare at level 10.',
+  'Byggfas efter varje runda.':'A build phase after every round.', 'Försvarsstationer, gruvor och solfarmar, byggnader på Jorden, en rymdstation och ett reservskepp.':'Defense stations, mines and solar farms, buildings on Earth, a space station and a reserve ship.',
+  'Du kan förlora.':'You can lose.', 'Skeppet lagar sig inte självt. Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp.':'Your ship does not repair itself. If the Sunsmith or Earth is destroyed, the run is over, unless you have a reserve ship.',
+  'Rundplan för kapitel 1':'Round plan for chapter 1', 'Runda':'Round', 'Det nya':'What is new',
+  'Drönare genom porten på Mars och svärmar av skärvor som jagar dig.':'Drones through the gate on Mars and swarms of shards that hunt you.',
+  'Fler drönare. Mars har flyttat sig, och porten med den.':'More drones. Mars has moved, and the gate with it.',
+  'Jägare som skjuter tillbaka. Den första eliten med xeno-kista.':'Hunters that shoot back. The first elite with a xeno chest.',
+  'Krossare som rammar. Porten öppnar hål på andra ställen.':'Crushers that ram. The gate opens rifts in other places.',
+  'Den första sköldbäraren.':'The first shield carrier.', 'Bombare som anfaller byggnader. Svärmen omringar dig.':'Bombers that attack buildings. The swarm surrounds you.',
+  'Slukaren, ett långsamt jätteskepp som äter av Jorden om det kommer fram.':'The Devourer, a slow giant ship that feeds on Earth if it gets there.',
+  'Hålstorm: flera hål öppnas samtidigt. Två eliter per runda.':'Rift storm: several rifts open at once. Two elites per round.',
+  'Tung våg: sköldbärare, krossare och jägare på en gång.':'Heavy wave: shield carriers, crushers and hunters all at once.',
+  'Modern, Skördarnas fabriksskepp.':'The Mother, the Harvesters’ factory ship.', 'Två sköldbärare samtidigt.':'Two shield carriers at once.', 'Modern igen, större. Allt på en gång.':'The Mother again, bigger. Everything at once.',
+  'Från runda 6 kan en extra hålstorm, tung våg eller slukare dyka upp när som helst.':'From round 6, an extra rift storm, heavy wave or devourer can show up at any time.',
+  'Stilen':'Style', 'Lekfullt, tydligt och fullt av ljus':'Playful, clear and full of light', 'Färger som visar vem som är vem':'Colors that show who is who',
+  'Människor är guld och turkos. Skördarna är pärlvita med magenta. Xeno-teknik är violett. Du ser direkt vad som är vänligt och vad som är farligt.':'Humans are gold and teal. The Harvesters are pearl white with magenta. Xeno tech is violet. You can see at once what is friendly and what is dangerous.',
+  'Tyngd i varje träff':'Weight in every hit', 'Skeppen rycker till när de skjuter, fiender knuffas bakåt, och stora explosioner fryser bilden ett ögonblick och skakar skärmen. Allt har ljud.':'Ships kick when they fire, enemies get knocked back, and big explosions freeze the picture for a moment and shake the screen. Everything has sound.',
+  'All strid i ett plan':'All combat on one plane', 'Kameran tittar snett ner på planeternas bana runt solen. Planeterna är riktiga klot som snurrar, och på Jordens nattsida lyser städerna.':'The camera looks down at an angle on the planets’ orbits around the Sun. The planets are real spinning globes, and cities glow on Earth’s night side.',
+  'Ritat med kod':'Drawn with code', 'Som i SpaceTrotter finns inga bild- eller ljudfiler. Allt ritas och spelas av programmet, så spelet blir litet att ladda ner och lätt att ändra.':'As in SpaceTrotter, there are no image or sound files. The program draws and plays everything, so the game is small to download and easy to change.',
+  'Vapen och effekter':'Weapons and effects', 'Du börjar med pulskanonen. De andra vapnen får du från förstärkningarna när du går upp i nivå. Stationerna bygger du i byggfasen.':'You start with the pulse cannon. The other weapons come from upgrades as you level up. Stations are built in the build phase.',
+  'Startvapen':'Starting weapon', 'Skjuter mot närmaste fiende. Fler skott och mer skada för varje nivå.':'Fires at the nearest enemy. More shots and more damage with every level.',
+  'Hjältevapen':'Hero weapon', 'Robotar som svänger ut och jagar var sitt mål. Bra mot fiender som sprider ut sig.':'Missiles that swing out and chase a target each. Good against enemies that spread out.',
+  'En blixt som hoppar mellan fiender som flyger nära varandra.':'A bolt that jumps between enemies flying close together.',
+  'Glödande blad som kretsar runt skeppet och skär sönder allt som kommer för nära.':'Glowing blades that circle the ship and cut up anything that gets too close.',
+  'Station':'Station', 'En försvarsstation du bygger. Strålen håller fast sitt mål och biter igenom sköldar.':'A defense station you build. The beam locks onto its target and bites through shields.',
+  'Specialkraft · Q':'Special power · Q', 'Solsmedens kraft från nivå 5. En bred stråle som sveper rent en hel anfallsväg.':'The Sunsmith’s power from level 5. A wide beam that sweeps a whole attack lane clean.',
+  'Hjältar':'Heroes', 'Du styr alltid en hjälte':'You always control a hero', 'Du väljer hjälte före varje omgång. Hjälten bestämmer vilka krafter du har, ungefär som doktrinerna i Company of Heroes.':'You choose a hero before each run. The hero decides which powers you have, a bit like the doctrines in Company of Heroes.',
+  'Spelbar':'Playable', 'Skada':'Damage', 'Solkraft:':'Solar power:', 'mer skada ju närmare solen.':'more damage the closer you are to the Sun.', 'från nivå 5.':'from level 5.', 'från nivå 10.':'from level 10.',
+  'Väktaren':'The Warden', 'Skyddsfält:':'Shield field:', 'stationer nära hjälten får sköld.':'stations near the hero get shields.', 'Sköldvägg:':'Shield wall:', 'en vägg som stoppar skott.':'a wall that stops shots.',
+  'Dragstråle:':'Tractor beam:', 'släpar bort ett stort skepp från Jorden.':'drags a large ship away from Earth.', 'Ingenjören':'The Engineer', 'Bygg':'Build', 'Lagning:':'Repair:', 'reparerar byggnader i närheten.':'repairs nearby buildings.',
+  'Snabbtorn:':'Quick turret:', 'sätter ut ett tillfälligt torn.':'deploys a temporary turret.', 'Drönarsvärm:':'Drone swarm:', 'små drönare som jagar fiender.':'small drones that hunt enemies.',
+  'Spöket':'The Ghost', 'Kontroll':'Control', 'Skugga:':'Shadow:', 'osynligt när det står still.':'invisible while standing still.', 'Gravitationsbrunn:':'Gravity well:', 'drar ihop fiender till en klump.':'pulls enemies together into a clump.',
+  'Fashopp:':'Phase jump:', 'teleporterar en bit framåt.':'teleports a short distance forward.',
+  'Fiender':'Enemies', 'Kapitel 1: Skördarna':'Chapter 1: The Harvesters',
+  'Det som kommer genom porten är maskiner som skördar planeter på metall. Nya fiender är genomskinliga en kort stund när de kommer ut och går inte att skada förrän de har tagit form.':'What comes through the gate are machines that harvest planets for metal. New enemies are see-through for a moment as they come out and cannot be damaged until they have taken shape.',
+  'Från runda 1':'From round 1', 'Från runda 3':'From round 3', 'Från runda 4':'From round 4', 'Från runda 5':'From round 5', 'Från runda 6':'From round 6',
+  'Runda 7, 11, 14, 17 och 19':'Rounds 7, 11, 14, 17 and 19', 'Runda 10 och 20':'Rounds 10 and 20',
+  'Skärvor':'Shards', 'Små och snabba. Dyker upp runt dig i svärmar och jagar dig, inte Jorden.':'Small and fast. They appear around you in swarms and hunt you, not Earth.',
+  'Drönare':'Drones', 'Kommer genom porten och flyger mot Jorden, eller mot dig om du kommer nära.':'Come through the gate and fly at Earth, or at you if you get close.',
+  'Jägare':'Hunters', 'Snabba. Cirklar runt hjälten, lyser upp och skjuter.':'Fast. They circle the hero, light up and fire.',
+  'Krossare':'Crushers', 'Tunga. Laddar upp, visar vart de ska och rammar sedan i full fart.':'Heavy. They charge up, show where they are going and then ram at full speed.',
+  'Sköldbärare':'Shield carriers', 'Stannar utom räckhåll för stationerna och skjuter på Jorden genom skölden. Du måste flyga dit själv.':'They stop out of the stations’ reach and fire at Earth through the shield. You have to fly there yourself.',
+  'Bombare':'Bombers', 'Bryr sig inte om Jorden. Går efter dina stationer och utposter.':'They ignore Earth and go after your stations and outposts.',
+  'Slukaren':'The Devourer', 'Ett jätteskepp som är långsamt men tåligt och släpper ut skärvor. Kommer det fram till Jorden börjar det äta sig igenom skorpan, rakt genom skölden.':'A giant ship, slow but tough, that releases shards. If it reaches Earth it starts eating through the crust, straight through the shield.',
+  'Modern':'The Mother', 'Skördarnas fabriksskepp. Skjuter mönster av energiklot och bygger nya drönare.':'The Harvesters’ factory ship. It fires patterns of energy orbs and builds new drones.',
+  'Senare kapitel':'Later chapters', 'Kapitel 2':'Chapter 2', 'Kapitel 3':'Chapter 3', 'Kapitel 4':'Chapter 4',
+  'Vaktfolket':'The Keepers', 'De vaktar portnätverket och tror att vi stal porten.':'They guard the gate network and think we stole the gate.',
+  'Kören':'The Choir', 'Ett kristallint kollektiv som blir tåligare mot den skada du använder mest.':'A crystalline collective that grows tougher against the damage you use most.',
+  'Byggarna':'The Builders', 'De som byggde portarna. Ingen vet varför de försvann.':'The ones who built the gates. No one knows why they vanished.',
+  'Styrning':'Controls', 'På datorn och i mobilen':'On computer and mobile', 'Dator':'Computer', 'Flyga hjälten. Vapnen skjuter själva.':'Fly the hero. The weapons fire on their own.',
+  'Musen':'Mouse', 'Sikta Solstrålen.':'Aim the Sunbeam.', 'Specialkrafter, när de är upplåsta.':'Special powers, once unlocked.', 'Rusning, en snabb undanmanöver.':'Dash, a quick evasive move.',
+  'Fortsätt i dialoger och starta nästa runda.':'Continue dialogue and start the next round.', 'Välj förstärkning.':'Pick an upgrade.', 'Klick':'Click', 'Välj planet, plats och byggnad i byggfasen.':'Pick a planet, slot and building in the build phase.',
+  'Mobil':'Mobile', 'Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.':'Your left thumb is a joystick that appears where you put your finger. Your right thumb taps the powers. The weapons fire on their own, and dialogue and build phases pause the game, so everything works with two thumbs.',
+  'Prototyp för Galaxy Defence. Namn, siffror och balans är arbetsförslag. Rundorna är kortare här än i det tänkta spelet, så att byggfaserna kommer ofta.':'Prototype for Galaxy Defence. Names, numbers and balance are working drafts. The rounds are shorter here than in the planned game, so build phases come often.',
+  // characters and story
+  'Kommendör Lind':'Commander Lind', 'Jordens försvar':'Earth Defense', 'Dr. Saarinen':'Dr. Saarinen', 'Utgrävningen på Mars':'Mars excavation', 'Okänd signal':'Unknown signal', 'Porten':'The Gate',
+  'Kommendör, det här är Lind på Jordens försvarsstab. För tre dagar sedan grävde gruvarbetarna på Mars fram något djupt under Tharsis.':'Commander, this is Lind at Earth Defense command. Three days ago, the miners on Mars dug up something deep beneath Tharsis.',
+  'Det är en port. Den är miljontals år gammal, och i morse vaknade den. Något är på väg igenom.':'It is a gate. It is millions of years old, and this morning it woke up. Something is coming through.',
+  'Du flyger Solsmeden, det enda stridsskepp vi har. Jorden har inget försvar ännu. Om Solsmeden eller Jorden förstörs har vi förlorat.':'You fly the Sunsmith, the only warship we have. Earth has no defenses yet. If the Sunsmith or Earth is destroyed, we have lost.',
+  'Små skärvor tar sig igenom överallt, och de jagar dig. Håll dig i rörelse och låt inte svärmen fånga dig.':'Small shards are getting through everywhere, and they are hunting you. Keep moving and do not let the swarm catch you.',
+  'Kom inte för nära porten! Fältet runt den bränner skrovet.':'Do not get too close to the gate! The field around it burns your hull.',
+  'Skrovet ger vika! Om Solsmeden förstörs är allt förlorat. Fly undan och plocka upp gröna reparationssatser.':'The hull is giving way! If the Sunsmith is destroyed, all is lost. Get away and pick up green repair kits.',
+  'Det där är det största vi har sett. En slukare. Når den Jorden börjar den äta sig igenom skorpan. Stoppa den innan dess!':'That is the biggest thing we have seen. A devourer. If it reaches Earth, it will start eating through the crust. Stop it before then!',
+  'Solsmeden är förstörd. Utan den kan vi inte stoppa dem. Men vi vet mer nu, och nästa gång är vi bättre förberedda.':'The Sunsmith is destroyed. Without it we cannot stop them. But we know more now, and next time we will be better prepared.',
+  'Styr med W A S D. Vapnet skjuter av sig självt mot närmaste fiende.':'Steer with W A S D. Your weapon fires on its own at the nearest enemy.',
+  'Styr med vänster tumme. Vapnet skjuter av sig självt mot närmaste fiende.':'Steer with your left thumb. Your weapon fires on its own at the nearest enemy.',
+  'Porten har öppnats igen. Vi börjar om från början, men nu vet vi vad som väntar.':'The gate has opened again. We start over from the beginning, but now we know what is coming.',
+  '▚▞ SKÖRD ▚ PÅBÖRJAD ▞▚':'▚▞ HARVEST ▚ BEGUN ▞▚',
+  'Träff! Plocka upp de violetta kristallerna. När mätaren längst ner är full går Solsmeden upp en nivå och blir starkare.':'Hit! Pick up the violet crystals. When the bar at the bottom is full, the Sunsmith levels up and gets stronger.',
+  'Jorden tar skada! Om skrovet når noll har vi förlorat. Du kan reparera Jorden i byggfasen.':'Earth is taking damage! If its hull reaches zero, we have lost. You can repair Earth in the build phase.',
+  'Solstrålen är laddad. Tryck Q för en bred stråle. Musen bestämmer riktningen.':'The Sunbeam is charged. Press Q for a wide beam. The mouse sets the direction.',
+  'Solstrålen är laddad. Tryck på strålknappen till höger för en bred stråle.':'The Sunbeam is charged. Tap the beam button on the right for a wide beam.',
+  'Solflamman är redo. Tryck E för en eldring som slår undan allt runt dig.':'The Solar Flare is ready. Press E for a ring of fire that knocks back everything around you.',
+  'Solflamman är redo. Tryck på ringknappen för en eldring som slår undan allt runt dig.':'The Solar Flare is ready. Tap the ring button for a ring of fire that knocks back everything around you.',
+  'Jägarna skjuter tillbaka. Tryck mellanslag för att rusa undan.':'The hunters shoot back. Press Space to dash away.',
+  'Jägarna skjuter tillbaka. Tryck på pilknappen för att rusa undan.':'The hunters shoot back. Tap the arrow button to dash away.',
+  'Den guldglänsande är en elit. Skjut ner den, så tappar den en xeno-kista.':'The golden one is an elite. Shoot it down and it drops a xeno chest.',
+  'En xeno-kista! Du får välja en extra förstärkning direkt.':'A xeno chest! You get to pick an extra upgrade right away.',
+  'Rundan är klar, och nu står tiden still. Fienden lämnade skrot efter sig, och Jorden har skickat resurser.':'The round is over, and time stands still now. The enemy left scrap behind, and Earth has sent resources.',
+  'Klicka på Jorden för att bygga försvar, eller på Månen för en gruva som ger metall varje runda. Starta nästa runda när du är klar.':'Click Earth to build defenses, or the Moon for a mine that gives metal every round. Start the next round when you are ready.',
+  'Tryck på Jorden för att bygga försvar, eller på Månen för en gruva som ger metall varje runda. Starta nästa runda när du är klar.':'Tap Earth to build defenses, or the Moon for a mine that gives metal every round. Start the next round when you are ready.',
+  'Porten öppnar hål på andra ställen i solsystemet! Följ varningen på skärmen.':'The gate is opening rifts elsewhere in the solar system! Follow the warning on screen.',
+  'De anfaller våra byggnader! Utslagna byggnader lagas efter rundan, men de gör ingen nytta så länge.':'They are attacking our buildings! Disabled buildings are repaired after the round, but they do nothing until then.',
+  'Varvet är klart. Nu kan du bygga Rymdstationen runt Jorden och ett reservskepp åt Solsmeden.':'The shipyard is ready. You can now build the space station around Earth and a reserve ship for the Sunsmith.',
+  'Forskningscentret är igång. Två nya platser runt Jorden, robotbatterier och sköldgeneratorer är upplåsta.':'The research center is running. Two new slots around Earth, missile batteries and shield generators are unlocked.',
+  'Modern är nere! Bra jobbat, kommendör.':'The Mother is down! Good work, Commander.',
+  'Jorden har fallit. Men vi vet mer om dem nu. Nästa gång är vi bättre förberedda.':'Earth has fallen. But we know more about them now. Next time we will be better prepared.',
+  'Porten är stängd! Den är död. Vi klarade det.':'The gate is closed! It is dead. We did it.',
+  'Vänta. Stjärnkartan på porten lyser fortfarande. Alfa Centauri. Någon där borta vet att vi finns nu.':'Wait. The star map on the gate is still glowing. Alpha Centauri. Someone over there knows we exist now.',
+  'Porten sitter på Mars, och Mars går runt solen. Fienden kommer inte alltid från samma håll. Håll koll på kartan.':'The gate sits on Mars, and Mars orbits the Sun. The enemy will not always come from the same direction. Keep an eye on the map.',
+  'Nya skepp genom porten. Jägare. De är snabba och skjuter tillbaka.':'New ships through the gate. Hunters. They are fast and they shoot back.',
+  'Krossare! De laddar upp och rammar. Håll dig ur vägen när de börjar lysa.':'Crushers! They charge up and ram. Get out of the way when they start to glow.',
+  'Något stort är på väg. En sköldbärare. Den skjuter på Jorden från längre håll än våra stationer når, så du måste flyga dit själv.':'Something big is coming. A shield carrier. It fires at Earth from farther away than our stations can reach, so you have to fly there yourself.',
+  'Bombare. De bryr sig inte om Jorden. De går efter våra stationer och utposter.':'Bombers. They do not care about Earth. They go after our stations and outposts.',
+  'Jag har tolkat symbolerna på porten. Den är en del av ett nätverk, och signalen kommer från Alfa Centauri.':'I have read the symbols on the gate. It is part of a network, and the signal comes from Alpha Centauri.',
+  '▚ MODERN ▞ ANLÄNDER ▚':'▚ THE MOTHER ▞ ARRIVES ▚',
+  'Det där är inget skepp. Det är en fabrik som bygger drönare. Skjut sönder den!':'That is no ship. It is a factory that builds drones. Shoot it to pieces!',
+  'Modern är borta, men porten lever. Den hämtar mer kraft från andra sidan.':'The Mother is gone, but the gate lives. It is drawing more power from the other side.',
+  'Portens ljus pulserar snabbare nu. Den är rädd, eller arg. Jag vet inte vilket som är värst.':'The gate’s light is pulsing faster now. It is afraid, or angry. I do not know which is worse.',
+  'Två sköldbärare på en gång. De testar oss.':'Two shield carriers at once. They are testing us.',
+  'Porten är instabil. Om vi håller ut en runda till kan jag stänga den härifrån.':'The gate is unstable. If we hold out one more round, I can close it from here.',
+  '▚▞ ALLT ▚ SOM ▞ FINNS ▚▞':'▚▞ ALL ▚ THAT ▞ REMAINS ▚▞',
+  'Det här är allt de har kvar. Modern är tillbaka, större än förra gången. Allt eller inget, kommendör.':'This is all they have left. The Mother is back, bigger than last time. All or nothing, Commander.',
+  // boosts
+  'Pulskanon':'Pulse cannon', 'Målsökande robotar':'Homing missiles', 'Kedjeblixt':'Chain lightning', 'Solbladen':'Sun Blades', 'Överhettning':'Overheat', 'Solkärna':'Sun core', 'Xenomagnet':'Xeno magnet',
+  'Pansarplåt':'Armor plating', 'Efterbrännare':'Afterburner', 'Portkristall':'Gate crystal', 'Fokuserade linser':'Focused lenses', 'Sköldförstärkare':'Shield booster', 'Hangarmodul':'Hangar module',
+  'Effektiv gruvdrift':'Efficient mining', 'Plasmastorm':'Plasma storm', 'Reservdelar':'Spare parts',
+  '+1 skott per salva.':'+1 shot per volley.', '+25 % skada per skott.':'+25% damage per shot.', '+1 skott, och skotten går igenom en fiende.':'+1 shot, and shots pass through one enemy.',
+  '+1 robot och större explosioner.':'+1 missile and bigger explosions.', '+1 robot per salva och mer skada.':'+1 missile per volley and more damage.', 'Nytt vapen. En robot som jagar fiender och exploderar.':'New weapon. A missile that hunts enemies and explodes.',
+  'Träffar 6 fiender och laddar snabbare.':'Hits 6 enemies and recharges faster.', 'Nytt vapen. En blixt som hoppar mellan 2 fiender.':'New weapon. A bolt that jumps between 2 enemies.',
+  'Nytt vapen. Ett glödande blad kretsar runt skeppet.':'New weapon. A glowing blade circles the ship.', '+12 % eldhastighet för alla hjältevapen.':'+12% fire rate for all hero weapons.',
+  '+15 % skada för alla hjältevapen.':'+15% damage for all hero weapons.', 'Drar till dig kristaller och skrot från 35 % längre håll.':'Pulls in crystals and scrap from 35% farther away.',
+  '+25 skrov, och lagar 25 direkt.':'+25 hull, and repairs 25 right away.', '+10 % fart och kortare väntetid för rusning.':'+10% speed and a shorter dash cooldown.',
+  'En kristall från porten. Skotten går igenom en fiende till.':'A crystal from the gate. Shots pass through one more enemy.', 'Laserstationer gör 30 % mer skada.':'Laser stations deal 30% more damage.',
+  'Jordens sköld laddas 50 % snabbare.':'Earth’s shield recharges 50% faster.', 'Rymdstationen håller 2 jaktplan till.':'The space station holds 2 more fighters.', 'Utposterna levererar 25 % mer.':'Outposts deliver 25% more.',
+  'Utveckling! Pulskanonen blir Plasmastorm: skotten exploderar när de träffar.':'Evolution! The pulse cannon becomes Plasma storm: shots explode on impact.', 'Lagar skeppet helt och ger 50 metall.':'Fully repairs the ship and gives 50 metal.',
+  'Nytt vapen':'New weapon', 'Hjälte':'Hero', 'Försvar':'Defense', 'Flotta':'Fleet', 'Ekonomi':'Economy', 'Portteknik':'Gate tech', 'Utveckling':'Evolution', 'Vapen':'Weapons',
+  'Xeno-kista':'Xeno chest', 'Välj en extra förstärkning':'Pick an extra upgrade', 'Välj en förstärkning':'Pick an upgrade',
+  'Du blir starkare för varje nivå. Nya vapen, starkare skott eller tåligare skepp.':'You get stronger with every level. New weapons, stronger shots or a tougher ship.',
+  'Tryck på ett kort':'Tap a card', 'Tryck 1, 2 eller 3, eller klicka på ett kort':'Press 1, 2 or 3, or click a card', 'En ny vapenplats har öppnats. Nu kan du välja ett nytt vapen.':'A new weapon slot has opened. You can now pick a new weapon.',
+  // world, HUD, banners
+  'Merkurius':'Mercury', 'Jorden':'Earth', 'Månen':'the Moon', 'MERKURIUS':'MERCURY', 'JORDEN':'EARTH', 'MÅNEN':'MOON', 'SOLEN':'SUN', 'PORTEN':'GATE', 'HÅL':'RIFT',
+  'Gruva':'Mine', 'Solfarm':'Solar farm', 'Kristallgruva':'Crystal mine', 'Utslagen':'Offline', 'metall':'metal', 'energi':'energy', 'Metall':'Metal', 'Energi':'Energy', 'Rymdstationen':'Space station',
+  'METALL':'METAL', 'ENERGI':'ENERGY', 'RUNDA':'ROUND', 'KVAR':'LEFT', 'BOSS':'BOSS', 'MODERN':'THE MOTHER', 'SOLSMEDEN':'SUNSMITH', 'MELLANSLAG':'SPACE', 'UTPOST':'OUTPOST', 'STATION':'STATION', 'SLUKAREN':'DEVOURER',
+  'Plats runt Jorden':'Slot around Earth', 'Plats vid Månen':'Slot by the Moon', 'Dra med vänster tumme för att flyga':'Drag with your left thumb to fly', 'Flyg med W A S D':'Fly with W A S D',
+  'Tryck på strålknappen':'Tap the beam button', 'Tryck Q för Solstrålen':'Press Q for the Sunbeam',
+  'Överlev och skydda Jorden':'Survive and protect Earth', 'Besegra Modern':'Defeat the Mother', 'RENSA DE SISTA':'CLEAR THE LAST', 'Rundan är klar när alla fiender är borta':'The round ends when every enemy is gone',
+  'ELIT':'ELITE', 'Skjut ner den för en xeno-kista':'Shoot it down for a xeno chest', 'SKÖLDBÄRARE':'SHIELD CARRIER', 'Bryt skölden först':'Break the shield first',
+  'Stoppa den innan den når Jorden':'Stop it before it reaches Earth', 'HÅLSTORM':'RIFT STORM', 'TUNG VÅG':'HEAVY WAVE', 'Flera stora skepp kommer genom porten samtidigt':'Several large ships are coming through the gate at once',
+  'ETT HÅL ÖPPNAS':'A RIFT OPENS', 'OMRINGAD':'SURROUNDED', 'Svärmen stänger in dig. Rusa ut eller använd Solflamman.':'The swarm is closing in. Dash out or use the Solar Flare.',
+  'Skördarnas fabriksskepp':'The Harvesters’ factory ship', 'UTSLAGEN':'OFFLINE', 'MODERN BESEGRAD':'THE MOTHER DEFEATED', 'Rensa de sista drönarna':'Clear the last drones',
+  'SLUKAREN NERE':'DEVOURER DOWN', 'SOLSMEDEN NERE':'SUNSMITH DOWN', 'RESERVSKEPPET STARTAR':'RESERVE SHIP LAUNCHING', 'Tillbaka vid Jorden om 3 sekunder':'Back at Earth in 3 seconds',
+  'PORTENS FÄLT BRÄNNER SKROVET':'THE GATE FIELD IS BURNING YOUR HULL', 'MODERN · SKÖRDARNAS FABRIKSSKEPP':'THE MOTHER · HARVESTER FACTORY SHIP', 'SLUKAREN ÄTER AV JORDEN':'THE DEVOURER IS FEEDING ON EARTH',
+  'Fienden är på väg':'The enemy is coming', 'Demo · tryck Starta för att spela':'Demo · press Start to play', 'Byggfas när rundan är klar':'Build phase when the round ends', 'Besegra Modern ':'Defeat the Mother',
+  'Ny utpost':'New outpost', 'Uppgradera':'Upgrade', '1 ledig plats':'1 free slot', 'Bygg och uppgradera':'Build and upgrade',
+  // build options
+  'Laserstation':'Laser station', 'Flakstation':'Flak station', 'Robotbatteri':'Missile battery', 'Sköldgenerator':'Shield generator', 'Varv':'Shipyard', 'Forskningscenter':'Research center',
+  'Försvarsindustri':'Defense industry', 'Reservskepp':'Reserve ship', 'Verkstad':'Workshop', 'Solstråle':'Sunbeam', 'Solflamma':'Solar Flare', 'Solsmeden':'The Sunsmith',
+  'En stråle som håller fast ett mål. Bra mot sköldar.':'A beam that locks onto one target. Good against shields.', 'Granater som exploderar mitt i svärmarna.':'Shells that burst in the middle of swarms.',
+  'Målsökande robotar på lång räckvidd.':'Long-range homing missiles.', 'Ger Jorden en sköld på 300 som laddas upp igen.':'Gives Earth a 300-point shield that recharges.',
+  'Låser upp Rymdstationen, som skickar ut jaktplan.':'Unlocks the space station, which launches fighters.', 'Låser upp robotbatterier, sköldgeneratorer och två nya platser runt Jorden.':'Unlocks missile batteries, shield generators and two more slots around Earth.',
+  'Alla stationer gör 20 % mer skada.':'All stations deal 20% more damage.', 'Om Solsmeden förstörs startar du om vid Jorden i stället för att förlora. Du kan ha ett åt gången.':'If the Sunsmith is destroyed, you restart at Earth instead of losing. You can hold one at a time.',
+  'Förbättrar Solsmeden: +10 % skada och +10 skrov. Kan byggas ut hur många gånger som helst.':'Improves the Sunsmith: +10% damage and +10 hull. Can be upgraded any number of times.',
+  // build panel
+  'Låst':'Locked', 'Ger Jorden en sköld som laddas upp igen.':'Gives Earth a shield that recharges.', 'Högsta nivån':'Highest level', 'Utposten är fullt uppgraderad.':'The outpost is fully upgraded.',
+  'Skickar ut fyra jaktplan som försvarar Jorden och får erfarenhet.':'Launches four fighters that defend Earth and gain experience.', 'Två jaktplan till.':'Two more fighters.', 'Fullt utbyggd':'Fully built', 'Rymdstationen har alla moduler.':'The space station has every module.',
+  'Reparera Jorden':'Repair Earth', 'Rymdstationen är byggd':'The space station is built', 'Hangarmodul byggd':'Hangar module built', 'Jorden reparerad':'Earth repaired', 'Reservskepp klart':'Reserve ship ready',
+  'Välj en planet att bygga på':'Choose a planet to build on', 'Välj en ring. Streckade ringar är lediga platser.':'Choose a ring. Dashed rings are free slots.', 'Tryck på en planet.':'Tap a planet.',
+  'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.':'Click a planet. The planets stand still now, but they have moved since the last round.',
+  'Stationen följer med i omloppsbanan.':'The station follows the orbit.', 'En plats i omloppsbana. Stationen följer med planeten runt solen.':'A slot in orbit. The station travels with the planet around the Sun.',
+  'Rymdstationen skickar ut jaktplan som försvarar Jorden.':'The space station launches fighters that defend Earth.', 'Byggnader på Jorden låser upp nya saker för resten av omgången.':'Buildings on Earth unlock new things for the rest of the run.',
+  'byggd':'built', 'Rymdstationen ':'Space station', 'Xeno':'Xeno',
+  // end screen, toasts
+  'Porten är stängd':'The gate is closed', 'Jorden har fallit':'Earth has fallen', 'Solsmeden förstördes':'The Sunsmith was destroyed', 'Kapitel 1 klart':'Chapter 1 complete', 'Nivå':'Level', 'Nedskjutna':'Destroyed',
+  'Nästa kapitel: Porten vid Alfa Centauri.':'Next chapter: The Gate at Alpha Centauri.', 'I det färdiga spelet ger varje försök forskningspoäng som låser upp saker till nästa gång.':'In the finished game, every attempt gives research points that unlock things for next time.',
+  'Helskärm går inte här':'Fullscreen is not available here', 'Starta spelet först':'Start the game first', 'Det går bara under en runda':'Only possible during a round',
+  '+500 metall, +300 energi, +30 xeno':'+500 metal, +300 energy, +30 xeno', 'Nästa runda blir runda 10':'The next round will be round 10', 'Introt och tipsen är avstängda':'Intro and tips are turned off',
+};
+const PL = s => EN[s] || s, CAP = x => x ? x[0].toUpperCase() + x.slice(1) : x;
+const ENP = [
+  [/^RUNDA (\d+)$/, 'ROUND $1'], [/^RUNDA (\d+)\/20$/, 'ROUND $1/20'], [/^Runda (\d+) klar$/, 'Round $1 complete'], [/^Starta runda (\d+)$/, 'Start round $1'], [/^Runda (\d+) ▸$/, 'Round $1 ▸'],
+  [/^(\d+) hål öppnas samtidigt$/, '$1 rifts open at once'], [/^Nära (.+)\. Fiender om 4 sekunder\.$/, (m, a) => `Near ${PL(a)}. Enemies in 4 seconds.`],
+  [/^Utposten på (.+)$/, (m, a) => `The outpost on ${PL(a)}`], [/^(.+) fungerar inte förrän nästa byggfas$/, (m, a) => `${tr(a)} is offline until the next build phase`],
+  [/^Bygg (.+) på Jorden för att låsa upp (Rymdstationen|platsen)\.$/, (m, a, b) => `Build the ${PL(a).toLowerCase()} on Earth to unlock ${b === 'Rymdstationen' ? 'the space station' : 'this slot'}.`],
+  [/^Uppgradera till nivå (\d+)$/, 'Upgrade to level $1'], [/^(.+): \+25 % skada och 10 % räckvidd\.$/, (m, a) => `${PL(a)}: +25% damage and 10% range.`],
+  [/^(.+) är fullt uppgraderad\.$/, (m, a) => `${PL(a)} is fully upgraded.`], [/^(.*\.) Kräver (.+)\.$/, (m, a, b) => `${tr(a)} Requires the ${PL(b).toLowerCase()}.`],
+  [/^(Gruva|Solfarm|Kristallgruva) på (.+)$/, (m, a, b) => `${PL(a)} on ${PL(b)}`], [/^Skickar (metall|energi|xeno) till Jorden med fraktdrönare under rundan\.$/, (m, a) => `Cargo drones carry ${PL(a)} to Earth during the round.`],
+  [/^Fraktdrönare flyger (metall|energi|xeno) till Jorden under rundan\. Vägen blir längre och farligare när planeterna rör sig isär\.$/, (m, a) => `Cargo drones fly ${PL(a)} to Earth during the round. The route gets longer and more dangerous as the planets drift apart.`],
+  [/^50 % mer per leverans\.$/, '50% more per delivery.'], [/^(.+), nivå (\d+)$/, (m, a, b) => `${PL(a)}, level ${b}`], [/^(.+) på plats$/, (m, a) => `${PL(a)} built`],
+  [/^(.+) uppgraderad till nivå (\d+)$/, (m, a, b) => `${PL(a)} upgraded to level ${b}`], [/^(.+) byggd på (.+)$/, (m, a, b) => `${PL(a)} built on ${PL(b)}`],
+  [/^Klart: (.+)$/, (m, a) => `Built: ${PL(a)}`], [/^(.+): låst$/, (m, a) => `${CAP(PL(a))}: locked`], [/^(.+): (Gruva|Solfarm|Kristallgruva)$/, (m, a, b) => `${CAP(PL(a))}: ${PL(b)}`],
+  [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Skrov (\d+)$/, 'Shield $1 · Hull $2'], [/^Skrov (\d+) av (\d+)$/, 'Hull $1 of $2'],
+  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'],
+  [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
+  [/^(\d+) kvar$/, '$1 left'], [/^Rensa de sista: (\d+) kvar$/, 'Clear the last: $1 left'], [/^MÅL · (.+)$/, (m, a) => `GOAL · ${tr(a)}`], [/^(\d+) lediga platser$/, '$1 free slots'],
+  [/^Blixten träffar (\d+) fiender och gör mer skada\.$/, 'The lightning hits $1 enemies and deals more damage.'], [/^\+1 blad och mer skada \((\d+) blad\)\.$/, '+1 blade and more damage ($1 blades).'],
+  [/^\+150 skrov\. Nu (\d+) av (\d+)\.$/, '+150 hull. Now $1 of $2.'], [/^Välj en plats vid (.+)$/, (m, a) => `Choose a slot at ${PL(a)}`],
+  [/^Jorden skickade (\d+) metall och (\d+) energi$/, 'Earth sent $1 metal and $2 energy'], [/^utposterna levererade (.+)$/, (m, a) => 'the outposts delivered ' + a.replace(/metall/g, 'metal').replace(/energi/g, 'energy')],
+  [/^du samlade (\d+) metall i skrot$/, 'you collected $1 metal in scrap'], [/^(.+) \+(\d+) %$/, (m, a, b) => `${PL(a)} +${b}%`],
+];
+const trCache = new Map();
+function tr(s){
+  if (LANG === 'sv' || s == null || s === '') return s;
+  s = String(s); const hit = trCache.get(s); if (hit !== undefined) return hit;
+  const k = s.replace(/\s+/g, ' ').trim(); let out = EN[k];
+  if (out === undefined) { out = s; for (const [re, rep] of ENP) { if (re.test(k)) { out = k.replace(re, rep); break; } } }
+  if (trCache.size > 3000) trCache.clear(); trCache.set(s, out); return out;
+}
 
 /* ---------- more sprites ---------- */
 SPR.crusher = makeSprite(26, 22, g => {
@@ -1863,8 +2082,8 @@ class Sim {
         if (hov) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 2.2, 0.45); ctx.globalCompositeOperation = 'source-over'; }
         ctx.setLineDash(free ? [5, 4] : []); ctx.lineWidth = hov ? 2.6 : 1.8; ctx.strokeStyle = rgba(col, hov ? 1 : 0.85); ctx.beginPath(); ctx.arc(P.x, P.y, rad * pulse, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
         const sub = gs.length === 1 ? (free ? 'Ny utpost' : 'Uppgradera') : free === 1 ? '1 ledig plats' : free ? `${free} lediga platser` : 'Bygg och uppgradera';
-        if (compact) { const lab = p.name.toUpperCase(); ctx.font = `700 9.5px ${FD}`; const tw = ctx.measureText(lab).width + 12; rr(ctx, P.x - tw / 2, P.y - rad - 19, tw, 15, 5); ctx.fillStyle = 'rgba(9,11,30,0.85)'; ctx.fill(); ctx.strokeStyle = rgba(col, 0.7); ctx.lineWidth = 1; ctx.stroke(); txt(ctx, lab, P.x, P.y - rad - 8.5, 9.5, rgba(col, 1), 700, 'center'); }
-        else { ctx.font = `700 11px ${FD}`; const tw = Math.max(ctx.measureText(p.name.toUpperCase()).width, ctx.measureText(sub).width) + 16; rr(ctx, P.x - tw / 2, P.y - rad - 38, tw, 32, 7); ctx.fillStyle = 'rgba(9,11,30,0.85)'; ctx.fill(); ctx.strokeStyle = rgba(col, 0.6); ctx.lineWidth = 1; ctx.stroke();
+        if (compact) { const lab = tr(p.name.toUpperCase()); ctx.font = `700 9.5px ${FD}`; const tw = ctx.measureText(lab).width + 12; rr(ctx, P.x - tw / 2, P.y - rad - 19, tw, 15, 5); ctx.fillStyle = 'rgba(9,11,30,0.85)'; ctx.fill(); ctx.strokeStyle = rgba(col, 0.7); ctx.lineWidth = 1; ctx.stroke(); txt(ctx, lab, P.x, P.y - rad - 8.5, 9.5, rgba(col, 1), 700, 'center'); }
+        else { ctx.font = `700 11px ${FD}`; const tw = Math.max(ctx.measureText(tr(p.name.toUpperCase())).width, ctx.measureText(tr(sub)).width) + 16; rr(ctx, P.x - tw / 2, P.y - rad - 38, tw, 32, 7); ctx.fillStyle = 'rgba(9,11,30,0.85)'; ctx.fill(); ctx.strokeStyle = rgba(col, 0.6); ctx.lineWidth = 1; ctx.stroke();
           txt(ctx, p.name.toUpperCase(), P.x, P.y - rad - 24, 11, '#ffffff', 700, 'center'); txt(ctx, sub, P.x, P.y - rad - 11, 10, rgba(col, 1), 600, 'center'); }
         if (g === 'earth' && this.flags.build1 && !this.turrets.length && !this.outposts.length && !this.built.varv) { const by = P.y - rad - (compact ? 30 : 50) - Math.abs(Math.sin(this.rt * 4)) * 8; ctx.fillStyle = '#ffb547'; ctx.beginPath(); ctx.moveTo(P.x, by + 10); ctx.lineTo(P.x - 7, by); ctx.lineTo(P.x + 7, by); ctx.closePath(); ctx.fill(); }
         if (isMain) this.slotScreen.push({ group:g, x:P.x, y:P.y, r:Math.max(16, rad) }); }
@@ -1918,7 +2137,7 @@ class Sim {
     if (used) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.gold, x, y, r * 2, 0.6); ctx.globalCompositeOperation = 'source-over'; }
     if (locked) { ctx.globalAlpha = 0.35; icon(ctx, ic, x, y - 4, r * 0.45); ctx.globalAlpha = 1; icon2(ctx, 'lock', x, y + r * 0.1, r * 0.3); txt(ctx, lockTxt, x, y + r * 0.62, Math.max(8, r * 0.3), '#c9cdee', 700, 'center'); }
     else { ctx.globalAlpha = ready ? 1 : 0.45; icon(ctx, ic, x, y - (ready ? 0 : 3), r * 0.5); ctx.globalAlpha = 1; if (!ready) txt(ctx, Math.ceil(cd) + 's', x, y + r * 0.55, Math.max(9, r * 0.38), '#ffffff', 700, 'center'); }
-    if (key) { ctx.font = `700 9.5px ${FD}`; const w = Math.max(16, ctx.measureText(key).width + 8); rr(ctx, x - w / 2, y + r - 7, w, 14, 4); ctx.fillStyle = locked ? '#5a5f80' : '#ffb547'; ctx.fill(); txt(ctx, key, x, y + r + 3.5, 9.5, '#1b1206', 700, 'center'); }
+    if (key) { key = tr(key); ctx.font = `700 9.5px ${FD}`; const w = Math.max(16, ctx.measureText(key).width + 8); rr(ctx, x - w / 2, y + r - 7, w, 14, 4); ctx.fillStyle = locked ? '#5a5f80' : '#ffb547'; ctx.fill(); txt(ctx, key, x, y + r + 3.5, 9.5, '#1b1206', 700, 'center'); }
     if (o.main) this.hud.buttons.push({ x, y, r:r + 4, act });
   }
   statusLine(){
@@ -1999,8 +2218,8 @@ class Sim {
   }
   drawBanner(ctx, cw, ch, compact){
     const b = this.banner; if (!b) return; ctx.globalAlpha = clamp(Math.min(b.t * 3, (b.dur - b.t) * 2), 0, 1); const y = ch * 0.36, pop = 1 + Math.max(0, 0.12 - b.t) * 2;
-    ctx.lineJoin = 'round'; ctx.font = `700 ${(compact ? 26 : 42) * pop}px ${FD}`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(6,6,20,0.7)'; ctx.strokeText(b.text, cw / 2, y); ctx.fillStyle = '#ffffff'; ctx.fillText(b.text, cw / 2, y);
-    if (b.sub) { ctx.font = `500 ${compact ? 12 : 15}px ${FB}`; ctx.lineWidth = 4; ctx.strokeText(b.sub, cw / 2, y + (compact ? 22 : 30)); ctx.fillStyle = '#ffb547'; ctx.fillText(b.sub, cw / 2, y + (compact ? 22 : 30)); }
+    ctx.lineJoin = 'round'; ctx.font = `700 ${(compact ? 26 : 42) * pop}px ${FD}`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(6,6,20,0.7)'; ctx.strokeText(tr(b.text), cw / 2, y); ctx.fillStyle = '#ffffff'; ctx.fillText(tr(b.text), cw / 2, y);
+    if (b.sub) { ctx.font = `500 ${compact ? 12 : 15}px ${FB}`; ctx.lineWidth = 4; ctx.strokeText(tr(b.sub), cw / 2, y + (compact ? 22 : 30)); ctx.fillStyle = '#ffb547'; ctx.fillText(tr(b.sub), cw / 2, y + (compact ? 22 : 30)); }
     ctx.globalAlpha = 1;
   }
 }
@@ -2047,9 +2266,9 @@ const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), fac
 let dlgFull = '', dlgShown = 0, dlgWho = null;
 function showDialog(d){
   if (!d) { dlgWrap.hidden = true; stage.classList.remove('talking'); dlgWho = null; return; }
-  dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who]; $('dlgWho').textContent = `${c.name} · ${c.role}`; $('dlgWho').style.color = c.col;
-  dlgFull = d.text; dlgShown = 0; dlgText.textContent = ''; dlgText.classList.toggle('glitch', d.who === 'signal');
-  $('dlgSkip').hidden = !(d.tut || d.intro) || game.skipTut; $('dlgSkip').textContent = mainSize.w < 640 ? 'Hoppa över' : 'Hoppa över introt och tipsen'; $('dlgNext').textContent = game.dlgQ.length ? 'Fortsätt' : 'OK';
+  dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who]; $('dlgWho').textContent = `${tr(c.name)} · ${tr(c.role)}`; $('dlgWho').style.color = c.col;
+  dlgFull = tr(d.text); dlgShown = 0; dlgText.textContent = ''; dlgText.classList.toggle('glitch', d.who === 'signal');
+  $('dlgSkip').hidden = !(d.tut || d.intro) || game.skipTut; $('dlgSkip').textContent = tr(mainSize.w < 640 ? 'Hoppa över' : 'Hoppa över introt och tipsen'); $('dlgNext').textContent = game.dlgQ.length ? tr('Fortsätt') : 'OK';
 }
 function advanceDialog(){ if (!game || !game.dlg) return; if (dlgShown < dlgFull.length) { dlgShown = dlgFull.length; dlgText.textContent = dlgFull; return; } Sound.play('ui'); game.nextDialog(); }
 $('dlgNext').addEventListener('click', () => { advanceDialog(); stage.focus({ preventScroll:true }); });
@@ -2074,45 +2293,49 @@ const ICONS = {
   evoPulse:'<svg viewBox="0 0 48 48"><path d="M24 2l5 15 15-5-10 12 10 12-15-5-5 15-5-15-15 5 10-12L4 12l15 5z"/></svg>',
   fallback:'<svg viewBox="0 0 48 48"><path d="M20 4h8v16h16v8H28v16h-8V28H4v-8h16z"/></svg>',
 };
-let seenBoost = false;
+let seenBoost = false, lastBoost = null, lastEnd = null;
 function showBoost(choices, kind, s){
-  $('boostLvl').textContent = kind === 'chest' ? 'Xeno-kista' : `Nivå ${s.hero.level - s.levelUps + 1}`;
-  $('boostTitle').textContent = kind === 'chest' ? 'Välj en extra förstärkning' : 'Välj en förstärkning';
+  lastBoost = [choices, kind];
+  $('boostLvl').textContent = tr(kind === 'chest' ? 'Xeno-kista' : `Nivå ${s.hero.level - s.levelUps + 1}`);
+  $('boostTitle').textContent = tr(kind === 'chest' ? 'Välj en extra förstärkning' : 'Välj en förstärkning');
   const wrapEl = $('cards'); wrapEl.innerHTML = '';
   choices.forEach((b, i) => { const lvl = s.W[b.id] || 0, catKey = b.kind === 'weapon' ? (lvl ? 'weapon' : 'weaponNew') : b.kind, [cat, col] = CATS[catKey]; const btn = document.createElement('button'); btn.className = 'bcard' + (b.kind === 'evo' ? ' evo' : ''); btn.type = 'button'; btn.style.setProperty('--cat', col);
     let pips = ''; if (b.max < 10) for (let p = 0; p < b.max; p++) pips += `<i class="${p < lvl ? 'on' : p === lvl ? 'next' : ''}"></i>`;
-    btn.innerHTML = `<div class="top"><span class="cat">${cat}</span><span class="key">${i + 1}</span></div>${ICONS[b.id] || ICONS.fallback}<div class="body"><h4>${b.name}</h4><div class="pips">${pips}</div><p>${b.desc(lvl)}</p></div>`;
+    btn.innerHTML = `<div class="top"><span class="cat">${catKey === 'weapon' && LANG === 'en' ? 'Weapon' : tr(cat)}</span><span class="key">${i + 1}</span></div>${ICONS[b.id] || ICONS.fallback}<div class="body"><h4>${tr(b.name)}</h4><div class="pips">${pips}</div><p>${tr(b.desc(lvl))}</p></div>`;
     btn.addEventListener('click', () => pickCard(i)); wrapEl.appendChild(btn); });
-  $('boostHint').textContent = !seenBoost ? 'Du blir starkare för varje nivå. Nya vapen, starkare skott eller tåligare skepp.' : isTouch ? 'Tryck på ett kort' : 'Tryck 1, 2 eller 3, eller klicka på ett kort';
-  if (s.newSlot) { $('boostHint').textContent = 'En ny vapenplats har öppnats. Nu kan du välja ett nytt vapen.'; s.newSlot = false; }
+  $('boostHint').textContent = tr(!seenBoost ? 'Du blir starkare för varje nivå. Nya vapen, starkare skott eller tåligare skepp.' : isTouch ? 'Tryck på ett kort' : 'Tryck 1, 2 eller 3, eller klicka på ett kort');
+  if (s.newSlot) { $('boostHint').textContent = tr('En ny vapenplats har öppnats. Nu kan du välja ett nytt vapen.'); s.newSlot = false; }
   seenBoost = true; $('boost').hidden = false;
 }
 function pickCard(i){ if (!game || game.overlay !== 'boost') return; const b = game.chooseBoost(i); $('boost').hidden = true; Sound.play('build'); if (b) toast(`${b.name}${b.max < 10 ? ' nivå ' + game.W[b.id] : ''}`); stage.focus({ preventScroll:true }); }
 
 /* build phase */
 const buildEl = $('build'), panelEl = $('buildPanel');
-function setBuildLabels(){ if (!game) return; $('buildBack').textContent = isWide() ? 'Hela solsystemet' : 'Översikt'; $('startRound').textContent = isWide() ? `Starta runda ${game.round + 1}` : `Runda ${game.round + 1} ▸`; }
+function setBuildLabels(){ if (!game) return; $('buildBack').textContent = tr(isWide() ? 'Hela solsystemet' : 'Översikt'); $('startRound').textContent = tr(isWide() ? `Starta runda ${game.round + 1}` : `Runda ${game.round + 1} ▸`); }
 function showBuild(sum){ lastSum = sum; game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); setBuildLabels(); renderPanel(null); }
-function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${n[k]} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
+function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${tr(n[k])} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
+const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
 function renderPanel(id){
-  $('bres').innerHTML = `<span class="metal">${fmtNum(game.res.metal)} metall</span><span class="energy">${fmtNum(game.res.energy)} energi</span><span class="xeno">${fmtNum(game.res.xeno)} xeno</span>`;
+  const RW = { metal:tr('metall'), energy:tr('energi'), xeno:'xeno' };
+  $('bres').innerHTML = `<span class="metal">${fmtNum(game.res.metal)} ${RW.metal}</span><span class="energy">${fmtNum(game.res.energy)} ${RW.energy}</span><span class="xeno">${fmtNum(game.res.xeno)} ${RW.xeno}</span>`;
   if (!id) {
     const f = game.buildFocus ? game.P[game.buildFocus].name : null; let head = '';
-    if (!f && lastSum) { const s = lastSum, r = s.reward, d = s.deliv; const parts = [`<span class="metal">+${r.metal + d.metal + s.scrap} metall</span>`, `<span class="energy">+${r.energy + d.energy} energi</span>`]; if (r.xeno + d.xeno) parts.push(`<span class="xeno">+${r.xeno + d.xeno} xeno</span>`);
-      const det = [`Jorden skickade ${r.metal} metall och ${r.energy} energi`]; if (d.metal || d.energy || d.xeno) det.push(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`); if (s.scrap) det.push(`du samlade ${s.scrap} metall i skrot`);
-      head = `<div class="sumhead"><h4>Runda ${s.round} klar</h4><div class="sum">${parts.join('')}</div><p class="sub">${det.join(', ')}.</p></div>`; }
-    const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>Reparera Jorden</b><span>+150 skrov. Nu ${Math.round(game.es.hp)} av ${game.es.max}.</span>${costHTML({ metal:80 })}</button></div>` : '';
-    panelEl.innerHTML = `${head}<div><h4>${f ? 'Välj en plats vid ' + f : 'Välj en planet att bygga på'}</h4><p class="sub">${f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet.' : 'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.')}</p></div>${repair}
-      <div class="legend"><span style="color:var(--teal)"><i></i>Försvar</span><span style="color:var(--metal)"><i></i>Metall</span><span style="color:var(--energy)"><i></i>Energi</span><span style="color:var(--violet)"><i></i>Xeno</span><span style="color:var(--blue)"><i></i>Rymdstationen</span><span style="color:var(--gold)"><i></i>Jorden</span></div>`;
+    if (!f && lastSum) { const s = lastSum, r = s.reward, d = s.deliv; const parts = [`<span class="metal">+${r.metal + d.metal + s.scrap} ${RW.metal}</span>`, `<span class="energy">+${r.energy + d.energy} ${RW.energy}</span>`]; if (r.xeno + d.xeno) parts.push(`<span class="xeno">+${r.xeno + d.xeno} xeno</span>`);
+      const det = [tr(`Jorden skickade ${r.metal} metall och ${r.energy} energi`)]; if (d.metal || d.energy || d.xeno) det.push(tr(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`)); if (s.scrap) det.push(tr(`du samlade ${s.scrap} metall i skrot`));
+      head = `<div class="sumhead"><h4>${tr(`Runda ${s.round} klar`)}</h4><div class="sum">${parts.join('')}</div><p class="sub">${det.join(', ')}.</p></div>`; }
+    const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>${tr('Reparera Jorden')}</b><span>${tr(`+150 skrov. Nu ${Math.round(game.es.hp)} av ${game.es.max}.`)}</span>${costHTML({ metal:80 })}</button></div>` : '';
+    const h4 = f ? tr('Välj en plats vid ' + f) : tr('Välj en planet att bygga på'), sub = tr(f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet.' : 'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.'));
+    panelEl.innerHTML = `${head}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${repair}
+      <div class="legend"><span style="color:var(--teal)"><i></i>${tr('Försvar')}</span><span style="color:var(--metal)"><i></i>${tr('Metall')}</span><span style="color:var(--energy)"><i></i>${tr('Energi')}</span><span style="color:var(--violet)"><i></i>Xeno</span><span style="color:var(--blue)"><i></i>${tr('Rymdstationen')}</span><span style="color:var(--gold)"><i></i>${tr('Jorden')}</span></div>`;
     const q = $('quickRepair'); if (q) q.addEventListener('click', () => { const m = game.build('earth', 'repair'); if (m) toast(m); renderPanel(null); });
     return;
   }
   const s = game.slot(id), opts = game.slotOptions(id);
-  const title = s.kind === 'outpost' ? `${s.label}: ${OUTP[s.res].name}` : s.label;
-  const sub = s.kind === 'orbit' ? (game.slotFilled(s) ? 'Stationen följer med i omloppsbanan.' : 'En plats i omloppsbana. Stationen följer med planeten runt solen.') :
+  const title = cap(tr(s.kind === 'outpost' ? `${s.label}: ${OUTP[s.res].name}` : s.label));
+  const sub = tr(s.kind === 'orbit' ? (game.slotFilled(s) ? 'Stationen följer med i omloppsbanan.' : 'En plats i omloppsbana. Stationen följer med planeten runt solen.') :
     s.kind === 'outpost' ? `Fraktdrönare flyger ${OUTP[s.res].word} till Jorden under rundan. Vägen blir längre och farligare när planeterna rör sig isär.` :
-    s.kind === 'station' ? 'Rymdstationen skickar ut jaktplan som försvarar Jorden.' : 'Byggnader på Jorden låser upp nya saker för resten av omgången.';
-  panelEl.innerHTML = `<div><h4>${title}</h4><p class="sub">${sub}</p></div><div class="opts">${opts.map(o => `<button class="opt" type="button" data-opt="${o.id}" ${o.ok ? '' : 'disabled'}><b>${o.name}${o.done && o.id !== 'max' && o.id !== 'locked' ? ' · byggd' : ''}</b><span>${o.desc}</span>${o.done ? '' : costHTML(o.cost)}</button>`).join('')}</div>`;
+    s.kind === 'station' ? 'Rymdstationen skickar ut jaktplan som försvarar Jorden.' : 'Byggnader på Jorden låser upp nya saker för resten av omgången.');
+  panelEl.innerHTML = `<div><h4>${title}</h4><p class="sub">${sub}</p></div><div class="opts">${opts.map(o => `<button class="opt" type="button" data-opt="${o.id}" ${o.ok ? '' : 'disabled'}><b>${cap(tr(o.name))}${o.done && o.id !== 'max' && o.id !== 'locked' ? ' · ' + tr('byggd') : ''}</b><span>${tr(o.desc)}</span>${o.done ? '' : costHTML(o.cost)}</button>`).join('')}</div>`;
   panelEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { const msg = game.build(id, b.dataset.opt); if (msg) toast(msg); renderPanel(id); }));
 }
 $('startRound').addEventListener('click', () => { if (!game || game.phase !== 'build' || game.overlay) return; Sound.play('ui'); game.startRound(game.round + 1); game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building'); stage.focus({ preventScroll:true }); });
@@ -2120,14 +2343,14 @@ $('buildBack').addEventListener('click', () => { unfocus(); stage.focus({ preven
 
 /* end screen */
 function showEnd(won, st){
-  $('end').hidden = false; $('endEyebrow').textContent = won ? 'Kapitel 1 klart' : 'Omgången är slut'; $('endTitle').textContent = won ? 'Porten är stängd' : 'Jorden har fallit';
-  $('endStats').innerHTML = `<div><dt>Runda</dt><dd>${st.round}</dd></div><div><dt>Nivå</dt><dd>${st.level}</dd></div><div><dt>Nedskjutna</dt><dd>${fmtNum(st.kills)}</dd></div>`;
-  if (!won && st.hero) $('endTitle').textContent = 'Solsmeden förstördes';
-  $('endText').textContent = won ? 'Nästa kapitel: Porten vid Alfa Centauri.' : 'I det färdiga spelet ger varje försök forskningspoäng som låser upp saker till nästa gång.';
+  lastEnd = [won, st]; $('end').hidden = false; $('endEyebrow').textContent = tr(won ? 'Kapitel 1 klart' : 'Omgången är slut');
+  $('endTitle').textContent = tr(won ? 'Porten är stängd' : st.hero ? 'Solsmeden förstördes' : 'Jorden har fallit');
+  $('endStats').innerHTML = `<div><dt>${tr('Runda')}</dt><dd>${st.round}</dd></div><div><dt>${tr('Nivå')}</dt><dd>${st.level}</dd></div><div><dt>${tr('Nedskjutna')}</dt><dd>${fmtNum(st.kills)}</dd></div>`;
+  $('endText').textContent = tr(won ? 'Nästa kapitel: Porten vid Alfa Centauri.' : 'I det färdiga spelet ger varje försök forskningspoäng som låser upp saker till nästa gång.');
 }
 
 let toastT = null;
-function toast(s){ const t = $('toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
+function toast(s){ const t = $('toast'); t.textContent = tr(s); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
 
 /* input */
 const keys = new Set(), GAME = new Set(['w','a','s','d','q','e',' ','1','2','3','p','m','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
@@ -2167,8 +2390,9 @@ cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch'
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
 stage.addEventListener('wheel', e => { if (document.activeElement !== stage || !game) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
 function zoom(f){ const g = cur(); if (g.phase === 'build') g.buildZoom = clamp(g.buildZoom * f, 0.2, 2); else g.userZoom = clamp(g.userZoom * f, 0.4, 2.8); }
-function togglePause(){ paused = !paused; $('bPause').textContent = paused ? 'Fortsätt' : 'Pausa'; }
-function toggleSound(){ Sound.init(); Sound.setOn(!Sound.on); $('bSound').textContent = Sound.on ? 'Ljud: på' : 'Ljud: av'; }
+function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av'); }
+function togglePause(){ paused = !paused; updBarLabels(); }
+function toggleSound(){ Sound.init(); Sound.setOn(!Sound.on); updBarLabels(); }
 $('bPause').addEventListener('click', togglePause);
 $('bSound').addEventListener('click', toggleSound);
 $('bIn').addEventListener('click', () => zoom(1.15)); $('bOut').addEventListener('click', () => zoom(0.87));
@@ -2233,6 +2457,24 @@ const io = new IntersectionObserver(es => { for (const e of es) { const el = e.t
   else { const a = arenas.find(x => x.c === el) || gallery.find(x => x.c === el); if (a) a.vis = e.isIntersecting; } } }, { rootMargin:'80px' });
 io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); gallery.forEach(g => io.observe(g.c));
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
+
+/* language */
+const DYN = '#boostLvl,#boostTitle,#cards,#boostHint,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,output,.langsw';
+function applyStatic(){
+  const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
+    if (!core || !/[A-Za-zÅÄÖåäö]/.test(core)) continue; n.nodeValue = LANG === 'sv' ? raw : raw.replace(core, tr(core)); }
+  root.querySelectorAll('[aria-label]').forEach(el => { if (el.closest('.langsw')) return; if (el.dataset.svAria === undefined) el.dataset.svAria = el.getAttribute('aria-label'); el.setAttribute('aria-label', LANG === 'sv' ? el.dataset.svAria : tr(el.dataset.svAria)); });
+  document.documentElement.lang = LANG; document.querySelectorAll('.langsw button').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); });
+}
+function setLang(l){
+  if (l !== 'sv' && l !== 'en') return; LANG = l; trCache.clear(); try { localStorage.setItem('gd-lang', l); } catch (_) {}
+  applyStatic(); updBarLabels();
+  if (game) { if (!buildEl.hidden) { setBuildLabels(); renderPanel(game.selSlot); } if (!$('boost').hidden && lastBoost) showBoost(lastBoost[0], lastBoost[1], game);
+    if (!dlgWrap.hidden && game.dlg) showDialog(game.dlg); if (!$('end').hidden && lastEnd) showEnd(lastEnd[0], lastEnd[1]); }
+}
+document.querySelectorAll('.langsw button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); Sound.play('ui'); }));
+applyStatic(); updBarLabels();
 
 /* loop */
 let last = performance.now(), frame = 0;
