@@ -47,6 +47,20 @@ p{margin:0}
 .stage:focus-visible{box-shadow:0 0 0 2px var(--teal)}
 .stage canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0;border:0}
+.stage:-webkit-full-screen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0;border:0}
+/* fallback when the browser or the frame refuses real fullscreen (iPhone, embedded pages): fill the window */
+.stage.fs{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;border:0}
+html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
+.menubtn{position:absolute;left:16px;top:114px;z-index:7;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(9,11,30,.78);border:1px solid rgba(150,160,220,.35);color:var(--fg);cursor:pointer}
+.menubtn:hover{border-color:var(--gold)}
+.menubtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.menubtn svg{width:15px;height:15px}
+.stage.building .menubtn{top:16px}
+.stage.compact .menubtn{left:auto;right:6px;top:64px;width:34px;height:34px}
+.stage.compact.wide.building .menubtn{left:8px;right:auto;top:8px}
+.pmenu{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,5,16,.72)}
+.pcard{width:min(320px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px;text-align:center}
+.pcard h3{font-size:1.4rem;margin-bottom:4px}
 @media (max-width:640px){.stage{aspect-ratio:3/4}}
 
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
@@ -224,6 +238,21 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .phone canvas{width:100%;height:100%;display:block;border-radius:22px;background:#04050f}
 .phone::before{content:"";position:absolute;left:5px;top:50%;width:5px;height:46px;transform:translateY(-50%);border-radius:3px;background:#0b0d22}
 .foot{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+/* low stage (phone held sideways): tighter dialogs and cards so nothing is cut off */
+.stage.short .dlg-wrap{padding:6px}
+.stage.short .dlg{padding:8px 10px;gap:10px}
+.stage.short .dlg canvas{width:46px;height:46px}
+.stage.short .dlg-body{gap:3px}
+.stage.short .dlg p{font-size:.9rem;line-height:1.35;min-height:0}
+.stage.short .dlg-act .btn{padding:6px 12px}
+.stage.short .boost{gap:8px;padding:8px}
+.stage.short .boost-head h3{font-size:1.15rem}
+.stage.short .boost-hint{display:none}
+.stage.short .bcard{padding:9px 11px}
+.stage.short .bcard svg{width:28px;height:28px}
+.stage.short .bcard h4{font-size:1rem}
+.stage.short .bcard p{font-size:.8rem;line-height:1.3}
+.stage.short #reroll{padding:6px 12px}
 @media (prefers-reduced-motion:reduce){.bcard,.btn{transition:none}.pips i.next{animation:none}}
 </style>
 
@@ -281,6 +310,16 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         </div>
       </div>
       <div class="toast" id="toast" hidden></div>
+      <button class="menubtn" id="menuBtn" type="button" aria-label="Pausa" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
+      <div class="pmenu" id="pmenu" hidden>
+        <div class="pcard">
+          <p class="eyebrow">Paus</p>
+          <h3>Spelet är pausat</h3>
+          <button class="btn primary big" id="pmResume" type="button">Fortsätt</button>
+          <button class="btn" id="pmSound" type="button">Ljud: på</button>
+          <button class="btn" id="pmFull" type="button">Helskärm</button>
+        </div>
+      </div>
     </div>
     <div class="bar">
       <button class="btn" id="bPause" type="button">Pausa</button>
@@ -922,7 +961,7 @@ const EN = {
   // end screen, toasts
   'Porten är stängd':'The gate is closed', 'Jorden har fallit':'Earth has fallen', 'Solsmeden förstördes':'The Sunsmith was destroyed', 'Kapitel 1 klart':'Chapter 1 complete', 'Nivå':'Level', 'Nedskjutna':'Destroyed',
   'Nästa kapitel: Porten vid Alfa Centauri.':'Next chapter: The Gate at Alpha Centauri.', 'I det färdiga spelet ger varje försök forskningspoäng som låser upp saker till nästa gång.':'In the finished game, every attempt gives research points that unlock things for next time.',
-  'Helskärm går inte här':'Fullscreen is not available here', 'Starta spelet först':'Start the game first', 'Det går bara under en runda':'Only possible during a round',
+  'Helskärm går inte här':'Fullscreen is not available here', 'Lämna helskärm':'Exit fullscreen', 'Paus':'Paused', 'Spelet är pausat':'The game is paused', 'Starta spelet först':'Start the game first', 'Det går bara under en runda':'Only possible during a round',
   '+500 metall, +300 energi, +30 xeno':'+500 metal, +300 energy, +30 xeno', 'Nästa runda blir runda 10':'The next round will be round 10', 'Introt och tipsen är avstängda':'Intro and tips are turned off',
 };
 const PL = s => EN[s] || s, CAP = x => x ? x[0].toUpperCase() + x.slice(1) : x;
@@ -1109,6 +1148,8 @@ const ET = {
 const HDMG = { mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
 const TNAME = { laser:'Laserstation', missile:'Robotbatteri', flak:'Flakstation', shieldgen:'Sköldgenerator' };
 const OUTP = { metal:{ amt:8, every:7, name:'Gruva', word:'metall' }, energy:{ amt:7, every:7, name:'Solfarm', word:'energi' }, xeno:{ amt:2, every:9, name:'Kristallgruva', word:'xeno' } };
+/* phones in either orientation get the compact HUD */
+function compactView(w, h){ return w < 640 || h < 460; }
 const OUTCOST = { moonO:{ metal:100 }, mercO:{ metal:120 }, venusO:{ metal:120 }, ceresO:{ metal:150, energy:60 } };
 const TCOST = { laser:{ metal:150, energy:30 }, flak:{ metal:120 }, missile:{ metal:200, xeno:20 }, shieldgen:{ metal:120, energy:80 } };
 const UPKEEP = { laser:15, flak:10, missile:20, shieldgen:25, station:30, hangar:15 };
@@ -1882,7 +1923,7 @@ class Sim {
 
   /* =========================== rendering =========================== */
   render(ctx, cw, ch, dpr, o){
-    const v = o.view; this.view = v; const compact = !!o.compact || cw < 640;
+    const v = o.view; this.view = v; const compact = !!o.compact || compactView(cw, ch);
     const k = this.arena ? cw / 440 : this.camZoom * Math.sqrt(cw * ch / 921600) * (compact ? 1.2 : 1) * (1 + this.punch);
     const sh = (!REDUCED && this.shake > 0 && o.main) ? this.shake : 0;
     v.set(cw, ch, k, this.camX, this.camZ, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); if (o.main || (this.kind === 'attract' && o.phone)) this.viewR = Math.hypot(cw, ch / SP) / 2 / k;
@@ -2255,9 +2296,9 @@ const BAL = { count:1, hp:1, xp:1, dmg:1 };
 try { Object.assign(BAL, JSON.parse(localStorage.getItem('gd-bal') || '{}')); } catch (_) {}
 const DPR = () => Math.min(window.devicePixelRatio || 1, 1.75);
 function sizeCanvas(c, el, dprCap){ const r = el.getBoundingClientRect(), d = Math.min(DPR(), dprCap || 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return { w:r.width, h:r.height, dpr:d }; }
-new ResizeObserver(() => { mainSize = sizeCanvas(cv, stage); stage.classList.toggle('wide', isWide()); if (typeof game !== 'undefined' && game && game.phase === 'build') { game.buildZoom = fitBuildZoom(); if (game.buildFocus) focusGroup(game.buildFocus); setBuildLabels(); } }).observe(stage);
+new ResizeObserver(() => { mainSize = sizeCanvas(cv, stage); stage.classList.toggle('wide', isWide()); stage.classList.toggle('compact', compactView(mainSize.w, mainSize.h)); stage.classList.toggle('short', mainSize.h < 460); if (typeof game !== 'undefined' && game && game.phase === 'build') { game.buildZoom = fitBuildZoom(); if (game.buildFocus) focusGroup(game.buildFocus); setBuildLabels(); } }).observe(stage);
 mainSize = sizeCanvas(cv, stage);
-function k0(){ const { w, h } = mainSize; return Math.sqrt(w * h / 921600) * (w < 640 ? 1.2 : 1); }
+function k0(){ const { w, h } = mainSize; return Math.sqrt(w * h / 921600) * (compactView(w, h) ? 1.2 : 1); }
 const isWide = () => mainSize.w >= 700, SIDEW = () => Math.min(380, mainSize.w * 0.4);
 function region(){ const { w, h } = mainSize; if (isWide()) { const right = w - SIDEW() - 24; return { xc:right / 2 + 6, yc:h / 2, halfW:right / 2 - 14, halfH:h / 2 - 26 }; } const top = 60, bot = h * 0.61; return { xc:w / 2, yc:(top + bot) / 2, halfW:w / 2 - 10, halfH:(bot - top) / 2 }; }
 function fitBuildZoom(){ const { w, h } = mainSize, k = k0(), g = region(), R = 640; const z = Math.max(0.2, Math.min(g.halfW / (k * R), g.halfH / (k * SP * R * 0.92))); game.buildShift = (h / 2 - g.yc) / (k * z * SP); game.buildShiftX = (w / 2 - g.xc) / (k * z); game.sideRes = isWide(); return z; }
@@ -2381,6 +2422,7 @@ function onKey(e){
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!GAME.has(k)) return false;
   if (e.target && e.target.closest && e.target.closest('button') && (k === ' ' || k === 'Enter')) return false;
   e.preventDefault();
+  if (k === 'Escape' && stage.classList.contains('fs') && !(game && game.phase === 'build' && game.buildFocus)) { exitFs(); return true; }
   if (!game) { if (k === 'Enter' || k === ' ') { Sound.init(); newGame(false); } return true; }
   if (k === 'm') { toggleSound(); return true; } if (k === 'p') { togglePause(); return true; }
   if (game.overlay === 'dialog') { if (!e.repeat && (k === ' ' || k === 'Enter')) advanceDialog(); return true; }
@@ -2412,13 +2454,30 @@ cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch'
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
 stage.addEventListener('wheel', e => { if (document.activeElement !== stage || !game) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
 function zoom(f){ const g = cur(); if (g.phase === 'build') g.buildZoom = clamp(g.buildZoom * f, 0.2, 2); else g.userZoom = clamp(g.userZoom * f, 0.4, 2.8); }
-function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av'); }
-function togglePause(){ paused = !paused; updBarLabels(); }
+function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = $('pmSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av');
+  $('bFull').textContent = $('pmFull').textContent = tr(isFs() ? 'Lämna helskärm' : 'Helskärm'); $('pmenu').hidden = !paused; }
+function togglePause(){ paused = !paused; updBarLabels(); if (paused) $('pmResume').focus({ preventScroll:true }); else stage.focus({ preventScroll:true }); }
+/* fullscreen: the real thing where allowed, otherwise the stage fills the window */
+function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function isFs(){ return !!fsEl() || stage.classList.contains('fs'); }
+function setPseudoFs(on){ stage.classList.toggle('fs', on); document.documentElement.classList.toggle('pseudofs', on); if (on) window.scrollTo(0, 0); afterFs(); }
+function afterFs(){ updBarLabels(); if (!paused) stage.focus({ preventScroll:true }); }
+function enterFs(){ const req = stage.requestFullscreen || stage.webkitRequestFullscreen, can = req && (document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!can) { setPseudoFs(true); return; }
+  const fallback = () => { if (!fsEl() && !stage.classList.contains('fs')) setPseudoFs(true); };
+  try { const pr = req.call(stage); if (pr && pr.catch) pr.catch(fallback); else setTimeout(fallback, 700); } catch (_) { fallback(); } }
+function exitFs(){ if (fsEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (_) {} } else if (stage.classList.contains('fs')) setPseudoFs(false); }
+function toggleFs(){ if (isFs()) exitFs(); else enterFs(); }
+document.addEventListener('fullscreenchange', afterFs); document.addEventListener('webkitfullscreenchange', afterFs);
 function toggleSound(){ Sound.init(); Sound.setOn(!Sound.on); updBarLabels(); }
 $('bPause').addEventListener('click', togglePause);
 $('bSound').addEventListener('click', toggleSound);
 $('bIn').addEventListener('click', () => zoom(1.15)); $('bOut').addEventListener('click', () => zoom(0.87));
-$('bFull').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = stage.requestFullscreen && stage.requestFullscreen(); if (p && p.catch) p.catch(() => toast('Helskärm går inte här')); } } catch (_) { toast('Helskärm går inte här'); } });
+$('bFull').addEventListener('click', toggleFs);
+$('menuBtn').addEventListener('click', () => { if (!paused) togglePause(); });
+$('pmResume').addEventListener('click', () => { if (paused) togglePause(); });
+$('pmSound').addEventListener('click', toggleSound);
+$('pmFull').addEventListener('click', toggleFs);
 
 /* test tools */
 const needGame = () => { if (!game || game.phase === 'over' || game.phase === 'won') { toast('Starta spelet först'); return false; } return true; };
@@ -2481,7 +2540,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,output,.langsw';
+const DYN = '#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
@@ -2499,13 +2558,14 @@ document.querySelectorAll('.langsw button').forEach(b => b.addEventListener('cli
 applyStatic(); updBarLabels();
 
 /* loop */
-let last = performance.now(), frame = 0;
+let last = performance.now(), frame = 0; const menuBtn = $('menuBtn');
 function loop(now){
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)) || 0.016; last = now; frame++;
   if (visMain || visPhone) {
     if (!paused) { if (game && visMain) game.update(dt); if (!game || visPhone) attract.update(dt); }
     updatePlanetSprites(game && visMain ? game : attract);
   }
+  const mb = !!game && game.phase !== 'over' && game.phase !== 'won'; if (menuBtn.hidden === mb) menuBtn.hidden = !mb;
   if (visMain) cur().render(ctx, mainSize.w, mainSize.h, mainSize.dpr, { view:mainView, main:true });
   if (visPhone && frame % 2 === 0) attract.render(phoneCtx, phoneSize.w, phoneSize.h, phoneSize.dpr, { view:phoneView, compact:true, phone:true });
   for (const a of arenas) if (a.vis) { if (!REDUCED) a.sim.update(dt); a.sim.render(a.ctx, a.size.w, a.size.h, a.size.dpr, { view:a.view }); }
