@@ -66,6 +66,9 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .knobs output{font-family:var(--display);font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums}
 @media (max-width:520px){.knobs{grid-template-columns:minmax(0,1fr) 4.5em}.knobs label{grid-column:1 / -1}}
 .g4 .wide{grid-column:span 2}
+.grid .full{grid-column:1 / -1}
+.card.full canvas{aspect-ratio:3/1}
+@media (max-width:700px){.card.full canvas{aspect-ratio:16/10}}
 @media (max-width:560px){.g4 .wide{grid-column:auto}}
 
 /* title screen */
@@ -116,39 +119,44 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
   .bcard p{font-size:.8rem}
 }
 
-/* build overlay */
-.build-top{position:absolute;top:12px;left:12px;max-width:calc(100% - 320px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(9,11,30,.88);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.build-top .t{display:grid;gap:2px;min-width:0}
-.build-top strong{font-weight:500;font-size:.92rem}
-.build-panel{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(9,11,30,.94);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px;max-height:46%;overflow:auto}
+/* build overlay: a side panel on wide stages, a top bar plus bottom sheet on narrow ones */
+#build .bside{position:absolute;top:12px;right:12px;bottom:12px;width:min(380px,40%);display:flex;flex-direction:column;gap:10px;background:rgba(9,11,30,.95);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#build .bhead{display:grid;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#build .bhead .t{display:grid;gap:2px;min-width:0}
+#build .bhead strong{font-weight:500;font-size:.9rem}
+#build .bbtns{display:flex;flex-wrap:wrap;gap:8px}
+#build .bbtns .btn{flex:1 1 auto}
+.bres{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--display);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
+.bres .metal{color:var(--metal)}.bres .energy{color:var(--energy)}.bres .xeno{color:var(--violet)}
+.build-panel{flex:1 1 auto;min-height:0;overflow:auto;display:grid;gap:10px;align-content:start}
 .build-panel h4{margin:0;font-family:var(--display);font-size:1.05rem}
 .build-panel .sub{color:var(--muted);font-size:.86rem}
 .sumhead{display:grid;gap:4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--display);font-weight:700;font-size:1rem}
 .sum .metal{color:var(--metal)}.sum .energy{color:var(--energy)}.sum .xeno{color:var(--violet)}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{flex:1 1 200px;min-width:0;text-align:left;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;display:grid;gap:4px}
+.opts{display:grid;gap:8px}
+.opt{min-width:0;text-align:left;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;display:grid;gap:4px}
 .opt:hover:not(:disabled){border-color:var(--teal)}
 .opt:disabled{opacity:.5;cursor:not-allowed}
 .opt b{font-family:var(--display);font-weight:600}
 .opt span{font-size:.82rem;color:var(--muted);line-height:1.35}
 .cost{display:flex;gap:10px;font-family:var(--display);font-size:.82rem;font-weight:600}
 .cost .metal{color:var(--metal)}.cost .energy{color:var(--energy)}.cost .xeno{color:var(--violet)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
-@media (max-width:900px){.build-top{max-width:calc(100% - 24px);top:auto;bottom:calc(46% + 20px)}}
-@media (max-width:640px){
-  .build-top{top:8px;bottom:auto;left:8px;max-width:calc(100% - 96px);padding:7px 9px;gap:6px}
-  .build-top strong{display:none}
-  .build-top .btn{padding:6px 10px;font-size:.82rem}
-  .build-panel{left:8px;right:8px;bottom:8px;max-height:38%;padding:9px 11px;gap:7px}
-  .build-panel h4{font-size:.95rem}
-  .build-panel .sub{font-size:.8rem}
-  .legend{display:none}
-  .opt{flex-basis:100%;padding:7px 9px}
-}
+.stage:not(.wide) #build .bside{display:contents}
+.stage:not(.wide) #build .bhead{position:absolute;top:8px;left:8px;right:96px;background:rgba(9,11,30,.93);border:1px solid var(--line);border-radius:12px;padding:7px 9px;gap:6px}
+.stage:not(.wide) #build .bhead .t,.stage:not(.wide) .bres{display:none}
+.stage:not(.wide) #build .bhead{display:flex;align-items:center;flex-wrap:nowrap}
+.stage:not(.wide) #build .bbtns{flex:1 1 auto;flex-wrap:nowrap;justify-content:flex-end}
+.stage:not(.wide) #build .bbtns .btn{flex:0 1 auto;white-space:nowrap;padding:6px 10px;font-size:.82rem}
+.stage:not(.wide) #build .build-panel{position:absolute;left:8px;right:8px;bottom:8px;max-height:38%;background:rgba(9,11,30,.95);border:1px solid var(--line);border-radius:12px;padding:9px 11px;gap:7px}
+.stage:not(.wide) .build-panel h4{font-size:.95rem}
+.stage:not(.wide) .build-panel .sub{font-size:.8rem}
+.stage:not(.wide) .legend{display:none}
 .toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(9,11,30,.92);border:1px solid var(--teal);color:var(--fg);border-radius:999px;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:.9rem;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .stage.building .toast,.stage.talking .toast{top:96px;bottom:auto}
+.stage.wide.building .toast{left:calc((100% - min(380px,40%) - 24px) / 2)}
 
 /* end screen */
 .end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,5,16,.78)}
@@ -233,12 +241,14 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <p class="boost-hint" id="boostHint"></p>
       </div>
       <div id="build" hidden>
-        <div class="build-top">
-          <div class="t"><span class="eyebrow">Byggfas</span><strong>Tiden står still medan du bygger.</strong></div>
-          <button class="btn" id="buildBack" type="button" hidden>Hela solsystemet</button>
-          <button class="btn primary" id="startRound" type="button">Starta runda 2</button>
+        <div class="bside">
+          <div class="bhead">
+            <div class="t"><span class="eyebrow">Byggfas</span><strong>Tiden står still medan du bygger.</strong></div>
+            <div class="bres" id="bres"></div>
+            <div class="bbtns"><button class="btn" id="buildBack" type="button" hidden>Hela solsystemet</button><button class="btn primary" id="startRound" type="button">Starta runda 2</button></div>
+          </div>
+          <div class="build-panel" id="buildPanel"></div>
         </div>
-        <div class="build-panel" id="buildPanel"></div>
       </div>
       <div class="dlg-wrap" id="dlgWrap" hidden>
         <div class="dlg" role="dialog" aria-live="polite">
@@ -327,12 +337,15 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
             <tr><td>4</td><td>Krossare som rammar. Porten öppnar hål på andra ställen.</td></tr>
             <tr><td>5</td><td>Den första sköldbäraren.</td></tr>
             <tr><td>6</td><td>Bombare som anfaller byggnader. Svärmen omringar dig.</td></tr>
-            <tr><td>8</td><td>Två hål per runda och två eliter.</td></tr>
+            <tr><td>7</td><td>Slukaren, ett långsamt jätteskepp som äter av Jorden om det kommer fram.</td></tr>
+            <tr><td>8</td><td>Hålstorm: flera hål öppnas samtidigt. Två eliter per runda.</td></tr>
+            <tr><td>9</td><td>Tung våg: sköldbärare, krossare och jägare på en gång.</td></tr>
             <tr><td>10</td><td>Modern, Skördarnas fabriksskepp.</td></tr>
             <tr><td>15</td><td>Två sköldbärare samtidigt.</td></tr>
             <tr><td>20</td><td>Modern igen, större. Allt på en gång.</td></tr>
           </tbody>
         </table></div>
+        <p>Från runda 6 kan en extra hålstorm, tung våg eller slukare dyka upp när som helst.</p>
       </div></div>
     </div>
   </section>
@@ -422,7 +435,8 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <article class="card"><canvas data-ship="crusher"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 4</span><h3>Krossare</h3><p>Tunga. Laddar upp, visar vart de ska och rammar sedan i full fart.</p></div></article>
       <article class="card"><canvas data-ship="cruiser"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 5</span><h3>Sköldbärare</h3><p>Stannar utom räckhåll för stationerna och skjuter på Jorden genom skölden. Du måste flyga dit själv.</p></div></article>
       <article class="card"><canvas data-ship="bomber"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 6</span><h3>Bombare</h3><p>Bryr sig inte om Jorden. Går efter dina stationer och utposter.</p></div></article>
-      <article class="card wide"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 10 och 20</span><h3>Modern</h3><p>Skördarnas fabriksskepp. Skjuter mönster av energiklot och bygger nya drönare.</p></div></article>
+      <article class="card wide"><canvas data-ship="devourer"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 7, 11, 14, 17 och 19</span><h3>Slukaren</h3><p>Ett jätteskepp som är långsamt men tåligt och släpper ut skärvor. Kommer det fram till Jorden börjar det äta sig igenom skorpan, rakt genom skölden.</p></div></article>
+      <article class="card full"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 10 och 20</span><h3>Modern</h3><p>Skördarnas fabriksskepp. Skjuter mönster av energiklot och bygger nya drönare.</p></div></article>
     </div>
     <h3 style="margin-top:12px">Senare kapitel</h3>
     <div class="grid g3 sil">
@@ -727,7 +741,15 @@ SPR.bomber = makeSprite(24, 24, g => {
   g.beginPath(); g.arc(2, 0, 1.4, 0, TAU); g.fillStyle = '#fff0f7'; g.fill();
 });
 SPR.mite = makeSprite(13, 10, g => { poly(g, [6,0, -4,-3.8, -2,0, -4,3.8]); fs(g, '#f2eeff', 0.8); g.beginPath(); g.arc(0.8, 0, 1.2, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill(); });
-const ESPR = { mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
+SPR.devourer = makeSprite(86, 62, g => {
+  for (const s of [1, -1]) { g.beginPath(); g.ellipse(-31, 15 * s, 9, 6, 0, 0, TAU); fs(g, '#d9d0f5', 1.4); }
+  g.beginPath(); g.moveTo(26, -19); g.quadraticCurveTo(-10, -31, -39, -15); g.lineTo(-39, 15); g.quadraticCurveTo(-10, 31, 26, 19); g.closePath(); fs(g, '#f1ecff', 1.7);
+  g.strokeStyle = '#c9b8ff'; g.lineWidth = 1.1; for (const x of [-26, -14, -2, 10]) { g.beginPath(); g.moveTo(x, -21); g.quadraticCurveTo(x + 5, 0, x, 21); g.stroke(); }
+  for (const s of [1, -1]) { g.beginPath(); g.moveTo(21, 15 * s); g.quadraticCurveTo(44, 20 * s, 41, 3 * s); g.lineTo(32, 8 * s); g.closePath(); fs(g, '#ff4f9a', 1.4); }
+  g.beginPath(); g.ellipse(26, 0, 7.5, 11.5, 0, 0, TAU); fs(g, '#2a0a1e', 1.3); g.beginPath(); g.ellipse(26, 0, 4, 7, 0, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill();
+  for (const [x, y] of [[-8, -11], [-8, 11], [-22, 0], [4, 0]]) { g.beginPath(); g.arc(x, y, 2.7, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill(); }
+});
+const ESPR = { devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
 /* ---------- extra HUD icons ---------- */
 function icon2(ctx, k, x, y, r){
@@ -850,9 +872,10 @@ const ET = {
   crusher:{ hp:120, r:11, spd:[38, 44],   xp:[3, 2], dmg:30, mass:4, scrap:[1, 8], heal:0.1 },
   carrier:{ hp:300, sh:180, r:21, spd:[34, 38], xp:[4, 3], dmg:20, mass:10, scrap:[1, 20], core:3, heal:0.4 },
   bomber: { hp:80,  r:10, spd:[52, 58],   xp:[2, 2], dmg:10, mass:3, scrap:[1, 6], heal:0.08 },
+  devourer:{ hp:900, sh:300, r:34, spd:[18, 22], xp:[8, 4], dmg:0, mass:30, scrap:[1, 60], core:10, heal:1 },
   boss:   { hp:3000, sh:400, r:50, spd:[46, 46], xp:[20, 4], dmg:0, mass:100, scrap:[1, 150], core:30, heal:1 },
 };
-const HDMG = { mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8 };
+const HDMG = { mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
 const TNAME = { laser:'Laserstation', missile:'Robotbatteri', flak:'Flakstation', shieldgen:'Sköldgenerator' };
 const OUTP = { metal:{ amt:10, every:7, name:'Gruva', word:'metall' }, energy:{ amt:9, every:7, name:'Solfarm', word:'energi' }, xeno:{ amt:2, every:9, name:'Kristallgruva', word:'xeno' } };
 const OUTCOST = { moonO:{ metal:100 }, mercO:{ metal:120 }, venusO:{ metal:120 }, ceresO:{ metal:150, energy:60 } };
@@ -879,6 +902,7 @@ const ST = {
   swarm:'Små skärvor tar sig igenom överallt, och de jagar dig. Håll dig i rörelse och låt inte svärmen fånga dig.',
   field:'Kom inte för nära porten! Fältet runt den bränner skrovet.',
   lowHp:'Skrovet ger vika! Om Solsmeden förstörs är allt förlorat. Fly undan och plocka upp gröna reparationssatser.',
+  devourer:'Det där är det största vi har sett. En slukare. Når den Jorden börjar den äta sig igenom skorpan. Stoppa den innan dess!',
   overHero:'Solsmeden är förstörd. Utan den kan vi inte stoppa dem. Men vi vet mer nu, och nästa gång är vi bättre förberedda.',
   moveK:'Styr med W A S D. Vapnet skjuter av sig självt mot närmaste fiende.',
   moveT:'Styr med vänster tumme. Vapnet skjuter av sig självt mot närmaste fiende.',
@@ -952,7 +976,7 @@ class Sim {
     this.enemies = []; this.bullets = []; this.missiles = []; this.shells = []; this.parts = []; this.nums = []; this.shards = [];
     this.fighters = []; this.cargo = []; this.bolts = []; this.turrets = []; this.outposts = []; this.rifts = [];
     this.shake = 0; this.kills = 0; this.flags = {}; this.built = {}; this.station = null;
-    this.camX = 0; this.camZ = 0; this.camZoom = 1.6; this.userZoom = 1.6; this.buildZoom = 0.6; this.buildShift = 120; this.focusZoom = 2; this.focusShift = 40; this.buildFocus = null; this.introView = false; this.introZoom = 0.9; this.introShift = 0;
+    this.camX = 0; this.camZ = 0; this.camZoom = 1.6; this.userZoom = 1.6; this.buildZoom = 0.6; this.buildShift = 120; this.buildShiftX = 0; this.focusZoom = 2; this.focusShift = 40; this.focusShiftX = 0; this.sideRes = false; this.buildFocus = null; this.introView = false; this.introZoom = 0.9; this.introShift = 0;
     this.phase = 'play'; this.overlay = null; this.levelUps = 0; this.pendingChest = 0; this.boostKind = null; this.boostChoices = null;
     this.round = 1; this.roundT = 0; this.plan = []; this.bossRound = false; this.spawnAcc = 0; this.introT = 0;
     this.miteAcc = 0; this.reserves = 0; this.viewR = 600; this.dieKind = 'earth'; this.dieX = 0; this.dieZ = 0; this.fieldT = 0; this.newSlot = false; this.bal = Object.assign({ count:1, hp:1, xp:1, dmg:1 }, cfg.bal || {});
@@ -1066,7 +1090,7 @@ class Sim {
   }
   updateCamera(dt){
     if (this.arena) return; let tx, tz, tzm; const h = this.hero;
-    if (this.phase === 'build') { if (this.buildFocus) { const p = this.P[this.buildFocus]; tx = p.x; tz = p.z + this.focusShift; tzm = this.focusZoom; } else { tx = 0; tz = this.buildShift; tzm = this.buildZoom; } }
+    if (this.phase === 'build') { if (this.buildFocus) { const p = this.P[this.buildFocus]; tx = p.x + this.focusShiftX; tz = p.z + this.focusShift; tzm = this.focusZoom; } else { tx = this.buildShiftX; tz = this.buildShift; tzm = this.buildZoom; } }
     else if (this.introView) { const g = this.gatePos(), E = this.earth; tx = (g.x + E.x) / 2; tz = (g.z + E.z) / 2 + this.introShift; tzm = this.introZoom; }
     else if (this.phase === 'dying' || this.phase === 'over') { tx = this.dieKind === 'hero' ? this.dieX : this.earth.x; tz = this.dieKind === 'hero' ? this.dieZ : this.earth.z; tzm = 1.4; }
     else { tx = h.x + h.vx * 0.25; tz = h.z + h.vz * 0.25; tzm = this.userZoom; if (h.dead) { tx = this.earth.x; tz = this.earth.z; } }
@@ -1090,6 +1114,10 @@ class Sim {
     if (r >= 7 && r !== 10 && r !== 20) for (let t = 28; t < D - 15; t += 42) ev.push({ t, type:'carrier' });
     if (r === 15) ev.push({ t:D * 0.35, type:'carrier', n:2, elite:true, banner:true });
     if (r === 10 || r === 20) ev.push({ t:6, type:'boss' });
+    if ([7, 11, 14, 17, 19].includes(r)) ev.push({ t:D * 0.3, type:'devourer', n:r === 19 ? 2 : 1 });
+    if ([8, 12, 16, 18].includes(r)) ev.push({ t:D * 0.5, type:'storm' });
+    if ([9, 13, 16, 18].includes(r)) ev.push({ t:D * 0.68, type:'heavy' });
+    if (r >= 6 && r !== 10 && r !== 20 && Math.random() < 0.4) ev.push({ t:rnd(D * 0.3, D * 0.8), type:['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], n:1 });
     return ev.sort((a, b) => a.t - b.t);
   }
   director(dt){
@@ -1120,13 +1148,19 @@ class Sim {
       if (!this.silent) { this.banner = { text:'ELIT', sub:'Skjut ner den för en xeno-kista', t:0, dur:2 }; if (!this.flags.elite) { this.flags.elite = 1; this.say('lind', ST.elite, { tut:true }); } } }
     else if (ev.type === 'carrier') { this.spawnGroup('carrier', ev.n || 1, { elite:!!ev.elite }); if (ev.banner && !this.silent) { this.banner = { text:'SKÖLDBÄRARE', sub:'Bryt skölden först', t:0, dur:2.4 }; this.sfx('warn'); } }
     else if (ev.type === 'boss') this.callBoss(r === 20 ? 30000 : 12000);
+    else if (ev.type === 'devourer') { const g = this.gatePos(); for (let i = 0; i < (ev.n || 1); i++) { const e = this.spawnEnemy('devourer', g.x + rnd(-40, 40), g.z + rnd(-40, 40), { spawnT:1.4 }); e.cd2 = 3; }
+      if (!this.silent) { this.banner = { text:'SLUKAREN', sub:'Stoppa den innan den når Jorden', t:0, dur:3 }; this.sfx('warn'); this.punch = 0.05; if (!this.flags.devourer) { this.flags.devourer = 1; this.say('lind', ST.devourer); } } }
+    else if (ev.type === 'storm') { const n = Math.min(5, 3 + Math.floor((r - 6) / 4)); for (let i = 0; i < n; i++) this.openRift(true);
+      if (!this.silent) { this.banner = { text:'HÅLSTORM', sub:`${n} hål öppnas samtidigt`, t:0, dur:3 }; this.sfx('alarm'); } }
+    else if (ev.type === 'heavy') { const g = this.gatePos(); this.spawnGroup('carrier', r >= 16 ? 3 : 2, { src:g }); this.spawnGroup('crusher', 3, { src:g }); this.spawnGroup('hunter', 4, { src:g });
+      if (!this.silent) { this.banner = { text:'TUNG VÅG', sub:'Flera stora skepp kommer genom porten samtidigt', t:0, dur:3 }; this.sfx('warn'); } }
   }
-  openRift(){
+  openRift(quiet){
     let x = 0, z = 0, ok = false, tries = 0; const E = this.earth, h = this.hero, g = this.gatePos();
     while (!ok && tries++ < 40) { const a = rnd(TAU), R = rnd(320, 900); x = Math.cos(a) * R; z = -Math.sin(a) * R; ok = dist2(x, z, E.x, E.z) > 330 * 330 && dist2(x, z, h.x, h.z) > 260 * 260 && dist2(x, z, g.x, g.z) > 300 * 300; }
     let near = null, nd = 1e12; for (const p of this.planets) { const d = dist2(x, z, p.x, p.z); if (d < nd) { nd = d; near = p; } }
     const f = { x, z, warn:4, left:3 + Math.floor(this.round / 5), gt:0, t:0, closeT:0, name:near ? near.name : '' }; this.rifts.push(f);
-    if (!this.silent) { this.banner = { text:'ETT HÅL ÖPPNAS', sub:`Nära ${f.name}. Fiender om 4 sekunder.`, t:0, dur:2.6 }; this.sfx('alarm'); if (!this.flags.rift) { this.flags.rift = 1; this.say('saarinen', ST.rift); } }
+    if (!this.silent) { if (!quiet) { this.banner = { text:'ETT HÅL ÖPPNAS', sub:`Nära ${f.name}. Fiender om 4 sekunder.`, t:0, dur:2.6 }; this.sfx('alarm'); } if (!this.flags.rift) { this.flags.rift = 1; this.say('saarinen', ST.rift); } }
   }
   updateRifts(dt){
     for (const f of this.rifts) { f.t += dt;
@@ -1408,6 +1442,9 @@ class Sim {
           case 'carrier': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
             if (d > 330) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((8 + this.round * 0.4) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
             e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 9; for (let i = 0; i < 3; i++) this.spawnEnemy('drone', e.x + rnd(-15, 15), e.z + rnd(-15, 15)); } break; }
+          case 'devourer': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
+            if (d > E.r + 95) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((24 + this.round) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 2)); if (this.kind === 'game') this.shake = Math.max(this.shake, 2.5); }
+            e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 6; for (let i = 0; i < 4; i++) { const m = this.spawnEnemy('mite', e.x + rnd(-30, 30), e.z + rnd(-30, 30), { goal:'hero', spawnT:0.4 }); m.wob = 0.35; } } break; }
           case 'bomber': { let tg = e.tgS; if (!tg || tg.off) tg = e.tgS = this.nearestStructure(e.x, e.z);
             if (tg) { const p = this.structPos(tg), dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || 1;
               if (d > 120) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { wx = -dz / d * e.spd * 0.8 + dx / d * (d - 100) * 0.5; wz = dx / d * e.spd * 0.8 + dz / d * (d - 100) * 0.5;
@@ -1422,7 +1459,7 @@ class Sim {
       if (!e.beamOn && e.state !== 'wind' && e.vx * e.vx + e.vz * e.vz > 4) e.ang = angLerp(e.ang, Math.atan2(e.vz, e.vx), Math.min(1, dt * 6));
       if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
       if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 99999, 0); continue; }
-      if (e.type !== 'carrier' && e.type !== 'boss') { const E = this.earth;
+      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer') { const E = this.earth;
         if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.earthHurt(ET[e.type].dmg * (e.elite ? 2 : 1)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
       if (heroOk && e.spawnT <= 0 && e.touchCd <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) {
         e.touchCd = 0.6; this.heroHurt(HDMG[e.type] * (e.elite ? 2 : 1)); const d = Math.sqrt(dh2) || 1, kb = 160 / ET[e.type].mass; e.vx -= dhx / d * kb; e.vz -= dhz / d * kb; }
@@ -1447,8 +1484,8 @@ class Sim {
   kill(e, src){
     if (e.dead) return; e.dead = true; this.kills++; const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0 }; this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
-    const big = e.type === 'carrier' || e.type === 'crusher' || e.elite;
-    this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
+    const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
+    this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
     if (big && !this.arena) { this.hitStop = Math.max(this.hitStop, 0.06); this.flash = Math.max(this.flash, 0.12); }
     if (this.arena) return;
     const [n, v0] = d.xp, v = v0 * this.bal.xp; for (let i = 0; i < n; i++) { if (d.xpC && Math.random() > d.xpC) continue; this.shards.push({ type:'xp', x:e.x + rnd(-5, 5), z:e.z + rnd(-5, 5), vx:rnd(-50, 50), vz:rnd(-50, 50), v, t:0, mag:false, done:false }); }
@@ -1730,7 +1767,7 @@ class Sim {
     for (const e of this.enemies) {
       if (e.dead) continue; const sp = SPR[ESPR[e.type]];
       v.proj(e.x, e.z, 3, P); if (P.x < -150 || P.x > v.cw + 150 || P.y < -150 || P.y > v.ch + 150) continue; const s = P.s, ex = P.x, ey = P.y;
-      if (e.type === 'carrier' && e.beamOn && this.earth) { v.proj(this.earth.x, this.earth.z, 3, P2); this.beam(ctx, ex, ey, P2.x, P2.y, COL.pink, 2.2 * Math.max(0.7, s * 0.7)); ctx.globalCompositeOperation = 'source-over'; }
+      if ((e.type === 'carrier' || e.type === 'devourer') && e.beamOn && this.earth) { v.proj(this.earth.x, this.earth.z, 3, P2); const dv = e.type === 'devourer'; this.beam(ctx, ex + (dv ? Math.cos(e.ang) * 26 * s : 0), ey + (dv ? Math.sin(e.ang) * 26 * s * SP : 0), P2.x, P2.y, COL.pink, (dv ? 6 + Math.sin(this.rt * 30) * 1.5 : 2.2) * Math.max(0.7, s * 0.7)); ctx.globalCompositeOperation = 'source-over'; }
       if (e.type === 'crusher' && e.state === 'wind') { const L = 300, a = e.dashA; v.proj(e.x + Math.cos(a) * L, e.z + Math.sin(a) * L, 3, P2); ctx.setLineDash([8, 6]); ctx.strokeStyle = rgba(COL.pink, 0.4 + e.tele * 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.setLineDash([]); }
       ctx.globalCompositeOperation = 'lighter'; const bx = ex - Math.cos(e.ang) * e.r * s, by = ey - Math.sin(e.ang) * e.r * s * SP;
       glow(ctx, COL.pink, bx, by, e.r * 1.4 * s, 0.6); if (e.type === 'boss') glow(ctx, COL.pink, ex, ey, 90 * s, 0.35);
@@ -1848,7 +1885,7 @@ class Sim {
   drawOffscreen(ctx, cw, ch){
     const v = this.view, items = [[this.gatePos(), COL.pink, 'PORTEN']];
     for (const f of this.rifts) items.push([f, COL.pink, f.warn > 0 ? `HÅL ${Math.ceil(f.warn)}` : 'HÅL']);
-    if (this.boss) items.push([this.boss, COL.pink, 'MODERN']); items.push([this.earth, COL.teal, 'JORDEN']);
+    if (this.boss) items.push([this.boss, COL.pink, 'MODERN']); for (const e of this.enemies) if (e.type === 'devourer' && !e.dead) items.push([e, COL.pink, 'SLUKAREN']); items.push([this.earth, COL.teal, 'JORDEN']);
     for (const o of this.outposts) if (o.hitT > 0 && !o.off) items.push([this.P[o.planet], [255, 120, 120], 'UTPOST']);
     for (const t of this.turrets) if (t.hitT > 0 && !t.off) items.push([t, [255, 120, 120], 'STATION']);
     for (const [p, col, label] of items) { v.proj(p.x, p.z, 0, P); const m = 30, cx = cw / 2, cy = ch / 2, dx = P.x - cx, dy = P.y - cy;
@@ -1861,7 +1898,7 @@ class Sim {
     if (this.flash > 0) { ctx.fillStyle = `rgba(255,245,230,${this.flash * 0.45})`; ctx.fillRect(0, 0, cw, ch); }
     if (h.hurtT > 0 || this.es.flashT > 0) { const a = Math.max(h.hurtT * 1.3, this.es.flashT * 1.2), g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.75); g.addColorStop(0, 'rgba(255,40,60,0)'); g.addColorStop(1, `rgba(255,40,60,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); }
     if (this.phase !== 'build') this.drawOffscreen(ctx, cw, ch);
-    this.drawResources(ctx, cw, ch, compact);
+    if (!(this.phase === 'build' && this.sideRes)) this.drawResources(ctx, cw, ch, compact);
     if (this.phase === 'build') { this.drawBanner(ctx, cw, ch, compact); return; }
     if (compact) this.hudCompact(ctx, cw, ch, o); else this.hudFull(ctx, cw, ch, o);
     if (this.fieldT > 0) chip(ctx, cw / 2, ch * 0.6, 'PORTENS FÄLT BRÄNNER SKROVET', '#ff6b8a', compact ? 10 : 12);
@@ -1905,6 +1942,9 @@ class Sim {
     let cy = pad + 58;
     if (this.boss) { const b = this.boss, bw = Math.min(380, cw * 0.32); panel(ctx, cw / 2 - bw / 2 - 12, cy, bw + 24, 40); txt(ctx, 'MODERN · SKÖRDARNAS FABRIKSSKEPP', cw / 2 - bw / 2, cy + 16, 10.5, '#ff4f9a', 600);
       bar(ctx, cw / 2 - bw / 2, cy + 23, bw, 8, b.hp / b.max, '#ff4f9a'); if (b.sh > 0) bar(ctx, cw / 2 - bw / 2, cy + 23, bw * (b.sh / b.shMax), 3, 1, '#c9b8ff', 'rgba(0,0,0,0)'); cy += 50; }
+    const dvr = !this.boss && this.enemies.find(e => e.type === 'devourer' && !e.dead);
+    if (dvr) { const bw = Math.min(320, cw * 0.27); panel(ctx, cw / 2 - bw / 2 - 12, cy, bw + 24, 40); txt(ctx, dvr.beamOn ? 'SLUKAREN ÄTER AV JORDEN' : 'SLUKAREN', cw / 2 - bw / 2, cy + 16, 10.5, '#ff4f9a', 600);
+      bar(ctx, cw / 2 - bw / 2, cy + 23, bw, 8, dvr.hp / dvr.max, '#ff4f9a'); if (dvr.sh > 0) bar(ctx, cw / 2 - bw / 2, cy + 23, bw * (dvr.sh / dvr.shMax), 3, 1, '#c9b8ff', 'rgba(0,0,0,0)'); cy += 50; }
     if (this.obj) chip(ctx, cw / 2, cy, 'MÅL · ' + this.obj.text, '#46e3c8', 12);
     const mR = 64, mx = cw - 16 - mR, my = 16 + 50 + 10 + mR; this.drawMinimap(ctx, mx, my, mR);
     txt(ctx, `Nedskjutna ${fmtNum(this.kills)}`, cw - 16, my + mR + 18, 11, '#9ba2d0', 500, 'right', FB);
@@ -1953,7 +1993,7 @@ class Sim {
     for (const p of this.planets) { ctx.fillStyle = pc[p.id]; ctx.beginPath(); ctx.arc(cx + p.x * sc, cy + p.z * sc, p.id === 'jupiter' ? 3.2 : p.id === 'moon' || p.id === 'ceres' ? 1.3 : 2.3, 0, TAU); ctx.fill(); }
     const g = this.gatePos(); ctx.strokeStyle = '#ff4f9a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx + g.x * sc, cy + g.z * sc, 3.5, 0, TAU); ctx.stroke();
     for (const f of this.rifts) { ctx.beginPath(); ctx.arc(cx + f.x * sc, cy + f.z * sc, 3, 0, TAU); ctx.stroke(); }
-    ctx.fillStyle = '#ff4f9a'; for (const e of this.enemies) { const s = e.type === 'boss' ? 5 : e.type === 'carrier' ? 3 : 1.6; ctx.fillRect(cx + e.x * sc - s / 2, cy + e.z * sc - s / 2, s, s); }
+    ctx.fillStyle = '#ff4f9a'; for (const e of this.enemies) { const s = e.type === 'boss' ? 5 : e.type === 'devourer' ? 4.5 : e.type === 'carrier' ? 3 : 1.6; ctx.fillRect(cx + e.x * sc - s / 2, cy + e.z * sc - s / 2, s, s); }
     const h = this.hero; if (!h.dead) { ctx.save(); ctx.translate(cx + h.x * sc, cy + h.z * sc); ctx.rotate(h.ang); ctx.fillStyle = '#ffb547'; ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -3.5); ctx.lineTo(-3, 3.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
     ctx.restore();
   }
@@ -1979,13 +2019,14 @@ const BAL = { count:1, hp:1, xp:1, dmg:1 };
 try { Object.assign(BAL, JSON.parse(localStorage.getItem('gd-bal') || '{}')); } catch (_) {}
 const DPR = () => Math.min(window.devicePixelRatio || 1, 1.75);
 function sizeCanvas(c, el, dprCap){ const r = el.getBoundingClientRect(), d = Math.min(DPR(), dprCap || 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return { w:r.width, h:r.height, dpr:d }; }
-new ResizeObserver(() => { mainSize = sizeCanvas(cv, stage); }).observe(stage);
+new ResizeObserver(() => { mainSize = sizeCanvas(cv, stage); stage.classList.toggle('wide', isWide()); if (typeof game !== 'undefined' && game && game.phase === 'build') { game.buildZoom = fitBuildZoom(); if (game.buildFocus) focusGroup(game.buildFocus); setBuildLabels(); } }).observe(stage);
 mainSize = sizeCanvas(cv, stage);
 function k0(){ const { w, h } = mainSize; return Math.sqrt(w * h / 921600) * (w < 640 ? 1.2 : 1); }
-function region(){ const { w, h } = mainSize, c = w < 640, top = c ? 52 : 70, bot = h * (1 - (c ? 0.39 : 0.31)); return { yc:(top + bot) / 2, half:(bot - top) / 2 }; }
-function fitBuildZoom(){ const { w, h } = mainSize, k = k0(), g = region(), R = w < 640 ? 600 : 640; const z = Math.max(0.2, Math.min(w / 2 / (k * R), g.half / (k * SP * R * 0.92))); game.buildShift = (h / 2 - g.yc) / (k * z * SP); return z; }
-function focusGroup(g){ const { w, h } = mainSize, k = k0(), rg = region(), R = g === 'earth' ? 125 : 90; const z = Math.min(3.2, rg.half / (k * SP * R), w * 0.42 / (k * R));
-  game.focusZoom = z; game.focusShift = (h / 2 - rg.yc) / (k * z * SP); game.buildFocus = g; game.selSlot = null; game.hovSlot = null; $('buildBack').hidden = false; Sound.play('ui');
+const isWide = () => mainSize.w >= 700, SIDEW = () => Math.min(380, mainSize.w * 0.4);
+function region(){ const { w, h } = mainSize; if (isWide()) { const right = w - SIDEW() - 24; return { xc:right / 2 + 6, yc:h / 2, halfW:right / 2 - 14, halfH:h / 2 - 26 }; } const top = 60, bot = h * 0.61; return { xc:w / 2, yc:(top + bot) / 2, halfW:w / 2 - 10, halfH:(bot - top) / 2 }; }
+function fitBuildZoom(){ const { w, h } = mainSize, k = k0(), g = region(), R = 640; const z = Math.max(0.2, Math.min(g.halfW / (k * R), g.halfH / (k * SP * R * 0.92))); game.buildShift = (h / 2 - g.yc) / (k * z * SP); game.buildShiftX = (w / 2 - g.xc) / (k * z); game.sideRes = isWide(); return z; }
+function focusGroup(g){ const { w, h } = mainSize, k = k0(), rg = region(), R = g === 'earth' ? 125 : 90; const z = Math.min(3.2, rg.halfH / (k * SP * R), rg.halfW / (k * R));
+  game.focusZoom = z; game.focusShift = (h / 2 - rg.yc) / (k * z * SP); game.focusShiftX = (w / 2 - rg.xc) / (k * z); game.buildFocus = g; game.selSlot = null; game.hovSlot = null; $('buildBack').hidden = false; Sound.play('ui');
   const gs = game.slots.filter(s => s.group === g); if (gs.length === 1) { game.selSlot = gs[0].id; renderPanel(gs[0].id); } else renderPanel(null); }
 function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').hidden = true; renderPanel(null); }
 
@@ -2050,9 +2091,11 @@ function pickCard(i){ if (!game || game.overlay !== 'boost') return; const b = g
 
 /* build phase */
 const buildEl = $('build'), panelEl = $('buildPanel');
-function showBuild(sum){ lastSum = sum; game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); $('startRound').textContent = `Starta runda ${game.round + 1}`; renderPanel(null); }
+function setBuildLabels(){ if (!game) return; $('buildBack').textContent = isWide() ? 'Hela solsystemet' : 'Översikt'; $('startRound').textContent = isWide() ? `Starta runda ${game.round + 1}` : `Runda ${game.round + 1} ▸`; }
+function showBuild(sum){ lastSum = sum; game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); setBuildLabels(); renderPanel(null); }
 function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${n[k]} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
 function renderPanel(id){
+  $('bres').innerHTML = `<span class="metal">${fmtNum(game.res.metal)} metall</span><span class="energy">${fmtNum(game.res.energy)} energi</span><span class="xeno">${fmtNum(game.res.xeno)} xeno</span>`;
   if (!id) {
     const f = game.buildFocus ? game.P[game.buildFocus].name : null; let head = '';
     if (!f && lastSum) { const s = lastSum, r = s.reward, d = s.deliv; const parts = [`<span class="metal">+${r.metal + d.metal + s.scrap} metall</span>`, `<span class="energy">+${r.energy + d.energy} energi</span>`]; if (r.xeno + d.xeno) parts.push(`<span class="xeno">+${r.xeno + d.xeno} xeno</span>`);
@@ -2165,7 +2208,7 @@ function drawGallery(g, t){
   const { ctx } = g, { w, h, dpr } = g.size; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(starTile(), -200, -300);
   if (g.ship) { const sp = SPR[g.ship], enemy = !HERO_COL[g.ship], col = HERO_COL[g.ship] || COL.pink;
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, w / 2, h / 2, Math.min(w, h) * 0.55, 0.25); ctx.globalCompositeOperation = 'source-over';
-    const fit = g.ship === 'boss' ? 0.62 : g.ship === 'cruiser' ? 0.7 : g.ship === 'crusher' || g.ship === 'bomber' ? 0.48 : enemy ? 0.42 : 0.6, size = Math.min(w, h) * fit, ang = -Math.PI / 2 + Math.sin(t * 0.8) * 0.06;
+    const fit = g.ship === 'devourer' ? 0.6 : g.ship === 'boss' ? 0.62 : g.ship === 'cruiser' ? 0.7 : g.ship === 'crusher' || g.ship === 'bomber' ? 0.48 : enemy ? 0.42 : 0.6, size = Math.min(w, h) * fit, ang = -Math.PI / 2 + Math.sin(t * 0.8) * 0.06;
     const k = size / Math.max(sp.w, sp.h), sternX = w / 2 - Math.cos(ang) * sp.w * k * 0.48, sternY = h / 2 + 4 - Math.sin(ang) * sp.w * k * 0.48;
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, enemy ? COL.pink : COL.orange, sternX, sternY, size * (0.22 + Math.random() * 0.04), 0.95); ctx.globalCompositeOperation = 'source-over';
     if (g.ship === 'boss') { for (let i = 0; i < 6; i++) { const a = t * 0.9 + i * TAU / 6, R = size * 0.55; drawSpriteUI(ctx, SPR.halo, w / 2 + Math.cos(a) * R, h / 2 + 4 + Math.sin(a) * R, size * 0.16, a + Math.PI / 2); } }
