@@ -1,0 +1,1527 @@
+<title>Galaxy Defence koncept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Rubik:wght@400;500;600&display=swap">
+<style>
+/* Layout: a mission briefing. The live battle opens the page full width, then dossier sections
+   (style, weapons, heroes, enemies, controls) follow in grids that step down to one column on phones. */
+:root{
+  --bg:#080a1a;            /* deep space, blue-violet bias */
+  --panel:#11143a;
+  --panel-2:#171b48;
+  --line:#272d63;
+  --fg:#e9ecff;
+  --muted:#9ba2d0;
+  --gold:#ffb547;          /* humanity / the hero */
+  --teal:#46e3c8;          /* human tech, allies */
+  --pink:#ff4f9a;          /* Veyari */
+  --violet:#a77bff;        /* xeno tech */
+  --energy:#ffd84a;
+  --metal:#b6c6d8;
+  --blue:#5aa0ff;
+  --display:'Chakra Petch','Bahnschrift','Segoe UI',system-ui,sans-serif;
+  --body:'Rubik','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:700;letter-spacing:-.01em;max-width:18ch}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.lead{color:var(--muted);max-width:65ch;font-size:1.05rem}
+.intro{display:grid;gap:14px;margin-bottom:24px}
+
+/* ---------- stage ---------- */
+.stage{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#04050f;border:1px solid var(--line);outline:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.stage.playing{touch-action:none}
+.stage:focus-visible{box-shadow:0 0 0 2px var(--teal)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage:fullscreen{aspect-ratio:auto;width:100vw;height:100vh;border-radius:0;border:0}
+@media (max-width:640px){.stage{aspect-ratio:3/4}}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.bar .sp{flex:1 1 auto}
+.btn{font-family:var(--display);font-weight:600;font-size:.92rem;letter-spacing:.02em;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--gold)}
+.btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.icon{width:40px;padding:8px 0;font-size:1.1rem}
+.btn.primary{background:var(--gold);color:#1b1206;border-color:var(--gold)}
+.btn.primary:hover{background:#ffc66e}
+.keys{margin-top:12px;color:var(--muted);font-size:.92rem;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.keys span{display:inline-flex;gap:4px;align-items:center}
+kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;min-width:1.7em;text-align:center;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--panel);color:var(--fg)}
+
+/* boost overlay */
+.boost{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:radial-gradient(ellipse at center,rgba(8,10,30,.55),rgba(4,5,16,.88))}
+.boost-head{text-align:center;display:grid;gap:4px}
+.boost-head h3{font-size:1.5rem}
+.cards{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:100%}
+.bcard{--cat:var(--gold);width:212px;min-width:0;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1.5px solid color-mix(in srgb,var(--cat) 70%,transparent);border-radius:14px;padding:14px;text-align:left;color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:8px;font:inherit;transition:transform .15s,box-shadow .15s}
+.bcard:hover,.bcard:focus-visible,.bcard.pick{transform:translateY(-4px);box-shadow:0 0 0 2px var(--cat),0 12px 34px -10px var(--cat);outline:none}
+.bcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bcard .cat{font-family:var(--display);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--cat)}
+.bcard .key{font-family:var(--display);font-size:.75rem;color:var(--muted)}
+.bcard svg{width:44px;height:44px;color:var(--cat);fill:currentColor}
+.bcard h4{margin:0;font-family:var(--display);font-size:1.12rem;font-weight:700;line-height:1.15}
+.bcard p{font-size:.88rem;color:var(--muted);line-height:1.4}
+.pips{display:flex;gap:4px}
+.pips i{width:16px;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
+.pips i.on{background:var(--cat)}
+.pips i.next{background:var(--fg);animation:pip 1s ease-in-out infinite alternate}
+@keyframes pip{from{opacity:.35}to{opacity:1}}
+.boost-hint{color:var(--muted);font-size:.85rem}
+@media (max-width:640px){
+  .boost{justify-content:flex-start;padding-top:22px;gap:10px}
+  .boost-head h3{font-size:1.15rem}
+  .cards{flex-direction:column;width:100%;gap:8px}
+  .bcard{width:100%;flex-direction:row;align-items:center;padding:10px 12px;gap:12px}
+  .bcard svg{width:34px;height:34px;flex:none}
+  .bcard .body{display:grid;gap:4px;min-width:0}
+  .bcard .top{display:none}
+  .bcard p{font-size:.8rem}
+}
+.bcard .body{display:grid;gap:6px;min-width:0}
+
+/* build overlay */
+.build-top{position:absolute;top:12px;left:12px;max-width:calc(100% - 140px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(9,11,30,.86);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.build-top .t{display:grid;gap:2px;min-width:0}
+.build-top strong{font-weight:500;font-size:.92rem}
+.build-panel{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(9,11,30,.93);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px;max-height:46%;overflow:auto}
+.build-panel h4{margin:0;font-family:var(--display);font-size:1.05rem}
+.build-panel .sub{color:var(--muted);font-size:.86rem}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{flex:1 1 200px;min-width:0;text-align:left;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;display:grid;gap:4px}
+.opt:hover:not(:disabled){border-color:var(--teal)}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.opt b{font-family:var(--display);font-weight:600}
+.opt span{font-size:.82rem;color:var(--muted);line-height:1.35}
+.cost{display:flex;gap:10px;font-family:var(--display);font-size:.82rem;font-weight:600}
+.cost .metal{color:var(--metal)}.cost .energy{color:var(--energy)}.cost .xeno{color:var(--violet)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
+@media (max-width:640px){
+  .build-top{top:8px;left:8px;max-width:calc(100% - 96px);padding:7px 9px;gap:6px}
+  .build-top strong{display:none}
+  .build-top .btn{padding:6px 10px;font-size:.82rem}
+  .build-panel{left:8px;right:8px;bottom:8px;max-height:38%;padding:9px 11px;gap:7px}
+  .build-panel h4{font-size:.95rem}
+  .build-panel .sub{font-size:.8rem}
+  .legend{display:none}
+  .opt{flex-basis:100%;padding:7px 9px}
+}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(9,11,30,.92);border:1px solid var(--teal);color:var(--fg);border-radius:999px;padding:6px 14px;font-family:var(--display);font-weight:600;font-size:.9rem;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+
+/* ---------- sections ---------- */
+.sec{margin-top:76px;display:grid;gap:18px}
+.sec-head{display:grid;gap:8px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.g3.sil{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media (max-width:560px){.g4,.g3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card canvas{display:block;width:100%;aspect-ratio:16/10;background:#05060f}
+.card .in{padding:14px 16px 16px;display:grid;gap:6px;align-content:start}
+.card p{color:var(--muted);font-size:.93rem}
+.tag{font-family:var(--display);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.chip{font-family:var(--display);font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid currentColor;letter-spacing:.06em}
+.abil{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;font-size:.9rem;color:var(--muted)}
+.abil b{color:var(--fg);font-weight:500}
+.abil kbd{margin-right:6px}
+
+.style{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.style{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.style{grid-template-columns:1fr}}
+.style > div{display:grid;gap:8px;align-content:start;padding-top:14px;border-top:1px solid var(--line)}
+.style p{color:var(--muted);font-size:.93rem}
+.sw{display:flex;gap:6px;margin-top:4px}
+.sw i{width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.15)}
+
+.ctrl{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+@media (max-width:860px){.ctrl{grid-template-columns:1fr}}
+.klist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.klist li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;color:var(--muted);font-size:.95rem}
+.klist li span:first-child{display:flex;gap:4px;flex-wrap:wrap}
+@media (max-width:420px){.klist li{grid-template-columns:1fr;gap:4px}}
+.phone{position:relative;width:100%;max-width:560px;aspect-ratio:2.16/1;border-radius:34px;padding:12px 16px;background:linear-gradient(145deg,#2a2f55,#14173a);border:1px solid #3a4078;box-shadow:0 20px 50px -20px rgba(0,0,0,.8)}
+.phone canvas{width:100%;height:100%;display:block;border-radius:22px;background:#04050f}
+.phone::before{content:"";position:absolute;left:5px;top:50%;width:5px;height:46px;transform:translateY(-50%);border-radius:3px;background:#0b0d22}
+.foot{margin-top:72px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+.stage.building .toast{top:96px;bottom:auto}
+@media (prefers-reduced-motion:reduce){.bcard,.btn{transition:none}.pips i.next{animation:none}}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Galaxy Defence · grafikkoncept</p>
+    <h1>Försvara Jorden i ett solsystem som rör sig</h1>
+    <p class="lead">En spelbar skiss av hur spelet kan se ut och kännas. Det är inte själva spelet, men skeppen, vapnen, planeterna och menyerna är ritade i den stil vi föreslår. Klicka i bilden och flyg Solsmeden med WASD. Skeppet skjuter av sig självt.</p>
+  </header>
+
+  <section aria-label="Spelbar konceptdemo">
+    <div class="stage" id="stage" tabindex="0" aria-label="Spelvy. Klicka och styr med WASD.">
+      <canvas id="cv"></canvas>
+      <div class="boost" id="boost" hidden>
+        <div class="boost-head"><span class="eyebrow" id="boostLvl">Nivå 8</span><h3>Välj en förstärkning</h3></div>
+        <div class="cards" id="cards"></div>
+        <p class="boost-hint" id="boostHint">Tryck 1, 2 eller 3, eller klicka på ett kort</p>
+      </div>
+      <div id="build" hidden>
+        <div class="build-top">
+          <div class="t"><span class="eyebrow">Byggfas</span><strong>Tiden står still. Välj en plats i solsystemet.</strong></div>
+          <button class="btn" id="buildBack" hidden>Hela solsystemet</button>
+          <button class="btn primary" id="startRound">Starta runda 7</button>
+        </div>
+        <div class="build-panel" id="buildPanel"></div>
+      </div>
+      <div class="toast" id="toast" hidden></div>
+    </div>
+    <div class="bar">
+      <button class="btn" id="bPause">Pausa</button>
+      <button class="btn" id="bBuild">Visa byggfasen</button>
+      <button class="btn" id="bBoss">Kalla in flaggskeppet</button>
+      <span class="sp"></span>
+      <button class="btn icon" id="bOut" aria-label="Zooma ut">−</button>
+      <button class="btn icon" id="bIn" aria-label="Zooma in">+</button>
+      <button class="btn" id="bFull">Helskärm</button>
+    </div>
+    <p class="keys">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> flyga</span>
+      <span><kbd>Q</kbd> Solstråle</span>
+      <span><kbd>E</kbd> Solflamma</span>
+      <span><kbd>Mellanslag</kbd> rusning</span>
+      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> välj boost</span>
+      <span>Mushjulet zoomar</span>
+    </p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Stilen</p>
+      <h2>Lekfullt, tydligt och fullt av ljus</h2>
+    </div>
+    <div class="style">
+      <div>
+        <h3>Färger som visar vem som är vem</h3>
+        <p>Människor är guld och turkos. Veyari är pärlvita med magenta. Xeno-teknik är violett. Du ser direkt vad som är vänligt och vad som är farligt.</p>
+        <div class="sw" aria-hidden="true"><i style="background:var(--gold)"></i><i style="background:var(--teal)"></i><i style="background:#f2eeff"></i><i style="background:var(--pink)"></i><i style="background:var(--violet)"></i></div>
+      </div>
+      <div>
+        <h3>Leksaksskepp med lysande kärna</h3>
+        <p>Mörka konturer, platta färger och en glödande kärna i varje skepp. De syns tydligt även när de är små på en mobilskärm.</p>
+      </div>
+      <div>
+        <h3>All strid i ett plan</h3>
+        <p>Kameran tittar snett ner på planeternas bana runt solen. Planeterna är riktiga klot som snurrar, och på Jordens nattsida lyser städerna.</p>
+      </div>
+      <div>
+        <h3>Ritat med kod</h3>
+        <p>Som i SpaceTrotter finns inga bildfiler. Allt ritas av programmet, så spelet blir litet att ladda ner och lätt att ändra.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Vapen</p>
+      <h2>Vapen och effekter</h2>
+      <p class="lead">Hjälten skjuter automatiskt. Nya vapen och högre nivåer kommer från boost-valen under rundan. Stationerna bygger du i byggfasen.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card"><canvas data-arena="pulse"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Pulskanon</h3><p>Grundvapnet. Skjuter mot närmaste fiende, med fler skott för varje nivå.</p></div></article>
+      <article class="card"><canvas data-arena="missile"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Målsökande robotar</h3><p>Robotar som svänger ut och jagar var sitt mål. Bra mot fiender som sprider ut sig.</p></div></article>
+      <article class="card"><canvas data-arena="chain"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Kedjeblixt</h3><p>En blixt som hoppar mellan fiender som flyger nära varandra.</p></div></article>
+      <article class="card"><canvas data-arena="blades"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Solbladen</h3><p>Glödande blad som kretsar runt skeppet och skär sönder allt som kommer för nära.</p></div></article>
+      <article class="card"><canvas data-arena="laser"></canvas><div class="in"><span class="tag" style="color:var(--teal)">Station</span><h3>Laserstation</h3><p>En försvarsstation du bygger. Strålen håller fast sitt mål och biter igenom Veyaris sköldar.</p></div></article>
+      <article class="card"><canvas data-arena="beam"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Specialkraft · Q</span><h3>Solstråle</h3><p>Solsmedens kraft. En bred stråle som sveper rent en hel anfallsväg.</p></div></article>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Hjältar</p>
+      <h2>Du styr alltid en hjälte</h2>
+      <p class="lead">Du väljer hjälte före varje omgång. Hjälten bestämmer vilka krafter du har, ungefär som doktrinerna i Company of Heroes.</p>
+    </div>
+    <div class="grid g4">
+      <article class="card"><canvas data-ship="solsmeden"></canvas><div class="in">
+        <div class="row"><h3>Solsmeden</h3><span class="chip" style="color:var(--gold)">Spelbar i demon</span></div>
+        <span class="tag" style="color:var(--gold)">Skada</span>
+        <ul class="abil"><li><b>Solkraft:</b> mer skada ju närmare solen.</li><li><kbd>Q</kbd><b>Solstråle:</b> bred stråle åt ett håll.</li><li><kbd>E</kbd><b>Solflamma:</b> en eldring som slår undan fiender.</li></ul>
+      </div></article>
+      <article class="card"><canvas data-ship="vaktaren"></canvas><div class="in">
+        <div class="row"><h3>Väktaren</h3></div>
+        <span class="tag" style="color:var(--teal)">Försvar</span>
+        <ul class="abil"><li><b>Skyddsfält:</b> stationer nära hjälten får sköld.</li><li><kbd>Q</kbd><b>Sköldvägg:</b> en vägg som stoppar skott.</li><li><kbd>E</kbd><b>Dragstråle:</b> släpar bort ett stort skepp från Jorden.</li></ul>
+      </div></article>
+      <article class="card"><canvas data-ship="ingenjoren"></canvas><div class="in">
+        <div class="row"><h3>Ingenjören</h3></div>
+        <span class="tag" style="color:#ff9a3c">Bygg</span>
+        <ul class="abil"><li><b>Lagning:</b> reparerar byggnader i närheten.</li><li><kbd>Q</kbd><b>Snabbtorn:</b> sätter ut ett tillfälligt torn.</li><li><kbd>E</kbd><b>Drönarsvärm:</b> små drönare som jagar fiender.</li></ul>
+      </div></article>
+      <article class="card"><canvas data-ship="spoket"></canvas><div class="in">
+        <div class="row"><h3>Spöket</h3></div>
+        <span class="tag" style="color:var(--violet)">Kontroll</span>
+        <ul class="abil"><li><b>Skugga:</b> osynligt när det står still.</li><li><kbd>Q</kbd><b>Gravitationsbrunn:</b> drar ihop fiender till en klump.</li><li><kbd>E</kbd><b>Fashopp:</b> teleporterar en bit framåt.</li></ul>
+      </div></article>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Fiender</p>
+      <h2>Kapitel 1: Veyari-hegemonin</h2>
+      <p class="lead">De tror att vi är primitiva och skickar billiga drönare först. Ju längre vi håller ut, desto tyngre skepp kommer.</p>
+    </div>
+    <div class="grid g4">
+      <article class="card"><canvas data-ship="drone"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 1</span><h3>Fredsdrönare</h3><p>Billiga och många. Flyger mot Jorden, eller mot dig om du kommer nära.</p></div></article>
+      <article class="card"><canvas data-ship="vfighter"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 4</span><h3>Jaktplan</h3><p>Snabba. Cirklar runt hjälten och skjuter.</p></div></article>
+      <article class="card"><canvas data-ship="cruiser"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 8</span><h3>Sköldkryssare</h3><p>Långsam, med en sköld som måste brytas först. Släpper ut egna drönare.</p></div></article>
+      <article class="card"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 10 och 20</span><h3>Serafen</h3><p>Flaggskeppet. Skjuter mönster av energiklot och kallar in förstärkning. Prova knappen ”Kalla in flaggskeppet” ovanför.</p></div></article>
+    </div>
+    <h3 style="margin-top:12px">Senare kapitel</h3>
+    <div class="grid g3 sil">
+      <article class="card"><canvas data-sil="gharr"></canvas><div class="in"><span class="tag" style="color:#ff7a4a">Kapitel 2</span><h3>Gharr-klanerna</h3><p>Legosoldaterna som Veyari kallar på. Snabba, många, och de rammar dina stationer.</p></div></article>
+      <article class="card"><canvas data-sil="koren"></canvas><div class="in"><span class="tag" style="color:#c4ff7a">Kapitel 3</span><h3>Kören</h3><p>Ett kristallint kollektiv som blir tåligare mot den skada du använder mest.</p></div></article>
+      <article class="card"><canvas data-sil="radet"></canvas><div class="in"><span class="tag" style="color:#ffe9b8">Kapitel 4</span><h3>Rådet</h3><p>Federationens grundare. De teleporterar och förvränger gravitationen.</p></div></article>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Styrning</p>
+      <h2>På datorn och i mobilen</h2>
+    </div>
+    <div class="ctrl">
+      <div class="card"><div class="in" style="gap:14px">
+        <h3>Dator</h3>
+        <ul class="klist">
+          <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Flyga hjälten. Vapnen skjuter själva.</span></li>
+          <li><span><kbd>Musen</kbd></span><span>Sikta specialkrafterna.</span></li>
+          <li><span><kbd>Q</kbd><kbd>E</kbd></span><span>Specialkrafter.</span></li>
+          <li><span><kbd>Mellanslag</kbd></span><span>Rusning, en snabb undanmanöver.</span></li>
+          <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>Välj boost när du går upp en nivå.</span></li>
+          <li><span><kbd>Klick</kbd></span><span>Välj plats och byggnad i byggfasen.</span></li>
+        </ul>
+      </div></div>
+      <div class="card"><div class="in" style="gap:14px">
+        <h3>Mobil</h3>
+        <div class="phone"><canvas id="phone"></canvas></div>
+        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna. Vapnen skjuter själva och byggfasen pausar spelet, så allt går att sköta med två tummar.</p>
+      </div></div>
+    </div>
+  </section>
+
+  <p class="foot">Konceptdemo för Galaxy Defence. Namn, raser, siffror och balans är arbetsförslag.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist2 = (ax, az, bx, bz) => { const dx = ax - bx, dz = az - bz; return dx * dx + dz * dz; };
+const angLerp = (a, b, t) => { let d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * t; };
+const keep = (arr, f) => { let j = 0; for (let i = 0; i < arr.length; i++) { const o = arr[i]; if (f(o)) arr[j++] = o; } arr.length = j; };
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FD = "'Chakra Petch','Bahnschrift','Segoe UI',system-ui,sans-serif";
+const FB = "'Rubik','Segoe UI',system-ui,sans-serif";
+const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtNum = n => Math.floor(n).toLocaleString('sv-SE');
+
+const COL = { gold:[255,181,71], teal:[70,227,200], pink:[255,79,154], violet:[167,123,255], energy:[255,216,74],
+  metal:[182,198,216], white:[244,246,255], orange:[255,128,48], blue:[90,160,255], sun:[255,196,90], bolt:[150,205,255] };
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+/* ---------- projection: camera looks down at the orbital plane at 50 degrees ---------- */
+const PITCH = 50 * Math.PI / 180, SP = Math.sin(PITCH), CP = Math.cos(PITCH), CAMD = 1500;
+class View {
+  constructor(){ this.x = 0; this.z = 0; this.k = 1; this.cx = 0; this.cy = 0; this.cw = 1; this.ch = 1; }
+  set(cw, ch, k, x, z, sx, sy){ this.cw = cw; this.ch = ch; this.k = k; this.x = x; this.z = z; this.cx = cw / 2 + sx; this.cy = ch / 2 + sy; }
+  proj(x, z, h, o){ const dx = x - this.x, dz = z - this.z; const depth = Math.max(200, CAMD - dz * CP - h * SP); const s = CAMD / depth * this.k;
+    o.x = this.cx + dx * s; o.y = this.cy + (dz * SP - h * CP) * s; o.s = s; return o; }
+  unproj(sx, sy){ const xp = (sx - this.cx) / this.k, yp = (sy - this.cy) / this.k; const dz = yp * CAMD / (SP * CAMD + yp * CP);
+    const dx = xp * (CAMD - dz * CP) / CAMD; return { x: this.x + dx, z: this.z + dz }; }
+}
+const P = { x:0, y:0, s:1 }, P2 = { x:0, y:0, s:1 };
+
+/* ---------- glow sprites ---------- */
+const glowCache = new Map();
+function glowSprite(c){
+  const key = c.join(','); let s = glowCache.get(key); if (s) return s;
+  s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d');
+  const mix = c.map(v => Math.round(v + (255 - v) * 0.6));
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, rgba(mix, 1)); gr.addColorStop(0.18, rgba(c, 0.8)); gr.addColorStop(0.5, rgba(c, 0.22)); gr.addColorStop(1, rgba(c, 0));
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); glowCache.set(key, s); return s;
+}
+function glow(ctx, c, x, y, r, a = 1){ if (r < 0.5 || a <= 0) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(glowSprite(c), x - r, y - r, 2 * r, 2 * r); ctx.globalAlpha = 1; }
+
+/* ---------- ship sprites (toy style: dark outline, flat fills, glowing core) ---------- */
+const SC = 6, OUT = '#0d0b22';
+function makeSprite(w, h, draw){
+  const c = document.createElement('canvas'); c.width = Math.ceil(w * SC); c.height = Math.ceil(h * SC);
+  const g = c.getContext('2d'); g.translate(c.width / 2, c.height / 2); g.scale(SC, SC); g.lineJoin = 'round'; g.lineCap = 'round'; draw(g);
+  const wc = document.createElement('canvas'); wc.width = c.width; wc.height = c.height; const wg = wc.getContext('2d');
+  wg.drawImage(c, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#fff'; wg.fillRect(0, 0, wc.width, wc.height);
+  return { c, white: wc, w, h };
+}
+function poly(g, p){ g.beginPath(); g.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); }
+function fs(g, fill, lw = 1.1){ g.fillStyle = fill; g.fill(); g.lineWidth = lw; g.strokeStyle = OUT; g.stroke(); }
+const mirror = p => p.map((v, i) => i % 2 ? -v : v);
+const SPR = {};
+SPR.solsmeden = makeSprite(32, 30, g => {
+  poly(g, [3,0, -6,-13, -11,-13, -8,-4, -8,4, -11,13, -6,13]); fs(g, '#ffb547');
+  poly(g, [-6,-13, -11,-13, -10.2,-10.5, -6.5,-10.5]); g.fillStyle = '#ff7a30'; g.fill();
+  poly(g, [-6,13, -11,13, -10.2,10.5, -6.5,10.5]); g.fillStyle = '#ff7a30'; g.fill();
+  poly(g, [14,0, 5,-4, -10,-3.4, -12.5,0, -10,3.4, 5,4]); fs(g, '#fff4de');
+  g.beginPath(); g.ellipse(6.5, 0, 3.4, 1.8, 0, 0, TAU); fs(g, '#46e3c8', 0.8);
+  g.beginPath(); g.arc(-3, 0, 2.8, 0, TAU); fs(g, '#ffd84a', 0.8);
+  g.beginPath(); g.arc(-3, 0, 1.2, 0, TAU); g.fillStyle = '#fffbe6'; g.fill();
+});
+SPR.vaktaren = makeSprite(32, 32, g => {
+  for (const s of [1, -1]) { poly(g, [-5,-14*s, 4,-12*s, 7,-6.5*s, -3,-6.5*s]); fs(g, '#46e3c8'); }
+  poly(g, [13,0, 8,-6.5, -6,-7.5, -12,-4, -12,4, -6,7.5, 8,6.5]); fs(g, '#eef6ff');
+  poly(g, [8,-6.5, 2,-6.9, 2,6.9, 8,6.5]); g.fillStyle = '#c9f5ec'; g.fill();
+  g.beginPath(); g.ellipse(8, 0, 2.8, 1.9, 0, 0, TAU); fs(g, '#ffb547', 0.8);
+  g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.lineTo(-4 + Math.cos(a) * 3, Math.sin(a) * 3); } g.closePath(); fs(g, '#46e3c8', 0.8);
+});
+SPR.ingenjoren = makeSprite(32, 30, g => {
+  for (const s of [1, -1]) { poly(g, [3,-4*s, 10,-11*s, 12.5,-9*s, 6,-3*s]); fs(g, '#c9d3e6', 0.9); g.beginPath(); g.arc(11.5, -10.5 * s, 1.8, 0, TAU); fs(g, '#ff9a3c', 0.7);
+    g.beginPath(); g.arc(-6, -7.5 * s, 2.2, 0, TAU); fs(g, '#9aa6c4', 0.7); }
+  g.beginPath(); if (g.roundRect) g.roundRect(-11, -5, 20, 10, 3); else g.rect(-11, -5, 20, 10); fs(g, '#ff9a3c');
+  g.fillStyle = '#fff4e6'; g.fillRect(-11, -1.3, 20, 2.6);
+  g.beginPath(); g.ellipse(5, 0, 2.6, 2, 0, 0, TAU); fs(g, '#46e3c8', 0.8);
+});
+SPR.spoket = makeSprite(32, 30, g => {
+  poly(g, [15,0, 0,-3, -6,-12.5, -4,-3, -12,-2, -12,2, -4,3, -6,12.5, 0,3]); fs(g, '#3a2d6b');
+  g.strokeStyle = '#c4a8ff'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(12, 0); g.lineTo(-10, 0); g.moveTo(0, -3); g.lineTo(-5.5, -11.5); g.moveTo(0, 3); g.lineTo(-5.5, 11.5); g.stroke();
+  g.beginPath(); g.ellipse(6, 0, 2.8, 1.2, 0, 0, TAU); fs(g, '#c4a8ff', 0.7);
+});
+SPR.fighter = makeSprite(14, 13, g => { poly(g, [6.5,0, -4,-5.5, -2,0, -4,5.5]); fs(g, '#46e3c8', 0.9); poly(g, [6,0, -2,-1, -2,1]); g.fillStyle = '#fff'; g.fill(); });
+SPR.cargo = makeSprite(9, 6, g => { g.beginPath(); g.ellipse(0, 0, 3.8, 2.2, 0, 0, TAU); fs(g, '#eef2ff', 0.7); g.fillStyle = '#46e3c8'; g.fillRect(0.8, -0.8, 1.6, 1.6); });
+SPR.station = makeSprite(28, 28, g => {
+  g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.lineWidth = 3.4; g.strokeStyle = OUT; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = '#dfe6f5'; g.stroke();
+  for (let i = 0; i < 4; i++) { const a = i * TAU / 4; g.beginPath(); g.moveTo(Math.cos(a) * 3, Math.sin(a) * 3); g.lineTo(Math.cos(a) * 10, Math.sin(a) * 10); g.lineWidth = 1.5; g.strokeStyle = '#aeb9d6'; g.stroke(); }
+  for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + TAU / 8; g.beginPath(); g.arc(Math.cos(a) * 11, Math.sin(a) * 11, 2.3, 0, TAU); fs(g, '#46e3c8', 0.7); }
+  g.beginPath(); g.arc(0, 0, 3.6, 0, TAU); fs(g, '#ffb547', 0.8);
+});
+SPR.drone = makeSprite(13, 13, g => {
+  g.beginPath(); g.arc(0, 0, 5.5, -2.35, 2.35, false); g.arc(-3.6, 0, 3.6, 1.75, -1.75, true); g.closePath(); fs(g, '#f2eeff', 0.9);
+  g.beginPath(); g.arc(2.5, 0, 1.6, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill();
+});
+SPR.vfighter = makeSprite(17, 17, g => {
+  poly(g, [8,0, -1,-2.2, -7,-7.5, -4,-1.6, -6,0, -4,1.6, -7,7.5, -1,2.2]); fs(g, '#f2eeff', 0.9);
+  g.strokeStyle = '#ff4f9a'; g.lineWidth = 1; g.beginPath(); g.moveTo(-1.5, -2.6); g.lineTo(-5.8, -6.4); g.moveTo(-1.5, 2.6); g.lineTo(-5.8, 6.4); g.stroke();
+  g.beginPath(); g.arc(1.8, 0, 1.5, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill();
+});
+SPR.cruiser = makeSprite(46, 26, g => {
+  for (const p of [[-6,-6, -16,-11.5, -19.5,-10.5, -12,-4]]) { poly(g, p); fs(g, '#e6ddff'); poly(g, mirror(p)); fs(g, '#e6ddff'); }
+  g.beginPath(); g.moveTo(21, 0); g.quadraticCurveTo(6, -9.5, -17, -5.5); g.lineTo(-13, 0); g.lineTo(-17, 5.5); g.quadraticCurveTo(6, 9.5, 21, 0); g.closePath(); fs(g, '#f4f0ff', 1.2);
+  g.strokeStyle = '#c9b8ff'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(14, -2.4); g.quadraticCurveTo(2, -5.5, -12, -3.6); g.moveTo(14, 2.4); g.quadraticCurveTo(2, 5.5, -12, 3.6); g.stroke();
+  g.strokeStyle = '#ff4f9a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(17, 0); g.lineTo(-11, 0); g.stroke();
+  for (const x of [8, 0, -7]) { g.beginPath(); g.arc(x, 0, 1.9, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill(); }
+});
+SPR.boss = makeSprite(120, 84, g => {
+  const wing = s => { g.beginPath(); g.moveTo(10, -8 * s); g.quadraticCurveTo(-10, -40 * s, -48, -38 * s); g.quadraticCurveTo(-31, -21 * s, -28, -8 * s); g.closePath(); fs(g, '#e6ddff', 1.8); };
+  wing(1); wing(-1);
+  g.strokeStyle = '#ff4f9a'; g.lineWidth = 1.6; for (const s of [1, -1]) { g.beginPath(); g.moveTo(4, -9 * s); g.quadraticCurveTo(-12, -32 * s, -40, -34 * s); g.stroke(); }
+  g.beginPath(); g.moveTo(56, 0); g.quadraticCurveTo(20, -20, -40, -12); g.lineTo(-30, 0); g.lineTo(-40, 12); g.quadraticCurveTo(20, 20, 56, 0); g.closePath(); fs(g, '#f6f2ff', 1.8);
+  g.strokeStyle = '#c9b8ff'; g.lineWidth = 1; g.beginPath(); g.moveTo(44, -4); g.quadraticCurveTo(10, -13, -32, -8); g.moveTo(44, 4); g.quadraticCurveTo(10, 13, -32, 8); g.stroke();
+  g.strokeStyle = '#ff4f9a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(48, 0); g.lineTo(-26, 0); g.stroke();
+  g.beginPath(); g.arc(4, 0, 7.5, 0, TAU); fs(g, '#ff4f9a', 1.4); g.beginPath(); g.arc(4, 0, 3.2, 0, TAU); g.fillStyle = '#fff0f7'; g.fill();
+  for (const [x, y] of [[-20, -26], [-20, 26], [-34, -33], [-34, 33], [28, 0], [-16, 0]]) { g.beginPath(); g.arc(x, y, 2.2, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill(); }
+});
+SPR.halo = makeSprite(16, 8, g => { g.beginPath(); g.moveTo(7, 0); g.quadraticCurveTo(0, -3.6, -7, 0); g.quadraticCurveTo(0, 3.6, 7, 0); fs(g, '#f2eeff', 0.8); g.beginPath(); g.arc(0, 0, 1.3, 0, TAU); g.fillStyle = '#ff4f9a'; g.fill(); });
+
+/* ---------- procedural planets: equirect noise texture mapped onto a sphere, lit by the Sun ---------- */
+function makeNoise(seed){
+  let s = (seed * 2654435761) >>> 0 || 1; const r = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+  const perm = new Uint8Array(512), p = []; for (let i = 0; i < 256; i++) p.push(i);
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+  for (let i = 0; i < 512; i++) perm[i] = p[i & 255];
+  const v = new Float32Array(256); for (let i = 0; i < 256; i++) v[i] = r();
+  return (x, y, px) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+    const x0 = ((xi % px) + px) % px, x1 = (x0 + 1) % px, y0 = yi & 255, y1 = (yi + 1) & 255;
+    const a = v[perm[perm[x0] + y0]], b = v[perm[perm[x1] + y0]], c = v[perm[perm[x0] + y1]], d = v[perm[perm[x1] + y1]];
+    return lerp(lerp(a, b, u), lerp(c, d, u), w); };
+}
+function fbm(n, x, y, px, oct){ let s = 0, a = 0.5, f = 1, nm = 0; for (let o = 0; o < oct; o++) { s += a * n(x * f, y * f, px * f); nm += a; a *= 0.5; f *= 2; } return s / nm; }
+function genTexture(kind, seed){
+  const W = 256, H = 128, data = new Uint8ClampedArray(W * H * 4), city = new Uint8Array(W * H), cloud = kind === 'earth' ? new Float32Array(W * H) : null;
+  const n = makeNoise(seed), m = makeNoise(seed * 3 + 11);
+  for (let j = 0; j < H; j++) { const lat = (0.5 - (j + 0.5) / H) * Math.PI, al = Math.abs(lat);
+    for (let i = 0; i < W; i++) { const x = i / W * 8, y = j / H * 4; const f = fbm(n, x, y, 8, 5); let r, g, b;
+      switch (kind) {
+        case 'earth': {
+          if (al > 1.2 + (f - 0.5) * 0.6) { r = 236; g = 243; b = 250; }
+          else if (f > 0.54) { const hgt = (f - 0.54) / 0.3;
+            if (hgt > 0.72) { r = 214; g = 212; b = 200; }
+            else { const dry = clamp((m(x * 2, y * 2, 16) - 0.45) * 3 + (al < 0.45 ? 0.45 : 0) - (al > 0.9 ? 0.4 : 0), 0, 1); r = lerp(70, 205, dry); g = lerp(166, 170, dry); b = lerp(84, 104, dry); }
+            if (m(x * 3, y * 3, 24) > 0.5 && Math.random() < 0.3) city[j * W + i] = 1;
+          } else { const d = f / 0.54; r = lerp(16, 52, d * d); g = lerp(56, 150, d * d); b = lerp(150, 222, d); }
+          break; }
+        case 'mars': { r = lerp(150, 230, f); g = lerp(62, 122, f); b = lerp(40, 80, f); if (m(x, y, 8) < 0.4) { r *= 0.72; g *= 0.7; b *= 0.72; } if (al > 1.3 + (f - 0.5) * 0.4) { r = 244; g = 232; b = 226; } break; }
+        case 'moon': { let v = lerp(110, 196, f); if (fbm(m, x * 0.5, y * 0.5, 4, 3) < 0.43) v *= 0.68; r = v; g = v; b = v + 8; break; }
+        case 'mercury': { const v = lerp(118, 186, f); r = v + 14; g = v; b = v - 14; break; }
+        case 'rock': { const v = lerp(96, 162, f); r = v + 6; g = v; b = v - 4; break; }
+        case 'venus': { const w = fbm(n, x, y * 2.5 + 3, 8, 5); r = lerp(214, 252, w); g = lerp(168, 222, w); b = lerp(104, 158, w); break; }
+        case 'jupiter': { const t2 = (Math.sin(lat * 13 + (f - 0.5) * 5) + 1) / 2;
+          if (t2 < 0.5) { const k = t2 * 2; r = lerp(170, 214, k); g = lerp(104, 168, k); b = lerp(70, 122, k); } else { const k = (t2 - 0.5) * 2; r = lerp(214, 244, k); g = lerp(168, 228, k); b = lerp(122, 200, k); }
+          const dx = (i / W - 0.3) * 9, dy = (lat + 0.36) * 7, d = dx * dx + dy * dy; if (d < 1) { const k = 1 - d; r = lerp(r, 205, k); g = lerp(g, 92, k); b = lerp(b, 62, k); } break; }
+        case 'sun': { r = 255; g = lerp(132, 232, f); b = lerp(24, 120, f * f); break; }
+      }
+      const o = (j * W + i) * 4; data[o] = r; data[o + 1] = g; data[o + 2] = b; data[o + 3] = 255;
+      if (cloud) { const c = fbm(m, x * 2, y * 1.7 + 9, 16, 4); cloud[j * W + i] = clamp((c - 0.5) / 0.17, 0, 1) * 0.92; }
+    } }
+  if (kind === 'moon' || kind === 'mercury' || kind === 'rock') {
+    for (let q = 0; q < 34; q++) { const cx = Math.random() * W, cy = 10 + Math.random() * (H - 20), cr = 2 + Math.random() * Math.random() * 14;
+      for (let j = Math.max(0, Math.floor(cy - cr - 2)); j < Math.min(H, cy + cr + 2); j++) for (let ii = Math.floor(cx - cr - 2); ii < cx + cr + 2; ii++) {
+        const i = ((ii % W) + W) % W, d = Math.hypot(ii - cx, j - cy) / cr; if (d > 1.15) continue;
+        const o = (j * W + i) * 4, k = d < 0.85 ? -22 * (1 - d * 0.5) : d < 1 ? 26 : 10 * (1.15 - d) / 0.15;
+        data[o] += k; data[o + 1] += k; data[o + 2] += k; } }
+  }
+  return { W, H, data, city, cloud };
+}
+function makeLUT(R, W, H){
+  const idx = [], tu = [], tv = [], nx = [], nz = [], vz = [], ea = [];
+  for (let j = 0; j < 2 * R; j++) for (let i = 0; i < 2 * R; i++) {
+    const u = (i + 0.5 - R) / R, v = (j + 0.5 - R) / R, d = u * u + v * v; if (d > 1) continue;
+    const z = Math.sqrt(1 - d), ny = -v; const Nx = u, Ny = ny * CP + z * SP, Nz = -ny * SP + z * CP;
+    const lat = Math.asin(clamp(Ny, -1, 1)), lon = Math.atan2(Nz, Nx);
+    idx.push(j * 2 * R + i); tu.push((lon / TAU + 0.5) * W); tv.push(clamp(Math.floor((0.5 - lat / Math.PI) * H), 0, H - 1));
+    nx.push(Nx); nz.push(Nz); vz.push(z); ea.push(clamp((1 - Math.sqrt(d)) * R * 1.3, 0, 1) * 255);
+  }
+  return { idx: Int32Array.from(idx), tu: Float32Array.from(tu), tv: Int32Array.from(tv), nx: Float32Array.from(nx), nz: Float32Array.from(nz), vz: Float32Array.from(vz), ea: Uint8Array.from(ea) };
+}
+class PlanetSprite {
+  constructor(kind, R, seed){ this.kind = kind; this.tex = genTexture(kind, seed); this.lut = makeLUT(R, 256, 128);
+    this.cv = document.createElement('canvas'); this.cv.width = this.cv.height = 2 * R; this.g = this.cv.getContext('2d'); this.img = this.g.createImageData(2 * R, 2 * R); }
+  update(rot, lx, lz, crot){
+    const { tex, lut, img } = this, D = img.data, T = tex.data, W = tex.W, n = lut.idx.length;
+    const ro = (((rot % 1) + 1) % 1) * W, co = (((crot % 1) + 1) % 1) * W, sun = this.kind === 'sun', earth = this.kind === 'earth';
+    for (let k = 0; k < n; k++) {
+      let u = lut.tu[k] + ro; if (u >= W) u -= W; const tv = lut.tv[k], ti = tv * W + (u | 0), t4 = ti * 4;
+      let r = T[t4], g = T[t4 + 1], b = T[t4 + 2]; const o = lut.idx[k] * 4;
+      if (sun) { const l = 0.6 + 0.4 * lut.vz[k]; r = r * l + 30 * (1 - l); g *= l; b *= l; }
+      else {
+        const dif = lut.nx[k] * lx + lut.nz[k] * lz; let li = dif * 1.8 + 0.2; li = li < 0 ? 0 : li > 1 ? 1 : li; li = 0.09 + 0.91 * li; let ca = 0;
+        if (earth) { let cu = lut.tu[k] + co; if (cu >= W) cu -= W; ca = tex.cloud[tv * W + (cu | 0)]; r += (248 - r) * ca; g += (250 - g) * ca; b += (255 - b) * ca; }
+        r *= li; g *= li; b *= li;
+        if (earth) { if (dif < 0.08 && tex.city[ti]) { const nl = (dif < -0.12 ? 1 : (0.08 - dif) / 0.2) * (1 - ca) * 0.85; r += 235 * nl; g += 150 * nl; b += 56 * nl; }
+          b += 16 * (1 - li);
+          const rim = 1 - lut.vz[k], a = rim * rim * 0.9 * (0.25 + 0.75 * Math.max(0, dif + 0.3)); r += 60 * a; g += 125 * a; b += 255 * a; }
+      }
+      D[o] = r; D[o + 1] = g; D[o + 2] = b; D[o + 3] = lut.ea[k];
+    }
+    this.g.putImageData(img, 0, 0);
+  }
+}
+const PLANET_DEF = { sun:['sun',100,3], mercury:['mercury',44,5], venus:['venus',64,7], earth:['earth',96,11], moon:['moon',44,13], mars:['mars',64,17], ceres:['rock',28,19], jupiter:['jupiter',100,23] };
+const SPIN = { sun:90, mercury:120, venus:-200, earth:40, moon:46, mars:42, ceres:30, jupiter:18 };
+let PS = null;
+function ensurePlanets(){ if (PS) return; PS = {}; for (const id in PLANET_DEF) { const [k, R, s] = PLANET_DEF[id]; PS[id] = new PlanetSprite(k, R, s); PS[id].next = 0; } }
+let spriteFrame = 0;
+function updatePlanetSprites(sim){
+  ensurePlanets(); spriteFrame++; let i = 0;
+  for (const id in PS) { i++; const sp = PS[id]; if ((spriteFrame + i) % 3 !== 0 && sp.next) continue; sp.next = 1;
+    let lx = 0, lz = 0; if (id !== 'sun') { const p = sim.P[id]; const d = Math.hypot(p.x, p.z) || 1; lx = -p.x / d; lz = -p.z / d; }
+    sp.update(sim.t / SPIN[id], lx, lz, sim.t / 58); }
+}
+
+/* ---------- starfield tile ---------- */
+let STAR = null;
+function starTile(){
+  if (STAR) return STAR; const S = 1024; const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.fillStyle = '#04050f'; g.fillRect(0, 0, S, S);
+  const blobs = [[200,300,420,[90,50,170],0.24],[720,660,440,[24,100,140],0.17],[860,150,320,[170,40,120],0.13],[420,860,300,[60,40,150],0.16]];
+  for (const [x, y, r, col, a] of blobs) for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+    const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, rgba(col, a)); gr.addColorStop(1, rgba(col, 0)); g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 950; i++) { const x = Math.random() * S, y = Math.random() * S, big = Math.random() > 0.97; const t = Math.random();
+    const col = t < 0.15 ? [170,200,255] : t < 0.25 ? [255,222,185] : [255,255,255];
+    g.fillStyle = rgba(col, rnd(0.3, 1)); g.beginPath(); g.arc(x, y, big ? rnd(1.2, 1.8) : rnd(0.4, 1.05), 0, TAU); g.fill(); }
+  STAR = c; return c;
+}
+
+/* ---------- HUD helpers ---------- */
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
+function panel(ctx, x, y, w, h, r = 10){ rr(ctx, x, y, w, h, r); ctx.fillStyle = 'rgba(9,11,30,0.68)'; ctx.fill(); ctx.strokeStyle = 'rgba(130,150,255,0.18)'; ctx.lineWidth = 1; ctx.stroke(); }
+function txt(ctx, s, x, y, size, col, w = 600, align = 'left', font = FD){ ctx.font = `${w} ${size}px ${font}`; ctx.fillStyle = col; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); }
+function bar(ctx, x, y, w, h, f, col, bg = 'rgba(255,255,255,0.09)'){ rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = bg; ctx.fill(); f = clamp(f, 0, 1); if (f > 0) { rr(ctx, x, y, Math.max(h, w * f), h, h / 2); ctx.fillStyle = col; ctx.fill(); } }
+function chip(ctx, cx, y, s, col, size = 11){ ctx.font = `600 ${size}px ${FD}`; const w = ctx.measureText(s).width + 22; rr(ctx, cx - w / 2, y, w, size + 13, (size + 13) / 2);
+  ctx.fillStyle = 'rgba(9,11,30,0.75)'; ctx.fill(); ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.lineWidth = 1; ctx.stroke(); ctx.globalAlpha = 1; txt(ctx, s, cx, y + size + 3.5, size, col, 600, 'center'); }
+function icon(ctx, k, x, y, r){
+  ctx.save(); ctx.translate(x, y);
+  if (k === 'metal') { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + Math.PI / 6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fillStyle = '#b6c6d8'; ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, r * 0.38, 0, TAU); ctx.fillStyle = '#1a1f3d'; ctx.fill(); }
+  else if (k === 'energy') { ctx.beginPath(); ctx.moveTo(r * 0.25, -r); ctx.lineTo(-r * 0.6, r * 0.15); ctx.lineTo(-r * 0.02, r * 0.15); ctx.lineTo(-r * 0.3, r); ctx.lineTo(r * 0.65, -r * 0.2); ctx.lineTo(r * 0.08, -r * 0.2); ctx.closePath(); ctx.fillStyle = '#ffd84a'; ctx.fill(); }
+  else if (k === 'xeno') { ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.72, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.72, 0); ctx.closePath(); ctx.fillStyle = '#a77bff'; ctx.fill(); ctx.beginPath(); ctx.moveTo(0, -r * 0.45); ctx.lineTo(r * 0.3, 0); ctx.lineTo(0, r * 0.45); ctx.lineTo(-r * 0.3, 0); ctx.closePath(); ctx.fillStyle = '#ece4ff'; ctx.fill(); }
+  else if (k === 'sun') { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = r * 0.18; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ctx.moveTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke(); }
+  else if (k === 'beam') { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(-r * 0.5, 0, r * 0.36, 0, TAU); ctx.fill(); ctx.fillRect(-r * 0.3, -r * 0.2, r * 1.2, r * 0.4); ctx.fillStyle = '#fff6d0'; ctx.fillRect(-r * 0.3, -r * 0.07, r * 1.2, r * 0.14); }
+  else if (k === 'nova') { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, TAU); ctx.fill(); ctx.lineWidth = r * 0.12; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45); ctx.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); } ctx.stroke(); }
+  else if (k === 'dash') { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = r * 0.22; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); for (const o of [-0.35, 0.3]) { ctx.moveTo(r * (o - 0.3), -r * 0.55); ctx.lineTo(r * (o + 0.25), 0); ctx.lineTo(r * (o - 0.3), r * 0.55); } ctx.stroke(); }
+  ctx.restore();
+}
+function drawSpriteUI(ctx, sp, x, y, size, ang){ ctx.save(); ctx.translate(x, y); ctx.rotate(ang); const k = size / Math.max(sp.w, sp.h); ctx.drawImage(sp.c, -sp.w * k / 2, -sp.h * k / 2, sp.w * k, sp.h * k); ctx.restore(); }
+function drawPortrait(ctx, x, y, s, t){
+  ctx.save(); rr(ctx, x, y, s, s, 8); const g = ctx.createLinearGradient(x, y, x, y + s); g.addColorStop(0, '#2c1342'); g.addColorStop(1, '#120a24'); ctx.fillStyle = g; ctx.fill(); ctx.clip();
+  const cx = x + s / 2, cy = y + s * 0.6;
+  ctx.fillStyle = '#ff4f9a'; ctx.beginPath(); ctx.moveTo(cx - s * 0.48, y + s); ctx.quadraticCurveTo(cx, cy + s * 0.1, cx + s * 0.48, y + s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e9e2ff'; ctx.beginPath(); ctx.moveTo(cx - s * 0.34, y + s); ctx.quadraticCurveTo(cx, cy + s * 0.2, cx + s * 0.34, y + s); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#c7b8ff'; ctx.lineWidth = s * 0.05; ctx.lineCap = 'round';
+  for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(cx + k * s * 0.07, cy - s * 0.32); ctx.quadraticCurveTo(cx + k * s * 0.22, cy - s * 0.6, cx + k * s * 0.3, cy - s * 0.66); ctx.stroke(); }
+  ctx.fillStyle = '#ece6ff'; ctx.beginPath(); ctx.ellipse(cx, cy - s * 0.1, s * 0.19, s * 0.29, 0, 0, TAU); ctx.fill();
+  const blink = (t % 4) > 3.86 ? 0.15 : 1;
+  ctx.globalCompositeOperation = 'lighter'; for (const k of [-1, 1]) glow(ctx, COL.pink, cx + k * s * 0.085, cy - s * 0.12, s * 0.11, 0.8); ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#ff4f9a'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.ellipse(cx + k * s * 0.085, cy - s * 0.12, s * 0.055, s * 0.027 * blink, k * 0.35, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.05)'; for (let yy = y; yy < y + s; yy += 3) ctx.fillRect(x, yy, s, 1);
+  ctx.restore();
+}
+function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur); return lines; }
+
+/* ---------- game data ---------- */
+const ET = { drone:{hp:16,r:6,spd:[70,95],xp:1,shards:1}, fighter:{hp:42,r:8,spd:[125,145],xp:3,shards:1}, cruiser:{hp:280,sh:180,r:21,spd:[34,40],xp:3,shards:6}, boss:{hp:4500,sh:600,r:50,spd:[46,46],xp:6,shards:0} };
+const TNAME = { laser:'Laserstation', missile:'Robotbatteri', flak:'Flakstation', shieldgen:'Sköldgenerator' };
+const BOOSTS = [
+  { id:'pulse', name:'Pulskanon', cat:'hero', max:5, desc:l => `+1 skott per salva (${l + 1} skott).` },
+  { id:'rate', name:'Överhettning', cat:'hero', max:5, desc:() => '+18 % eldhastighet för alla hjältevapen.' },
+  { id:'missile', name:'Målsökande robotar', cat:'hero', max:5, desc:l => l ? `+1 robot per salva (${l + 2} robotar).` : 'Avfyrar 2 robotar som jagar fiender.' },
+  { id:'chain', name:'Kedjeblixt', cat:'hero', max:5, desc:l => l ? `Blixten hoppar till ${5 + l} fiender.` : 'En blixt som hoppar mellan 5 fiender.' },
+  { id:'blades', name:'Solbladen', cat:'hero', max:5, desc:l => l ? `+1 blad (${l + 2} blad).` : '2 glödande blad kretsar runt skeppet.' },
+  { id:'magnet', name:'Xenomagnet', cat:'hero', max:3, desc:() => 'Drar till dig xeno-teknik från 40 % längre håll.' },
+  { id:'laser', name:'Fokuserade linser', cat:'def', max:5, desc:() => 'Laserstationer gör 30 % mer skada.' },
+  { id:'shield', name:'Sköldförstärkare', cat:'def', max:3, desc:() => 'Jordens sköld laddas 50 % snabbare.' },
+  { id:'hangar', name:'Hangarmodul', cat:'fleet', max:3, desc:() => 'Rymdstationen håller 2 jaktplan till.' },
+  { id:'mars', name:'Djupborrning på Mars', cat:'eco', max:3, desc:() => '+25 % metall från Mars-utposten.' },
+  { id:'moon', name:'Helium-3 på Månen', cat:'eco', max:3, desc:() => '+25 % energi från Månens utpost.' },
+  { id:'pierce', name:'Stulen Veyari-kanon', cat:'xeno', max:2, desc:() => 'Kopierad fiendeteknik: skotten går igenom 2 fiender till.' },
+];
+const CATS = { hero:['Hjälte','var(--gold)'], def:['Försvar','var(--teal)'], fleet:['Flotta','var(--blue)'], eco:['Ekonomi','var(--energy)'], xeno:['Stulen teknik','var(--violet)'] };
+const BUILD = {
+  orbit:[ { id:'laser', name:'Laserstation', desc:'Stråle som håller fast ett mål. Bra mot sköldar.', cost:{ metal:300, energy:150 } },
+          { id:'missile', name:'Robotbatteri', desc:'Målsökande robotar på lång räckvidd.', cost:{ metal:400, xeno:10 } },
+          { id:'flak', name:'Flakstation', desc:'Exploderande granater mot svärmar.', cost:{ metal:250, energy:100 } },
+          { id:'shieldgen', name:'Sköldgenerator', desc:'Jordens sköld laddas snabbare.', cost:{ energy:400 } } ],
+  station:[ { id:'hangar', name:'Hangarmodul', desc:'Rymdstationen håller 2 jaktplan till.', cost:{ metal:350, xeno:15 } },
+            { id:'yard', name:'Varv', desc:'Låser upp korvetter, tyngre skepp som följer dina order.', cost:{ metal:600, energy:300 } } ],
+  surface:[ { id:'lab', name:'Forskningscenter', desc:'Fler sorters boosts dyker upp i valen.', cost:{ metal:300, energy:200 } },
+            { id:'academy', name:'Hjälteakademi', desc:'Låser upp nästa hjälte: Väktaren.', cost:{ metal:500, xeno:25 } },
+            { id:'industry', name:'Försvarsindustri', desc:'Alla stationer gör 10 % mer skada.', cost:{ metal:450, energy:250 } } ],
+};
+const SLOTCOL = { orbit:COL.teal, station:COL.blue, surface:COL.gold, outpost:COL.energy };
+const MSG = {
+  start:'Jordbor. Era primitiva försvar är rörande. Lägg ner vapnen, så blir ockupationen smärtfri.',
+  kills:'Det där var … oväntat. Skicka fler drönare.',
+  cruiser:'De förstörde en kryssare? Med de där leksakerna?',
+  round:['Vi har ökat trycket. Ge upp.', 'Ni kan inte hålla ut för evigt, jordbor.', 'Fler skepp är på väg. Många fler.'],
+  build:'Ni bygger fler leksaker. Hur gulligt.',
+  boss:'Nog nu. Serafen tar över härifrån.',
+  bossDead:'Omöjligt … Öppna en kanal till Gharr-klanerna.',
+};
+
+/* =====================================================================================
+   Simulation: one class runs the main battle and the small weapon demos ("arenas").
+   ===================================================================================== */
+class Sim {
+  constructor(cfg = {}){
+    this.arena = cfg.arena || null;
+    this.t = 0; this.rt = 0; this.silent = false;
+    this.enemies = []; this.bullets = []; this.missiles = []; this.shells = []; this.parts = []; this.nums = []; this.shards = [];
+    this.fighters = []; this.cargo = []; this.bolts = []; this.turrets = []; this.outposts = [];
+    this.shake = 0; this.kills = 0; this.killsSince = 0; this.flags = {}; this.built = {};
+    this.camX = 0; this.camZ = 0; this.camZoom = 1.6; this.userZoom = 1.6; this.buildZoom = 0.6;
+    this.mode = 'play'; this.overlay = null; this.levelUps = 0; this.boostChoices = null;
+    this.round = 4; this.roundLen = 300; this.roundT = 82;
+    this.W = { pulse:0, rate:0, missile:0, chain:0, blades:0, magnet:0, laser:0, shield:0, hangar:0, mars:0, moon:0, pierce:0 };
+    this.tm = { pulse:0, missile:0.5, chain:0.8, spawn:0, fighter:3, cruiser:9, flank:5, station:2 };
+    this.msg = null; this.msgQ = []; this.banner = null; this.boss = null; this.bossBoom = null;
+    this.auto = true; this.idle = 99; this.autoAng = 0;
+    this.input = { x:0, z:0 }; this.mouse = { x:0, y:0, in:false }; this.stick = null; this.touchMode = false; this.mainView = null;
+    this.lastUse = { q:-9, e:-9, dash:-9 }; this.hud = { buttons:[] }; this.slotScreen = []; this.selSlot = null; this.hovSlot = null; this.buildFocus = null; this.focusZoom = 2; this.buildShift = 120; this.focusShift = 40;
+    this.hero = { x:0, z:0, vx:0, vz:0, ang:0, hp:100, max:100, inv:0, dead:false, deadT:0, dashT:0, dashCd:0, qCd:0, eCd:0, qMax:9, eMax:12, dashMax:2.8,
+      beam:null, nova:null, bladeAng:0, level:6, xp:14, xpNext:46, hurtT:0, regenT:0, muzzle:0, trailT:0, hidden:false };
+    this.res = { metal:0, energy:0, xeno:0 };
+    if (this.arena) this.setupArena(); else this.setupMain();
+  }
+  setupMain(){
+    Object.assign(this.W, { pulse:2, rate:1, missile:1, blades:1 });
+    this.res = { metal:1240, energy:860, xeno:37 };
+    this.es = { hp:1000, max:1000, sh:430, shMax:500, shT:0, hitT:0 };
+    const mk = (id, name, orbit, period, phase, r, parent = null) => ({ id, name, orbit, period, phase, r, parent, x:0, z:0 });
+    this.planets = [ mk('mercury','Merkurius',170,80,-1.4,12), mk('venus','Venus',260,150,1.5,20), mk('earth','Jorden',390,260,-0.62,30),
+      mk('moon','Månen',100,46,1.2,9,'earth'), mk('mars','Mars',560,480,0.2,17), mk('ceres','Ceres',730,900,0.5,8), mk('jupiter','Jupiter',980,2400,2.3,58) ];
+    this.P = {}; for (const p of this.planets) this.P[p.id] = p;
+    this.sun = { x:0, z:0, r:62 }; this.earth = this.P.earth;
+    this.asteroids = []; for (let i = 0; i < 300; i++) this.asteroids.push({ r:rnd(690, 770), ph:rnd(TAU), per:rnd(800, 1000), sz:rnd(1, 3.2), sh:(Math.random() * 3) | 0 });
+    this.portalAng = 0.72; this.portalR = 1120;
+    this.station = { rad:48, spin:0 };
+    this.slots = [];
+    for (let i = 0; i < 6; i++) this.slots.push({ id:'eo' + i, kind:'orbit', anchor:'earth', ang:i * TAU / 6, rad:72, label:'Omloppsplats vid Jorden' });
+    this.groups = ['earth', 'mars', 'venus', 'mercury', 'ceres'];
+    this.slots.push({ id:'earth', kind:'surface', anchor:'earth', label:'Jorden' }, { id:'station', kind:'station', anchor:'earth', label:'Rymdstationen' },
+      { id:'moonD', kind:'orbit', anchor:'moon', ang:0.8, rad:22, label:'Omloppsplats vid Månen' },
+      { id:'marsD', kind:'orbit', anchor:'mars', ang:2.4, rad:32, label:'Omloppsplats vid Mars' }, { id:'marsD2', kind:'orbit', anchor:'mars', ang:5.5, rad:32, label:'Omloppsplats vid Mars' },
+      { id:'moonO', kind:'outpost', anchor:'moon', res:'energy', label:'Månen' }, { id:'marsO', kind:'outpost', anchor:'mars', res:'metal', label:'Mars' },
+      { id:'venusO', kind:'outpost', anchor:'venus', res:'energy', label:'Venus' }, { id:'mercO', kind:'outpost', anchor:'mercury', res:'energy', label:'Merkurius' },
+      { id:'ceresO', kind:'outpost', anchor:'ceres', res:'metal', label:'Ceres i asteroidbältet' });
+    for (const sl of this.slots) sl.group = sl.anchor === 'moon' || sl.kind === 'station' ? 'earth' : sl.anchor;
+    this.addTurret('laser', 'eo0'); this.addTurret('missile', 'eo2'); this.addTurret('flak', 'eo4'); this.addTurret('flak', 'marsD');
+    this.outposts = [{ slot:'moonO', planet:'moon', res:'energy', t:1, lvl:1, pulse:0 }, { slot:'marsO', planet:'mars', res:'metal', t:2.5, lvl:1, pulse:0 }];
+    this.updatePlanets();
+    for (let i = 0; i < 4; i++) { const f = this.spawnFighter(); f.kills = [2, 7, 15, 30][i]; }
+    const E = this.earth; this.hero.x = E.x + 120; this.hero.z = E.z; this.camX = this.hero.x; this.camZ = this.hero.z;
+  }
+  setupArena(){
+    const a = this.arena; this.planets = []; this.P = {}; this.earth = null; this.camZ = 0;
+    const h = this.hero; h.x = -130; h.z = 0; h.ang = 0; h.hp = h.max = 1e9; this.camX = 30;
+    Object.assign(this.W, a.w || {});
+    if (a.turret) { h.hidden = true; this.turrets.push({ type:a.turret, anchor:null, x:-130, z:0, ang:0, rad:0, lvl:2, cd:0, aim:0, tg:null, fire:0 }); }
+    if (a.beam) { h.qMax = 3.4; h.qCd = 0.6; }
+  }
+  slot(id){ return this.slots.find(s => s.id === id); }
+  addTurret(type, slotId){ const s = this.slot(slotId); this.turrets.push({ type, slot:slotId, anchor:s.anchor, ang:s.ang, rad:s.rad, lvl:1, cd:rnd(1), x:0, z:0, aim:rnd(TAU), tg:null, fire:0 }); }
+  stationPos(){ const E = this.earth, a = 0.5 + this.t * 0.35; return { x:E.x + Math.cos(a) * this.station.rad, z:E.z - Math.sin(a) * this.station.rad }; }
+  portalPos(){ return { x:Math.cos(this.portalAng) * this.portalR, z:-Math.sin(this.portalAng) * this.portalR }; }
+  spawnFighter(){ const st = this.stationPos(); const f = { kind:'fighter', x:st.x, z:st.z, vx:0, vz:0, ang:0, hp:30, cd:rnd(0.5), pa:rnd(TAU), kills:0, tg:null }; this.fighters.push(f); return f; }
+  updatePlanets(){ for (const p of this.planets) { const a = p.phase + TAU * this.t / p.period; const b = p.parent ? this.P[p.parent] : this.sun; p.x = b.x + Math.cos(a) * p.orbit; p.z = b.z - Math.sin(a) * p.orbit; } }
+  say(text){ if (this.silent) return; const m = { text, t:0, dur:Math.max(5, text.length * 0.07 + 2.5) }; if (!this.msg) this.msg = m; else this.msgQ.push(m); }
+  prewarm(sec){ this.silent = true; const dt = 1 / 30; for (let t = 0; t < sec; t += dt) this.update(dt); this.silent = false; this.rt = 0; this.banner = null; }
+
+  update(dt){
+    this.rt += dt;
+    if (this.msg) { this.msg.t += dt; if (this.msg.t > this.msg.dur) this.msg = null; }
+    if (!this.msg && this.msgQ.length) this.msg = this.msgQ.shift();
+    if (this.banner) { this.banner.t += dt; if (this.banner.t > this.banner.dur) this.banner = null; }
+    this.updateCamera(dt);
+    if (this.mode === 'build' || this.overlay) return;
+    this.t += dt; this.shake = Math.max(0, this.shake - dt * 30);
+    if (!this.arena) { this.updatePlanets(); this.updateRound(dt); this.spawnDirector(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); }
+    else this.arenaDirector(dt);
+    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt);
+    this.updateBullets(dt); this.updateMissiles(dt); this.updateShells(dt); this.updateShards(dt); this.updateParts(dt);
+    keep(this.enemies, e => !e.dead); keep(this.bullets, b => b.life > 0); keep(this.missiles, m => m.life > 0); keep(this.shells, s => !s.done);
+    keep(this.parts, p => p.life > 0); keep(this.nums, n => n.t < n.dur); keep(this.shards, s => !s.done); keep(this.fighters, f => f.hp > 0);
+    keep(this.cargo, c => !c.done); keep(this.bolts, b => b.t > 0);
+    if (!this.arena && this.levelUps > 0 && !this.overlay && this.mode === 'play' && (this.silent || this.rt > 7)) this.openBoost();
+  }
+  updateCamera(dt){
+    if (this.arena) return; let tx, tz, tzm; const h = this.hero;
+    if (this.mode === 'build') { if (this.buildFocus) { const p = this.P[this.buildFocus]; tx = p.x; tz = p.z + this.focusShift; tzm = this.focusZoom; } else { tx = 0; tz = this.buildShift; tzm = this.buildZoom; } }
+    else { tx = h.x + h.vx * 0.25; tz = h.z + h.vz * 0.25; tzm = this.userZoom; if (h.dead) { tx = this.earth.x; tz = this.earth.z; } }
+    const f = Math.min(1, dt * 3); this.camX += (tx - this.camX) * f; this.camZ += (tz - this.camZ) * f; this.camZoom += (tzm - this.camZoom) * Math.min(1, dt * 3);
+  }
+  updateRound(dt){
+    this.roundT += dt;
+    if (this.roundT >= this.roundLen) { const done = this.round; if (done >= 20) this.startRound(1); else if (done % 3 === 0) this.enterBuild(); else this.startRound(done + 1); }
+  }
+  startRound(n){
+    this.round = n; this.roundT = 0; this.mode = 'play';
+    if (!this.silent) { this.banner = { text:`RUNDA ${n}`, sub:n % 3 === 0 ? 'Byggfas efter den här rundan' : `Byggfas efter runda ${Math.ceil(n / 3) * 3}`, t:0, dur:2.6 }; this.say(MSG.round[n % 3]); }
+  }
+  enterBuild(){
+    if (this.overlay === 'boost') this.chooseBoost((Math.random() * 3) | 0);
+    this.mode = 'build'; this.selSlot = null; this.hovSlot = null; this.roundT = this.roundLen;
+    if (!this.silent) { this.say(MSG.build); this.onBuild && this.onBuild(); }
+  }
+  jumpBuild(){ if (this.mode === 'build') return; this.round = Math.ceil(this.round / 3) * 3; this.enterBuild(); }
+  leaveBuild(){ this.startRound(this.round + 1); this.selSlot = null; this.buildFocus = null; }
+  spawnDirector(dt){
+    const diff = 0.85 + this.round * 0.06, tm = this.tm, cnt = this.enemies.length;
+    tm.spawn -= dt; if (tm.spawn <= 0) { tm.spawn = rnd(1.0, 1.7) / diff; if (cnt < 170) { const n = 3 + ((Math.random() * 3) | 0) + Math.floor(this.round * 0.25), pp = this.portalPos(); for (let i = 0; i < n; i++) this.spawnEnemy('drone', pp.x + rnd(-45, 45), pp.z + rnd(-45, 45)); } }
+    tm.fighter -= dt; if (tm.fighter <= 0) { tm.fighter = rnd(6, 9) / diff; if (cnt < 170) { const pp = this.portalPos(); for (let i = 0; i < 2; i++) this.spawnEnemy('fighter', pp.x + rnd(-30, 30), pp.z + rnd(-30, 30)); } }
+    tm.cruiser -= dt; if (tm.cruiser <= 0) { tm.cruiser = rnd(28, 36); const pp = this.portalPos(); this.spawnEnemy('cruiser', pp.x, pp.z); }
+    tm.flank -= dt; if (tm.flank <= 0) { tm.flank = rnd(8, 12) / diff; const a = this.portalAng + rnd(1.6, 4.6), x = Math.cos(a) * 1100, z = -Math.sin(a) * 1100, goal = Math.random() < 0.5 ? 'mars' : 'moon';
+      for (let i = 0; i < 5; i++) { const e = this.spawnEnemy('drone', x + rnd(-40, 40), z + rnd(-40, 40)); e.goal = goal; } }
+  }
+  arenaDirector(dt){
+    const a = this.arena; let n = 0, hasC = false; for (const e of this.enemies) if (!e.dead) { n++; if (e.type === 'cruiser') hasC = true; }
+    this.tm.spawn -= dt;
+    if (n < a.count && this.tm.spawn <= 0) { this.tm.spawn = 0.3; const type = a.cruiser && !hasC ? 'cruiser' : 'drone';
+      const z = a.cluster ? rnd(-35, 35) + Math.sin(this.t * 0.7) * 45 : rnd(-95, 95); const e = this.spawnEnemy(type, rnd(230, 290), z); e.hp = e.max = e.max * 3; if (type === 'drone') e.spd *= 0.6; else e.spd *= 0.9; }
+  }
+  respawnArena(e){ e.x = rnd(240, 290); e.z = rnd(-95, 95); e.vx = e.vz = 0; }
+  spawnEnemy(type, x, z){
+    const d = ET[type]; const e = { type, x, z, vx:0, vz:0, ang:Math.PI, hp:d.hp, max:d.hp, sh:d.sh || 0, shMax:d.sh || 0, r:d.r, spd:rnd(d.spd[0], d.spd[1]),
+      t:rnd(10), seed:rnd(TAU), flash:0, shT:0, shRegen:0, cd:rnd(1, 2), cd2:rnd(2, 4), cd3:5, dead:false, goal:'earth', bladeCd:0, beamOn:false, numT:0, halo:0, wx:0, wz:0 };
+    this.enemies.push(e); return e;
+  }
+  updateEarth(dt){ const s = this.es; s.shT -= dt; s.hitT -= dt; if (s.hitT <= 0) s.sh = Math.min(s.shMax, s.sh + dt * 14 * (1 + 0.5 * this.W.shield + 0.5 * (this.built.shieldgen || 0))); s.hp = Math.min(s.max, s.hp + dt * 2); }
+  earthHurt(d){ const s = this.es; if (!s) return; s.hitT = 2; if (s.sh > 0) { s.sh = Math.max(0, s.sh - d); s.shT = 0.3; } else s.hp = Math.max(s.max * 0.3, s.hp - d); }
+  updateOutposts(dt){
+    for (const o of this.outposts) { o.t -= dt; if (o.pulse > 0) o.pulse -= dt * 1.5;
+      if (o.t <= 0) { o.t = o.res === 'metal' ? 5.5 : 5; const p = this.P[o.planet]; const bonus = o.planet === 'mars' ? this.W.mars : o.planet === 'moon' ? this.W.moon : 0;
+        const amt = Math.round((o.res === 'metal' ? 45 : 32) * (1 + 0.5 * (o.lvl - 1)) * (1 + 0.25 * bonus)); this.cargo.push({ from:o.planet, res:o.res, amt, p:0, x:p.x, z:p.z, ang:0, done:false }); o.pulse = 1; } }
+    const E = this.earth;
+    for (const c of this.cargo) { const A = this.P[c.from]; const d = Math.hypot(E.x - A.x, E.z - A.z) || 1; c.p += dt * 110 / d;
+      const nx = lerp(A.x, E.x, c.p), nz = lerp(A.z, E.z, c.p); c.ang = Math.atan2(nz - c.z, nx - c.x); c.x = nx; c.z = nz;
+      if (c.p >= 1) { this.res[c.res] += c.amt; this.num(E.x, E.z, '+' + c.amt, false, c.res === 'metal' ? COL.metal : COL.energy, 26); c.done = true; } }
+  }
+  updateStation(dt){
+    this.station.spin += dt * 0.6; this.tm.station -= dt;
+    const maxF = 4 + 2 * this.W.hangar + 2 * (this.built.hangar || 0);
+    if (this.tm.station <= 0) { this.tm.station = 5; if (this.fighters.length < maxF) this.spawnFighter(); }
+  }
+  solar(){ if (this.arena) return 0.3; const h = this.hero; return clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1) * 0.6; }
+  nearestEnemy(x, z, R, ex){ let best = null, bd = R * R; for (const e of this.enemies) { if (e.dead || (ex && ex.has(e))) continue; const d = dist2(x, z, e.x, e.z); if (d < bd) { bd = d; best = e; } } return best; }
+  randomEnemyNear(x, z, R){ let pick = null, c = 0; for (const e of this.enemies) { if (e.dead) continue; if (dist2(x, z, e.x, e.z) < R * R) { c++; if (Math.random() * c < 1) pick = e; } } return pick; }
+  cluster(x, z, R){ let n = 0, sx = 0, sz = 0; for (const e of this.enemies) { if (e.dead) continue; if (dist2(x, z, e.x, e.z) < R * R) { n++; sx += e.x; sz += e.z; } } return n ? { n, x:sx / n, z:sz / n } : { n:0, x, z }; }
+
+  updateHero(dt){
+    const h = this.hero; if (h.hidden) return;
+    if (this.arena) {
+      h.ang = 0; h.qCd -= dt;
+      if (this.arena.beam && h.qCd <= 0 && !h.beam) { h.qCd = h.qMax; h.beam = { t:1.5, ang:Math.sin(this.t * 0.6) * 0.3 }; }
+      this.heroWeapons(dt); this.updateAbilities(dt); return;
+    }
+    if (h.dead) { h.deadT -= dt; if (h.deadT <= 0) { h.dead = false; h.hp = h.max; h.inv = 2; const E = this.earth; h.x = E.x + 60; h.z = E.z; h.vx = h.vz = 0; } return; }
+    let ix = this.input.x, iz = this.input.z; if (this.stick) { ix = this.stick.dx; iz = this.stick.dz; }
+    if (ix || iz) { this.auto = false; this.idle = 0; } else this.idle += dt;
+    if (!this.auto && this.idle > 30) this.auto = true;
+    if (this.auto) { const a = this.autoPilot(dt); ix = a.x; iz = a.z; }
+    const m = Math.hypot(ix, iz); if (m > 1) { ix /= m; iz /= m; }
+    const spd = 200 * (h.dashT > 0 ? 2.9 : 1), f = Math.min(1, dt * (h.dashT > 0 ? 12 : 5.5));
+    h.vx += (ix * spd - h.vx) * f; h.vz += (iz * spd - h.vz) * f;
+    if (h.dashT > 0) { h.dashT -= dt; if (Math.random() < 0.6) this.part(h.x, h.z, 0, 0, 0.3, COL.teal, 9, 'glow'); }
+    h.x += h.vx * dt; h.z += h.vz * dt;
+    const ds = Math.hypot(h.x, h.z) || 1; if (ds < this.sun.r + 26) { const k = (this.sun.r + 26) / ds; h.x *= k; h.z *= k; } if (ds > 1250) { const k = 1250 / ds; h.x *= k; h.z *= k; }
+    if (h.vx * h.vx + h.vz * h.vz > 100) h.ang = angLerp(h.ang, Math.atan2(h.vz, h.vx), Math.min(1, dt * 9));
+    h.inv -= dt; h.hurtT -= dt; h.regenT -= dt; if (h.regenT <= 0) h.hp = Math.min(h.max, h.hp + 6 * dt);
+    h.qCd -= dt; h.eCd -= dt; h.dashCd -= dt; h.muzzle -= dt;
+    h.trailT -= dt; if (h.trailT <= 0) { h.trailT = 0.018; const c = Math.cos(h.ang), s = Math.sin(h.ang);
+      this.part(h.x - c * 14 + rnd(-1.5, 1.5), h.z - s * 14 + rnd(-1.5, 1.5), -c * 60 + rnd(-15, 15), -s * 60 + rnd(-15, 15), rnd(0.25, 0.42), h.dashT > 0 ? COL.white : COL.orange, rnd(3, 5), 'glow'); }
+    this.heroWeapons(dt); this.updateAbilities(dt);
+  }
+  autoPilot(dt){
+    const h = this.hero, E = this.earth; this.autoAng += dt * 0.28; let tx, tz;
+    if (this.boss && !this.boss.dead) { const b = this.boss, a = Math.atan2(h.z - b.z, h.x - b.x) + 0.5; tx = b.x + Math.cos(a) * 250; tz = b.z + Math.sin(a) * 250; }
+    else { const pp = this.portalPos(), pd = Math.hypot(pp.x - E.x, pp.z - E.z) || 1, bx = (pp.x - E.x) / pd, bz = (pp.z - E.z) / pd;
+      tx = E.x + Math.cos(this.autoAng) * 115 + bx * 45; tz = E.z - Math.sin(this.autoAng) * 90 + bz * 45; }
+    let best = null, bd = 240 * 240; for (const s of this.shards) { if (dist2(s.x, s.z, E.x, E.z) > 340 * 340) continue; const d = dist2(s.x, s.z, h.x, h.z); if (d < bd) { bd = d; best = s; } }
+    if (best) { tx = lerp(tx, best.x, 0.55); tz = lerp(tz, best.z, 0.55); }
+    let ax = tx - h.x, az = tz - h.z; const d = Math.hypot(ax, az) || 1, k = Math.min(1, d / 50); ax = ax / d * k; az = az / d * k;
+    let rx = 0, rz = 0, near = 0;
+    for (const e of this.enemies) { if (e.dead) continue; const dx = h.x - e.x, dz = h.z - e.z, dd = dx * dx + dz * dz, R = e.type === 'boss' ? 180 : e.type === 'cruiser' ? 110 : 70;
+      if (dd < R * R) { const q = Math.sqrt(dd) || 1, w = (R - q) / R; rx += dx / q * w * 1.6; rz += dz / q * w * 1.6; } if (dd < 150 * 150) near++; }
+    for (const b of this.bullets) { if (b.owner !== 2) continue; const dx = h.x - b.x, dz = h.z - b.z, dd = dx * dx + dz * dz; if (dd < 2500) { const q = Math.sqrt(dd) || 1; rx += dx / q * (50 - q) / 25; rz += dz / q * (50 - q) / 25; } }
+    if (h.qCd <= 0) { const c = this.cluster(h.x, h.z, 430); if (c.n >= 7) this.useQ(Math.atan2(c.z - h.z, c.x - h.x)); }
+    if (h.eCd <= 0 && near >= 7) this.useE();
+    if (h.dashCd <= 0 && rx * rx + rz * rz > 1.5) this.useDash(rx, rz);
+    return { x:ax + rx, z:az + rz };
+  }
+  useQ(ang){ const h = this.hero; if (h.qCd > 0 || h.dead) return; h.qCd = h.qMax; h.beam = { t:1.6, ang }; this.lastUse.q = this.rt; }
+  useE(){ const h = this.hero; if (h.eCd > 0 || h.dead) return; h.eCd = h.eMax; h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 6); }
+  useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; const m = Math.hypot(dx, dz) || 1; h.dashCd = h.dashMax; h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; }
+  aimAngle(){
+    const h = this.hero;
+    if (this.mouse.in && !this.touchMode && this.mainView) { const w = this.mainView.unproj(this.mouse.x, this.mouse.y); return Math.atan2(w.z - h.z, w.x - h.x); }
+    const c = this.cluster(h.x, h.z, 450); return c.n ? Math.atan2(c.z - h.z, c.x - h.x) : h.ang;
+  }
+  trigger(act){
+    const h = this.hero; if (h.dead || this.mode !== 'play' || this.overlay) return; this.auto = false; this.idle = 0;
+    if (act === 'q') this.useQ(this.aimAngle()); else if (act === 'e') this.useE();
+    else if (act === 'dash') { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } this.useDash(dx, dz); }
+  }
+  heroWeapons(dt){
+    const h = this.hero, W = this.W, rate = 1 + 0.18 * W.rate, bonus = this.solar(), tm = this.tm;
+    if (W.pulse > 0) { tm.pulse -= dt * rate; if (tm.pulse <= 0) { const tg = this.nearestEnemy(h.x, h.z, 430);
+      if (tg) { tm.pulse = 0.3; const base = Math.atan2(tg.z - h.z, tg.x - h.x), n = W.pulse;
+        for (let i = 0; i < n; i++) { const a = base + (i - (n - 1) / 2) * 0.11, crit = Math.random() < 0.12;
+          this.bullets.push({ x:h.x + Math.cos(a) * 14, z:h.z + Math.sin(a) * 14, vx:Math.cos(a) * 640, vz:Math.sin(a) * 640, life:0.75, dmg:9 * (1 + bonus) * (crit ? 2 : 1), crit, owner:1, col:COL.gold, pierce:W.pierce, r:3, last:null, big:false }); }
+        h.muzzle = 0.06; } else tm.pulse = 0.1; } }
+    if (W.missile > 0) { tm.missile -= dt * rate; if (tm.missile <= 0) { tm.missile = 1.5; const n = W.missile + 1;
+      for (let i = 0; i < n; i++) { const tg = this.randomEnemyNear(h.x, h.z, 500); if (!tg) break; const a = h.ang + Math.PI + (i - (n - 1) / 2) * 0.55 + (i % 2 ? 0.9 : -0.9);
+        this.missiles.push({ x:h.x, z:h.z, vx:Math.cos(a) * 170, vz:Math.sin(a) * 170, tg, life:3, spd:170, max:430, dmg:20 * (1 + bonus), owner:1, col:COL.orange, trail:0 }); } } }
+    if (W.chain > 0) { tm.chain -= dt * rate; if (tm.chain <= 0) { const first = this.nearestEnemy(h.x, h.z, 360);
+      if (first) { tm.chain = 1.9; const pts = [h.x, h.z], hit = new Set(); let cur = first; const maxN = 4 + W.chain;
+        for (let i = 0; i < maxN && cur; i++) { hit.add(cur); pts.push(cur.x, cur.z); this.hurt(cur, 16 * (1 + bonus), 1); cur = this.nearestEnemy(cur.x, cur.z, 135, hit); }
+        this.bolts.push({ pts, t:0.28 }); } else tm.chain = 0.2; } }
+    if (W.blades > 0) { h.bladeAng += dt * 3.4; const n = W.blades + 1, R = 48;
+      for (let i = 0; i < n; i++) { const a = h.bladeAng + i * TAU / n, bx = h.x + Math.cos(a) * R, bz = h.z + Math.sin(a) * R;
+        for (const e of this.enemies) { if (e.dead) continue; if (dist2(bx, bz, e.x, e.z) < (e.r + 8) * (e.r + 8) && e.bladeCd <= this.t) { e.bladeCd = this.t + 0.35; this.hurt(e, 12 * (1 + bonus), 1);
+          this.part(e.x, e.z, rnd(-90, 90), rnd(-90, 90), 0.3, COL.gold, 4, 'glow'); } } } }
+  }
+  updateAbilities(dt){
+    const h = this.hero, bonus = this.solar();
+    if (h.beam) { const b = h.beam; b.t -= dt;
+      if (!this.arena) { if (!this.auto && this.mouse.in && !this.touchMode) b.ang = angLerp(b.ang, this.aimAngle(), Math.min(1, dt * 6)); else if (this.auto) { const c = this.cluster(h.x, h.z, 480); if (c.n) b.ang = angLerp(b.ang, Math.atan2(c.z - h.z, c.x - h.x), Math.min(1, dt * 2)); } }
+      const L = 520, Wd = 20, cx = Math.cos(b.ang), cz = Math.sin(b.ang), dps = 120 * (1 + bonus);
+      for (const e of this.enemies) { if (e.dead) continue; const rx = e.x - h.x, rz = e.z - h.z, al = rx * cx + rz * cz; if (al < 0 || al > L) continue;
+        if (Math.abs(rx * cz - rz * cx) < Wd + e.r) { this.hurt(e, dps * dt, 1, false); if (this.t > e.numT) { e.numT = this.t + 0.25; this.num(e.x, e.z, Math.round(dps * 0.25), false); }
+          if (Math.random() < dt * 14) this.part(e.x, e.z, rnd(-90, 90), rnd(-90, 90), 0.3, COL.gold, 4, 'glow'); } }
+      this.shake = Math.max(this.shake, this.arena ? 0 : 1.6); if (b.t <= 0) h.beam = null; }
+    if (h.nova) { const n = h.nova; n.t += dt; const R = 240 * Math.min(1, n.t / 0.45);
+      for (const e of this.enemies) { if (e.dead || n.hit.has(e)) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1;
+        if (d < R + e.r) { n.hit.add(e); this.hurt(e, 70 * (1 + bonus), 1); if (e.type !== 'boss') { e.vx += dx / d * 260; e.vz += dz / d * 260; } } }
+      if (n.t > 0.6) h.nova = null; }
+  }
+  updateTurrets(dt){
+    const mult = 1 + (this.built.industry ? 0.1 : 0);
+    for (const tu of this.turrets) {
+      if (tu.anchor) { const A = this.P[tu.anchor], a = tu.ang + this.t * 0.2; tu.x = A.x + Math.cos(a) * tu.rad; tu.z = A.z - Math.sin(a) * tu.rad; }
+      if (tu.type === 'shieldgen') continue;
+      const lv = 1 + 0.25 * (tu.lvl - 1), range = ({ laser:240, missile:330, flak:270 })[tu.type] * (1 + 0.1 * (tu.lvl - 1));
+      if (!tu.tg || tu.tg.dead || dist2(tu.x, tu.z, tu.tg.x, tu.tg.z) > range * range) tu.tg = this.nearestEnemy(tu.x, tu.z, range);
+      const tg = tu.tg; tu.cd -= dt; tu.fire -= dt; if (!tg) continue;
+      tu.aim = angLerp(tu.aim, Math.atan2(tg.z - tu.z, tg.x - tu.x), Math.min(1, dt * 10));
+      if (tu.type === 'laser') { this.hurt(tg, 30 * dt * lv * mult * (1 + 0.3 * this.W.laser) * (this.arena ? 2.2 : 1), 3, false); if (Math.random() < dt * 12) this.part(tg.x, tg.z, rnd(-70, 70), rnd(-70, 70), 0.25, COL.teal, 3.5, 'glow'); }
+      else if (tu.type === 'missile' && tu.cd <= 0) { tu.cd = 2.2; tu.fire = 0.12; for (let i = 0; i < 2; i++) { const a = tu.aim + (i ? 0.7 : -0.7); this.missiles.push({ x:tu.x, z:tu.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, tg, life:3.5, spd:120, max:380, dmg:24 * lv * mult, owner:3, col:COL.teal, trail:0 }); } }
+      else if (tu.type === 'flak' && tu.cd <= 0) { tu.cd = 0.85; tu.fire = 0.1; const px = tg.x + tg.vx * 0.3, pz = tg.z + tg.vz * 0.3, d = Math.hypot(px - tu.x, pz - tu.z) || 1;
+        this.shells.push({ x:tu.x, z:tu.z, vx:(px - tu.x) / d * 420, vz:(pz - tu.z) / d * 420, t:d / 420, dmg:15 * lv * mult, done:false }); }
+    }
+  }
+  updateFighters(dt){
+    if (this.arena) return; const E = this.earth;
+    for (const f of this.fighters) {
+      if (!f.tg || f.tg.dead || dist2(f.tg.x, f.tg.z, E.x, E.z) > 380 * 380) f.tg = this.nearestEnemy(f.x, f.z, 300);
+      let wx, wz; const tg = f.tg;
+      if (tg && dist2(tg.x, tg.z, E.x, E.z) < 380 * 380) { const dx = tg.x - f.x, dz = tg.z - f.z, d = Math.hypot(dx, dz) || 1;
+        if (d > 90) { wx = dx / d * 190; wz = dz / d * 190; } else { wx = -dz / d * 160 + dx / d * 40; wz = dx / d * 160 + dz / d * 40; }
+        f.cd -= dt; if (f.cd <= 0 && d < 240) { f.cd = 0.5; const a = Math.atan2(dz, dx); this.bullets.push({ x:f.x, z:f.z, vx:Math.cos(a) * 520, vz:Math.sin(a) * 520, life:0.6, dmg:7, crit:false, owner:f, col:COL.teal, pierce:0, r:2.4, last:null, big:false }); } }
+      else { f.pa += dt * 0.5; const tx = E.x + Math.cos(f.pa) * 125, tz = E.z - Math.sin(f.pa) * 125, dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * Math.min(140, d * 2); wz = dz / d * Math.min(140, d * 2); }
+      const k = Math.min(1, dt * 3); f.vx += (wx - f.vx) * k; f.vz += (wz - f.vz) * k; f.x += f.vx * dt; f.z += f.vz * dt;
+      if (f.vx * f.vx + f.vz * f.vz > 25) f.ang = angLerp(f.ang, Math.atan2(f.vz, f.vx), Math.min(1, dt * 8));
+      for (const e of this.enemies) { if (e.dead || e.type === 'boss') continue; if (dist2(f.x, f.z, e.x, e.z) < (e.r + 5) * (e.r + 5)) { f.hp -= e.type === 'drone' ? 10 : 20; this.hurt(e, 25, f); if (f.hp <= 0) this.explode(f.x, f.z, 7, COL.teal, 0.8); break; } }
+    }
+  }
+  updateEnemies(dt){
+    const h = this.hero, heroOk = !h.dead && !h.hidden;
+    for (const e of this.enemies) {
+      if (e.dead) continue; e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.shT > 0) e.shT -= dt;
+      if (e.shMax > 0) { e.shRegen -= dt; if (e.shRegen <= 0) e.sh = Math.min(e.shMax, e.sh + e.shMax * 0.08 * dt); }
+      let tx, tz;
+      if (this.arena) { if (this.arena.approach) { tx = h.x; tz = h.z; } else { tx = -400; tz = e.z; } }
+      else { const g = e.goal === 'earth' ? this.earth : this.P[e.goal]; tx = g.x; tz = g.z; }
+      const dhx = h.x - e.x, dhz = h.z - e.z, dh2 = dhx * dhx + dhz * dhz; let wx = 0, wz = 0; e.beamOn = false;
+      if (e.type === 'drone') { if (heroOk && !this.arena && dh2 < 170 * 170) { tx = h.x; tz = h.z; }
+        const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 2.6 + e.seed) * 0.55; wx = (dx / d - dz / d * wob) * e.spd; wz = (dz / d + dx / d * wob) * e.spd; }
+      else if (e.type === 'fighter') {
+        if (heroOk && !this.arena) { const d = Math.sqrt(dh2) || 1, nx = dhx / d, nz = dhz / d, rad = (d - 170) / 60; wx = (nx * rad - nz) * e.spd; wz = (nz * rad + nx) * e.spd; const m = Math.hypot(wx, wz); if (m > e.spd) { wx *= e.spd / m; wz *= e.spd / m; }
+          e.cd -= dt; if (e.cd <= 0 && d < 320) { e.cd = rnd(1.2, 1.8); const a = Math.atan2(dhz, dhx); this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 300, vz:Math.sin(a) * 300, life:1.4, dmg:6, crit:false, owner:2, col:COL.pink, pierce:0, r:3, last:null, big:false }); } }
+        else { const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * e.spd; wz = dz / d * e.spd; } }
+      else if (e.type === 'cruiser') { const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1;
+        if (this.arena || d > 175) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt(10 * dt); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
+        e.cd2 -= dt; if (e.cd2 <= 0 && !this.arena) { e.cd2 = 9; for (let i = 0; i < 3; i++) this.spawnEnemy('drone', e.x + rnd(-15, 15), e.z + rnd(-15, 15)); } }
+      else if (e.type === 'boss') { this.bossAI(e, dt); wx = e.wx; wz = e.wz; }
+      const k = Math.min(1, dt * 2.2); e.vx += (wx - e.vx) * k; e.vz += (wz - e.vz) * k; e.x += e.vx * dt; e.z += e.vz * dt;
+      if (!e.beamOn && e.vx * e.vx + e.vz * e.vz > 4) e.ang = angLerp(e.ang, Math.atan2(e.vz, e.vx), Math.min(1, dt * 6));
+      if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
+      if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 9999, 0); continue; }
+      if (e.type === 'drone' || e.type === 'fighter') { const g = e.goal === 'earth' ? this.earth : this.P[e.goal];
+        if (dist2(e.x, e.z, g.x, g.z) < (g.r + e.r) * (g.r + e.r)) { if (g === this.earth) this.earthHurt(e.type === 'drone' ? 7 : 12); this.explode(e.x, e.z, e.r, COL.pink, 0.6); e.dead = true; continue; } }
+      if (heroOk && h.inv <= 0 && h.dashT <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) { this.heroHurt(e.type === 'cruiser' ? 20 : 8); if (e.type === 'drone') { this.explode(e.x, e.z, e.r, COL.pink, 0.6); e.dead = true; } }
+    }
+  }
+  bossAI(e, dt){
+    const E = this.earth, h = this.hero, dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
+    if (d > 320) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { const r = (d - 300) / 40; e.wx = (-dz / d * 0.8 + dx / d * r) * e.spd * 0.6; e.wz = (dx / d * 0.8 + dz / d * r) * e.spd * 0.6; }
+    e.halo += dt * 0.9;
+    e.cd -= dt; if (e.cd <= 0) { e.cd = 2.6; const n = 20, off = e.t * 0.7; for (let i = 0; i < n; i++) { const a = off + i * TAU / n; this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 130, vz:Math.sin(a) * 130, life:6, dmg:8, crit:false, owner:2, col:COL.pink, pierce:0, r:5, last:null, big:true }); } this.ring(e.x, e.z, COL.pink, 70, 0.45); }
+    e.cd2 -= dt; if (e.cd2 <= 0 && !h.dead) { e.cd2 = 1.4; const a0 = Math.atan2(h.z - e.z, h.x - e.x); for (let i = -1; i <= 1; i++) { const a = a0 + i * 0.16; this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 250, vz:Math.sin(a) * 250, life:3, dmg:7, crit:false, owner:2, col:COL.pink, pierce:0, r:4, last:null, big:true }); } }
+    e.cd3 -= dt; if (e.cd3 <= 0) { e.cd3 = 7; for (let i = 0; i < 5; i++) this.spawnEnemy('drone', e.x + rnd(-40, 40), e.z + rnd(-40, 40)); }
+  }
+  callBoss(){
+    if (this.boss || this.mode !== 'play') return false; const pp = this.portalPos(); this.boss = this.spawnEnemy('boss', pp.x, pp.z);
+    this.say(MSG.boss); this.banner = { text:'FLAGGSKEPP', sub:'Serafen kommer genom portalen', t:0, dur:2.8 }; return true;
+  }
+  updateBossBoom(dt){
+    const b = this.bossBoom; if (!b) return; b.t += dt;
+    if (b.t > b.n * 0.15 && b.n < 10) { b.n++; this.explode(b.x + rnd(-50, 50), b.z + rnd(-30, 30), 28, COL.pink, 1.2); }
+    if (b.n >= 10) { this.explode(b.x, b.z, 70, COL.white, 2);
+      for (let i = 0; i < 40; i++) this.shards.push({ x:b.x + rnd(-30, 30), z:b.z + rnd(-30, 30), vx:rnd(-160, 160), vz:rnd(-160, 160), v:4, t:0, mag:false, done:false, big:true });
+      this.res.xeno += 60; this.say(MSG.bossDead); this.banner = { text:'SERAFEN BESEGRAD', sub:'Veyari kallar på hjälp. Gharr-klanerna är på väg.', t:0, dur:4.5 }; this.bossBoom = null; this.onBossDead && this.onBossDead(); }
+  }
+  hurt(e, dmg, src, showNum = true, crit = false){
+    if (e.dead) return; const shown = dmg;
+    if (e.sh > 0) { const a = Math.min(e.sh, dmg); e.sh -= a; dmg -= a; e.shT = 0.25; e.shRegen = 2.5; }
+    if (dmg > 0) { e.hp -= dmg; e.flash = 0.07; }
+    if (src === 1 && showNum && this.nums.length < 60) this.num(e.x, e.z, Math.round(shown), crit);
+    if (e.hp <= 0) this.kill(e, src);
+  }
+  kill(e, src){
+    if (e.dead) return; e.dead = true; this.kills++; const d = ET[e.type];
+    if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0 }; this.shake = 16; return; }
+    this.explode(e.x, e.z, e.r, COL.pink, 1);
+    if (!this.arena) { for (let i = 0; i < d.shards; i++) this.shards.push({ x:e.x + rnd(-5, 5), z:e.z + rnd(-5, 5), vx:rnd(-50, 50), vz:rnd(-50, 50), v:d.xp, t:0, mag:false, done:false, big:e.type === 'cruiser' });
+      if (e.type === 'cruiser') { this.res.xeno += 5; if (!this.flags.cruiser && !this.silent) { this.flags.cruiser = 1; this.say(MSG.cruiser); } }
+      if (src && src.kind === 'fighter') src.kills++;
+      if (!this.silent) { this.killsSince++; if (this.killsSince === 90) this.say(MSG.kills); } }
+  }
+  heroHurt(d){ const h = this.hero; if (h.inv > 0 || h.dashT > 0 || h.dead) return; h.hp -= d; h.inv = 0.4; h.hurtT = 0.25; h.regenT = 3; this.shake = Math.max(this.shake, 4);
+    if (h.hp <= 0) { h.dead = true; h.deadT = 4; h.hp = 0; h.beam = null; h.nova = null; this.explode(h.x, h.z, 24, COL.gold, 1.5); if (!this.silent) this.banner = { text:'SOLSMEDEN NERE', sub:'Tillbaka vid Jorden om 4 sekunder', t:0, dur:3.5 }; } }
+  explode(x, z, r, col, s = 1){
+    if (this.parts.length > 950) return; const n = Math.min(28, 6 + r * 1.3) * s;
+    for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(30, 140) * (0.6 + r / 20); this.part(x, z, Math.cos(a) * v, Math.sin(a) * v, rnd(0.25, 0.6), Math.random() < 0.4 ? COL.white : col, rnd(2, 4) * (0.7 + r / 18), 'glow'); }
+    this.part(x, z, 0, 0, 0.18, COL.white, r * 3.2, 'flash'); this.ring(x, z, col, r * 3, 0.35);
+    if (r > 15) { for (let i = 0; i < 8; i++) this.part(x + rnd(-r, r), z + rnd(-r, r), rnd(-20, 20), rnd(-20, 20), rnd(0.8, 1.4), [90, 80, 110], r * rnd(0.6, 1.1), 'smoke'); if (!this.arena) this.shake = Math.max(this.shake, r > 40 ? 14 : 6); }
+  }
+  part(x, z, vx, vz, life, col, size, type){ if (this.parts.length > 1100) return; this.parts.push({ x, z, vx, vz, life, max:life, col, size, type }); }
+  ring(x, z, col, R, life){ this.part(x, z, 0, 0, life, col, R, 'ring'); }
+  num(x, z, v, crit, col, h0 = 10){ this.nums.push({ x:x + rnd(-6, 6), z, v:String(v), crit, col:col || (crit ? COL.orange : COL.white), h:h0, t:0, dur:crit ? 0.9 : 0.7 }); }
+  updateBullets(dt){
+    const h = this.hero, E = this.earth;
+    for (const b of this.bullets) {
+      b.x += b.vx * dt; b.z += b.vz * dt; b.life -= dt; if (b.life <= 0) continue;
+      if (b.owner !== 2) { for (const e of this.enemies) { if (e.dead || e === b.last) continue; if (dist2(b.x, b.z, e.x, e.z) < (e.r + b.r) * (e.r + b.r)) {
+          this.hurt(e, b.dmg, b.owner, true, b.crit); b.last = e; this.part(b.x, b.z, rnd(-60, 60), rnd(-60, 60), 0.2, b.col, 3, 'glow'); if (b.pierce > 0) b.pierce--; else { b.life = 0; break; } } } }
+      else { if (!h.dead && !h.hidden && h.inv <= 0 && h.dashT <= 0 && dist2(b.x, b.z, h.x, h.z) < (10 + b.r) * (10 + b.r)) { this.heroHurt(b.dmg); b.life = 0; continue; }
+        if (E && dist2(b.x, b.z, E.x, E.z) < (E.r + b.r) * (E.r + b.r)) { this.earthHurt(b.dmg); b.life = 0; } }
+    }
+  }
+  updateMissiles(dt){
+    for (const m of this.missiles) {
+      m.life -= dt; if (!m.tg || m.tg.dead) m.tg = this.nearestEnemy(m.x, m.z, 400); m.spd = Math.min(m.max, m.spd + dt * 420);
+      if (m.tg) { const dx = m.tg.x - m.x, dz = m.tg.z - m.z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, dt * 4.5); m.vx += (dx / d * m.spd - m.vx) * k; m.vz += (dz / d * m.spd - m.vz) * k;
+        if (d < m.tg.r + 6) { this.aoe(m.x, m.z, 38, m.dmg, m.owner); this.explode(m.x, m.z, 8, m.col, 0.8); m.life = 0; continue; } }
+      m.x += m.vx * dt; m.z += m.vz * dt; m.trail -= dt; if (m.trail <= 0) { m.trail = 0.025; this.part(m.x, m.z, rnd(-10, 10), rnd(-10, 10), 0.5, [150, 150, 175], 4, 'smoke'); }
+      if (m.life <= 0) this.explode(m.x, m.z, 5, m.col, 0.5);
+    }
+  }
+  updateShells(dt){ for (const s of this.shells) { s.x += s.vx * dt; s.z += s.vz * dt; s.t -= dt; if (s.t <= 0) { s.done = true; this.aoe(s.x, s.z, 36, s.dmg, 3); this.ring(s.x, s.z, COL.energy, 36, 0.3); this.part(s.x, s.z, 0, 0, 0.14, COL.energy, 26, 'flash'); for (let i = 0; i < 6; i++) this.part(s.x, s.z, rnd(-120, 120), rnd(-120, 120), 0.3, COL.energy, 3, 'glow'); } } }
+  aoe(x, z, R, dmg, src){ for (const e of this.enemies) { if (e.dead) continue; const d2 = dist2(x, z, e.x, e.z); if (d2 < (R + e.r) * (R + e.r)) this.hurt(e, dmg * (1 - Math.sqrt(d2) / (R + e.r) * 0.5), src); } }
+  updateShards(dt){
+    const h = this.hero, magR = 110 * (1 + 0.4 * this.W.magnet);
+    for (const s of this.shards) { s.t += dt; const k = Math.pow(0.04, dt); s.vx *= k; s.vz *= k;
+      if (!h.dead && !s.mag && dist2(s.x, s.z, h.x, h.z) < magR * magR && s.t > 0.3) s.mag = true;
+      if (s.mag && !h.dead) { const dx = h.x - s.x, dz = h.z - s.z, d = Math.hypot(dx, dz) || 1; s.vx += dx / d * 2400 * dt; s.vz += dz / d * 2400 * dt; const m = Math.hypot(s.vx, s.vz); if (m > 650) { s.vx *= 650 / m; s.vz *= 650 / m; }
+        if (d < 14) { s.done = true; this.gainXP(s.v); this.res.xeno += s.v * 0.2; this.part(h.x, h.z, 0, 0, 0.15, COL.violet, 10, 'flash'); } }
+      s.x += s.vx * dt; s.z += s.vz * dt; if (s.t > 15) s.done = true; }
+  }
+  gainXP(v){ const h = this.hero; h.xp += v; while (h.xp >= h.xpNext) { h.xp -= h.xpNext; h.level++; h.xpNext = Math.round(h.xpNext * 1.35 + 12); this.levelUps++; } }
+  updateParts(dt){ for (const p of this.parts) { p.life -= dt; if (p.type === 'glow' || p.type === 'smoke') { const k = Math.pow(p.type === 'glow' ? 0.08 : 0.4, dt); p.vx *= k; p.vz *= k; p.x += p.vx * dt; p.z += p.vz * dt; } } for (const n of this.nums) n.t += dt; for (const b of this.bolts) b.t -= dt; }
+
+  /* ----- boosts ----- */
+  openBoost(){
+    const pool = BOOSTS.filter(b => this.W[b.id] < b.max); const ch = [];
+    while (ch.length < 3 && pool.length) ch.push(pool.splice((Math.random() * pool.length) | 0, 1)[0]);
+    this.boostChoices = ch;
+    if (this.silent) { this.chooseBoost((Math.random() * ch.length) | 0); return; }
+    this.overlay = 'boost'; this.onBoost && this.onBoost(ch, this.hero.level - this.levelUps + 1, this);
+  }
+  chooseBoost(i){ const b = this.boostChoices && this.boostChoices[i]; if (b) this.W[b.id]++; this.levelUps = Math.max(0, this.levelUps - 1); this.overlay = null; this.boostChoices = null; return b; }
+
+  /* ----- build phase ----- */
+  slotWorld(s){ if (s.kind === 'orbit') { const A = this.P[s.anchor], a = s.ang + this.t * 0.2; return { x:A.x + Math.cos(a) * s.rad, z:A.z - Math.sin(a) * s.rad }; } if (s.kind === 'station') return this.stationPos(); return this.P[s.anchor]; }
+  slotFilled(s){ if (s.kind === 'orbit') return this.turrets.some(t => t.slot === s.id); if (s.kind === 'outpost') return this.outposts.some(o => o.slot === s.id); return true; }
+  pickSlot(x, y){ let best = null, bq = 1e9; for (const o of this.slotScreen) { const d = Math.hypot(x - o.x, y - o.y); if (d < o.r + 8) { const q = d / o.r; if (q < bq) { bq = q; best = o; } } } return best; }
+  hoverKey(o){ return o ? (o.group ? 'g:' + o.group : o.s.id) : null; }
+  outpostName(s){ return s.res === 'energy' ? (s.anchor === 'moon' ? 'Helium-3-gruva' : 'Solfarm') : 'Gruvbas'; }
+  slotOptions(id){
+    const s = this.slot(id), out = [], can = c => Object.keys(c).every(k => this.res[k] >= c[k]);
+    if (s.kind === 'orbit') { const tu = this.turrets.find(t => t.slot === id);
+      if (tu) { const nm = TNAME[tu.type]; if (tu.type === 'shieldgen') out.push({ id:'max', name:nm, desc:'Laddar Jordens sköld snabbare.', cost:{}, ok:false, done:true });
+        else if (tu.lvl < 3) { const c = { metal:200 * tu.lvl, energy:100 * tu.lvl }; out.push({ id:'up', name:`Uppgradera till nivå ${tu.lvl + 1}`, desc:`${nm}: +25 % skada och 10 % räckvidd.`, cost:c, ok:can(c) }); }
+        else out.push({ id:'max', name:'Högsta nivån', desc:`${nm} är fullt uppgraderad.`, cost:{}, ok:false, done:true }); }
+      else for (const b of BUILD.orbit) out.push(Object.assign({}, b, { ok:can(b.cost) })); }
+    else if (s.kind === 'outpost') { const op = this.outposts.find(o => o.slot === id), nm = this.outpostName(s);
+      if (op) { if (op.lvl < 3) { const c = { metal:250 * op.lvl }; out.push({ id:'up', name:`${nm} nivå ${op.lvl + 1}`, desc:'50 % mer resurser per leverans.', cost:c, ok:can(c) }); } else out.push({ id:'max', name:'Högsta nivån', desc:`${nm} är fullt uppgraderad.`, cost:{}, ok:false, done:true }); }
+      else { const c = { metal:200 }; out.push({ id:'outpost', name:nm, desc:`Samlar ${s.res === 'metal' ? 'metall' : 'energi'} och skickar den till Jorden med fraktdrönare.`, cost:c, ok:can(c) }); } }
+    else { for (const b of BUILD[s.kind]) { const done = !!this.built[b.id]; out.push(Object.assign({}, b, { ok:!done && can(b.cost), done })); } }
+    return out;
+  }
+  build(id, opt){
+    const s = this.slot(id), o = this.slotOptions(id).find(x => x.id === opt); if (!o || !o.ok) return null;
+    for (const k in o.cost) this.res[k] -= o.cost[k];
+    if (s.kind === 'orbit') { if (opt === 'up') { const tu = this.turrets.find(t => t.slot === id); tu.lvl++; return `${TNAME[tu.type]} uppgraderad till nivå ${tu.lvl}`; }
+      if (opt === 'shieldgen') this.built.shieldgen = (this.built.shieldgen || 0) + 1; this.addTurret(opt, id); return `${TNAME[opt]} byggd`; }
+    if (s.kind === 'outpost') { if (opt === 'up') { const op = this.outposts.find(x => x.slot === id); op.lvl++; return `${this.outpostName(s)} uppgraderad till nivå ${op.lvl}`; }
+      this.outposts.push({ slot:id, planet:s.anchor, res:s.res, t:1, lvl:1, pulse:1 }); return `${this.outpostName(s)} byggd på ${s.label}`; }
+    this.built[opt] = 1; return `${o.name} byggd`;
+  }
+
+  /* =========================== rendering =========================== */
+  render(ctx, cw, ch, dpr, o){
+    const v = o.view; this.view = v; const compact = !!o.compact || cw < 640;
+    const k = this.arena ? cw / 440 : this.camZoom * Math.sqrt(cw * ch / 921600) * (compact ? 1.2 : 1);
+    const sh = (!REDUCED && this.shake > 0 && o.main) ? this.shake : 0;
+    v.set(cw, ch, k, this.camX, this.camZ, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+    this.drawBg(ctx, cw, ch);
+    if (!this.arena) { this.drawGrid(ctx); this.drawAsteroids(ctx); this.drawPortal(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); }
+    else this.drawArenaGrid(ctx);
+    this.drawStructures(ctx, dpr); this.drawShards(ctx); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx); this.drawNums(ctx);
+    if (!this.arena) { if (!(this.mode === 'build' && !this.buildFocus)) this.drawLabels(ctx, compact); if (this.mode === 'build') this.drawSlots(ctx, o.main, compact); this.drawHUD(ctx, cw, ch, compact, o, dpr); }
+  }
+  spr(ctx, sp, x, z, h, ang, mul, alpha, dpr, white){
+    const v = this.view; v.proj(x, z, h, P); if (P.x < -120 || P.x > v.cw + 120 || P.y < -120 || P.y > v.ch + 120) return false;
+    const s = P.s * mul, c = Math.cos(ang), sn = Math.sin(ang);
+    ctx.setTransform(dpr * s * c, dpr * s * SP * sn, -dpr * s * sn, dpr * s * SP * c, dpr * P.x, dpr * P.y);
+    ctx.globalAlpha = alpha; ctx.drawImage(sp.c, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
+    if (white > 0) { ctx.globalAlpha = Math.min(1, white); ctx.drawImage(sp.white, -sp.w / 2, -sp.h / 2, sp.w, sp.h); }
+    ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return true;
+  }
+  drawBg(ctx, cw, ch){ const tile = starTile(), S = 1024, par = 0.08 * this.view.k; let ox = -((this.camX * par) % S), oy = -((this.camZ * par * SP) % S); if (ox > 0) ox -= S; if (oy > 0) oy -= S; for (let x = ox; x < cw; x += S) for (let y = oy; y < ch; y += S) ctx.drawImage(tile, x, y); }
+  circlePath(ctx, cx, cz, R, n){ const v = this.view; ctx.beginPath(); for (let i = 0; i <= n; i++) { const a = i * TAU / n; v.proj(cx + Math.cos(a) * R, cz - Math.sin(a) * R, 0, P); if (i) ctx.lineTo(P.x, P.y); else ctx.moveTo(P.x, P.y); } }
+  drawGrid(ctx){
+    const v = this.view; ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(110,130,255,0.07)';
+    for (let R = 150; R <= 1200; R += 150) { this.circlePath(ctx, 0, 0, R, 72); ctx.stroke(); }
+    ctx.beginPath(); for (let i = 0; i < 16; i++) { const a = i * TAU / 16; v.proj(Math.cos(a) * 90, -Math.sin(a) * 90, 0, P); ctx.moveTo(P.x, P.y); v.proj(Math.cos(a) * 1200, -Math.sin(a) * 1200, 0, P); ctx.lineTo(P.x, P.y); }
+    ctx.strokeStyle = 'rgba(110,130,255,0.05)'; ctx.stroke();
+    for (const p of this.planets) { if (p.parent) continue; const e = p.id === 'earth'; ctx.strokeStyle = e ? 'rgba(70,227,200,0.3)' : 'rgba(150,165,255,0.17)'; ctx.lineWidth = e ? 1.4 : 1; this.circlePath(ctx, 0, 0, p.orbit, 120); ctx.stroke();
+      const a = p.phase + TAU * this.t / p.period; ctx.fillStyle = e ? 'rgba(70,227,200,0.55)' : 'rgba(170,180,255,0.35)';
+      for (let q = 1; q <= 3; q++) { const aa = a + q * 0.05 + 0.05, x = Math.cos(aa) * p.orbit, z = -Math.sin(aa) * p.orbit; v.proj(x, z, 0, P); const tx = -Math.sin(aa), tz = -Math.cos(aa); v.proj(x + tx * 8, z + tz * 8, 0, P2);
+        const dx = P2.x - P.x, dy = P2.y - P.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, sz = 3.2; ctx.beginPath(); ctx.moveTo(P.x + ux * sz, P.y + uy * sz); ctx.lineTo(P.x - ux * sz - uy * sz, P.y - uy * sz + ux * sz); ctx.lineTo(P.x - ux * sz + uy * sz, P.y - uy * sz - ux * sz); ctx.closePath(); ctx.fill(); } }
+    const E = this.earth; ctx.strokeStyle = 'rgba(150,165,255,0.14)'; ctx.lineWidth = 1; this.circlePath(ctx, E.x, E.z, this.P.moon.orbit, 48); ctx.stroke();
+  }
+  drawArenaGrid(ctx){ const v = this.view; ctx.strokeStyle = 'rgba(110,130,255,0.09)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let z = -140; z <= 140; z += 40) { v.proj(-320, z, 0, P); ctx.moveTo(P.x, P.y); v.proj(380, z, 0, P); ctx.lineTo(P.x, P.y); }
+    for (let x = -320; x <= 380; x += 40) { v.proj(x, -140, 0, P); ctx.moveTo(P.x, P.y); v.proj(x, 140, 0, P); ctx.lineTo(P.x, P.y); } ctx.stroke(); }
+  drawAsteroids(ctx){ const v = this.view, cols = ['#6e6658', '#8a8070', '#a69a86'];
+    for (let s = 0; s < 3; s++) { ctx.fillStyle = cols[s]; ctx.beginPath(); for (const a of this.asteroids) { if (a.sh !== s) continue; const ang = a.ph + TAU * this.t / a.per; v.proj(Math.cos(ang) * a.r, -Math.sin(ang) * a.r, 0, P);
+      if (P.x < -5 || P.x > v.cw + 5 || P.y < -5 || P.y > v.ch + 5) continue; const r = a.sz * P.s * 0.8; ctx.moveTo(P.x + r, P.y); ctx.arc(P.x, P.y, r, 0, TAU); } ctx.fill(); } }
+  drawPortal(ctx){
+    const v = this.view, pp = this.portalPos(); v.proj(pp.x, pp.z, 0, P); const s = P.s; if (P.x < -220 || P.x > v.cw + 220 || P.y < -220 || P.y > v.ch + 220) return; const t = this.rt, x = P.x, y = P.y;
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.pink, x, y, 120 * s, 0.35); glow(ctx, COL.violet, x, y, 72 * s, 0.5); ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) { const R = (22 + i * 13) * s, a0 = t * (1.4 - i * 0.18) + i * 1.3; ctx.strokeStyle = rgba(i % 2 ? COL.violet : COL.pink, 0.8 - i * 0.1); ctx.lineWidth = Math.max(1, (4 - i * 0.5) * s);
+      ctx.beginPath(); ctx.ellipse(x, y, R, R * SP, 0, a0, a0 + 2.4); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x, y, R, R * SP, 0, a0 + Math.PI, a0 + Math.PI + 1.6); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(12,0,24,0.88)'; ctx.beginPath(); ctx.ellipse(x, y, 16 * s, 16 * s * SP, 0, 0, TAU); ctx.fill();
+  }
+  drawSupply(ctx){ const v = this.view, E = this.earth; ctx.setLineDash([4, 7]); ctx.lineWidth = 1.2; ctx.lineDashOffset = -this.t * 20;
+    for (const o of this.outposts) { const A = this.P[o.planet]; v.proj(A.x, A.z, 0, P); v.proj(E.x, E.z, 0, P2); ctx.strokeStyle = o.res === 'metal' ? 'rgba(182,198,216,0.32)' : 'rgba(255,216,74,0.32)'; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); }
+    ctx.setLineDash([]); }
+  drawPlanets(ctx){
+    const v = this.view; ensurePlanets();
+    v.proj(0, 0, 0, P); const sr = this.sun.r * P.s;
+    if (P.x > -sr * 5 && P.x < v.cw + sr * 5 && P.y > -sr * 5 && P.y < v.ch + sr * 5) {
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.sun, P.x, P.y, sr * 4.4, 0.45); glow(ctx, [255, 140, 40], P.x, P.y, sr * 2.2, 0.6);
+      ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(PS.sun.cv, P.x - sr, P.y - sr, 2 * sr, 2 * sr);
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 190, 90], P.x, P.y, sr * 1.35, 0.5 + Math.sin(this.rt * 2) * 0.05); ctx.globalCompositeOperation = 'source-over'; }
+    for (const p of this.planets) { v.proj(p.x, p.z, 0, P); const r = p.r * P.s; if (P.x < -r * 2 || P.x > v.cw + r * 2 || P.y < -r * 2 || P.y > v.ch + r * 2) continue;
+      if (p.id === 'earth' || p.id === 'venus') { ctx.globalCompositeOperation = 'lighter'; glow(ctx, p.id === 'earth' ? [80, 150, 255] : [255, 220, 150], P.x, P.y, r * 1.55, 0.35); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.drawImage(PS[p.id].cv, P.x - r, P.y - r, 2 * r, 2 * r);
+      if (p.id === 'earth') { const s = this.es; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.teal, 0.12 + Math.max(0, s.shT) * 2 * (s.sh > 0 ? 1 : 0) + (s.sh / s.shMax) * 0.08);
+        ctx.lineWidth = s.shT > 0 ? 3 : 1.5; ctx.beginPath(); ctx.arc(P.x, P.y, r + 9 * P.s, 0, TAU); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; } }
+  }
+  drawStructures(ctx, dpr){
+    const v = this.view;
+    if (!this.arena) { const st = this.stationPos(); this.spr(ctx, SPR.station, st.x, st.z, 3, this.station.spin, 1, 1, dpr, 0); v.proj(st.x, st.z, 3, P);
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.gold, P.x, P.y, 9 * P.s, 0.7); if ((this.rt * 2) % 1 < 0.5) glow(ctx, COL.teal, P.x + 10 * P.s, P.y, 5 * P.s, 0.9); ctx.globalCompositeOperation = 'source-over'; }
+    for (const tu of this.turrets) {
+      v.proj(tu.x, tu.z, 2, P); const s = P.s; if (P.x < -50 || P.x > v.cw + 50 || P.y < -50 || P.y > v.ch + 50) continue;
+      const col = tu.type === 'laser' ? COL.teal : tu.type === 'missile' ? COL.gold : tu.type === 'flak' ? COL.energy : COL.blue, R = 7 * s;
+      if (tu.type === 'laser' && tu.tg && !tu.tg.dead) { v.proj(tu.tg.x, tu.tg.z, 2, P2); this.beam(ctx, P.x, P.y, P2.x, P2.y, COL.teal, (2.6 + Math.sin(this.rt * 40) * 0.6) * Math.max(0.7, s * 0.7)); glow(ctx, COL.teal, P2.x, P2.y, 10 * s, 0.9); ctx.globalCompositeOperation = 'source-over'; v.proj(tu.x, tu.z, 2, P); }
+      ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.5; const x = P.x + Math.cos(a) * R, y = P.y + Math.sin(a) * R * SP; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.closePath();
+      ctx.fillStyle = '#1c2248'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(col, 0.95); ctx.stroke();
+      if (tu.type === 'shieldgen') { ctx.strokeStyle = rgba(COL.blue, 0.6); ctx.beginPath(); ctx.ellipse(P.x, P.y - 2 * s, R * 0.7, R * 0.7, 0, Math.PI, 0); ctx.stroke(); }
+      else { const bx = Math.cos(tu.aim), bz = Math.sin(tu.aim) * SP, L = 9 * s; ctx.strokeStyle = '#e8ecff'; ctx.lineWidth = Math.max(1.5, 2.4 * s * 0.6); ctx.lineCap = 'round'; ctx.beginPath();
+        if (tu.type === 'flak') { const px = -bz * 2 * s, py = bx * 2 * s; ctx.moveTo(P.x + px, P.y + py); ctx.lineTo(P.x + px + bx * L, P.y + py + bz * L); ctx.moveTo(P.x - px, P.y - py); ctx.lineTo(P.x - px + bx * L, P.y - py + bz * L); }
+        else { ctx.moveTo(P.x, P.y); ctx.lineTo(P.x + bx * L, P.y + bz * L); } ctx.stroke(); }
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, (tu.fire > 0 ? 15 : 8) * s, 0.85); ctx.globalCompositeOperation = 'source-over';
+      if (tu.lvl > 1) { ctx.fillStyle = rgba(col, 1); for (let i = 0; i < tu.lvl; i++) ctx.fillRect(P.x - tu.lvl * 3 + i * 6 + 1, P.y + R * SP + 4, 4, 2); }
+    }
+    if (this.arena) return;
+    for (const o of this.outposts) { const p = this.P[o.planet]; v.proj(p.x, p.z, 0, P); const r = p.r * P.s; if (P.x < -60 || P.x > v.cw + 60 || P.y < -60 || P.y > v.ch + 60) continue;
+      const col = o.res === 'metal' ? COL.metal : COL.energy, x = P.x, y = P.y - r * 0.55;
+      if (o.pulse > 0) { ctx.strokeStyle = rgba(col, o.pulse * 0.8); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(P.x, P.y, r + 4 + (1 - o.pulse) * 14, 0, TAU); ctx.stroke(); }
+      ctx.fillStyle = '#eef2ff'; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 4.5, Math.PI, 0); ctx.lineTo(x + 6, y); ctx.lineTo(x + 6, y + 2.5); ctx.lineTo(x - 6, y + 2.5); ctx.lineTo(x - 6, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 2.5, y - 3.5); ctx.lineTo(x + 5, y - 9); ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, x + 5, y - 9, 6 + Math.sin(this.rt * 5) * 2, 0.9); ctx.globalCompositeOperation = 'source-over'; }
+  }
+  drawShards(ctx){
+    const v = this.view; ctx.globalCompositeOperation = 'lighter';
+    for (const s of this.shards) { v.proj(s.x, s.z, 4 + Math.sin(this.rt * 4 + s.x) * 2, P); if (P.x < -10 || P.x > v.cw + 10 || P.y < -10 || P.y > v.ch + 10) continue; glow(ctx, COL.violet, P.x, P.y, (s.big ? 13 : 8) * P.s, 0.5 * (s.t > 12 ? (15 - s.t) / 3 : 1)); }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const s of this.shards) { v.proj(s.x, s.z, 4 + Math.sin(this.rt * 4 + s.x) * 2, P); if (P.x < -10 || P.x > v.cw + 10 || P.y < -10 || P.y > v.ch + 10) continue; const r = (s.big ? 4.6 : 3) * P.s; ctx.globalAlpha = s.t > 12 ? Math.max(0, (15 - s.t) / 3) : 1;
+      ctx.fillStyle = '#b996ff'; ctx.beginPath(); ctx.moveTo(P.x, P.y - r * 1.3); ctx.lineTo(P.x + r * 0.8, P.y); ctx.lineTo(P.x, P.y + r * 1.3); ctx.lineTo(P.x - r * 0.8, P.y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f1eaff'; ctx.beginPath(); ctx.moveTo(P.x, P.y - r * 1.3); ctx.lineTo(P.x + r * 0.35, P.y - r * 0.2); ctx.lineTo(P.x - r * 0.35, P.y - r * 0.2); ctx.closePath(); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  drawEnemies(ctx, dpr){
+    const v = this.view;
+    for (const e of this.enemies) {
+      if (e.dead) continue; const sp = e.type === 'fighter' ? SPR.vfighter : SPR[e.type];
+      v.proj(e.x, e.z, 3, P); if (P.x < -150 || P.x > v.cw + 150 || P.y < -150 || P.y > v.ch + 150) continue; const s = P.s;
+      if (e.type === 'cruiser' && e.beamOn && this.earth) { v.proj(this.earth.x, this.earth.z, 3, P2); this.beam(ctx, P.x, P.y, P2.x, P2.y, COL.pink, 2.2 * Math.max(0.7, s * 0.7)); ctx.globalCompositeOperation = 'source-over'; v.proj(e.x, e.z, 3, P); }
+      ctx.globalCompositeOperation = 'lighter'; const bx = P.x - Math.cos(e.ang) * e.r * s, by = P.y - Math.sin(e.ang) * e.r * s * SP;
+      glow(ctx, COL.pink, bx, by, e.r * 1.4 * s, 0.6); if (e.type === 'boss') glow(ctx, COL.pink, P.x, P.y, 90 * s, 0.35); ctx.globalCompositeOperation = 'source-over';
+      if (e.type === 'boss') { for (let i = 0; i < 6; i++) { const a = e.halo + i * TAU / 6; this.spr(ctx, SPR.halo, e.x + Math.cos(a) * 64, e.z + Math.sin(a) * 64, 5, a + Math.PI / 2, 1.6, 1, dpr, 0); } }
+      this.spr(ctx, sp, e.x, e.z, 3, e.ang, 1, 1, dpr, e.flash > 0 ? 0.85 : 0);
+      if (e.sh > 0) { const a = 0.18 + e.shT * 2.4; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(e.shT > 0 ? COL.white : COL.violet, Math.min(0.9, a)); ctx.lineWidth = e.shT > 0 ? 2.2 : 1.4;
+        ctx.beginPath(); ctx.ellipse(P.x, P.y, e.r * 1.45 * s, e.r * 1.45 * s * SP, 0, 0, TAU); ctx.stroke(); ctx.fillStyle = rgba(COL.violet, 0.06 + e.shT * 0.3); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+      if ((e.type === 'cruiser' || (e.type === 'fighter' && e.hp < e.max)) && !this.arena) { const w = e.r * 2 * s; bar(ctx, P.x - w / 2, P.y - e.r * s * SP - 9, w, 3, e.hp / e.max, '#ff4f9a', 'rgba(0,0,0,0.5)'); }
+    }
+  }
+  drawAllies(ctx, dpr){
+    const v = this.view;
+    for (const c of this.cargo) { v.proj(c.x, c.z, 4, P); if (P.x < -20 || P.x > v.cw + 20 || P.y < -20 || P.y > v.ch + 20) continue; ctx.globalCompositeOperation = 'lighter'; glow(ctx, c.res === 'metal' ? COL.metal : COL.energy, P.x, P.y, 9 * P.s, 0.8); ctx.globalCompositeOperation = 'source-over'; this.spr(ctx, SPR.cargo, c.x, c.z, 4, c.ang, 1, 1, dpr, 0); }
+    for (const f of this.fighters) { v.proj(f.x, f.z, 4, P); if (P.x < -30 || P.x > v.cw + 30 || P.y < -30 || P.y > v.ch + 30) continue; const s = P.s;
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.teal, P.x - Math.cos(f.ang) * 6 * s, P.y - Math.sin(f.ang) * 6 * s * SP, 7 * s, 0.8); ctx.globalCompositeOperation = 'source-over';
+      this.spr(ctx, SPR.fighter, f.x, f.z, 4, f.ang, 1, 1, dpr, 0);
+      const rank = f.kills >= 25 ? 3 : f.kills >= 12 ? 2 : f.kills >= 4 ? 1 : 0;
+      if (rank) { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = 0; i < rank; i++) { const y = P.y - 10 * s - i * 3.2; ctx.moveTo(P.x - 3.5, y + 2); ctx.lineTo(P.x, y); ctx.lineTo(P.x + 3.5, y + 2); } ctx.stroke(); } }
+  }
+  drawHero(ctx, dpr){
+    const h = this.hero, v = this.view; if (h.dead || h.hidden) return;
+    v.proj(h.x, h.z, 4, P); const s = P.s, hx = P.x, hy = P.y;
+    if (this.W.blades > 0) { const n = this.W.blades + 1, R = 48 * s; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, 0.08); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.lineCap = 'round';
+      for (let i = 0; i < n; i++) { const a = h.bladeAng + i * TAU / n; ctx.strokeStyle = rgba(COL.gold, 0.9); ctx.lineWidth = 4.5 * s; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, a - 0.32, a + 0.06); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,250,230,0.95)'; ctx.lineWidth = 1.6 * s; ctx.stroke(); glow(ctx, COL.gold, hx + Math.cos(a) * R, hy + Math.sin(a) * R * SP, 10 * s, 0.7); } ctx.globalCompositeOperation = 'source-over'; }
+    if (h.nova) { const t = h.nova.t, R = 240 * Math.min(1, t / 0.45) * s, a = Math.max(0, 1 - t / 0.6); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, a * 0.8); ctx.lineWidth = 12 * s * a + 1;
+      ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = rgba(COL.white, a); ctx.lineWidth = 2.5; ctx.stroke(); glow(ctx, COL.sun, hx, hy, 60 * s * a, a); ctx.globalCompositeOperation = 'source-over'; }
+    if (h.beam) { const b = h.beam, L = 520, ex = h.x + Math.cos(b.ang) * L, ez = h.z + Math.sin(b.ang) * L; v.proj(ex, ez, 4, P2); const w = (17 + Math.sin(this.rt * 50) * 3) * s * Math.min(1, b.t * 4);
+      this.beam(ctx, hx, hy, P2.x, P2.y, COL.gold, w); glow(ctx, COL.sun, hx, hy, 34 * s, 1); ctx.globalCompositeOperation = 'source-over'; v.proj(h.x, h.z, 4, P); }
+    ctx.globalCompositeOperation = 'lighter'; const c = Math.cos(h.ang), sn = Math.sin(h.ang);
+    glow(ctx, COL.orange, hx - c * 15 * s, hy - sn * 15 * s * SP, (h.dashT > 0 ? 22 : 12 + Math.random() * 3) * s, 0.95);
+    if (h.dashT > 0) glow(ctx, COL.teal, hx, hy, 30 * s, 0.5); ctx.globalCompositeOperation = 'source-over';
+    const blink = h.inv > 0 && !this.arena && (this.rt * 14) % 1 < 0.35 ? 0.45 : 1;
+    this.spr(ctx, SPR.solsmeden, h.x, h.z, 4, h.ang, 1, blink, dpr, h.hurtT > 0.1 ? 0.6 : 0);
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.energy, hx - c * 3 * s, hy - sn * 3 * s * SP, (h.muzzle > 0 ? 12 : 7) * s, 0.9); ctx.globalCompositeOperation = 'source-over';
+  }
+  beam(ctx, x1, y1, x2, y2, col, w){
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    ctx.strokeStyle = rgba(col, 0.18); ctx.lineWidth = w * 3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.strokeStyle = rgba(col, 0.7); ctx.lineWidth = w; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(1, w * 0.35); ctx.stroke();
+  }
+  drawFx(ctx){
+    const v = this.view;
+    for (const p of this.parts) { if (p.type !== 'smoke') continue; v.proj(p.x, p.z, 3, P); if (P.x < -40 || P.x > v.cw + 40 || P.y < -40 || P.y > v.ch + 40) continue; const f = p.life / p.max;
+      ctx.fillStyle = rgba(p.col, 0.22 * f); ctx.beginPath(); ctx.arc(P.x, P.y, p.size * P.s * (1.6 - f * 0.6), 0, TAU); ctx.fill(); }
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (const b of this.bullets) { v.proj(b.x, b.z, 4, P); if (P.x < -20 || P.x > v.cw + 20 || P.y < -20 || P.y > v.ch + 20) continue; const s = P.s;
+      if (b.big) { glow(ctx, b.col, P.x, P.y, b.r * 3.4 * s, 0.9); ctx.fillStyle = '#fff2f8'; ctx.beginPath(); ctx.arc(P.x, P.y, b.r * 0.55 * s, 0, TAU); ctx.fill(); continue; }
+      v.proj(b.x - b.vx * 0.03, b.z - b.vz * 0.03, 4, P2); ctx.strokeStyle = rgba(b.col, 0.85); ctx.lineWidth = b.r * 1.2 * s; ctx.beginPath(); ctx.moveTo(P2.x, P2.y); ctx.lineTo(P.x, P.y); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = b.r * 0.45 * s; ctx.stroke(); glow(ctx, b.col, P.x, P.y, b.r * 3 * s, 0.7); }
+    for (const m of this.missiles) { v.proj(m.x, m.z, 4, P); glow(ctx, m.col, P.x, P.y, 9 * P.s, 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(P.x, P.y, 1.6 * P.s, 0, TAU); ctx.fill(); }
+    for (const s of this.shells) { v.proj(s.x, s.z, 4, P); glow(ctx, COL.energy, P.x, P.y, 6 * P.s, 1); }
+    for (const b of this.bolts) { const a = Math.min(1, b.t / 0.12), pts = b.pts;
+      for (let pass = 0; pass < 3; pass++) { ctx.strokeStyle = pass === 0 ? rgba(COL.bolt, 0.25 * a) : pass === 1 ? rgba(COL.bolt, 0.8 * a) : rgba(COL.white, a); ctx.lineWidth = pass === 0 ? 9 : pass === 1 ? 3.2 : 1.3; ctx.beginPath();
+        for (let i = 0; i < pts.length - 2; i += 2) { v.proj(pts[i], pts[i + 1], 6, P); v.proj(pts[i + 2], pts[i + 3], 6, P2); if (i === 0) ctx.moveTo(P.x, P.y); const dx = P2.x - P.x, dy = P2.y - P.y, L = Math.hypot(dx, dy) || 1;
+          for (let q = 1; q <= 5; q++) { const tq = q / 5, j = q < 5 ? rnd(-1, 1) * Math.min(14, L * 0.15) : 0; ctx.lineTo(P.x + dx * tq - dy / L * j, P.y + dy * tq + dx / L * j); } } ctx.stroke(); }
+      for (let i = 2; i < pts.length; i += 2) { v.proj(pts[i], pts[i + 1], 6, P); glow(ctx, COL.bolt, P.x, P.y, 16 * P.s, a); } }
+    for (const p of this.parts) { if (p.type === 'smoke') continue; v.proj(p.x, p.z, 4, P); if (P.x < -100 || P.x > v.cw + 100 || P.y < -100 || P.y > v.ch + 100) continue; const f = p.life / p.max, s = P.s;
+      if (p.type === 'glow') glow(ctx, p.col, P.x, P.y, p.size * s * (0.4 + f * 0.8), f);
+      else if (p.type === 'flash') glow(ctx, p.col, P.x, P.y, p.size * s * (1.2 - f * 0.4), f);
+      else if (p.type === 'ring') { const R = p.size * s * (1 - f * f) + 2; ctx.strokeStyle = rgba(p.col, f * 0.9); ctx.lineWidth = 2.5 * f + 0.5; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke(); } }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  drawNums(ctx){
+    const v = this.view; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+    for (const n of this.nums) { v.proj(n.x, n.z, n.h + n.t * 45, P); if (P.x < -30 || P.x > v.cw + 30 || P.y < -30 || P.y > v.ch + 30) continue; const a = n.t > n.dur * 0.6 ? 1 - (n.t - n.dur * 0.6) / (n.dur * 0.4) : 1;
+      const size = n.crit ? 16 : n.v[0] === '+' ? 14 : 12; ctx.font = `700 ${size}px ${FD}`; ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,6,20,0.85)'; ctx.strokeText(n.v, P.x, P.y); ctx.fillStyle = rgba(n.col, 1); ctx.fillText(n.v, P.x, P.y); }
+    ctx.globalAlpha = 1;
+  }
+  drawLabels(ctx, compact){
+    const v = this.view; ctx.textAlign = 'center';
+    const label = (x, z, r, name, sub, col) => { v.proj(x, z, 0, P); if (P.x < -60 || P.x > v.cw + 60 || P.y < -40 || P.y > v.ch + 40) return; const y = P.y + r * P.s + 15;
+      txt(ctx, name, P.x, y, compact ? 9.5 : 10.5, 'rgba(220,226,255,0.85)', 600, 'center'); if (sub) txt(ctx, sub, P.x, y + 13, compact ? 9 : 10, col, 600, 'center'); };
+    label(0, 0, this.sun.r, 'SOLEN', '', '');
+    for (const p of this.planets) { if (p.id === 'moon' && compact) continue; const op = this.outposts.find(o => o.planet === p.id);
+      label(p.x, p.z, p.r, p.name.toUpperCase(), op ? (op.res === 'metal' ? 'Metall-utpost' : 'Energi-utpost') : '', op ? rgba(op.res === 'metal' ? COL.metal : COL.energy, 0.95) : ''); }
+    const pp = this.portalPos(); label(pp.x, pp.z, 60, 'VEYARI-PORTAL', '', '');
+  }
+  drawSlots(ctx, isMain, compact){
+    const v = this.view; if (isMain) this.slotScreen.length = 0;
+    if (!this.buildFocus) {
+      for (const g of this.groups) { const p = this.P[g]; v.proj(p.x, p.z, 0, P); const gs = this.slots.filter(s => s.group === g), free = gs.filter(s => !this.slotFilled(s)).length;
+        const rad = p.r * P.s + (g === 'earth' ? 16 : 10), col = g === 'earth' ? COL.gold : gs.length === 1 ? (gs[0].res === 'metal' ? COL.metal : COL.energy) : COL.teal, hov = this.hovSlot === 'g:' + g, pulse = 1 + Math.sin(this.rt * 4) * 0.06;
+        if (hov) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 2.2, 0.45); ctx.globalCompositeOperation = 'source-over'; }
+        ctx.setLineDash(free ? [5, 4] : []); ctx.lineWidth = hov ? 2.6 : 1.8; ctx.strokeStyle = rgba(col, hov ? 1 : 0.85); ctx.beginPath(); ctx.arc(P.x, P.y, rad * pulse, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        const sub = gs.length === 1 && free ? 'Ny utpost' : free === 1 ? '1 ledig plats' : free ? `${free} lediga platser` : 'Uppgradera';
+        if (compact) { const lab = p.name.toUpperCase(); ctx.font = `700 9.5px ${FD}`; const tw = ctx.measureText(lab).width + 12; rr(ctx, P.x - tw / 2, P.y - rad - 19, tw, 15, 5); ctx.fillStyle = 'rgba(9,11,30,0.85)'; ctx.fill(); ctx.strokeStyle = rgba(col, 0.7); ctx.lineWidth = 1; ctx.stroke(); txt(ctx, lab, P.x, P.y - rad - 8.5, 9.5, rgba(col, 1), 700, 'center'); }
+        else { ctx.font = `700 11px ${FD}`; const tw = Math.max(ctx.measureText(p.name.toUpperCase()).width, ctx.measureText(sub).width) + 16; rr(ctx, P.x - tw / 2, P.y - rad - 38, tw, 32, 7); ctx.fillStyle = 'rgba(9,11,30,0.85)'; ctx.fill(); ctx.strokeStyle = rgba(col, 0.6); ctx.lineWidth = 1; ctx.stroke();
+        txt(ctx, p.name.toUpperCase(), P.x, P.y - rad - 24, 11, '#ffffff', 700, 'center'); txt(ctx, sub, P.x, P.y - rad - 11, 10, rgba(col, 1), 600, 'center'); }
+        if (isMain) this.slotScreen.push({ group:g, x:P.x, y:P.y, r:Math.max(16, rad) }); }
+      return;
+    }
+    for (const s of this.slots) { if (s.group !== this.buildFocus) continue; const w = this.slotWorld(s); v.proj(w.x, w.z, 0, P); const big = s.kind === 'surface' || s.kind === 'outpost';
+      const rad = big ? this.P[s.anchor].r * P.s + (s.kind === 'surface' ? 7 : 6) : 8, col = s.kind === 'outpost' && s.res === 'metal' ? COL.metal : SLOTCOL[s.kind];
+      const filled = this.slotFilled(s), sel = this.selSlot === s.id, hov = this.hovSlot === s.id, pulse = 1 + Math.sin(this.rt * 4) * 0.08;
+      if (sel || hov) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 2.4, 0.4); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.setLineDash(filled ? [] : [4, 4]); ctx.lineWidth = sel ? 2.6 : 1.6; ctx.strokeStyle = rgba(col, sel || hov ? 1 : 0.8);
+      ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * (big ? 1 : SP), 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      if (!filled) { const px = big ? P.x + rad * 0.72 : P.x, py = big ? P.y - rad * 0.72 : P.y; if (big) { ctx.fillStyle = '#0b0d22'; ctx.beginPath(); ctx.arc(px, py, 7, 0, TAU); ctx.fill(); ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 1.4; ctx.stroke(); }
+        ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px - 3.5, py); ctx.lineTo(px + 3.5, py); ctx.moveTo(px, py - 3.5); ctx.lineTo(px, py + 3.5); ctx.stroke(); }
+      if (sel || hov) txt(ctx, s.kind === 'outpost' ? `${s.label}: ${filled ? this.outpostName(s) : 'ny utpost'}` : s.label, P.x, P.y - rad - 8, 11, rgba(col, 1), 600, 'center');
+      if (isMain) this.slotScreen.push({ s, x:P.x, y:P.y, r:Math.max(12, rad) }); }
+  }
+  drawOffscreen(ctx, cw, ch){
+    const v = this.view, items = [[this.portalPos(), COL.pink, 'PORTAL']]; if (this.boss) items.push([this.boss, COL.pink, 'SERAFEN']); items.push([this.earth, COL.teal, 'JORDEN']);
+    for (const [p, col, label] of items) { v.proj(p.x, p.z, 0, P); const m = 30, cx = cw / 2, cy = ch / 2, dx = P.x - cx, dy = P.y - cy;
+      const kx = (cw / 2 - m) / Math.max(1e-6, Math.abs(dx)), ky = (ch / 2 - m - 34) / Math.max(1e-6, Math.abs(dy)), k = Math.min(kx, ky); if (k >= 1) continue;
+      const x = cx + dx * k, y = cy + dy * k, a = Math.atan2(dy, dx); ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = rgba(col, 0.95); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-6, -7); ctx.lineTo(-3, 0); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill(); ctx.restore();
+      txt(ctx, label, x - Math.cos(a) * 20, y - Math.sin(a) * 20 + 4, 9.5, rgba(col, 0.95), 600, 'center'); }
+  }
+  drawHUD(ctx, cw, ch, compact, o, dpr){
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; const h = this.hero; if (o.main) this.hud.buttons.length = 0;
+    if (h.hurtT > 0) { const g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.75); g.addColorStop(0, 'rgba(255,40,60,0)'); g.addColorStop(1, `rgba(255,40,60,${h.hurtT * 1.3})`); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); }
+    this.drawOffscreen(ctx, cw, ch);
+    this.drawResources(ctx, cw, ch, compact);
+    if (this.mode === 'build') { if (!compact) this.drawTransmission(ctx, cw, ch, compact, 92); this.drawBanner(ctx, cw, ch, compact); return; }
+    if (compact) this.hudCompact(ctx, cw, ch, o); else this.hudFull(ctx, cw, ch, o);
+    this.drawTransmission(ctx, cw, ch, compact); this.drawBanner(ctx, cw, ch, compact);
+  }
+  drawResources(ctx, cw, ch, compact){
+    const items = [['metal', this.res.metal, 'METALL'], ['energy', this.res.energy, 'ENERGI'], ['xeno', this.res.xeno, 'XENO']];
+    if (!compact) { const w = 282, x = cw - 16 - w, y = 16; panel(ctx, x, y, w, 50); let cx = x + 16;
+      for (const [k, v, l] of items) { icon(ctx, k, cx + 7, y + 19, 7.5); txt(ctx, fmtNum(v), cx + 21, y + 24, 16, '#ffffff', 700); txt(ctx, l, cx + 21, y + 40, 9, '#9ba2d0', 600); cx += 90; } }
+    else { let y = 20; for (const [k, v] of items) { const s = fmtNum(v); ctx.font = `700 12px ${FD}`; const w = ctx.measureText(s).width; txt(ctx, s, cw - 10, y + 4, 12, '#ffffff', 700, 'right'); icon(ctx, k, cw - 18 - w, y, 5.5); y += 17; } }
+  }
+  abilityBtn(ctx, x, y, r, act, key, cd, max, ic, o){
+    const ready = cd <= 0, used = this.rt - this.lastUse[act] < 0.25;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.78)'; ctx.fill();
+    if (!ready) { ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - cd / max)); ctx.closePath(); ctx.fillStyle = 'rgba(255,181,71,0.16)'; ctx.fill(); }
+    ctx.lineWidth = ready ? 2 : 1.2; ctx.strokeStyle = ready ? '#ffb547' : 'rgba(150,160,220,0.35)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
+    if (used) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.gold, x, y, r * 2, 0.6); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalAlpha = ready ? 1 : 0.45; icon(ctx, ic, x, y - (ready ? 0 : 3), r * 0.5); ctx.globalAlpha = 1;
+    if (!ready) txt(ctx, Math.ceil(cd) + 's', x, y + r * 0.55, Math.max(9, r * 0.38), '#ffffff', 700, 'center');
+    if (key) { ctx.font = `700 9.5px ${FD}`; const w = Math.max(16, ctx.measureText(key).width + 8); rr(ctx, x - w / 2, y + r - 7, w, 14, 4); ctx.fillStyle = '#ffb547'; ctx.fill(); txt(ctx, key, x, y + r + 3.5, 9.5, '#1b1206', 700, 'center'); }
+    if (o.main) this.hud.buttons.push({ x, y, r:r + 4, act });
+  }
+  hudFull(ctx, cw, ch, o){
+    const h = this.hero, S = this.es, pad = 16;
+    panel(ctx, pad, pad, 216, 88); txt(ctx, 'RUNDA', pad + 14, pad + 21, 10.5, '#9ba2d0', 600); txt(ctx, 'KVAR', pad + 202, pad + 21, 10.5, '#9ba2d0', 600, 'right');
+    txt(ctx, String(this.round), pad + 14, pad + 53, 32, '#ffffff', 700); ctx.font = `700 32px ${FD}`; const rw = ctx.measureText(String(this.round)).width; txt(ctx, '/ 20', pad + 20 + rw, pad + 53, 15, '#9ba2d0', 600);
+    txt(ctx, fmtTime(this.roundLen - this.roundT), pad + 202, pad + 52, 22, '#ffb547', 700, 'right'); bar(ctx, pad + 14, pad + 61, 188, 4, this.roundT / this.roundLen, '#ffb547');
+    txt(ctx, `Byggfas efter runda ${Math.ceil(this.round / 3) * 3}`, pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB);
+    const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48);
+    txt(ctx, 'JORDEN', ex, pad + 18, 10.5, '#46e3c8', 600); txt(ctx, `Sköld ${Math.round(S.sh)} · Skrov ${Math.round(S.hp)}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
+    bar(ctx, ex, pad + 25, ew, 5, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, pad + 33, ew, 7, S.hp / S.max, '#46e3c8');
+    let cy = pad + 58;
+    if (this.boss) { const b = this.boss, bw = Math.min(380, cw * 0.32); panel(ctx, cw / 2 - bw / 2 - 12, cy, bw + 24, 40); txt(ctx, 'SERAFEN · VEYARI-FLAGGSKEPP', cw / 2 - bw / 2, cy + 16, 10.5, '#ff4f9a', 600);
+      bar(ctx, cw / 2 - bw / 2, cy + 23, bw, 8, b.hp / b.max, '#ff4f9a'); if (b.sh > 0) bar(ctx, cw / 2 - bw / 2, cy + 23, bw * (b.sh / b.shMax), 3, 1, '#c9b8ff', 'rgba(0,0,0,0)'); cy += 50; }
+    if (this.auto && !h.dead) chip(ctx, cw / 2, cy, this.touchMode ? 'AUTOPILOT · tryck i bilden för att styra' : 'AUTOPILOT · klicka i bilden och styr med WASD', '#ffb547');
+    const mR = 64, mx = cw - 16 - mR, my = 16 + 50 + 10 + mR; this.drawMinimap(ctx, mx, my, mR);
+    txt(ctx, `Nedskjutna ${fmtNum(this.kills)}`, cw - 16, my + mR + 18, 11, '#9ba2d0', 500, 'right', FB);
+    const hy = ch - 16 - 66; panel(ctx, pad, hy, 256, 66); ctx.save(); ctx.beginPath(); ctx.arc(pad + 33, hy + 33, 23, 0, TAU); ctx.fillStyle = '#1a1540'; ctx.fill(); ctx.clip(); drawSpriteUI(ctx, SPR.solsmeden, pad + 33, hy + 33, 40, -Math.PI / 2); ctx.restore();
+    ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pad + 33, hy + 33, 23, 0, TAU); ctx.stroke();
+    txt(ctx, 'SOLSMEDEN', pad + 66, hy + 20, 12, '#ffb547', 700); txt(ctx, `${Math.ceil(h.hp)} / ${h.max}`, pad + 242, hy + 20, 10.5, '#c9cdee', 600, 'right');
+    bar(ctx, pad + 66, hy + 27, 176, 6, h.hp / h.max, h.hp / h.max < 0.35 ? '#ff5d6c' : '#7dffb0');
+    icon(ctx, 'sun', pad + 72, hy + 49, 6); txt(ctx, `Solkraft +${Math.round(this.solar() * 100)} %`, pad + 84, hy + 53, 11, '#ffd84a', 600);
+    const xw = Math.min(440, cw * 0.32), xx = cw / 2 - xw / 2, xy = ch - 24;
+    txt(ctx, `NIVÅ ${h.level}`, xx, xy - 8, 11, '#c9b3ff', 700); txt(ctx, `${Math.floor(h.xp)} / ${h.xpNext} xeno-teknik`, xx + xw, xy - 8, 10.5, '#9ba2d0', 500, 'right', FB); bar(ctx, xx, xy, xw, 8, h.xp / h.xpNext, '#a77bff');
+    const r = 25, by = ch - 16 - r - 8;
+    this.abilityBtn(ctx, cw - 16 - r, by, r, 'dash', 'MELLANSLAG', h.dashCd, h.dashMax, 'dash', o);
+    this.abilityBtn(ctx, cw - 16 - r - 82, by, r, 'e', 'E', h.eCd, h.eMax, 'nova', o);
+    this.abilityBtn(ctx, cw - 16 - r - 144, by, r, 'q', 'Q', h.qCd, h.qMax, 'beam', o);
+  }
+  hudCompact(ctx, cw, ch, o){
+    const h = this.hero, S = this.es;
+    bar(ctx, 0, 0, cw, 4, h.xp / h.xpNext, '#a77bff', 'rgba(255,255,255,0.08)');
+    txt(ctx, `RUNDA ${this.round}/20`, 10, 22, 12, '#ffffff', 700); txt(ctx, fmtTime(this.roundLen - this.roundT), 10, 38, 12, '#ffb547', 700); bar(ctx, 10, 44, 74, 3, this.roundT / this.roundLen, '#ffb547');
+    const ew = Math.min(130, cw * 0.32), ex = cw / 2 - ew / 2; txt(ctx, 'JORDEN', cw / 2, 18, 9, '#46e3c8', 600, 'center'); bar(ctx, ex, 23, ew, 3, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, 28, ew, 5, S.hp / S.max, '#46e3c8');
+    if (this.boss) { const b = this.boss; txt(ctx, 'SERAFEN', cw / 2, 46, 9, '#ff4f9a', 600, 'center'); bar(ctx, ex, 50, ew, 5, b.hp / b.max, '#ff4f9a'); }
+    if (this.auto && !h.dead && !o.phone) chip(ctx, cw / 2, this.boss ? 62 : 42, 'AUTOPILOT · tryck för att styra', '#ffb547', 9.5);
+    const hw = Math.min(120, cw * 0.3); txt(ctx, `Nivå ${h.level} · Solkraft +${Math.round(this.solar() * 100)} %`, cw / 2, ch - 20, 9.5, '#c9cdee', 600, 'center'); bar(ctx, cw / 2 - hw / 2, ch - 13, hw, 5, h.hp / h.max, '#7dffb0');
+    const R = Math.max(22, Math.min(30, ch * 0.075));
+    this.abilityBtn(ctx, cw - 14 - R, ch - 14 - R, R, 'dash', '', h.dashCd, h.dashMax, 'dash', o);
+    this.abilityBtn(ctx, cw - 14 - R * 3.3, ch - 14 - R * 0.75, R * 0.8, 'q', '', h.qCd, h.qMax, 'beam', o);
+    this.abilityBtn(ctx, cw - 14 - R * 1.1, ch - 14 - R * 3.2, R * 0.8, 'e', '', h.eCd, h.eMax, 'nova', o);
+    if (this.touchMode || o.phone) { let bx, by, kx, ky; const BR = Math.max(34, Math.min(46, ch * 0.12));
+      if (this.stick && !o.phone) { bx = this.stick.bx; by = this.stick.by; kx = bx + this.stick.dx * BR * 0.8; ky = by + this.stick.dz * BR * 0.8; }
+      else { bx = 18 + BR * 1.2; by = ch - 18 - BR * 1.2; const sp = Math.hypot(h.vx, h.vz) / 200; const a = Math.atan2(h.vz, h.vx); kx = bx + Math.cos(a) * Math.min(1, sp) * BR * 0.7; ky = by + Math.sin(a) * Math.min(1, sp) * BR * 0.7; }
+      ctx.beginPath(); ctx.arc(bx, by, BR, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.45)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(kx, ky, BR * 0.42, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke(); }
+  }
+  drawMinimap(ctx, cx, cy, R){
+    const sc = R / 1250; ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.72)'; ctx.fill(); ctx.strokeStyle = 'rgba(130,150,255,0.22)'; ctx.lineWidth = 1; ctx.stroke(); ctx.clip();
+    ctx.strokeStyle = 'rgba(150,165,255,0.2)'; for (const p of this.planets) { if (p.parent) continue; ctx.beginPath(); ctx.arc(cx, cy, p.orbit * sc, 0, TAU); ctx.stroke(); }
+    const v = this.view; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); const cs = [[0, 0], [v.cw, 0], [v.cw, v.ch], [0, v.ch]]; cs.forEach(([x, y], i) => { const w = v.unproj(x, y); if (i) ctx.lineTo(cx + w.x * sc, cy + w.z * sc); else ctx.moveTo(cx + w.x * sc, cy + w.z * sc); }); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle = '#ffc45a'; ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, TAU); ctx.fill();
+    const pc = { mercury:'#c8b49a', venus:'#ffd9a0', earth:'#5aa0ff', moon:'#cfd3dc', mars:'#e0784a', ceres:'#a69a86', jupiter:'#e6c39a' };
+    for (const p of this.planets) { ctx.fillStyle = pc[p.id]; ctx.beginPath(); ctx.arc(cx + p.x * sc, cy + p.z * sc, p.id === 'jupiter' ? 3.2 : p.id === 'moon' || p.id === 'ceres' ? 1.3 : 2.3, 0, TAU); ctx.fill(); }
+    const pp = this.portalPos(); ctx.strokeStyle = '#ff4f9a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx + pp.x * sc, cy + pp.z * sc, 3.5, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#ff4f9a'; for (const e of this.enemies) { const s = e.type === 'boss' ? 5 : e.type === 'cruiser' ? 3 : 1.6; ctx.fillRect(cx + e.x * sc - s / 2, cy + e.z * sc - s / 2, s, s); }
+    const h = this.hero; if (!h.dead) { ctx.save(); ctx.translate(cx + h.x * sc, cy + h.z * sc); ctx.rotate(h.ang); ctx.fillStyle = '#ffb547'; ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -3.5); ctx.lineTo(-3, 3.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    ctx.restore();
+  }
+  drawTransmission(ctx, cw, ch, compact, yOver){
+    const m = this.msg; if (!m) return; const wide = compact && cw > ch * 1.3, w = compact ? (wide ? Math.min(cw * 0.56, 380) : Math.min(cw - 20, 330)) : 344, x = compact ? (wide ? 10 : (cw - w) / 2) : 16, y = yOver || (compact ? (wide ? 54 : (this.auto ? 70 : 52) + (this.boss ? 20 : 0)) : 16 + 88 + 10), H = compact ? 70 : 74;
+    ctx.globalAlpha = clamp(Math.min(m.t * 4, (m.dur - m.t) * 2), 0, 1); panel(ctx, x, y, w, H);
+    const ps = compact ? 40 : 56; drawPortrait(ctx, x + 8, y + (H - ps) / 2, ps, this.rt);
+    txt(ctx, 'ITHREL · VEYARI-HEGEMONIN', x + ps + 18, y + (compact ? 16 : 19), compact ? 9 : 10, '#ff4f9a', 600);
+    ctx.font = `400 ${compact ? 11 : 12.5}px ${FB}`; const lines = wrap(ctx, m.text.slice(0, Math.floor(m.t * 45)), w - ps - 30);
+    for (let i = 0; i < Math.min(3, lines.length); i++) txt(ctx, lines[i], x + ps + 18, y + (compact ? 31 : 37) + i * (compact ? 13 : 15.5), compact ? 11 : 12.5, '#eef0ff', 400, 'left', FB);
+    ctx.globalAlpha = 1;
+  }
+  drawBanner(ctx, cw, ch, compact){
+    const b = this.banner; if (!b) return; ctx.globalAlpha = clamp(Math.min(b.t * 3, (b.dur - b.t) * 2), 0, 1); const y = ch * 0.36;
+    ctx.lineJoin = 'round'; ctx.font = `700 ${compact ? 26 : 42}px ${FD}`; ctx.textAlign = 'center'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(6,6,20,0.7)'; ctx.strokeText(b.text, cw / 2, y); ctx.fillStyle = '#ffffff'; ctx.fillText(b.text, cw / 2, y);
+    if (b.sub) { ctx.font = `500 ${compact ? 12 : 15}px ${FB}`; ctx.lineWidth = 4; ctx.strokeText(b.sub, cw / 2, y + (compact ? 22 : 30)); ctx.fillStyle = '#ffb547'; ctx.fillText(b.sub, cw / 2, y + (compact ? 22 : 30)); }
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* =====================================================================================
+   Page wiring
+   ===================================================================================== */
+const $ = id => document.getElementById(id);
+const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d');
+const sim = new Sim(); sim.prewarm(26); sim.hero.xp = sim.hero.xpNext - 9; sim.say(MSG.start);
+{ const E = sim.earth, pp = sim.portalPos(), d = Math.hypot(pp.x - E.x, pp.z - E.z) || 1, h = sim.hero; h.x = E.x + (pp.x - E.x) / d * 105; h.z = E.z + (pp.z - E.z) / d * 105; h.vx = h.vz = 0; sim.camX = (h.x + E.x) / 2; sim.camZ = (h.z + E.z) / 2; }
+const mainView = new View(); sim.mainView = mainView;
+let paused = REDUCED, mainSize = { w:800, h:450, dpr:1 }, visMain = true;
+const DPR = () => Math.min(window.devicePixelRatio || 1, 1.75);
+function sizeCanvas(c, el, dprCap){ const r = el.getBoundingClientRect(), d = Math.min(DPR(), dprCap || 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return { w:r.width, h:r.height, dpr:d }; }
+new ResizeObserver(() => { mainSize = sizeCanvas(cv, stage); }).observe(stage);
+mainSize = sizeCanvas(cv, stage);
+function k0(){ const { w, h } = mainSize; return Math.sqrt(w * h / 921600) * (w < 640 ? 1.2 : 1); }
+function region(){ const { w, h } = mainSize, c = w < 640, top = c ? 52 : 70, bot = h * (1 - (c ? 0.39 : 0.31)); return { yc:(top + bot) / 2, half:(bot - top) / 2 }; }
+function fitBuildZoom(){ const { w, h } = mainSize, k = k0(), g = region(), R = w < 640 ? 600 : 640; const z = Math.max(0.2, Math.min(w / 2 / (k * R), g.half / (k * SP * R * 0.92))); sim.buildShift = (h / 2 - g.yc) / (k * z * SP); return z; }
+function focusGroup(g){ const { w, h } = mainSize, k = k0(), rg = region(), R = g === 'earth' ? 125 : g === 'mars' ? 75 : 90; const z = Math.min(3.2, rg.half / (k * SP * R), w * 0.42 / (k * R));
+  sim.focusZoom = z; sim.focusShift = (h / 2 - rg.yc) / (k * z * SP); sim.buildFocus = g; sim.selSlot = null; sim.hovSlot = null; $('buildBack').hidden = false;
+  const gs = sim.slots.filter(s => s.group === g); if (gs.length === 1) { sim.selSlot = gs[0].id; renderPanel(gs[0].id); } else renderPanel(null); }
+function unfocus(){ sim.buildFocus = null; sim.selSlot = null; $('buildBack').hidden = true; renderPanel(null); }
+
+/* boost cards */
+const ICONS = {
+  pulse:'<svg viewBox="0 0 48 48"><circle cx="10" cy="24" r="6"/><circle cx="25" cy="24" r="4.5"/><circle cx="38" cy="24" r="3.2"/></svg>',
+  rate:'<svg viewBox="0 0 48 48"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-6 3-10 6-13 0 5 2 8 5 9-1-8 0-15 2-21z"/></svg>',
+  missile:'<svg viewBox="0 0 48 48"><path d="M40 8 22 14l-8 8 12 12 8-8zM14 26l-6 2 12 12 2-6zM10 38l-4 4 2 2 4-4z"/></svg>',
+  chain:'<svg viewBox="0 0 48 48"><path d="M27 3 9 27h12l-4 18 22-26H27z"/></svg>',
+  blades:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="6"/><path d="M24 4a20 20 0 0 1 18 12 16 16 0 0 0-18-6zM24 44A20 20 0 0 1 6 32a16 16 0 0 0 18 6z"/></svg>',
+  magnet:'<svg viewBox="0 0 48 48"><path d="M10 8h10v16a4 4 0 0 0 8 0V8h10v16a14 14 0 0 1-28 0zM10 8v6h10V8zM28 8v6h10V8z"/></svg>',
+  laser:'<svg viewBox="0 0 48 48"><circle cx="11" cy="24" r="7"/><rect x="16" y="21" width="28" height="6" rx="3"/></svg>',
+  shield:'<svg viewBox="0 0 48 48"><path d="M24 4 40 10v12c0 11-7 18-16 22C15 40 8 33 8 22V10z"/></svg>',
+  hangar:'<svg viewBox="0 0 48 48"><path d="M30 24 10 12l4 12-4 12zM34 14h4v6h6v4h-6v6h-4v-6h-6v-4h6z"/></svg>',
+  mars:'<svg viewBox="0 0 48 48"><path d="M24 6 39 15v18L24 42 9 33V15z"/><circle cx="24" cy="24" r="6" fill="#11143a"/></svg>',
+  moon:'<svg viewBox="0 0 48 48"><path d="M28 4 10 28h13l-4 16 20-24H26z"/></svg>',
+  pierce:'<svg viewBox="0 0 48 48"><path d="M24 4 36 24 24 44 12 24z"/><circle cx="24" cy="24" r="5" fill="#11143a"/></svg>',
+};
+let autoPickTimer = null;
+sim.onBoost = (choices, level, s) => {
+  $('boostLvl').textContent = `Nivå ${s.hero.level - s.levelUps + 1}`;
+  const wrapEl = $('cards'); wrapEl.innerHTML = '';
+  choices.forEach((b, i) => { const lvl = sim.W[b.id], [cat, col] = CATS[b.cat]; const btn = document.createElement('button'); btn.className = 'bcard'; btn.type = 'button'; btn.style.setProperty('--cat', col);
+    let pips = ''; for (let p = 0; p < b.max; p++) pips += `<i class="${p < lvl ? 'on' : p === lvl ? 'next' : ''}"></i>`;
+    btn.innerHTML = `<div class="top"><span class="cat">${cat}</span><span class="key">${i + 1}</span></div>${ICONS[b.id]}<div class="body"><h4>${b.name}</h4><div class="pips">${pips}</div><p>${b.desc(lvl)}</p></div>`;
+    btn.addEventListener('click', () => pickCard(i)); wrapEl.appendChild(btn); });
+  $('boostHint').textContent = s.auto ? 'Autopiloten väljer åt dig om en stund. Välj själv om du vill.' : s.touchMode ? 'Tryck på ett kort' : 'Tryck 1, 2 eller 3, eller klicka på ett kort';
+  $('boost').hidden = false; clearTimeout(autoPickTimer);
+  if (s.auto) autoPickTimer = setTimeout(() => { if (!sim.auto || sim.overlay !== 'boost') return; const i = (Math.random() * choices.length) | 0; const el = $('cards').children[i]; if (el) el.classList.add('pick'); autoPickTimer = setTimeout(() => pickCard(i, true), 550); }, 2600);
+};
+function pickCard(i, fromAuto){
+  if (sim.overlay !== 'boost') return; clearTimeout(autoPickTimer); if (!fromAuto) { sim.auto = false; sim.idle = 0; }
+  const b = sim.chooseBoost(i); $('boost').hidden = true; if (b) toast(`${b.name} nivå ${sim.W[b.id]}`); if (!fromAuto) stage.focus({ preventScroll:true });
+}
+
+/* build phase */
+const buildEl = $('build'), panelEl = $('buildPanel');
+sim.onBuild = () => { sim.buildZoom = fitBuildZoom(); sim.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); $('startRound').textContent = `Starta runda ${sim.round + 1}`; renderPanel(null); };
+function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${n[k]} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
+function renderPanel(id){
+  if (!id) { const f = sim.buildFocus ? sim.P[sim.buildFocus].name : null; panelEl.innerHTML = `<h4>${f ? 'Välj en plats vid ' + f : 'Välj en planet'}</h4><p class="sub">${f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet för att bygga där.' : 'Klicka på en planet för att bygga där. Planeterna står still medan du bygger, men de har flyttat sig sedan förra byggfasen.')}</p>
+    <div class="legend"><span style="color:var(--teal)"><i></i>Försvarsstation</span><span style="color:var(--energy)"><i></i>Utpost för energi</span><span style="color:var(--metal)"><i></i>Utpost för metall</span><span style="color:var(--blue)"><i></i>Rymdstationen</span><span style="color:var(--gold)"><i></i>Byggnader på Jorden</span></div>`; return; }
+  const s = sim.slot(id), opts = sim.slotOptions(id);
+  const title = s.kind === 'outpost' ? `${s.label}: ${sim.slotFilled(s) ? sim.outpostName(s) : 'ny utpost'}` : s.label;
+  const sub = s.kind === 'orbit' ? (sim.slotFilled(s) ? 'Stationen följer med i omloppsbanan.' : 'En tom plats i omloppsbana. Stationen följer med planeten runt solen.') :
+    s.kind === 'outpost' ? `Fraktdrönare flyger ${s.res === 'metal' ? 'metall' : 'energi'} till Jorden. Avståndet ändras när planeterna rör sig.` :
+    s.kind === 'station' ? 'Rymdstationen bygger jaktplan som försvarar Jorden.' : 'Byggnader på Jorden ger bonusar för hela omgången.';
+  panelEl.innerHTML = `<div><h4>${title}</h4><p class="sub">${sub}</p></div><div class="opts">${opts.map(o => `<button class="opt" type="button" data-opt="${o.id}" ${o.ok ? '' : 'disabled'}><b>${o.name}${o.done && o.id !== 'max' ? ' · byggd' : ''}</b><span>${o.desc}</span>${o.done ? '' : costHTML(o.cost)}</button>`).join('')}</div>`;
+  panelEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { const msg = sim.build(id, b.dataset.opt); if (msg) toast(msg); renderPanel(id); }));
+}
+$('startRound').addEventListener('click', () => { sim.leaveBuild(); buildEl.hidden = true; stage.classList.remove('building'); stage.focus({ preventScroll:true }); });
+$('buildBack').addEventListener('click', () => { unfocus(); stage.focus({ preventScroll:true }); });
+
+let toastT = null;
+function toast(s){ const t = $('toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* input */
+const keys = new Set(), GAME = new Set(['w','a','s','d','q','e',' ','1','2','3','p','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+function updInput(){ let x = 0, z = 0; if (keys.has('a') || keys.has('ArrowLeft')) x--; if (keys.has('d') || keys.has('ArrowRight')) x++; if (keys.has('w') || keys.has('ArrowUp')) z--; if (keys.has('s') || keys.has('ArrowDown')) z++; sim.input.x = x; sim.input.z = z; }
+stage.addEventListener('keydown', e => {
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!GAME.has(k)) return; if (e.target.closest && e.target.closest('button') && (k === ' ' )) return;
+  e.preventDefault(); keys.add(k);
+  if (sim.overlay === 'boost' && (k === '1' || k === '2' || k === '3')) { pickCard(+k - 1); return; }
+  if (k === 'Escape') { if (sim.mode === 'build' && sim.buildFocus) unfocus(); return; }
+  if (!e.repeat) { if (k === 'q') sim.trigger('q'); else if (k === 'e') sim.trigger('e'); else if (k === ' ') sim.trigger('dash'); else if (k === 'p') togglePause(); }
+  updInput();
+});
+document.addEventListener('keydown', e => { if (sim.overlay !== 'boost' || stage.contains(document.activeElement)) return; if (e.key === '1' || e.key === '2' || e.key === '3') pickCard(+e.key - 1); });
+stage.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); updInput(); });
+stage.addEventListener('blur', () => { keys.clear(); updInput(); });
+const local = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top, w:r.width }; };
+cv.addEventListener('pointerdown', e => {
+  const p = local(e); stage.focus({ preventScroll:true }); stage.classList.add('playing');
+  if (sim.mode === 'build') { const hit = sim.pickSlot(p.x, p.y); if (hit) { if (hit.group) focusGroup(hit.group); else { sim.selSlot = hit.s.id; renderPanel(hit.s.id); } } return; }
+  if (sim.overlay) return;
+  if (e.pointerType === 'touch') sim.touchMode = true;
+  for (const b of sim.hud.buttons) if (Math.hypot(p.x - b.x, p.y - b.y) < b.r) { sim.trigger(b.act); return; }
+  if (e.pointerType === 'touch') { sim.auto = false; sim.idle = 0; if (!sim.stick && p.x < p.w * 0.6) { sim.stick = { id:e.pointerId, bx:p.x, by:p.y, dx:0, dz:0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} } }
+  else { sim.auto = false; sim.idle = 0; }
+});
+cv.addEventListener('pointermove', e => { const p = local(e); if (e.pointerType !== 'touch') { sim.mouse.x = p.x; sim.mouse.y = p.y; sim.mouse.in = true; if (sim.mode === 'build') { sim.hovSlot = sim.hoverKey(sim.pickSlot(p.x, p.y)); cv.style.cursor = sim.hovSlot ? 'pointer' : ''; } }
+  const s = sim.stick; if (s && e.pointerId === s.id) { let dx = (p.x - s.bx) / 50, dz = (p.y - s.by) / 50; const m = Math.hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; } s.dx = dx; s.dz = dz / SP > 1 ? 1 : dz; } });
+const endStick = e => { if (sim.stick && e.pointerId === sim.stick.id) sim.stick = null; };
+cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick);
+cv.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') sim.mouse.in = false; });
+document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
+stage.addEventListener('wheel', e => { if (document.activeElement !== stage) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
+function zoom(f){ if (sim.mode === 'build') sim.buildZoom = clamp(sim.buildZoom * f, 0.25, 2); else sim.userZoom = clamp(sim.userZoom * f, 0.4, 2.8); }
+function togglePause(){ paused = !paused; $('bPause').textContent = paused ? 'Fortsätt' : 'Pausa'; }
+$('bPause').addEventListener('click', togglePause);
+$('bBuild').addEventListener('click', () => { if (sim.mode !== 'build') sim.jumpBuild(); if (paused) togglePause(); });
+$('bBoss').addEventListener('click', () => { if (sim.mode === 'build') { sim.leaveBuild(); buildEl.hidden = true; stage.classList.remove('building'); } if (sim.callBoss()) { $('bBoss').disabled = true; if (paused) togglePause(); } stage.focus({ preventScroll:true }); });
+sim.onBossDead = () => { $('bBoss').disabled = false; };
+$('bIn').addEventListener('click', () => zoom(1.15)); $('bOut').addEventListener('click', () => zoom(0.87));
+$('bFull').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = stage.requestFullscreen && stage.requestFullscreen(); if (p && p.catch) p.catch(() => toast('Helskärm går inte här')); } } catch (_) { toast('Helskärm går inte här'); } });
+if (paused) $('bPause').textContent = 'Fortsätt';
+
+/* phone mirror */
+const phoneCv = $('phone'), phoneCtx = phoneCv.getContext('2d'), phoneView = new View(); let phoneSize = sizeCanvas(phoneCv, phoneCv, 2), visPhone = false;
+new ResizeObserver(() => { phoneSize = sizeCanvas(phoneCv, phoneCv, 2); }).observe(phoneCv);
+
+/* weapon arenas */
+const ARENAS = { pulse:{ w:{ pulse:3, rate:1 }, count:13 }, missile:{ w:{ missile:3, rate:1 }, count:13 }, chain:{ w:{ chain:3, rate:3 }, count:15, cluster:true },
+  blades:{ w:{ blades:4 }, count:12, approach:true }, laser:{ turret:'laser', count:8, cruiser:true }, beam:{ beam:true, count:16, cluster:true } };
+const arenas = [];
+document.querySelectorAll('canvas[data-arena]').forEach(c => { const def = Object.assign({ id:c.dataset.arena }, ARENAS[c.dataset.arena]); const s = new Sim({ arena:def });
+  for (let i = 0; i < 200; i++) s.update(1 / 30); const a = { c, ctx:c.getContext('2d'), sim:s, view:new View(), vis:false, size:sizeCanvas(c, c, 1.5) }; arenas.push(a);
+  new ResizeObserver(() => { a.size = sizeCanvas(c, c, 1.5); }).observe(c); });
+
+/* gallery */
+const HERO_COL = { solsmeden:COL.gold, vaktaren:COL.teal, ingenjoren:[255,154,60], spoket:COL.violet };
+const gallery = [];
+document.querySelectorAll('canvas[data-ship],canvas[data-sil]').forEach(c => { const g = { c, ctx:c.getContext('2d'), ship:c.dataset.ship, sil:c.dataset.sil, vis:false, size:sizeCanvas(c, c, 2) }; gallery.push(g); new ResizeObserver(() => { g.size = sizeCanvas(c, c, 2); }).observe(c); });
+function drawGallery(g, t){
+  const { ctx } = g, { w, h, dpr } = g.size; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(starTile(), -200, -300);
+  if (g.ship) { const sp = SPR[g.ship], enemy = !HERO_COL[g.ship], col = HERO_COL[g.ship] || COL.pink;
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, w / 2, h / 2, Math.min(w, h) * 0.55, 0.25); ctx.globalCompositeOperation = 'source-over';
+    const fit = g.ship === 'boss' ? 0.62 : g.ship === 'cruiser' ? 0.7 : enemy ? 0.42 : 0.6, size = Math.min(w, h) * fit / (Math.max(sp.w, sp.h) / Math.max(sp.w, sp.h)), ang = -Math.PI / 2 + Math.sin(t * 0.8) * 0.06;
+    const k = size / Math.max(sp.w, sp.h), sternX = w / 2 - Math.cos(ang) * sp.w * k * 0.48, sternY = h / 2 + 4 - Math.sin(ang) * sp.w * k * 0.48;
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, enemy ? COL.pink : COL.orange, sternX, sternY, size * (0.22 + Math.random() * 0.04), 0.95); ctx.globalCompositeOperation = 'source-over';
+    if (g.ship === 'boss') { for (let i = 0; i < 6; i++) { const a = t * 0.9 + i * TAU / 6, R = size * 0.55; drawSpriteUI(ctx, SPR.halo, w / 2 + Math.cos(a) * R, h / 2 + 4 + Math.sin(a) * R, size * 0.16, a + Math.PI / 2); } }
+    drawSpriteUI(ctx, sp, w / 2, h / 2 + 4, size, ang);
+    if (g.ship === 'cruiser') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.violet, 0.4 + Math.sin(t * 3) * 0.1); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(w / 2, h / 2 + 4, size * 0.36, size * 0.62, 0, 0, TAU); ctx.stroke(); ctx.fillStyle = rgba(COL.violet, 0.06); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.globalCompositeOperation = 'lighter'; const cx = w / 2, cy = h / 2 + 4;
+    if (g.ship === 'solsmeden') glow(ctx, COL.energy, cx, cy + size * 0.1, size * 0.14, 0.9); else if (enemy) glow(ctx, COL.pink, cx, cy - (g.ship === 'boss' ? size * 0.03 : size * 0.12), size * (g.ship === 'boss' ? 0.12 : 0.2), 0.8);
+    ctx.globalCompositeOperation = 'source-over'; }
+  else { const cx = w / 2, cy = h / 2, S = Math.min(w, h) * 0.026; const col = g.sil === 'gharr' ? [255,122,74] : g.sil === 'koren' ? [196,255,122] : [255,233,184];
+    ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, cx, cy, Math.min(w, h) * 0.5, 0.2 + Math.sin(t * 1.5) * 0.04); ctx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(S, S); ctx.fillStyle = '#0a0b1c'; ctx.strokeStyle = rgba(col, 0.9); ctx.lineWidth = 0.35; ctx.lineJoin = 'round';
+    if (g.sil === 'gharr') { ctx.rotate(-Math.PI / 2); poly(ctx, [16,0, 6,-4, 9,-10, 0,-6, -4,-13, -6,-5, -14,-8, -10,0, -14,8, -6,5, -4,13, 0,6, 9,10, 6,4]); ctx.fill(); ctx.stroke(); }
+    else if (g.sil === 'koren') { for (const [a, L, wd] of [[-1.57, 13, 3.2], [-0.6, 10, 2.6], [-2.5, 10, 2.6], [0.5, 8, 2.2], [2.6, 8, 2.2], [1.57, 6, 2]]) { ctx.save(); ctx.rotate(a); poly(ctx, [L,0, L - 2.5,-wd, 1,-wd, 0,0, 1,wd, L - 2.5,wd]); ctx.fill(); ctx.stroke(); ctx.restore(); } }
+    else { ctx.beginPath(); ctx.arc(0, 0, 11, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(0, -4.5, 6, 0); ctx.quadraticCurveTo(0, 4.5, -6, 0); ctx.stroke();
+      for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + t * 0.2; ctx.beginPath(); ctx.moveTo(Math.cos(a) * 12.5, Math.sin(a) * 12.5); ctx.lineTo(Math.cos(a) * 14.5, Math.sin(a) * 14.5); ctx.stroke(); } }
+    ctx.restore(); txt(ctx, '?', cx, cy + 8, Math.min(w, h) * 0.12, rgba(col, 0.9), 700, 'center'); }
+}
+
+/* visibility */
+const io = new IntersectionObserver(es => { for (const e of es) { const el = e.target; if (el === stage) visMain = e.isIntersecting; else if (el === phoneCv) visPhone = e.isIntersecting;
+  else { const a = arenas.find(x => x.c === el) || gallery.find(x => x.c === el); if (a) a.vis = e.isIntersecting; } } }, { rootMargin:'80px' });
+io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); gallery.forEach(g => io.observe(g.c));
+document.fonts && document.fonts.load && Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
+
+/* loop */
+let last = performance.now(), frame = 0;
+function loop(now){
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)) || 0.016; last = now; frame++;
+  if (visMain || visPhone) { if (!paused) sim.update(dt); updatePlanetSprites(sim); }
+  if (visMain) sim.render(ctx, mainSize.w, mainSize.h, mainSize.dpr, { view:mainView, main:true });
+  if (visPhone && frame % 2 === 0) sim.render(phoneCtx, phoneSize.w, phoneSize.h, phoneSize.dpr, { view:phoneView, compact:true, phone:true });
+  for (const a of arenas) if (a.vis) { if (!REDUCED) a.sim.update(dt); a.sim.render(a.ctx, a.size.w, a.size.h, a.size.dpr, { view:a.view }); }
+  if (frame % 2 === 0) for (const g of gallery) if (g.vis) drawGallery(g, REDUCED ? 0 : now / 1000);
+  requestAnimationFrame(loop);
+}
+updatePlanetSprites(sim);
+requestAnimationFrame(loop);
+})();
+</script>
