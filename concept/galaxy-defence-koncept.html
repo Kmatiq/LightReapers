@@ -146,6 +146,10 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .opt b{font-family:var(--display);font-weight:600}
 .opt span{font-size:.82rem;color:var(--muted);line-height:1.35}
 .cost{display:flex;gap:10px;font-family:var(--display);font-size:.82rem;font-weight:600}
+.opt .upk{font-family:var(--display);font-size:.78rem;font-weight:600;color:#c9a64a}
+.upkline{font-size:.86rem;color:var(--energy);background:rgba(255,216,74,.07);border:1px solid rgba(255,216,74,.25);border-radius:8px;padding:6px 9px}
+.upkline.warn{color:#ffb08a;background:rgba(255,120,80,.1);border-color:rgba(255,120,80,.4)}
+#reroll:disabled{opacity:.45;cursor:not-allowed}
 .cost .metal{color:var(--metal)}.cost .energy{color:var(--energy)}.cost .xeno{color:var(--violet)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
@@ -244,6 +248,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <div class="boost" id="boost" hidden>
         <div class="boost-head"><span class="eyebrow" id="boostLvl">Nivå 2</span><h3 id="boostTitle">Välj en förstärkning</h3></div>
         <div class="cards" id="cards"></div>
+        <button class="btn" id="reroll" type="button">Byt kort</button>
         <p class="boost-hint" id="boostHint"></p>
       </div>
       <div id="build" hidden>
@@ -292,6 +297,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <span><kbd>Mellanslag</kbd> rusning</span>
       <span><kbd>Enter</kbd> fortsätt</span>
       <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> välj kort</span>
+      <span><kbd>R</kbd> byt kort</span>
       <span><kbd>P</kbd> paus</span>
       <span><kbd>M</kbd> ljud</span>
     </p>
@@ -329,7 +335,8 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <li><span class="n">3</span><span><b>Vapenplatser öppnas efter hand.</b> Plats två på nivå 4, tre på nivå 8 och fyra på nivå 13. Nya vapen är svaga först och växer med nivåerna.</span></li>
           <li><span class="n">4</span><span><b>Nya krafter.</b> Solstrålen låses upp på nivå 5 och Solflamman på nivå 10.</span></li>
           <li><span class="n">5</span><span><b>Byggfas efter varje runda.</b> Försvarsstationer, gruvor och solfarmar, byggnader på Jorden, en rymdstation och ett reservskepp.</span></li>
-          <li><span class="n">6</span><span><b>Du kan förlora.</b> Skeppet lagar sig inte självt. Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp.</span></li>
+          <li><span class="n">6</span><span><b>Tre resurser.</b> Metall bygger, energi driver stationerna varje runda och xeno förbättrar Solsmeden. Med xeno kan du också byta korten när du går upp en nivå.</span></li>
+          <li><span class="n">7</span><span><b>Du kan förlora.</b> Skeppet lagar sig inte självt. Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in">
@@ -900,6 +907,9 @@ const EN = {
   'Låser upp Rymdstationen, som skickar ut jaktplan.':'Unlocks the space station, which launches fighters.', 'Låser upp robotbatterier, sköldgeneratorer och två nya platser runt Jorden.':'Unlocks missile batteries, shield generators and two more slots around Earth.',
   'Alla stationer gör 20 % mer skada.':'All stations deal 20% more damage.', 'Om Solsmeden förstörs startar du om vid Jorden i stället för att förlora. Du kan ha ett åt gången.':'If the Sunsmith is destroyed, you restart at Earth instead of losing. You can hold one at a time.',
   'Förbättrar Solsmeden: +10 % skada och +10 skrov. Kan byggas ut hur många gånger som helst.':'Improves the Sunsmith: +10% damage and +10 hull. Can be upgraded any number of times.',
+  'Alla stationer gör 10 % mer skada per nivå. Kan byggas ut flera gånger.':'All stations deal 10% more damage per level. Can be upgraded several times.',
+  'STRÖMBRIST':'POWER SHORTAGE', 'Byt kort':'Reroll', 'byt kort':'reroll cards', 'Tre resurser.':'Three resources.',
+  'Metall bygger, energi driver stationerna varje runda och xeno förbättrar Solsmeden. Med xeno kan du också byta korten när du går upp en nivå.':'Metal builds, energy powers the stations every round, and xeno improves the Sunsmith. Xeno also lets you reroll the cards when you level up.',
   // build panel
   'Låst':'Locked', 'Ger Jorden en sköld som laddas upp igen.':'Gives Earth a shield that recharges.', 'Högsta nivån':'Highest level', 'Utposten är fullt uppgraderad.':'The outpost is fully upgraded.',
   'Skickar ut fyra jaktplan som försvarar Jorden och får erfarenhet.':'Launches four fighters that defend Earth and gain experience.', 'Två jaktplan till.':'Two more fighters.', 'Fullt utbyggd':'Fully built', 'Rymdstationen har alla moduler.':'The space station has every module.',
@@ -917,7 +927,9 @@ const EN = {
 };
 const PL = s => EN[s] || s, CAP = x => x ? x[0].toUpperCase() + x.slice(1) : x;
 const ENP = [
-  [/^RUNDA (\d+)$/, 'ROUND $1'], [/^RUNDA (\d+)\/20$/, 'ROUND $1/20'], [/^Runda (\d+) klar$/, 'Round $1 complete'], [/^Starta runda (\d+)$/, 'Start round $1'], [/^Runda (\d+) ▸$/, 'Round $1 ▸'],
+  [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
+  [/^Drift \+(\d+) energi per runda$/, 'Upkeep +$1 energy per round'], [/^Drift nästa runda: (\d+) energi\. Du har (.+)\.$/, 'Upkeep next round: $1 energy. You have $2.'],
+  [/^Drift nästa runda: (\d+) energi, men du har bara (.+)\. Stationerna går på (\d+) %\.$/, 'Upkeep next round: $1 energy, but you only have $2. Stations will run at $3%.'], [/^RUNDA (\d+)\/20$/, 'ROUND $1/20'], [/^Runda (\d+) klar$/, 'Round $1 complete'], [/^Starta runda (\d+)$/, 'Start round $1'], [/^Runda (\d+) ▸$/, 'Round $1 ▸'],
   [/^(\d+) hål öppnas samtidigt$/, '$1 rifts open at once'], [/^Nära (.+)\. Fiender om 4 sekunder\.$/, (m, a) => `Near ${PL(a)}. Enemies in 4 seconds.`],
   [/^Utposten på (.+)$/, (m, a) => `The outpost on ${PL(a)}`], [/^(.+) fungerar inte förrän nästa byggfas$/, (m, a) => `${tr(a)} is offline until the next build phase`],
   [/^Bygg (.+) på Jorden för att låsa upp (Rymdstationen|platsen)\.$/, (m, a, b) => `Build the ${PL(a).toLowerCase()} on Earth to unlock ${b === 'Rymdstationen' ? 'the space station' : 'this slot'}.`],
@@ -1087,18 +1099,19 @@ const Sound = {
 const ET = {
   mite:   { hp:8,   r:5,  spd:[95, 115],  xp:[1, 1], xpC:0.7, dmg:5,  mass:0.8, heal:0.012 },
   drone:  { hp:22,  r:6,  spd:[72, 92],   xp:[1, 1], dmg:7,  mass:1, heal:0.02 },
-  hunter: { hp:55,  r:8,  spd:[125, 140], xp:[2, 1.5], dmg:10, mass:1.5, scrap:[0.5, 4], heal:0.06 },
-  crusher:{ hp:120, r:11, spd:[38, 44],   xp:[3, 2], dmg:30, mass:4, scrap:[1, 8], heal:0.1 },
-  carrier:{ hp:300, sh:180, r:21, spd:[34, 38], xp:[4, 3], dmg:20, mass:10, scrap:[1, 20], core:3, heal:0.4 },
-  bomber: { hp:80,  r:10, spd:[52, 58],   xp:[2, 2], dmg:10, mass:3, scrap:[1, 6], heal:0.08 },
-  devourer:{ hp:900, sh:300, r:34, spd:[18, 22], xp:[8, 4], dmg:0, mass:30, scrap:[1, 60], core:10, heal:1 },
+  hunter: { hp:55,  r:8,  spd:[125, 140], xp:[2, 1.5], dmg:10, mass:1.5, scrap:[0.5, 3], heal:0.06 },
+  crusher:{ hp:120, r:11, spd:[38, 44],   xp:[3, 2], dmg:30, mass:4, scrap:[1, 5], heal:0.1 },
+  carrier:{ hp:300, sh:180, r:21, spd:[34, 38], xp:[4, 3], dmg:20, mass:10, scrap:[1, 12], core:3, heal:0.4 },
+  bomber: { hp:80,  r:10, spd:[52, 58],   xp:[2, 2], dmg:10, mass:3, scrap:[1, 4], heal:0.08 },
+  devourer:{ hp:900, sh:300, r:34, spd:[18, 22], xp:[8, 4], dmg:0, mass:30, scrap:[1, 40], core:10, heal:1 },
   boss:   { hp:3000, sh:400, r:50, spd:[46, 46], xp:[20, 4], dmg:0, mass:100, scrap:[1, 150], core:30, heal:1 },
 };
 const HDMG = { mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
 const TNAME = { laser:'Laserstation', missile:'Robotbatteri', flak:'Flakstation', shieldgen:'Sköldgenerator' };
-const OUTP = { metal:{ amt:10, every:7, name:'Gruva', word:'metall' }, energy:{ amt:9, every:7, name:'Solfarm', word:'energi' }, xeno:{ amt:2, every:9, name:'Kristallgruva', word:'xeno' } };
+const OUTP = { metal:{ amt:8, every:7, name:'Gruva', word:'metall' }, energy:{ amt:7, every:7, name:'Solfarm', word:'energi' }, xeno:{ amt:2, every:9, name:'Kristallgruva', word:'xeno' } };
 const OUTCOST = { moonO:{ metal:100 }, mercO:{ metal:120 }, venusO:{ metal:120 }, ceresO:{ metal:150, energy:60 } };
-const TCOST = { laser:{ metal:150, energy:50 }, flak:{ metal:120 }, missile:{ metal:200, xeno:10 }, shieldgen:{ metal:100, energy:150 } };
+const TCOST = { laser:{ metal:150, energy:30 }, flak:{ metal:120 }, missile:{ metal:200, xeno:20 }, shieldgen:{ metal:120, energy:80 } };
+const UPKEEP = { laser:15, flak:10, missile:20, shieldgen:25, station:30, hangar:15 };
 const BUILD = {
   orbit:[ { id:'laser', name:'Laserstation', desc:'En stråle som håller fast ett mål. Bra mot sköldar.' },
           { id:'flak', name:'Flakstation', desc:'Granater som exploderar mitt i svärmarna.' },
@@ -1106,9 +1119,9 @@ const BUILD = {
           { id:'shieldgen', name:'Sköldgenerator', desc:'Ger Jorden en sköld på 300 som laddas upp igen.', req:'lab' } ],
   surface:[ { id:'varv', name:'Varv', desc:'Låser upp Rymdstationen, som skickar ut jaktplan.', cost:{ metal:150 } },
             { id:'lab', name:'Forskningscenter', desc:'Låser upp robotbatterier, sköldgeneratorer och två nya platser runt Jorden.', cost:{ metal:150, energy:50 } },
-            { id:'industry', name:'Försvarsindustri', desc:'Alla stationer gör 20 % mer skada.', cost:{ metal:250, energy:100 }, req:'lab' },
-            { id:'reserve', name:'Reservskepp', desc:'Om Solsmeden förstörs startar du om vid Jorden i stället för att förlora. Du kan ha ett åt gången.', cost:{ metal:200, energy:100 }, req:'varv', reserve:true },
-            { id:'workshop', name:'Verkstad', desc:'Förbättrar Solsmeden: +10 % skada och +10 skrov. Kan byggas ut hur många gånger som helst.', repeat:true } ],
+            { id:'industry', name:'Försvarsindustri', desc:'Alla stationer gör 10 % mer skada per nivå. Kan byggas ut flera gånger.', req:'lab', repeat:true, rc:{ metal:[200, 1.4], energy:[80, 1.4] } },
+            { id:'reserve', name:'Reservskepp', desc:'Om Solsmeden förstörs startar du om vid Jorden i stället för att förlora. Du kan ha ett åt gången.', cost:{ metal:200, energy:100, xeno:30 }, req:'varv', reserve:true },
+            { id:'workshop', name:'Verkstad', desc:'Förbättrar Solsmeden: +10 % skada och +10 skrov. Kan byggas ut hur många gånger som helst.', repeat:true, rc:{ metal:[100, 1.35], xeno:[15, 0] } } ],
 };
 const BNAME = { varv:'Varv', lab:'Forskningscenter' };
 const SLOTCOL = { orbit:COL.teal, station:COL.blue, surface:COL.gold };
@@ -1198,7 +1211,7 @@ class Sim {
     this.camX = 0; this.camZ = 0; this.camZoom = 1.6; this.userZoom = 1.6; this.buildZoom = 0.6; this.buildShift = 120; this.buildShiftX = 0; this.focusZoom = 2; this.focusShift = 40; this.focusShiftX = 0; this.sideRes = false; this.buildFocus = null; this.introView = false; this.introZoom = 0.9; this.introShift = 0;
     this.phase = 'play'; this.overlay = null; this.levelUps = 0; this.pendingChest = 0; this.boostKind = null; this.boostChoices = null;
     this.round = 1; this.roundT = 0; this.plan = []; this.bossRound = false; this.spawnAcc = 0; this.introT = 0;
-    this.miteAcc = 0; this.reserves = 0; this.viewR = 600; this.dieKind = 'earth'; this.dieX = 0; this.dieZ = 0; this.fieldT = 0; this.newSlot = false; this.bal = Object.assign({ count:1, hp:1, xp:1, dmg:1 }, cfg.bal || {});
+    this.power = 1; this.lastUpkeep = 0; this.rerollCost = 10; this.miteAcc = 0; this.reserves = 0; this.viewR = 600; this.dieKind = 'earth'; this.dieX = 0; this.dieZ = 0; this.fieldT = 0; this.newSlot = false; this.bal = Object.assign({ count:1, hp:1, xp:1, dmg:1 }, cfg.bal || {});
     this.W = { pulse:0, missile:0, chain:0, blades:0, rate:0, power:0, magnet:0, hull:0, thrust:0, pierce:0, laser:0, shield:0, hangar:0, eco:0, evoPulse:0 };
     this.tm = { pulse:0, missile:0.6, chain:0.9, hunter:4, crusher:6, bomber:8, station:2 };
     this.dlg = null; this.dlgQ = []; this.banner = null; this.boss = null; this.bossBoom = null; this.obj = null; this.skipTut = false; this.touch = false;
@@ -1260,6 +1273,8 @@ class Sim {
   gatePos(){ const M = this.P.mars, d = Math.hypot(M.x, M.z) || 1, k = (M.r + 32) / d; return { x:M.x + M.x * k, z:M.z + M.z * k }; }
   spawnFighter(){ const st = this.stationPos(); const f = { kind:'fighter', x:st.x, z:st.z, vx:0, vz:0, ang:0, hp:30, cd:rnd(0.5), pa:rnd(TAU), kills:0, tg:null }; this.fighters.push(f); return f; }
   updatePlanets(){ for (const p of this.planets) { const a = p.phase + TAU * this.t / p.period, b = p.parent ? this.P[p.parent] : this.sun; p.x = b.x + Math.cos(a) * p.orbit; p.z = b.z - Math.sin(a) * p.orbit; } }
+  upkeep(){ let u = 0; for (const t of this.turrets) u += UPKEEP[t.type] * (1 + 0.5 * (t.lvl - 1)); if (this.station) u += UPKEEP.station + UPKEEP.hangar * (this.built.hangar || 0); return Math.round(u); }
+  payUpkeep(){ const u = this.upkeep(); this.lastUpkeep = u; if (!u) { this.power = 1; return; } const paid = Math.min(u, this.res.energy); this.res.energy -= paid; this.power = paid / u; }
   roundDur(r){ return Math.min(180, 70 + 10 * (r - 1)); }
   prewarm(sec){ this.silent = true; const dt = 1 / 30; for (let t = 0; t < sec; t += dt) this.update(dt); this.silent = false; this.rt = 0; this.banner = null; }
 
@@ -1321,7 +1336,8 @@ class Sim {
     this.round = n; this.roundT = 0; this.phase = 'play'; this.plan = this.makePlan(n); this.bossRound = (n === 10 || n === 20); this.spawnAcc = 2 + Math.floor(n / 2);
     this.tm.hunter = 3; this.tm.crusher = 6; this.tm.bomber = 8; this.introView = false; this.introT = 0; this.miteAcc = 2;
     if (this.silent) return;
-    this.banner = { text:`RUNDA ${n}`, sub:this.bossRound ? 'Besegra Modern' : 'Överlev och skydda Jorden', t:0, dur:2.6 };
+    if (this.kind === 'game') this.payUpkeep();
+    this.banner = this.power < 0.99 ? { text:'STRÖMBRIST', sub:`Stationerna går på ${Math.round(this.power * 100)} %`, t:0, dur:3 } : { text:`RUNDA ${n}`, sub:this.bossRound ? 'Besegra Modern' : 'Överlev och skydda Jorden', t:0, dur:2.6 };
     const st = STORY[n]; if (st) for (const [w, tx] of st) this.say(w, tx);
   }
   makePlan(r){
@@ -1430,7 +1446,7 @@ class Sim {
     if (!this.silent) { this.banner = { text:'MODERN', sub:'Skördarnas fabriksskepp', t:0, dur:3 }; this.sfx('warn'); this.punch = 0.06; } return true;
   }
   roundComplete(){
-    const r = this.round, rew = { metal:120 + 30 * r, energy:40 + 15 * r, xeno:(r === 10 || r === 20) ? 30 : 0 }; if (r === 10) rew.metal += 200;
+    const r = this.round, rew = { metal:100 + 15 * r, energy:30 + 5 * r, xeno:(r === 10 || r === 20) ? 30 : 0 }; if (r === 1) rew.metal += 20; if (r === 10) rew.metal += 150;
     for (const k in rew) this.res[k] += rew[k];
     for (const s of this.shards) this.collect(s, true); this.shards.length = 0;
     const sum = { round:r, reward:rew, deliv:Object.assign({}, this.deliv), scrap:this.scrapGot }; this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0;
@@ -1444,7 +1460,7 @@ class Sim {
     this.onBuild && this.onBuild(sum);
   }
   stats(){ return { round:this.round, level:this.hero.level, kills:this.kills }; }
-  updateEarth(dt){ const s = this.es; s.hitT -= dt; s.flashT -= dt; if (s.shMax > 0 && s.hitT <= 0) s.sh = Math.min(s.shMax, s.sh + dt * 10 * (1 + 0.5 * this.W.shield)); }
+  updateEarth(dt){ const s = this.es; s.hitT -= dt; s.flashT -= dt; if (s.shMax > 0 && s.hitT <= 0) s.sh = Math.min(s.shMax, s.sh + dt * 10 * (this.kind === 'game' ? this.power : 1) * (1 + 0.5 * this.W.shield)); }
   earthHurt(d, pierce){
     d *= this.bal.dmg;
     const s = this.es; if (this.phase === 'dying' || this.phase === 'over' || this.phase === 'won') return; s.hitT = 2; s.flashT = 0.25;
@@ -1472,7 +1488,7 @@ class Sim {
     const st = this.station; if (!st) return; st.spin += dt * 0.6; if (st.hitT > 0) st.hitT -= dt;
     if (st.off) { if (Math.random() < dt * 3) { const p = this.stationPos(); this.part(p.x, p.z, rnd(-10, 10), rnd(-10, 10), 1.2, [70, 70, 80], 6, 'smoke'); } return; }
     this.tm.station -= dt; const maxF = 4 + 2 * (this.built.hangar || 0) + 2 * this.W.hangar;
-    if (this.tm.station <= 0) { this.tm.station = 6; if (this.fighters.length < maxF) this.spawnFighter(); }
+    if (this.tm.station <= 0) { this.tm.station = 6 / (this.kind === 'game' ? Math.max(0.25, this.power) : 1); if (this.fighters.length < maxF) this.spawnFighter(); }
   }
   structPos(st){ if (st.sk === 'turret') return st; if (st.sk === 'outpost') return this.P[st.planet]; return this.stationPos(); }
   nearestStructure(x, z){ let best = null, bd = 1e12; const test = st => { if (st.off) return; const p = this.structPos(st), d = dist2(x, z, p.x, p.z); if (d < bd) { bd = d; best = st; } };
@@ -1599,7 +1615,7 @@ class Sim {
 
   /* ----- defences ----- */
   updateTurrets(dt){
-    const mult = 1 + (this.built.industry ? 0.2 : 0);
+    const mult = (1 + 0.1 * (this.built.industry || 0)) * (this.kind === 'game' ? 0.25 + 0.75 * this.power : 1), pw = this.kind === 'game' ? Math.max(0.25, this.power) : 1;
     for (const tu of this.turrets) {
       if (tu.anchor) { const A = this.P[tu.anchor], a = tu.ang + this.t * 0.2; tu.x = A.x + Math.cos(a) * tu.rad; tu.z = A.z - Math.sin(a) * tu.rad; }
       if (tu.hitT > 0) tu.hitT -= dt;
@@ -1610,8 +1626,8 @@ class Sim {
       const tg = tu.tg; tu.cd -= dt; tu.fire -= dt; if (!tg) continue;
       tu.aim = angLerp(tu.aim, Math.atan2(tg.z - tu.z, tg.x - tu.x), Math.min(1, dt * 10));
       if (tu.type === 'laser') { this.hurt(tg, 30 * dt * lv * mult * (1 + 0.3 * this.W.laser) * (this.arena ? 2.2 : 1), 3, false); if (Math.random() < dt * 12) this.part(tg.x, tg.z, rnd(-70, 70), rnd(-70, 70), 0.25, COL.teal, 3.5, 'glow'); }
-      else if (tu.type === 'missile' && tu.cd <= 0) { tu.cd = 2.2; tu.fire = 0.12; for (let i = 0; i < 2; i++) { const a = tu.aim + (i ? 0.7 : -0.7); this.missiles.push({ x:tu.x, z:tu.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, tg, life:3.5, spd:120, max:380, dmg:24 * lv * mult, aoe:36, owner:3, col:COL.teal, trail:0 }); } }
-      else if (tu.type === 'flak' && tu.cd <= 0) { tu.cd = 0.85; tu.fire = 0.1; const px = tg.x + tg.vx * 0.3, pz = tg.z + tg.vz * 0.3, d = Math.hypot(px - tu.x, pz - tu.z) || 1;
+      else if (tu.type === 'missile' && tu.cd <= 0) { tu.cd = 2.2 / pw; tu.fire = 0.12; for (let i = 0; i < 2; i++) { const a = tu.aim + (i ? 0.7 : -0.7); this.missiles.push({ x:tu.x, z:tu.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, tg, life:3.5, spd:120, max:380, dmg:24 * lv * mult, aoe:36, owner:3, col:COL.teal, trail:0 }); } }
+      else if (tu.type === 'flak' && tu.cd <= 0) { tu.cd = 0.85 / pw; tu.fire = 0.1; const px = tg.x + tg.vx * 0.3, pz = tg.z + tg.vz * 0.3, d = Math.hypot(px - tu.x, pz - tu.z) || 1;
         this.shells.push({ x:tu.x, z:tu.z, vx:(px - tu.x) / d * 420, vz:(pz - tu.z) / d * 420, t:d / 420, dmg:15 * lv * mult, done:false }); }
     }
   }
@@ -1710,7 +1726,7 @@ class Sim {
     const [n, v0] = d.xp, v = v0 * this.bal.xp; for (let i = 0; i < n; i++) { if (d.xpC && Math.random() > d.xpC) continue; this.shards.push({ type:'xp', x:e.x + rnd(-5, 5), z:e.z + rnd(-5, 5), vx:rnd(-50, 50), vz:rnd(-50, 50), v, t:0, mag:false, done:false }); }
     if (this.kind === 'game' && (e.elite || Math.random() < (d.heal || 0))) this.shards.push({ type:'heal', x:e.x, z:e.z, vx:rnd(-30, 30), vz:rnd(-30, 30), v:25, t:0, mag:false, done:false });
     if (d.scrap && Math.random() < d.scrap[0]) this.shards.push({ type:'scrap', x:e.x, z:e.z, vx:rnd(-40, 40), vz:rnd(-40, 40), v:d.scrap[1], t:0, mag:false, done:false });
-    else if (e.type === 'drone' && Math.random() < 0.05) this.shards.push({ type:'scrap', x:e.x, z:e.z, vx:rnd(-40, 40), vz:rnd(-40, 40), v:3, t:0, mag:false, done:false });
+    else if (e.type === 'drone' && Math.random() < 0.03) this.shards.push({ type:'scrap', x:e.x, z:e.z, vx:rnd(-40, 40), vz:rnd(-40, 40), v:2, t:0, mag:false, done:false });
     if (d.core) this.shards.push({ type:'core', x:e.x, z:e.z, vx:rnd(-30, 30), vz:rnd(-30, 30), v:d.core, t:0, mag:false, done:false });
     if (e.elite) this.shards.push({ type:'chest', x:e.x, z:e.z, vx:0, vz:0, v:1, t:0, mag:false, done:false });
     if (src && src.kind === 'fighter') src.kills++;
@@ -1799,7 +1815,7 @@ class Sim {
   /* ----- boosts ----- */
   openBoost(kind){
     const ch = this.pickChoices(kind); this.boostKind = kind; this.boostChoices = ch;
-    if (kind === 'chest') this.res.xeno += 15;
+    if (kind === 'chest') this.res.xeno += 5;
     if (this.silent || this.kind !== 'game') { this.chooseBoost((Math.random() * ch.length) | 0); return; }
     this.overlay = 'boost'; this.onBoost && this.onBoost(ch, kind, this);
   }
@@ -1815,6 +1831,7 @@ class Sim {
     if (!out.length) out.push(FALLBACK);
     return out;
   }
+  reroll(){ if (this.overlay !== 'boost' || this.res.xeno < this.rerollCost) return false; this.res.xeno -= this.rerollCost; this.rerollCost += 5; this.boostChoices = this.pickChoices(this.boostKind); this.sfx('ui'); return true; }
   chooseBoost(i){
     const b = this.boostChoices && this.boostChoices[i]; if (b) this.applyBoost(b);
     if (this.boostKind === 'chest') this.pendingChest = Math.max(0, this.pendingChest - 1); else this.levelUps = Math.max(0, this.levelUps - 1);
@@ -1835,18 +1852,18 @@ class Sim {
     if (this.slotLocked(s)) { out.push({ id:'locked', name:'Låst', desc:`Bygg ${BNAME[s.lock]} på Jorden för att låsa upp ${s.kind === 'station' ? 'Rymdstationen' : 'platsen'}.`, cost:{}, ok:false, done:true }); return out; }
     if (s.kind === 'orbit') { const tu = this.turrets.find(t => t.slot === id);
       if (tu) { const nm = TNAME[tu.type]; if (tu.type === 'shieldgen') out.push({ id:'max', name:nm, desc:'Ger Jorden en sköld som laddas upp igen.', cost:{}, ok:false, done:true });
-        else if (tu.lvl < 5) { const c = { metal:100 * tu.lvl, energy:40 * tu.lvl }; out.push({ id:'up', name:`Uppgradera till nivå ${tu.lvl + 1}`, desc:`${nm}: +25 % skada och 10 % räckvidd.`, cost:c, ok:can(c) }); }
+        else if (tu.lvl < 5) { const c = { metal:100 * tu.lvl, energy:25 * tu.lvl }; out.push({ upkeep:Math.round(UPKEEP[tu.type] * 0.5), id:'up', name:`Uppgradera till nivå ${tu.lvl + 1}`, desc:`${nm}: +25 % skada och 10 % räckvidd.`, cost:c, ok:can(c) }); }
         else out.push({ id:'max', name:'Högsta nivån', desc:`${nm} är fullt uppgraderad.`, cost:{}, ok:false, done:true }); }
-      else for (const b of BUILD.orbit) { const c = this.turretCost(b.id), lock = b.req && !this.built[b.req]; out.push({ id:b.id, name:b.name, desc:lock ? `${b.desc} Kräver ${BNAME[b.req]}.` : b.desc, cost:c, ok:!lock && can(c) }); } }
+      else for (const b of BUILD.orbit) { const c = this.turretCost(b.id), lock = b.req && !this.built[b.req]; out.push({ upkeep:UPKEEP[b.id], id:b.id, name:b.name, desc:lock ? `${b.desc} Kräver ${BNAME[b.req]}.` : b.desc, cost:c, ok:!lock && can(c) }); } }
     else if (s.kind === 'outpost') { const op = this.outposts.find(o => o.slot === id), def = OUTP[s.res];
       if (op) { if (op.lvl < 4) { const c = { metal:120 * op.lvl }; out.push({ id:'up', name:`${def.name} nivå ${op.lvl + 1}`, desc:'50 % mer per leverans.', cost:c, ok:can(c) }); } else out.push({ id:'max', name:'Högsta nivån', desc:'Utposten är fullt uppgraderad.', cost:{}, ok:false, done:true }); }
       else { const c = OUTCOST[id]; out.push({ id:'outpost', name:`${def.name} på ${s.label}`, desc:`Skickar ${def.word} till Jorden med fraktdrönare under rundan.`, cost:c, ok:can(c) }); } }
     else if (s.kind === 'station') {
-      if (!this.station) { const c = { metal:250, energy:100 }; out.push({ id:'station', name:'Rymdstationen', desc:'Skickar ut fyra jaktplan som försvarar Jorden och får erfarenhet.', cost:c, ok:can(c) }); }
-      else { const lv = this.built.hangar || 0; if (lv < 2) { const c = { metal:150 * (lv + 1), xeno:15 }; out.push({ id:'hangar', name:'Hangarmodul', desc:'Två jaktplan till.', cost:c, ok:can(c) }); } else out.push({ id:'max', name:'Fullt utbyggd', desc:'Rymdstationen har alla moduler.', cost:{}, ok:false, done:true }); } }
+      if (!this.station) { const c = { metal:250, energy:100 }; out.push({ upkeep:UPKEEP.station, id:'station', name:'Rymdstationen', desc:'Skickar ut fyra jaktplan som försvarar Jorden och får erfarenhet.', cost:c, ok:can(c) }); }
+      else { const lv = this.built.hangar || 0; if (lv < 2) { const c = { metal:150 * (lv + 1), xeno:25 }; out.push({ upkeep:UPKEEP.hangar, id:'hangar', name:'Hangarmodul', desc:'Två jaktplan till.', cost:c, ok:can(c) }); } else out.push({ id:'max', name:'Fullt utbyggd', desc:'Rymdstationen har alla moduler.', cost:{}, ok:false, done:true }); } }
     else if (s.kind === 'surface') {
       const S = this.es, c = { metal:80 }; out.push({ id:'repair', name:'Reparera Jorden', desc:`+150 skrov. Nu ${Math.round(S.hp)} av ${S.max}.`, cost:c, ok:S.hp < S.max && can(c) });
-      for (const b of BUILD.surface) { if (b.repeat) { const n = this.built[b.id] || 0, c = { metal:Math.round(150 * Math.pow(1.5, n) / 10) * 10, energy:Math.round(60 * Math.pow(1.5, n) / 10) * 10 }; out.push({ id:b.id, name:`${b.name} nivå ${n + 1}`, desc:b.desc, cost:c, ok:can(c) }); continue; }
+      for (const b of BUILD.surface) { if (b.repeat) { const n = this.built[b.id] || 0, lock = b.req && !this.built[b.req], c = {}; for (const k in b.rc) { const [base, gr] = b.rc[k]; c[k] = gr ? Math.round(base * Math.pow(gr, n) / 10) * 10 : base * (n + 1); } out.push({ id:b.id, name:`${b.name} nivå ${n + 1}`, desc:lock ? `${b.desc} Kräver ${BNAME[b.req]}.` : b.desc, cost:c, ok:!lock && can(c) }); continue; }
         const done = b.reserve ? this.reserves >= 1 : !!this.built[b.id], lock = b.req && !this.built[b.req]; out.push({ id:b.id, name:b.name, desc:lock ? `${b.desc} Kräver ${BNAME[b.req]}.` : b.desc, cost:b.cost, ok:!done && !lock && can(b.cost), done }); } }
     return out;
   }
@@ -1857,7 +1874,7 @@ class Sim {
     if (s.kind === 'outpost') { if (opt === 'up') { const op = this.outposts.find(x => x.slot === id); op.lvl++; return `${OUTP[s.res].name} uppgraderad till nivå ${op.lvl}`; } this.addOutpost(id); return `${OUTP[s.res].name} byggd på ${s.label}`; }
     if (s.kind === 'station') { if (opt === 'station') { this.station = this.mkStation(); for (let i = 0; i < 4; i++) this.spawnFighter(); return 'Rymdstationen är byggd'; } this.built.hangar = (this.built.hangar || 0) + 1; return 'Hangarmodul byggd'; }
     if (opt === 'repair') { this.es.hp = Math.min(this.es.max, this.es.hp + 150); return 'Jorden reparerad'; }
-    if (opt === 'workshop') { this.built.workshop = (this.built.workshop || 0) + 1; this.hero.max += 10; this.hero.hp += 10; return `Verkstad nivå ${this.built.workshop}`; }
+    const rb = BUILD.surface.find(x => x.id === opt); if (rb && rb.repeat) { this.built[opt] = (this.built[opt] || 0) + 1; if (opt === 'workshop') { this.hero.max += 10; this.hero.hp += 10; } return `${rb.name} nivå ${this.built[opt]}`; }
     if (opt === 'reserve') { this.reserves++; return 'Reservskepp klart'; }
     this.built[opt] = 1; if (opt === 'varv') this.say('lind', ST.varv); if (opt === 'lab') this.say('lind', ST.lab);
     return `Klart: ${o.name}`;
@@ -2155,7 +2172,7 @@ class Sim {
     txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB);
     const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48);
     if (S.flashT > 0) { rr(ctx, ex - 12, pad, ew + 24, 48, 10); ctx.strokeStyle = `rgba(255,80,80,${S.flashT * 3})`; ctx.lineWidth = 2; ctx.stroke(); }
-    txt(ctx, 'JORDEN', ex, pad + 18, 10.5, '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Skrov ${Math.round(S.hp)}` : `Skrov ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
+    txt(ctx, this.power < 0.99 && this.kind === 'game' ? `JORDEN · STRÖM ${Math.round(this.power * 100)} %` : 'JORDEN', ex, pad + 18, 10.5, this.power < 0.99 && this.kind === 'game' ? '#ff9a3c' : '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Skrov ${Math.round(S.hp)}` : `Skrov ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
     if (S.shMax > 0) { bar(ctx, ex, pad + 25, ew, 5, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, pad + 33, ew, 7, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8'); }
     else bar(ctx, ex, pad + 27, ew, 10, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8');
     let cy = pad + 58;
@@ -2305,8 +2322,11 @@ function showBoost(choices, kind, s){
     btn.addEventListener('click', () => pickCard(i)); wrapEl.appendChild(btn); });
   $('boostHint').textContent = tr(!seenBoost ? 'Du blir starkare för varje nivå. Nya vapen, starkare skott eller tåligare skepp.' : isTouch ? 'Tryck på ett kort' : 'Tryck 1, 2 eller 3, eller klicka på ett kort');
   if (s.newSlot) { $('boostHint').textContent = tr('En ny vapenplats har öppnats. Nu kan du välja ett nytt vapen.'); s.newSlot = false; }
+  const rc = $('reroll'); rc.textContent = tr(`Byt kort · ${s.rerollCost} xeno`); rc.disabled = s.res.xeno < s.rerollCost;
   seenBoost = true; $('boost').hidden = false;
 }
+function doReroll(){ if (game && game.reroll()) showBoost(game.boostChoices, game.boostKind, game); stage.focus({ preventScroll:true }); }
+$('reroll').addEventListener('click', doReroll);
 function pickCard(i){ if (!game || game.overlay !== 'boost') return; const b = game.chooseBoost(i); $('boost').hidden = true; Sound.play('build'); if (b) toast(`${b.name}${b.max < 10 ? ' nivå ' + game.W[b.id] : ''}`); stage.focus({ preventScroll:true }); }
 
 /* build phase */
@@ -2323,9 +2343,11 @@ function renderPanel(id){
     if (!f && lastSum) { const s = lastSum, r = s.reward, d = s.deliv; const parts = [`<span class="metal">+${r.metal + d.metal + s.scrap} ${RW.metal}</span>`, `<span class="energy">+${r.energy + d.energy} ${RW.energy}</span>`]; if (r.xeno + d.xeno) parts.push(`<span class="xeno">+${r.xeno + d.xeno} xeno</span>`);
       const det = [tr(`Jorden skickade ${r.metal} metall och ${r.energy} energi`)]; if (d.metal || d.energy || d.xeno) det.push(tr(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`)); if (s.scrap) det.push(tr(`du samlade ${s.scrap} metall i skrot`));
       head = `<div class="sumhead"><h4>${tr(`Runda ${s.round} klar`)}</h4><div class="sum">${parts.join('')}</div><p class="sub">${det.join(', ')}.</p></div>`; }
+    const up = game.upkeep(), ecoTxt = !up ? '' : game.res.energy >= up ? tr(`Drift nästa runda: ${up} energi. Du har ${fmtNum(game.res.energy)}.`) : tr(`Drift nästa runda: ${up} energi, men du har bara ${fmtNum(game.res.energy)}. Stationerna går på ${Math.round(game.res.energy / up * 100)} %.`);
+    const eco = !f && up ? `<p class="upkline${game.res.energy < up ? ' warn' : ''}">${ecoTxt}</p>` : '';
     const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>${tr('Reparera Jorden')}</b><span>${tr(`+150 skrov. Nu ${Math.round(game.es.hp)} av ${game.es.max}.`)}</span>${costHTML({ metal:80 })}</button></div>` : '';
     const h4 = f ? tr('Välj en plats vid ' + f) : tr('Välj en planet att bygga på'), sub = tr(f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet.' : 'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.'));
-    panelEl.innerHTML = `${head}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${repair}
+    panelEl.innerHTML = `${head}${eco}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${repair}
       <div class="legend"><span style="color:var(--teal)"><i></i>${tr('Försvar')}</span><span style="color:var(--metal)"><i></i>${tr('Metall')}</span><span style="color:var(--energy)"><i></i>${tr('Energi')}</span><span style="color:var(--violet)"><i></i>Xeno</span><span style="color:var(--blue)"><i></i>${tr('Rymdstationen')}</span><span style="color:var(--gold)"><i></i>${tr('Jorden')}</span></div>`;
     const q = $('quickRepair'); if (q) q.addEventListener('click', () => { const m = game.build('earth', 'repair'); if (m) toast(m); renderPanel(null); });
     return;
@@ -2335,7 +2357,7 @@ function renderPanel(id){
   const sub = tr(s.kind === 'orbit' ? (game.slotFilled(s) ? 'Stationen följer med i omloppsbanan.' : 'En plats i omloppsbana. Stationen följer med planeten runt solen.') :
     s.kind === 'outpost' ? `Fraktdrönare flyger ${OUTP[s.res].word} till Jorden under rundan. Vägen blir längre och farligare när planeterna rör sig isär.` :
     s.kind === 'station' ? 'Rymdstationen skickar ut jaktplan som försvarar Jorden.' : 'Byggnader på Jorden låser upp nya saker för resten av omgången.');
-  panelEl.innerHTML = `<div><h4>${title}</h4><p class="sub">${sub}</p></div><div class="opts">${opts.map(o => `<button class="opt" type="button" data-opt="${o.id}" ${o.ok ? '' : 'disabled'}><b>${cap(tr(o.name))}${o.done && o.id !== 'max' && o.id !== 'locked' ? ' · ' + tr('byggd') : ''}</b><span>${tr(o.desc)}</span>${o.done ? '' : costHTML(o.cost)}</button>`).join('')}</div>`;
+  panelEl.innerHTML = `<div><h4>${title}</h4><p class="sub">${sub}</p></div><div class="opts">${opts.map(o => `<button class="opt" type="button" data-opt="${o.id}" ${o.ok ? '' : 'disabled'}><b>${cap(tr(o.name))}${o.done && o.id !== 'max' && o.id !== 'locked' ? ' · ' + tr('byggd') : ''}</b><span>${tr(o.desc)}</span>${o.done ? '' : costHTML(o.cost)}${o.upkeep && !o.done ? `<span class="upk">${tr(`Drift +${o.upkeep} energi per runda`)}</span>` : ''}</button>`).join('')}</div>`;
   panelEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { const msg = game.build(id, b.dataset.opt); if (msg) toast(msg); renderPanel(id); }));
 }
 $('startRound').addEventListener('click', () => { if (!game || game.phase !== 'build' || game.overlay) return; Sound.play('ui'); game.startRound(game.round + 1); game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building'); stage.focus({ preventScroll:true }); });
@@ -2353,7 +2375,7 @@ let toastT = null;
 function toast(s){ const t = $('toast'); t.textContent = tr(s); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
 
 /* input */
-const keys = new Set(), GAME = new Set(['w','a','s','d','q','e',' ','1','2','3','p','m','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const keys = new Set(), GAME = new Set(['w','a','s','d','q','e','r',' ','1','2','3','p','m','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 function updInput(){ if (!game) return; let x = 0, z = 0; if (keys.has('a') || keys.has('ArrowLeft')) x--; if (keys.has('d') || keys.has('ArrowRight')) x++; if (keys.has('w') || keys.has('ArrowUp')) z--; if (keys.has('s') || keys.has('ArrowDown')) z++; game.input.x = x; game.input.z = z; }
 function onKey(e){
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!GAME.has(k)) return false;
@@ -2362,7 +2384,7 @@ function onKey(e){
   if (!game) { if (k === 'Enter' || k === ' ') { Sound.init(); newGame(false); } return true; }
   if (k === 'm') { toggleSound(); return true; } if (k === 'p') { togglePause(); return true; }
   if (game.overlay === 'dialog') { if (!e.repeat && (k === ' ' || k === 'Enter')) advanceDialog(); return true; }
-  if (game.overlay === 'boost') { if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); return true; }
+  if (game.overlay === 'boost') { if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') doReroll(); return true; }
   if (k === 'Escape') { if (game.phase === 'build' && game.buildFocus) unfocus(); return true; }
   if (k === 'Enter' && game.phase === 'build') { $('startRound').click(); return true; }
   keys.add(k);
@@ -2459,7 +2481,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#boostLvl,#boostTitle,#cards,#boostHint,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,output,.langsw';
+const DYN = '#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
