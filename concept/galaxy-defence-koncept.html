@@ -1572,11 +1572,12 @@ function drawFace(ctx, who, s, t, talk){
 
 /* ---------- synthesized sound (Web Audio, starts on the first click) ---------- */
 /* recorded sounds in ljud/<name>.mp3; v = volume, gap = shortest time between two plays, pr = random pitch spread. Sounds without a file use the synth below. */
-const SFX_FILES = { mother:{ v:0.9, gap:2 }, nova:{ v:0.75, gap:0.3 }, dash:{ v:0.5, gap:0.2, pr:0.06 }, shield:{ v:0.35, gap:0.12, pr:0.08 }, zap:{ v:0.32, gap:0.09, pr:0.12 } };
+const SFX_FILES = { mother:{ v:0.9, gap:2 }, nova:{ v:0.75, gap:0.3 }, dash:{ v:0.5, gap:0.2, pr:0.06 }, shield:{ v:0.35, gap:0.12, pr:0.08 }, zap:{ v:0.32, gap:0.09, pr:0.12 },
+  boom:{ v:0.42, gap:0.07, pr:0.12 }, bigboom:{ v:0.85, gap:0.25, rate:0.72, pr:0.05 }, hurt:{ v:0.6, gap:0.45 } };
 const Sound = {
   ac:null, master:null, noise:null, on:true, last:{}, buf:{},
   loadFiles(){ for (const k in SFX_FILES) fetch(`ljud/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => this.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[k] = b; }).catch(() => {}); },
-  sample(name, vol){ const S = SFX_FILES[name], ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[name]; if (S.pr) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * S.pr; g.gain.value = S.v * vol; src.connect(g); g.connect(this.master); src.start(); },
+  sample(name, vol){ const S = SFX_FILES[name], ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[name]; src.playbackRate.value = (S.rate || 1) * (1 + (Math.random() * 2 - 1) * (S.pr || 0)); g.gain.value = S.v * vol; src.connect(g); g.connect(this.master); src.start(); },
   init(){
     if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; }
     try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ac = new AC();
@@ -2461,7 +2462,7 @@ class Sim {
   }
   heroHurt(d){
     const h = this.hero; if (h.inv > 0 || h.dashT > 0 || h.dead || this.phase === 'intro') return; h.hp -= d * (this.kind === 'game' ? this.bal.dmg : 1); h.inv = 0.2; h.hurtT = 0.25; h.regenT = 3;
-    this.shake = Math.max(this.shake, 6); this.hitStop = Math.max(this.hitStop, 0.03); this.sfx('hit'); this.checkHero();
+    this.shake = Math.max(this.shake, 6); this.hitStop = Math.max(this.hitStop, 0.03); this.sfx(Sound.buf.hurt ? 'hurt' : 'hit'); this.checkHero();
   }
   heroBurn(d){ const h = this.hero; if (h.dead || this.phase === 'intro') return; h.hp -= d * this.bal.dmg; h.hurtT = Math.max(h.hurtT, 0.12); this.checkHero(); }
   checkHero(){
@@ -3286,7 +3287,7 @@ class Expedition {
     this.zaps.push({ pts, t:0.18 }); this.g.sfx('zap', 0.3); }
   kill(e){ if (e.dead) return; e.dead = true; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
     if (e.type === 'hive') this.toastMsg(LG('Boet är förstört.', 'The nest is destroyed.')); }
-  hurtM(m, d){ m.hp -= d; m.hurtT = 0.2; if (m === this.squad[0]) this.shake = Math.max(this.shake, 3);
+  hurtM(m, d){ m.hp -= d; m.hurtT = 0.2; if (d > 0 && m === this.squad[0]) this.g.sfx('hurt', 0.7); if (m === this.squad[0]) this.shake = Math.max(this.shake, 3);
     if (m.hp <= 0 && !m.down) { m.hp = 0; m.down = true; this.fx(m.x, m.z, [255, 90, 90], 10); if (m !== this.squad[0]) { const n = m.name.split(' ')[0];
         if (m.injured) { m.dead = true; this.g.say('rask', LG(`Nej! ${n} är borta. Fortsätt framåt, vi sörjer sen.`, `No! ${n} is gone. Keep moving, we grieve later.`)); }
         else this.toastMsg(LG(`${n} är nere! Använd ett medkit (H) eller rensa rummet.`, `${n} is down! Use a medkit (H) or clear the room.`), 3.5); } } }
