@@ -1592,6 +1592,7 @@ class Sim {
     this.bullets.length = 0; this.missiles.length = 0; this.shells.length = 0; this.rifts.length = 0; this.bossRound = false;
     if (r >= 20) { this.phase = 'won'; this.say('saarinen', ST.win1); this.say('saarinen', ST.win2, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
     this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level');
+    this.shake = 0; this.punch = 0; this.flash = 0; this.hitStop = 0; this.slowT = 0; this.lvlFx = 0; this.parts.length = 0; this.nums.length = 0; this.bolts.length = 0; this.later = [];
     if (!this.flags.build1) { this.flags.build1 = 1; this.say('lind', ST.build1, { tut:true }); this.say('lind', this.touch ? ST.build2T : ST.build2, { tut:true }); }
     this.onBuild && this.onBuild(sum);
   }
@@ -2037,7 +2038,7 @@ class Sim {
   render(ctx, cw, ch, dpr, o){
     const v = o.view; this.view = v; const compact = !!o.compact || compactView(cw, ch);
     const k = this.arena ? cw / 440 : this.camZoom * Math.sqrt(cw * ch / 921600) * (compact ? 1.2 : 1) * (1 + this.punch);
-    const sh = (!REDUCED && this.shake > 0 && o.main) ? this.shake : 0;
+    const sh = (!REDUCED && this.shake > 0 && o.main && this.phase !== 'build' && this.phase !== 'over' && this.phase !== 'won') ? this.shake : 0;
     v.set(cw, ch, k, this.camX, this.camZ, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); if (o.main || (this.kind === 'attract' && o.phone)) this.viewR = Math.hypot(cw, ch / SP) / 2 / k;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
     this.drawBg(ctx, cw, ch);
