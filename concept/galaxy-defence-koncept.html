@@ -2761,7 +2761,7 @@ const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
 const EXT = { larva:{ hp:22, r:8, spd:92 }, spitter:{ hp:50, r:11, spd:55 }, hive:{ hp:260, r:24, spd:0 }, guardian:{ hp:520, r:20, spd:40 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
-const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato'];
+const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask'];
 const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
 function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -2987,7 +2987,7 @@ class Expedition {
     const cone = (x, y, ang, len, half, a) => { const gr = f.createRadialGradient(x, y, 0, x, y, len); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.7, `rgba(0,0,0,${a * 0.8})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr;
       for (const [hh, aa] of [[half * 1.25, 0.45], [half, 1]]) { f.globalAlpha = aa; f.beginPath(); f.moveTo(x, y); f.arc(x, y, len, ang - hh, ang + hh); f.closePath(); f.fill(); } f.globalAlpha = 1; };
     for (const r of this.rooms) if (r.clear) { f.fillStyle = 'rgba(0,0,0,0.42)'; f.fillRect(X(r.x - r.w / 2), Z(r.z - r.h / 2), r.w * k, r.h * k); }
-    this.squad.forEach((m, i) => { if (m.down) { hole(X(m.x), Z(m.z), 40 * k, 0.6); return; } hole(X(m.x), Z(m.z), (i ? 62 : 80) * k, 1); cone(X(m.x), Z(m.z), m.aim, (i ? 200 : 350) * k, i ? 0.5 : 0.46, i ? 0.8 : 1); });
+    this.squad.forEach((m, i) => { if (m.down) { hole(X(m.x), Z(m.z), 40 * k, 0.6); return; } hole(X(m.x), Z(m.z), (i ? 62 : 80) * k, 1); const fo = !i && EXPART.top_rask ? 17 : 0; cone(X(m.x + Math.cos(m.aim) * fo), Z(m.z + Math.sin(m.aim) * fo), m.aim, (i ? 200 : 350) * k, i ? 0.5 : 0.46, i ? 0.8 : 1); });
     for (const a of this.actors) hole(X(a.x), Z(a.z), 70 * k, 0.9);
     for (const it of this.items) if (!it.got && !it.hidden) hole(X(it.x), Z(it.z), 46 * k, 0.6);
     for (const s of this.shots) hole(X(s.x), Z(s.z), 30 * k, 0.55); for (const p of this.parts) if (p.t === 'flash') hole(X(p.x), Z(p.z), p.s * 3 * k, 0.5 * p.life / p.max);
@@ -3043,6 +3043,7 @@ class Expedition {
       ctx.fillStyle = m.col; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(r * 0.1, s * r * 0.8, r * 0.32, r * 0.24, 0, 0, TAU); ctx.fill(); }
       ctx.fillStyle = m.armor || '#4a4f5e'; ctx.beginPath(); ctx.ellipse(r * 0.45, r * 0.5, r * 0.45, r * 0.18, -0.5, 0, TAU); ctx.fill();
       ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 0.05, 0, r * 0.46, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(-r * 0.05, -r * 0.14, r * 0.18, 0, TAU); ctx.fill(); ctx.restore(); }
+    if (art && m.id === 'rask') { const fx = x + Math.cos(a) * 20.5 * k + Math.cos(a + Math.PI / 2) * 3.2 * k, fy = y + Math.sin(a) * 20.5 * k + Math.sin(a + Math.PI / 2) * 3.2 * k; ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 245, 220], fx, fy, 9 * k, 0.9); ctx.globalCompositeOperation = 'source-over'; }
     if (m.hurtT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 90, 90], x, y, 16 * k, m.hurtT * 4); ctx.globalCompositeOperation = 'source-over'; }
     if (m.max && m.hp < m.max) bar(ctx, x - 12 * k, y - 17 * k, 24 * k, 3, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0', 'rgba(0,0,0,.55)'); }
   drawEnemy(ctx, e, x, y, k, dpr){ const r = e.r * k, a = e.ang, art = EXPART[e.type], sp = e.spawnT > 0 ? 1 - e.spawnT / 0.5 : 1;
