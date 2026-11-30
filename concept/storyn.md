@@ -1,4 +1,4 @@
-# Galaxy Defence – Kapitel 1: Porten på Mars
+# SOWN: The Gate on Mars (kapitel 1, Porten på Mars)
 
 Storyutkast, version 1. Riktning B (mänsklighetens ursprung) med en tråd av C (Saarinens hemlighet).
 

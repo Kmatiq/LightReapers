@@ -1,4 +1,4 @@
-# Galaxy Defence – art prompts for the expedition
+# SOWN: The Gate on Mars – art prompts for the expedition
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
