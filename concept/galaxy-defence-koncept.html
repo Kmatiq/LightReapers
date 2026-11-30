@@ -1152,6 +1152,15 @@ SPR.devourer = makeSprite(86, 62, g => {
   g.beginPath(); g.ellipse(26, 0, 7.5, 11.5, 0, 0, TAU); fillS(g, '#1a0612', 0.9); gdot(g, 26, 0, 5, EP.vein);
   for (const [x, y] of [[-8, -11], [-8, 11], [-22, 0], [4, 0]]) gdot(g, x, y, 2.2, EP.vein);
 });
+/* painted ship art: replaces the drawn sprite in place once the file has loaded (white hit flash and hull chunks follow) */
+function useArt(key, src, rim){ const sp = SPR[key], im = new Image();
+  im.onload = () => { const w0 = im.naturalWidth, h0 = im.naturalHeight, pad = rim ? Math.round(Math.max(w0, h0) * 0.07) : 0, W = w0 + 2 * pad, H = h0 + 2 * pad;
+    sp.c.width = sp.white.width = W; sp.c.height = sp.white.height = H; sp.w = W / SC; sp.h = H / SC; const g = sp.c.getContext('2d');
+    if (rim) { g.shadowColor = rim; g.shadowBlur = pad * 0.9; g.drawImage(im, pad, pad); g.drawImage(im, pad, pad); g.shadowBlur = 0; g.shadowColor = 'transparent'; }
+    g.drawImage(im, pad, pad); const wg = sp.white.getContext('2d'); wg.drawImage(im, pad, pad); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#fff'; wg.fillRect(0, 0, W, H); };
+  im.src = src; }
+for (const k of ['solsmeden', 'station']) useArt(k, `skepp/${k}.webp`);
+for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
 const ESPR = { devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
 /* ---------- extra HUD icons ---------- */
