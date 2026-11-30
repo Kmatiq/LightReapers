@@ -2761,7 +2761,7 @@ const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
 const EXT = { larva:{ hp:22, r:8, spd:92 }, spitter:{ hp:50, r:11, spd:55 }, hive:{ hp:260, r:24, spd:0 }, guardian:{ hp:520, r:20, spd:40 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
-const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble'];
+const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva'];
 const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
 function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -3047,8 +3047,16 @@ class Expedition {
     if (m.max && m.hp < m.max) bar(ctx, x - 12 * k, y - 17 * k, 24 * k, 3, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0', 'rgba(0,0,0,.55)'); }
   drawEnemy(ctx, e, x, y, k, dpr){ const r = e.r * k, a = e.ang, art = EXPART[e.type], sp = e.spawnT > 0 ? 1 - e.spawnT / 0.5 : 1;
     if (e.type === 'guardian' && !art) { this.drawGuardian(ctx, e, x, y, k); return; }
+    if (e.type === 'guardian') { const t = this.t, L = r * 3.0, sc = L / art.width, w = L, h = art.height * sc;
+      if (e.scan > 0 && !e.dormant) { ctx.globalCompositeOperation = 'lighter'; const a0 = a + Math.sin(t * 6) * 0.6; ctx.fillStyle = 'rgba(127,232,255,.14)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 240 * k, a0 - 0.3, a0 + 0.3); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 5 * k, y + 7 * k, w * 0.42, h * 0.42, a + Math.PI / 2, 0, TAU); ctx.fill();
+      const step = e.dormant ? 0 : Math.sin(t * 5 + e.wob) * 0.035; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2 + step); ctx.drawImage(art, -w / 2, -h / 2, w, h);
+      if (e.dormant) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = 'rgba(20,12,10,.45)'; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.globalCompositeOperation = 'source-over'; } ctx.restore();
+      const ex = x + Math.cos(a) * L * 0.26, ey = y + Math.sin(a) * L * 0.26; ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], ex, ey, (e.dormant ? 7 : 16) * k, e.dormant ? 0.35 : 0.95);
+      if (e.flash > 0) glow(ctx, [255, 255, 255], x, y, r * 1.3, 0.6); ctx.globalCompositeOperation = 'source-over';
+      if (!e.dormant && e.hp < e.max) bar(ctx, x - r, y - r - 10, r * 2, 3, e.hp / e.max, '#7fe8ff', 'rgba(0,0,0,.55)'); return; }
     ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 4 * k, r * 1.1, r * 0.9, 0, 0, TAU); ctx.fill();
-    if (art) { const s = r * 2.8 * sp; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2 + (e.type === 'larva' ? Math.sin(e.wob * 14) * 0.08 : 0)); if (e.type === 'hive') ctx.scale(1 + Math.sin(this.t * 3) * 0.04, 1 + Math.sin(this.t * 3) * 0.04); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
+    if (art) { const L = r * ({ hive:3.8, larva:3.3, spitter:3.0 }[e.type] || 2.8) * sp, sc = L / Math.max(art.width, art.height), w = art.width * sc, h = art.height * sc; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2 + (e.type === 'larva' ? Math.sin(e.wob * 14) * 0.08 : 0)); if (e.type === 'hive') ctx.scale(1 + Math.sin(this.t * 3) * 0.04, 1 + Math.sin(this.t * 3) * 0.04); ctx.drawImage(art, -w / 2, -h / 2, w, h); ctx.restore(); }
     else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sp, sp);
       if (e.type === 'larva') { ctx.strokeStyle = '#1a1020'; ctx.lineWidth = 1.6 * k; for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) { const w = Math.sin(e.wob * 16 + i + s) * 2 * k; ctx.beginPath(); ctx.moveTo(i * r * 0.45, 0); ctx.lineTo(i * r * 0.45 + w, s * r * 1.05); ctx.stroke(); }
         for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#5a4470' : '#7a5f94'; ctx.beginPath(); ctx.ellipse(r * 0.55 - i * r * 0.42, 0, r * 0.42, r * (0.62 - i * 0.06), 0, 0, TAU); ctx.fill(); }
