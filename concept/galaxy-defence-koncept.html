@@ -1571,14 +1571,18 @@ function drawFace(ctx, who, s, t, talk){
 }
 
 /* ---------- synthesized sound (Web Audio, starts on the first click) ---------- */
+/* recorded sounds in ljud/<name>.mp3; v = volume, gap = shortest time between two plays, pr = random pitch spread. Sounds without a file use the synth below. */
+const SFX_FILES = { mother:{ v:0.9, gap:2 }, nova:{ v:0.75, gap:0.3 }, dash:{ v:0.5, gap:0.2, pr:0.06 }, shield:{ v:0.35, gap:0.12, pr:0.08 }, zap:{ v:0.32, gap:0.09, pr:0.12 } };
 const Sound = {
-  ac:null, master:null, noise:null, on:true, last:{},
+  ac:null, master:null, noise:null, on:true, last:{}, buf:{},
+  loadFiles(){ for (const k in SFX_FILES) fetch(`ljud/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => this.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[k] = b; }).catch(() => {}); },
+  sample(name, vol){ const S = SFX_FILES[name], ac = this.ac, src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[name]; if (S.pr) src.playbackRate.value = 1 + (Math.random() * 2 - 1) * S.pr; g.gain.value = S.v * vol; src.connect(g); g.connect(this.master); src.start(); },
   init(){
     if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; }
     try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ac = new AC();
       const comp = this.ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(this.ac.destination);
       this.master = this.ac.createGain(); this.master.gain.value = this.on ? 0.55 : 0; this.master.connect(comp);
-      const len = this.ac.sampleRate, buf = this.ac.createBuffer(1, len, this.ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noise = buf;
+      const len = this.ac.sampleRate, buf = this.ac.createBuffer(1, len, this.ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noise = buf; this.loadFiles();
     } catch (_) { this.ac = null; }
   },
   setOn(v){ this.on = v; if (this.master) this.master.gain.value = v ? 0.55 : 0; },
@@ -1590,6 +1594,7 @@ const Sound = {
     f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); this.env(g, t, 0.005, vol, dur); s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); },
   play(name, vol = 1){
     if (!this.ac || !this.on) return;
+    if (this.buf[name]) { if (this.ok(name, SFX_FILES[name].gap)) this.sample(name, vol); return; }
     switch (name) {
       case 'shot': if (this.ok(name, 0.05)) this.osc('square', rnd(820, 900), 190, 0.08, 0.045 * vol); break;
       case 'hit': if (this.ok(name, 0.035)) this.nz(0.04, 0.07 * vol, 'highpass', 2600, 1800); break;
@@ -2064,7 +2069,7 @@ class Sim {
   respawnArena(e){ e.x = rnd(240, 290); e.z = rnd(-95, 95); e.vx = e.vz = 0; }
   callBoss(hp = 3000){
     if (this.boss) return false; const g = this.gatePos(), e = this.spawnEnemy('boss', g.x, g.z); e.hp = e.max = hp; e.sh = e.shMax = hp * 0.15; this.boss = e; this.bossRound = true;
-    if (!this.silent) { this.banner = { text:'MODERN', sub:'Skördarnas fabriksskepp', t:0, dur:3 }; this.sfx('warn'); this.punch = 0.06; } return true;
+    if (!this.silent) { this.banner = { text:'MODERN', sub:'Skördarnas fabriksskepp', t:0, dur:3 }; this.sfx('warn'); this.sfx('mother'); this.punch = 0.06; } return true;
   }
   roundComplete(){
     const r = this.round, d = this.dr || r, rew = { metal:100 + 15 * d, energy:30 + 5 * d, xeno:(r === 6 || r === LAST_ROUND) ? 30 : 0 }; if (r === 1) rew.metal += 20; if (r === 6) rew.metal += 150;
