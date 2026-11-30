@@ -1675,7 +1675,9 @@ class Sim {
   addTurret(type, slotId){ const s = this.slot(slotId); this.turrets.push({ sk:'turret', type, slot:slotId, anchor:s.anchor, ang:s.ang, rad:s.rad, lvl:1, cd:rnd(1), x:0, z:0, aim:rnd(TAU), tg:null, fire:0, hp:100, max:100, off:false, hitT:0 }); if (type === 'shieldgen') { this.recalcShield(); this.es.sh = this.es.shMax; } }
   addOutpost(slotId){ const s = this.slot(slotId); this.outposts.push({ sk:'outpost', slot:slotId, planet:s.anchor, res:s.res, t:2, lvl:1, pulse:1, hp:120, max:120, off:false, hitT:0 }); }
   stationPos(){ const E = this.earth, a = 0.5 + this.t * 0.35; return { x:E.x + Math.cos(a) * 48, z:E.z - Math.sin(a) * 48 }; }
-  gatePos(){ const M = this.P.mars, d = Math.hypot(M.x, M.z) || 1, k = (M.r + 32) / d; return { x:M.x + M.x * k, z:M.z + M.z * k }; }
+  /* the gate hangs on the far side of Mars from Earth and drifts further out when the planets come close, so ships never emerge on Earth's doorstep */
+  gatePos(){ const M = this.P.mars, E = this.P.earth; if (!E) { const d = Math.hypot(M.x, M.z) || 1, k = (M.r + 32) / d; return { x:M.x + M.x * k, z:M.z + M.z * k }; }
+    const dx = M.x - E.x, dz = M.z - E.z, d = Math.hypot(dx, dz) || 1, off = Math.max(M.r + 32, 360 - d); return { x:M.x + dx / d * off, z:M.z + dz / d * off }; }
   spawnFighter(){ const st = this.stationPos(); const f = { kind:'fighter', x:st.x, z:st.z, vx:0, vz:0, ang:0, hp:30, cd:rnd(0.5), pa:rnd(TAU), kills:0, tg:null }; this.fighters.push(f); return f; }
   updatePlanets(){ for (const p of this.planets) { const a = p.phase + TAU * this.t / p.period, b = p.parent ? this.P[p.parent] : this.sun; p.x = b.x + Math.cos(a) * p.orbit; p.z = b.z - Math.sin(a) * p.orbit; } }
   upkeep(){ let u = 0; for (const t of this.turrets) u += UPKEEP[t.type] * (1 + 0.5 * (t.lvl - 1)); if (this.station) u += UPKEEP.station + UPKEEP.hangar * (this.built.hangar || 0); return Math.round(u); }
