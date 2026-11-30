@@ -61,7 +61,7 @@ svg.portrait,img.portrait{display:block;width:100%;height:auto;aspect-ratio:200/
   <header>
     <p class="eyebrow">Galaxy Defence · Kapitel 1 · Porten på Mars</p>
     <h1>Besättningen</h1>
-    <p class="lead">Förslag på porträtt till dialogerna. Varje grupp har sin färg: blått för Jordens försvar, orange för expeditionen och Mars-teamet, rosa för Skördarna och turkos för förfädernas eko. Bilderna är framtagna med en bildgenerator. Lind och Modern visas som skisser tills deras bilder finns.</p>
+    <p class="lead">Förslag på porträtt till dialogerna. Varje grupp har sin färg: blått för Jordens försvar, orange för expeditionen och Mars-teamet, rosa för Skördarna och turkos för förfädernas eko. Bilderna är framtagna med en bildgenerator.</p>
   </header>
 
   <section class="demo" aria-label="Så ser det ut i spelet">
@@ -79,7 +79,7 @@ svg.portrait,img.portrait{display:block;width:100%;height:auto;aspect-ratio:200/
   <section aria-label="Personerna" style="display:grid;gap:14px">
     <h2>Personerna</h2>
     <div class="grid" id="grid"></div>
-    <p class="note">Lind och Modern är fortfarande skisser ritade med kod. När deras bilder finns byts de ut här och i spelet.</p>
+    
   </section>
 </div>
 
@@ -127,7 +127,7 @@ const HAIR = {
 };
 
 const C = [
-  { id:'lind', name:'Kommendör Erik Lind', tag:'Jordens försvar', col:'#5aa0ff', sex:'m', skin:'#e8c1a3', hair:'slick', hairCol:'#6b6f78', hairHi:'#c9ccd4', eye:'#4f7fa8', brow:'#6b6f78', stubble:true, outfit:'uniform', acc:'headset',
+  { id:'lind', img:'portratt/lind.webp', name:'Kommendör Erik Lind', tag:'Jordens försvar', col:'#5aa0ff', sex:'m', skin:'#e8c1a3', hair:'slick', hairCol:'#6b6f78', hairHi:'#c9ccd4', eye:'#4f7fa8', brow:'#6b6f78', stubble:true, outfit:'uniform', acc:'headset',
     line:'Sex minuter till nästa våg. Använd dem väl.', bio:'52 år. Före detta testpilot som leder Jordens försvar. Lugn utåt, sliten inåt. Han litar inte på Saarinen och har skäl till det.' },
   { id:'saarinen', img:'portratt/saarinen.webp', name:'Dr. Aino Saarinen', tag:'Utgrävningen på Mars', col:'#ff8a3d', sex:'f', skin:'#f2ceb4', hair:'wavy', hairCol:'#9a3d22', hairHi:'#e07a45', eye:'#3f8f6a', brow:'#7a3420', lips:'#b9485a', outfit:'shirt', acc:'earring',
     line:'Det är inte ett främmande språk, Lind. Det är vårt.', bio:'34 år. Den briljanta arkeologen som hittade Porten. Sitter fast på Mars med sitt team, och bär på en hemlighet om vad hon visste innan den öppnades.' },
@@ -137,7 +137,7 @@ const C = [
     line:'Jag tar vänster flank. Som vanligt.', bio:'28 år. Tål mest i gruppen och skämtar när det är som värst. Har följt Rask på tre uppdrag och tänker inte låta henne gå in ensam.' },
   { id:'kira', img:'portratt/sato.webp', name:'Ingenjör Kira Sato', tag:'Expeditionen · Tekniker', col:'#ff8a3d', sex:'f', skin:'#f0d2bb', hair:'pony', hairCol:'#e8e4ff', hairHi:'#ff7ac6', eye:'#2b2a3a', brow:'#5a5470', lips:'#c4507a', outfit:'crop', acc:'goggles', almond:true,
     line:'Ge mig tio sekunder med den där dörren.', bio:'26 år. Hackare och mekaniker som får gamla marsianska lås att öppna sig. Säger vad hon tycker, oftast högt.' },
-  { id:'modern', name:'Modern', tag:'Skördarnas röst', col:'#ff4f9a', alien:true,
+  { id:'modern', img:'portratt/modern.webp', name:'Modern', tag:'Skördarnas röst', col:'#ff4f9a', alien:true,
     line:'NI ÄR SÅDDEN. VI ÄR SKÖRDEN.', bio:'Skördarnas fabriksskepp talar genom brus och störningar. Den kallar människorna för gröda, och den menar det bokstavligt.' },
   { id:'ekot', img:'portratt/ekot.webp', name:'Ekot', tag:'Förfäderna', col:'#7fe8ff', sex:'f', skin:'#d9b8a0', hair:'braids', hairCol:'#3a2a20', hairHi:'#8a6a50', eye:'#3a5a70', brow:'#3a2a20', lips:'#a05a5a', outfit:'robe', acc:'circlet', holo:true,
     line:'Om ni hör detta har de kommit tillbaka.', bio:'Ett hologram som vaknar när gruppen tolkar inskrifterna. Rösten från dem som flydde Mars för 70 000 år sedan och blev människor.' }
