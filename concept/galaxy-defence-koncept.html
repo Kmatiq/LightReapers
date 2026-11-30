@@ -2744,214 +2744,323 @@ class Sim {
 }
 
 /* =====================================================================================
-   Expedition: a squad on foot in the ruins under Tharsis (real time, same feel as space)
+   Expedition: a squad on foot in the dark ruins under Tharsis. Rask aims a flashlight,
+   the squad fires at whatever the light reveals, and the ruins hide signs to find.
    ===================================================================================== */
+const LG = (sv, en) => LANG === 'en' ? en : sv;
 const RECRUITS = {
-  osei:{ name:'Malik Osei', role:'Soldat', trait:'Tål mest och drar till sig fiender.', hp:170, rate:0.16, dmg:9, range:250, img:'portratt/osei.webp', col:'#7fd06a' },
-  sato:{ name:'Kira Sato', role:'Tekniker', trait:'Öppnar låsta dörrar till sidorum.', hp:110, rate:0.28, dmg:11, range:250, img:'portratt/sato.webp', col:'#ff7ac6' },
-  hale:{ name:'Lena Hale', role:'Läkare', trait:'Lagar gruppen under strid.', hp:110, rate:0.36, dmg:8, range:240, col:'#7fe8ff' },
-  volkova:{ name:'Nadia Volkova', role:'Prickskytt', trait:'Lång räckvidd och stor skada mot väktare.', hp:100, rate:1.0, dmg:46, range:430, col:'#c4a8ff' },
+  osei:{ name:'Malik Osei', role:'Soldat', trait:'Tål mest och drar till sig fiender.', hp:190, rate:0.15, dmg:8, range:290, img:'portratt/osei.webp', col:'#7fd06a', hair:'#1a1412', armor:'#5a6a3e', he:true },
+  sato:{ name:'Kira Sato', role:'Tekniker', trait:'Öppnar låsta dörrar till sidorum.', hp:120, rate:0.26, dmg:10, range:280, img:'portratt/sato.webp', col:'#ff7ac6', hair:'#eee8ff', armor:'#4a3366' },
+  hale:{ name:'Lena Hale', role:'Läkare', trait:'Lagar gruppen under strid.', hp:120, rate:0.35, dmg:7, range:270, col:'#7fe8ff', hair:'#e8d08a', armor:'#c9ced8' },
+  volkova:{ name:'Nadia Volkova', role:'Prickskytt', trait:'Lång räckvidd och stor skada mot väktare.', hp:110, rate:1.0, dmg:48, range:460, col:'#c4a8ff', hair:'#2a2020', armor:'#3a3448' },
 };
 const GLYPH = { himmel:'M6 27 Q20 5 34 27 M12 32 h.1 M20 35 h.1 M28 32 h.1', ljus:'M20 13 a7 7 0 1 0 .1 0 M20 3 v5 M20 32 v5 M3 20 h5 M32 20 h5 M8 8 l3.5 3.5 M28.5 28.5 L32 32 M32 8 l-3.5 3.5 M11.5 28.5 L8 32',
   ta:'M8 31 H32 M11 31 L14 13 M18 31 L20 9 M24 31 L25 11 M29 31 L33 16', hem:'M8 31 V18 L20 8 L32 18 V31 Z M17 31 V23 H23 V31', vaktare:'M20 5 L35 32 H5 Z M20 18 a4 4 0 1 0 .1 0', port:'M20 6 a14 14 0 1 0 .1 0 M20 13 a7 7 0 1 0 .1 0' };
 /* the wall's older, more human forms of the same signs */
 const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 3 m-3 0 l3 -3 M27 31 l3 3 m-3 0 l3 -3', ta:'M9 29 Q20 37 31 29 M12 30 L13 14 M18 31 L19 9 M24 31 L26 11 M30 28 L36 19', ljus:'M20 14 a6 6 0 1 0 .1 0 M20 3 v7 M20 30 v7 M3 20 h7 M30 20 h7', hem:'M8 31 V17 L20 7 L32 17 V31 M8 31 H32', vaktare:'M20 5 L35 32 H5 Z', port:'M20 6 a14 14 0 1 0 .1 0' };
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
-const ROOMNAME = { landing:'Landningsplatsen', tunnel:'Den rasade gången', camp:'Lägret', hall:'Väktarnas förhall', side:'Förrådet', inscription:'Ristningarnas sal' };
-const ROOMGLYPH = { landing:'himmel', tunnel:'ta', camp:'ljus', hall:'hem', side:'vaktare' };
-const EXT = { crawler:{ hp:26, r:7, spd:104, spr:'mite', sc:1.7 }, spitter:{ hp:45, r:9, spd:70, spr:'drone', sc:1.6 }, guardian:{ hp:420, r:17, spd:38 } };
+const EXT = { larva:{ hp:22, r:8, spd:92 }, spitter:{ hp:50, r:11, spd:55 }, hive:{ hp:260, r:24, spd:0 }, guardian:{ hp:520, r:20, spd:40 } };
+/* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
+const EXP_ART_FILES = [];
+const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
-function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#3b2420'; g.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 900; i++) { const v = Math.random(); g.fillStyle = v < 0.5 ? 'rgba(0,0,0,.18)' : 'rgba(255,200,170,.07)'; g.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 3, 1 + Math.random() * 3); }
-  g.strokeStyle = 'rgba(10,4,4,.55)'; g.lineWidth = 2; for (let i = 0; i <= 128; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.moveTo(0, i); g.lineTo(128, i); g.stroke(); }
-  g.strokeStyle = 'rgba(255,190,150,.08)'; g.lineWidth = 1; for (let i = 2; i <= 130; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 128); g.moveTo(0, i); g.lineTo(128, i); g.stroke(); }
-  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; for (let i = 0; i < 5; i++) { let x = Math.random() * 128, y = Math.random() * 128; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 5; j++) { x += rnd(-12, 12); y += rnd(-12, 12); g.lineTo(x, y); } g.stroke(); }
+function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#4a2e26'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2600; i++) { const v = Math.random(); g.fillStyle = v < 0.5 ? 'rgba(0,0,0,.16)' : 'rgba(255,200,170,.06)'; g.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3, 1 + Math.random() * 3); }
+  for (let y = 0; y < 256; y += 64) for (let x = (y / 64) % 2 ? 32 : 0; x < 288; x += 64) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,210,180'},${rnd(0.02, 0.07)})`; g.fillRect(x - 32, y, 62, 62); }
+  g.strokeStyle = 'rgba(12,5,4,.6)'; g.lineWidth = 2.5; for (let y = 0; y <= 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); for (let x = (y / 64) % 2 ? 32 : 0; x <= 256; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 64); g.stroke(); } }
+  g.strokeStyle = 'rgba(127,232,255,.05)'; g.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const x = rnd(256), y = rnd(256); g.beginPath(); g.arc(x, y, rnd(6, 14), 0, TAU); g.stroke(); }
+  g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.2; for (let i = 0; i < 9; i++) { let x = rnd(256), y = rnd(256); g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += rnd(-14, 14); y += rnd(-14, 14); g.lineTo(x, y); } g.stroke(); }
   FLOOR = c; return c; }
 
 class Expedition {
   constructor(game, squad){
-    this.g = game; this.t = 0; this.done = false; this.lex = []; this.relic = false; this.rescued = []; this.decoded = null; this.parts = []; this.shots = []; this.enemies = []; this.pickups = [];
-    this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.decodeOpen = false;
-    const mk = (id, b) => ({ id, name:b.name, role:b.role, hp:b.hp, max:b.hp, rate:b.rate, dmg:b.dmg, range:b.range, x:0, z:0, ang:0, vx:0, vz:0, cd:rnd(0.3), down:false, injured:false, hurtT:0, col:b.col, healCd:3 });
-    this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:185, rate:0.22, dmg:13, range:260, col:'#ffb547' }), ...squad.map(id => mk(id, RECRUITS[id]))];
-    this.buildMap(); const r0 = this.rooms[0]; this.squad.forEach((m, i) => { m.x = r0.x - 140 - i * 22; m.z = (i % 2 ? 1 : -1) * i * 12; }); this.camX = this.squad[0].x; this.camZ = 0;
+    this.g = game; this.t = 0; this.done = false; this.lex = []; this.clues = []; this.relic = false; this.rescued = []; this.decoded = null; this.med = 1; this.cells = 0;
+    this.parts = []; this.shots = []; this.enemies = []; this.items = []; this.puddles = []; this.actors = []; this.cineQ = []; this.cineOn = false; this.lb = 0; this.hold = false; this.decodeOpen = false;
+    this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.toastT = 0; this.phase = 'explore'; this.v = { ox:0, oz:0, k:1 };
+    const mk = (id, b) => ({ id, name:b.name, role:b.role, hp:b.hp, max:b.hp, rate:b.rate, dmg:b.dmg, range:b.range, x:0, z:0, ang:0, aim:0, vx:0, vz:0, cd:rnd(0.3), down:false, injured:false, hurtT:0, col:b.col, hair:b.hair, armor:b.armor, healCd:3, he:!!b.he, step:0 });
+    this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:160, rate:0.2, dmg:12, range:340, col:'#ffb547', hair:'#121018', armor:'#3a3f4c' }), ...squad.map(id => mk(id, RECRUITS[id]))];
+    this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
     let pw = 0; for (const t of game.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (game.station) pw += 1.5;
-    this.siegeRate = game.es.max * 0.0034 / (1 + 0.5 * pw); this.obj = 'Ta er till Saarinens läger.';
-    game.say('rask', 'Vi är nere. Rött damm överallt och ingen signal från lägret. Håll ihop, och skjut på allt som rör sig.');
-    if (this.has('sato')) game.say('sato', 'Mina sensorer visar ett sidorum vid väktarhallen. Låst med marsiansk teknik. Ge mig tio sekunder med den dörren.');
+    this.siegeRate = game.es.max * 0.0022 / (1 + 0.5 * pw); this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
+    this.cine([{ cam:[-60, 0], dur:1 }, { say:['rask', LG('Vi är nere. Det är beckmörkt här inne, så håll lamporna framåt. Det som lever här hatar ljus, hoppas jag.', "We're down. It's pitch black in here, so keep your lamps forward. Whatever lives here hates light, I hope.")] },
+      ...(this.has('sato') ? [{ say:['sato', LG('Mina sensorer visar ett förråd med marsiansk låsteknik någonstans söderut. Ge mig tio sekunder med den dörren.', 'My sensors show a storeroom with Martian lock tech somewhere to the south. Give me ten seconds with that door.')] }] : []),
+      { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The door to the east needs two power cells. We will have to search. And commander: every minute down here is a minute Earth stands without the Sunsmith.')] }]);
   }
   has(id){ return this.squad.some(m => m.id === id && !m.down); }
   buildMap(){
-    const mid = ['tunnel', 'camp', 'hall'].sort(() => Math.random() - 0.5), order = ['landing', ...mid, 'inscription'], W = 440, H = 300, GAP = 150;
-    this.rooms = order.map((type, i) => ({ i, type, x:i * (W + GAP), z:0, w:W, h:H, state:'idle', wave:0, waveT:0 }));
-    this.links = []; for (let i = 0; i < this.rooms.length - 1; i++) { const a = this.rooms[i]; this.links.push({ l:a.x + W / 2 - 24, t:-46, w:GAP + 48, h:92, open:false, room:i }); }
-    const hall = this.rooms.find(r => r.type === 'hall'); this.side = { i:-1, type:'side', x:hall.x, z:-H / 2 - 190, w:240, h:170, state:'idle', wave:0, waveT:0 };
-    this.sideLink = { l:hall.x - 42, t:-H / 2 - 110, w:84, h:124, open:false, side:true };
-    for (const r of [...this.rooms, this.side]) { if (r.type === 'hall' || r.type === 'side') { const n = r.type === 'hall' ? 2 : 1; for (let k = 0; k < n; k++) this.spawn('guardian', r.x + (k - (n - 1) / 2) * 150, r.z - 20, { dormant:true, room:r }); } }
+    const R = (id, x, z, w, h, name) => ({ id, x, z, w, h, name, visited:false, clear:false, ambush:null });
+    this.rooms = [R('L', 0, 0, 540, 400, LG('Landningsplatsen', 'The landing site')), R('J', 700, 0, 400, 400, LG('Korsningen', 'The crossing')), R('G', 700, -580, 660, 340, LG('Galleriet', 'The gallery')),
+      R('K', 700, 600, 620, 440, LG('Lägret', 'The camp')), R('S', 1270, 600, 320, 280, LG('Förrådet', 'The storeroom')), R('C', 1380, 0, 580, 460, LG('Den rasade hallen', 'The collapsed hall')),
+      R('N', 1380, -580, 500, 400, LG('Boet', 'The nest')), R('H', 2080, 0, 600, 500, LG('Väktarhallen', 'The guardian hall')), R('I', 2820, 0, 700, 520, LG('Ristningarnas sal', 'The hall of carvings'))];
+    const byId = id => this.rooms.find(r => r.id === id); this.room = byId;
+    const link = (a, b, lock, need) => { const A = byId(a), B = byId(b), hor = Math.abs(A.z - B.z) < 1, W = 108; let q;
+      if (hor) { const l = A.x + A.w / 2 - 24, r = B.x - B.w / 2 + 24; q = { l, t:A.z - W / 2, w:r - l, h:W }; } else { const t = A.z - A.h / 2 + 24, b2 = B.z + B.h / 2 - 24; const top = Math.min(t, b2), bot = Math.max(t, b2), tt = B.z < A.z ? B.z + B.h / 2 - 24 : A.z + A.h / 2 - 24, bb = B.z < A.z ? A.z - A.h / 2 + 24 : B.z - B.h / 2 + 24; q = { l:A.x - W / 2, t:tt, w:W, h:bb - tt }; }
+      return Object.assign(q, { a, b, lock:lock || 'none', need:need || 0, open:!lock, hor }); };
+    this.doors = [link('L', 'J'), link('J', 'G'), link('J', 'K'), link('K', 'S', 'tech'), link('J', 'C'), link('C', 'N'), link('C', 'H', 'power', 2), link('H', 'I', 'clear')];
+    const solid = []; this.solids = solid; const P = (type, x, z, r, ang = 0, s = true) => { const p = { type, x, z, r, ang }; this.props = this.props || []; this.props.push(p); if (s) solid.push(p); };
+    this.props = [];
+    P('rover', -60, -90, 46, 0.3); P('rubble', 150, 110, 30, 0, false); P('rubble', -200, 140, 26, 0, false); P('crates', 190, -120, 26, 0.2);
+    for (const [dx, dz] of [[-110, -110], [110, -110], [-110, 110], [110, 110]]) P('pillar', 700 + dx, dz, 24);
+    P('statue', 520, -580, 26, 0); P('statue', 880, -580, 26, 0); P('pillar', 540, -500, 22); P('rubble', 950, -660, 26, 0, false);
+    P('tent', 560, 520, 40, -0.3); P('tent', 840, 700, 40, 0.5); P('crates', 900, 500, 26, 0.1); P('body', 600, 720, 18, 1.2, false); P('rubble', 480, 700, 24, 0, false);
+    P('crates', 1240, 520, 26, 0.4); P('console', 1330, 660, 22, 0);
+    P('column', 1280, -90, 34, 0.5); P('column', 1490, 120, 34, -0.8); P('rubble', 1530, -120, 34, 0, false); P('rubble', 1220, 150, 28, 0, false); P('pillar', 1380, 0, 26);
+    P('rubble', 1250, -660, 30, 0, false); P('body', 1460, -500, 18, -0.6, false);
+    for (const dx of [-200, 200]) for (const dz of [-150, 150]) P('pillar', 2080 + dx, dz, 24); P('console', 2080, 0, 26);
+    P('statue', 2580, -140, 26, Math.PI / 2); P('statue', 2580, 140, 26, Math.PI / 2); P('console', 2940, 120, 24);
+    const I = (kind, x, z, o = {}) => this.items.push(Object.assign({ kind, x, z, got:false, rev:0 }, o));
+    I('glyph', 120, 40, { key:'himmel' }); I('med', 700, 140); I('glyph', 880, -650, { key:'ta', hidden:true }); I('cell', 520, -660); I('glyph', 610, 430, { key:'ljus' }); I('cell', 920, 760, { hidden:true });
+    I('relic', 1300, 560); I('med', 1210, 660); I('glyph', 1560, 170, { key:'hem', hidden:true }); I('cell', 1500, -650); I('glyph', 1260, -480, { key:'port' }); I('med', 1520, -460); I('glyph', 2250, -190, { key:'vaktare' });
+    this.murals = [{ x:560, z:-750, w:180, clue:'ta', got:false, text:LG('Väggmålning: händer sträcks upp mot en sol och drar ner den. Tecknet bredvid ser ut som en hand.', 'Mural: hands reach up to a sun and pull it down. The sign beside it looks like a hand.') },
+      { x:860, z:-750, w:180, clue:'ljus', got:false, text:LG('Väggmålning: en strålande cirkel som folk böjer sig för. Under den samma tecken som för sol och ljus.', 'Mural: a radiant circle that people bow to. Below it, the same sign as for sun and light.') }];
+    const E = (type, x, z, room, o = {}) => this.spawn(type, x, z, Object.assign({ room:byId(room), quiet:true }, o));
+    E('guardian', 700, -660, 'G', { dormant:true }); E('hive', 1320, 640, 'S'); E('hive', 1230, -40, 'C'); E('hive', 1540, 60, 'C'); E('hive', 1260, -640, 'N'); E('hive', 1500, -540, 'N'); E('hive', 1380, -700, 'N');
+    E('guardian', 1960, -120, 'H', { dormant:true }); E('guardian', 2200, 120, 'H', { dormant:true });
+    const amb = { L:{ larva:4 }, J:{ spitter:2, larva:4 }, G:{ larva:6 }, K:{ larva:7, spitter:2 }, C:{ spitter:3, larva:3 }, N:{ larva:6 }, H:{ larva:6 } }; for (const id in amb) byId(id).ambush = amb[id];
   }
-  rects(){ const R = []; for (const r of this.rooms) R.push({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h }); for (const k of this.links) if (k.open) R.push(k);
-    if (this.sideLink.open) { R.push(this.sideLink); const s = this.side; R.push({ l:s.x - s.w / 2, t:s.z - s.h / 2, w:s.w, h:s.h }); } return R; }
-  walk(x, z, r){ for (const q of this._R) if (x - r >= q.l && x + r <= q.l + q.w && z - r >= q.t && z + r <= q.t + q.h) return true; return false; }
+  rects(){ const R = []; for (const r of this.rooms) R.push({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h }); for (const d of this.doors) if (d.open) R.push(d); return R; }
+  walk(x, z, r){ let ok = false; for (const q of this._R) if (x - r >= q.l && x + r <= q.l + q.w && z - r >= q.t && z + r <= q.t + q.h) { ok = true; break; } if (!ok) return false;
+    for (const p of this.solids) if ((x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + r) ** 2) return false; return true; }
   move(o, dx, dz, r){ if (this.walk(o.x + dx, o.z, r)) o.x += dx; if (this.walk(o.x, o.z + dz, r)) o.z += dz; }
-  roomAt(x, z){ for (const r of [...this.rooms, this.side]) if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2) return r; return null; }
-  spawn(type, x, z, o = {}){ const d = EXT[type], e = { type, x, z, hp:d.hp, max:d.hp, r:d.r, spd:d.spd * rnd(0.9, 1.1), cd:rnd(0.5, 1.5), ang:0, flash:0, dormant:!!o.dormant, scan:0, pause:rnd(4, 7), room:o.room, spawnT:o.dormant ? 0 : 0.6, dead:false };
-    this.enemies.push(e); if (!o.dormant) this.fx(x, z, COL.pink, 18); return e; }
-  waves(type){ return { landing:[{ spitter:4 }, { spitter:4, crawler:5 }], tunnel:[{ crawler:7 }, { crawler:9 }, { crawler:9, spitter:2 }], camp:[{ crawler:6 }, { spitter:3, crawler:5 }],
-    hall:[{ crawler:6 }], side:[{ crawler:5 }], inscription:[] }[type]; }
-  spawnWave(r){ const w = this.waves(r.type)[r.wave++]; if (!w) return false;
-    for (const t in w) for (let i = 0; i < w[t]; i++) { const side = Math.random() * 4 | 0, u = rnd(-0.45, 0.45); let x = r.x, z = r.z;
-      if (side === 0) { x += u * r.w; z -= r.h / 2 - 16; } else if (side === 1) { x += u * r.w; z += r.h / 2 - 16; } else if (side === 2) { x -= r.w / 2 - 16; z += u * r.h; } else { x += r.w / 2 - 16; z += u * r.h; }
-      this.spawn(t, x, z, { room:r }); }
-    this.g.sfx('warn', 0.4); return true; }
-  fx(x, z, col, n){ for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(60, 260); this.parts.push({ x, z, vx:Math.cos(a) * v, vz:Math.sin(a) * v, life:rnd(0.2, 0.5), max:0.5, col, t:'spark' }); } this.parts.push({ x, z, vx:0, vz:0, life:0.25, max:0.25, col, t:'flash', s:n * 2 }); }
-  trigger(act){ if (act === 'dash' && this.dashCd <= 0) { const L = this.squad[0]; if (L.down) return; const m = Math.hypot(L.vx, L.vz) || 1; this.dashT = 0.18; this.dashCd = 2.4; this.dashV = [L.vx / m * 560, L.vz / m * 560]; this.g.sfx('dash'); } }
+  roomAt(x, z){ for (const r of this.rooms) if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2) return r; return null; }
+  spawn(type, x, z, o = {}){ const d = EXT[type], e = { type, x, z, hp:d.hp, max:d.hp, r:d.r, spd:d.spd * rnd(0.9, 1.1), cd:rnd(0.6, 1.6), ang:rnd(TAU), flash:0, dormant:!!o.dormant, scan:0, pause:rnd(5, 7), room:o.room, spawnT:o.quiet ? 0 : 0.5, dead:false, flee:0, kids:0, wob:rnd(TAU) };
+    this.enemies.push(e); if (!o.quiet) this.fx(x, z, COL.pink, 8); return e; }
+  fx(x, z, col, n){ for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(60, 240); this.parts.push({ x, z, vx:Math.cos(a) * v, vz:Math.sin(a) * v, life:rnd(0.2, 0.5), max:0.5, col, t:'spark' }); } this.parts.push({ x, z, vx:0, vz:0, life:0.22, max:0.22, col, t:'flash', s:n * 2 + 6 }); }
+  cine(steps){ this.cineQ.push(...steps); this.cineOn = true; this.cineT = 0; }
+  toastMsg(t, s = 2.8){ this.toast = t; this.toastT = s; }
+  lit(x, z, onlyLamp){ const L = this.squad[0];
+    for (const m of this.squad) { if (m.down) continue; const d2 = (x - m.x) ** 2 + (z - m.z) ** 2; if (d2 < 75 * 75) return true; const len = m === L ? 350 : 200, half = m === L ? 0.46 : 0.5;
+      if (d2 < len * len) { const a = Math.atan2(z - m.z, x - m.x), da = Math.abs(((a - m.aim) % TAU + TAU * 1.5) % TAU - Math.PI); if (da < half) return true; } if (onlyLamp) break; }
+    if (onlyLamp) return false; const r = this.roomAt(x, z); return !!(r && r.clear); }
+  inCone(x, z, len = 350){ const L = this.squad[0]; if (L.down) return false; const d2 = (x - L.x) ** 2 + (z - L.z) ** 2; if (d2 > len * len) return false; const a = Math.atan2(z - L.z, x - L.x); return Math.abs(((a - L.aim) % TAU + TAU * 1.5) % TAU - Math.PI) < 0.46; }
+  trigger(act){ const L = this.squad[0]; if (this.cineOn || L.down) return;
+    if (act === 'dash' && this.dashCd <= 0) { const m = Math.hypot(L.vx, L.vz) || 1; this.dashT = 0.22; this.dashCd = 2.6; this.dashV = [L.vx / m * 380, L.vz / m * 380]; this.g.sfx('dash'); }
+    if (act === 'med') { if (this.med <= 0) { this.toastMsg(LG('Inga medkit kvar.', 'No medkits left.')); return; } this.med--; for (const m of this.squad) { if (m.dead) continue; if (m.down) { m.down = false; m.injured = true; m.hp = Math.round(m.max * 0.4); } else m.hp = Math.min(m.max, m.hp + m.max * 0.45); this.parts.push({ x:m.x, z:m.z, vx:0, vz:0, life:0.7, max:0.7, col:[120, 255, 170], t:'ring', s:30 }); } this.g.sfx('level', 0.5); } }
 
   update(dt){
-    if (this.done || this.decodeOpen) return; this.t += dt; this._R = this.rects(); const g = this.g, L = this.squad[0];
-    // leader
+    if (this.done || this.decodeOpen || this.hold) return; this.t += dt; this._R = this.rects(); const g = this.g, L = this.squad[0];
+    this.lb += ((this.cineOn ? 1 : 0) - this.lb) * Math.min(1, dt * 5);
+    if (this.cineOn) { this.updateCine(dt); this.tickFx(dt); this.camX += ((this.camTX ?? L.x) - this.camX) * Math.min(1, dt * 2.5); this.camZ += ((this.camTZ ?? L.z) - this.camZ) * Math.min(1, dt * 2.5); return; }
+    this.camTX = this.camTZ = undefined;
+    // leader: weighty movement, aim follows the mouse (or the nearest threat on touch)
     let ix = g.input.x, iz = g.input.z; if (g.stick) { ix = g.stick.dx; iz = g.stick.dz; } const im = Math.hypot(ix, iz); if (im > 1) { ix /= im; iz /= im; }
-    this.dashCd -= dt; if (!L.down) { if (this.dashT > 0) { this.dashT -= dt; this.move(L, this.dashV[0] * dt, this.dashV[1] * dt, 8); this.parts.push({ x:L.x, z:L.z, vx:0, vz:0, life:0.25, max:0.25, col:COL.gold, t:'flash', s:10 }); }
-      else { L.vx = ix * 175; L.vz = iz * 175; this.move(L, L.vx * dt, L.vz * dt, 8); } if (im > 0.1) L.ang = Math.atan2(iz, ix); }
-    // followers keep formation behind the leader
-    const fa = L.ang, slots = [[-40, -28], [-40, 28], [-74, 0]];
-    this.squad.forEach((m, i) => { if (!i || m.down) return; const s = slots[(i - 1) % 3], tx = L.x + Math.cos(fa) * s[0] - Math.sin(fa) * s[1], tz = L.z + Math.sin(fa) * s[0] + Math.cos(fa) * s[1];
-      const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz); if (d > 4) { const sp = Math.min(200, d * 4); m.vx = dx / d * sp; m.vz = dz / d * sp; this.move(m, m.vx * dt, m.vz * dt, 8); m.ang = Math.atan2(dz, dx); } else { m.vx = m.vz = 0; }
-      if (d > 260) { m.x = L.x - Math.cos(fa) * 30; m.z = L.z - Math.sin(fa) * 30; } });
-    // rooms
-    for (const r of [...this.rooms, this.side]) { if (r.state === 'clear') continue; const inside = this.squad.some(m => !m.down && Math.abs(m.x - r.x) < r.w / 2 - 10 && Math.abs(m.z - r.z) < r.h / 2 - 10);
-      if (r.state === 'idle' && inside) this.enterRoom(r);
-      if (r.state === 'fight') { r.waveT -= dt; const alive = this.enemies.some(e => !e.dead && e.room === r && !e.dormant);
-        if (!alive && r.waveT <= 0) { if (!this.spawnWave(r) && !this.enemies.some(e => !e.dead && e.room === r)) this.clearRoom(r); else r.waveT = 1.2; } } }
-    // squad fire
-    for (const m of this.squad) { if (m.down) continue; m.cd -= dt; if (m.hurtT > 0) m.hurtT -= dt;
-      if (m.id === 'hale') { m.healCd -= dt; if (m.healCd <= 0) { m.healCd = 3; let lo = null; for (const o of this.squad) if (!o.down && o.hp < o.max && (!lo || o.hp / o.max < lo.hp / lo.max)) lo = o; if (lo) { lo.hp = Math.min(lo.max, lo.hp + 16); this.parts.push({ x:lo.x, z:lo.z, vx:0, vz:0, life:0.6, max:0.6, col:[120, 255, 170], t:'ring', s:26 }); } } }
-      if (m.cd > 0) continue; let tg = null, td = m.range * m.range; for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d < td) { td = d; tg = e; } }
-      if (!tg) continue; m.cd = m.rate; const a = Math.atan2(tg.z - m.z, tg.x - m.x) + rnd(-0.04, 0.04), sp = m.id === 'volkova' ? 900 : 560; m.ang = a;
-      this.shots.push({ x:m.x + Math.cos(a) * 10, z:m.z + Math.sin(a) * 10, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:m.range / sp + 0.05, dmg:m.dmg * (m.id === 'volkova' && tg.type === 'guardian' ? 2 : 1), col:m.id === 'volkova' ? [200, 170, 255] : COL.gold, own:'s', w:m.id === 'volkova' ? 2.4 : 1.6 });
-      this.parts.push({ x:m.x + Math.cos(a) * 12, z:m.z + Math.sin(a) * 12, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:7 }); }
-    // enemies
-    for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; }
-      let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.id === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
-      if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1; e.ang = Math.atan2(dz, dx);
-      if (e.type === 'guardian') {
-        if (e.dormant) { if (d < 175) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', 'Vänta. Maskinerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.'); } } continue; }
-        if (e.scan > 0) { e.scan -= dt; continue; } e.pause -= dt; if (e.pause <= 0) { e.pause = rnd(5, 7); e.scan = 1; continue; }
-        if (d > 90) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt;
-        if (e.cd <= 0) { e.cd = 2.2; for (const o of [-0.25, 0, 0.25]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 170, vz:Math.sin(a) * 170, life:2.4, dmg:14, col:[127, 232, 255], own:'e', w:5 }); } this.g.sfx('beam', 0.25); } }
-      else if (e.type === 'spitter') { const want = d > 190 ? 1 : d < 140 ? -1 : 0; this.move(e, dx / d * e.spd * want * dt + Math.sin(this.t * 2 + e.max) * 20 * dt, dz / d * e.spd * want * dt, e.r); e.cd -= dt;
-        if (e.cd <= 0) { e.cd = rnd(1.4, 1.9); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 220, vz:dz / d * 220, life:2, dmg:9, col:COL.pink, own:'e', w:3.2 }); } }
-      else { this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt; if (d < e.r + 10 && e.cd <= 0) { e.cd = 0.8; this.hurtM(tg, 6); } } }
-    // shots
-    for (const s of this.shots) { s.life -= dt; s.x += s.vx * dt; s.z += s.vz * dt; if (!this.walk(s.x, s.z, 1)) { s.life = 0; this.fx(s.x, s.z, s.col, 3); continue; }
-      if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { e.hp -= s.dmg; e.flash = 0.08; s.life = 0; this.fx(s.x, s.z, s.col, 3);
-          if (e.hp <= 0) { e.dead = true; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : COL.pink, e.type === 'guardian' ? 26 : 12); this.shake = Math.max(this.shake, e.type === 'guardian' ? 8 : 2); this.g.sfx(e.type === 'guardian' ? 'bigboom' : 'boom', 0.4); } break; } } }
-      else for (const m of this.squad) { if (m.down) continue; if (m === this.squad[0] && this.dashT > 0) continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < 100) { this.hurtM(m, s.dmg); s.life = 0; this.fx(s.x, s.z, s.col, 4); break; } } }
-    this.shots = this.shots.filter(s => s.life > 0); this.enemies = this.enemies.filter(e => !e.dead);
-    // pickups
-    for (const p of this.pickups) { if (p.got) continue; if (this.squad.some(m => !m.down && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 < 26 * 26)) { p.got = true; this.g.sfx('level', 0.5);
-        if (p.kind === 'glyph') { this.lex.push(p.key); this.toastT = 2.6; this.toast = `Nytt tecken: ${GLYPH_SV[p.key]}`; } else if (p.kind === 'relic') { this.relic = true; this.toastT = 3; this.toast = 'Relik: marsiansk sköld'; this.g.say('sato', 'En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.'); } } }
-    for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vx *= Math.pow(0.03, dt); p.vz *= Math.pow(0.03, dt); } this.parts = this.parts.filter(p => p.life > 0);
+    this.dashCd -= dt;
+    if (!L.down) { const sp = 118; if (this.dashT > 0) { this.dashT -= dt; this.move(L, this.dashV[0] * dt, this.dashV[1] * dt, 10); } else { L.vx += (ix * sp - L.vx) * Math.min(1, dt * 7); L.vz += (iz * sp - L.vz) * Math.min(1, dt * 7); this.move(L, L.vx * dt, L.vz * dt, 10); }
+      L.step += Math.hypot(L.vx, L.vz) * dt * 0.06;
+      if (g.mouse && g.mouse.in && !g.touch) { const wx = (g.mouse.x - this.v.ox) / this.v.k, wz = (g.mouse.y - this.v.oz) / this.v.k; L.aim = Math.atan2(wz - L.z, wx - L.x); }
+      else { let best = null, bd = 330 * 330; for (const e of this.enemies) { if (e.dead || e.dormant) continue; const d = (e.x - L.x) ** 2 + (e.z - L.z) ** 2; if (d < bd) { bd = d; best = e; } } const ta = best ? Math.atan2(best.z - L.z, best.x - L.x) : im > 0.2 ? Math.atan2(iz, ix) : L.aim; L.aim += ((ta - L.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 8); }
+      L.ang = L.aim; }
+    // followers: formation behind the leader, lamps toward what they shoot at
+    const fa = Math.atan2(L.vz, L.vx) || L.aim, mv = Math.hypot(L.vx, L.vz) > 20 ? fa : L.aim, slots = [[-44, -30], [-44, 30], [-80, 0], [-80, -40]];
+    this.squad.forEach((m, i) => { if (!i || m.down) return; const s = slots[(i - 1) % 4], tx = L.x + Math.cos(mv) * s[0] - Math.sin(mv) * s[1], tz = L.z + Math.sin(mv) * s[0] + Math.cos(mv) * s[1];
+      const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz); if (d > 6) { const sp = Math.min(150, d * 3); m.vx = dx / d * sp; m.vz = dz / d * sp; this.move(m, m.vx * dt, m.vz * dt, 10); m.step += sp * dt * 0.06; } else { m.vx = m.vz = 0; }
+      if (d > 320) { m.x = L.x - Math.cos(mv) * 30; m.z = L.z - Math.sin(mv) * 30; } if (!m.tg) m.aim += ((Math.atan2(m.vz, m.vx) || L.aim) - m.aim) * 0; m.ang = m.aim; });
+    for (const a of this.actors) if (a.follow) { const dx = L.x - 70 * Math.cos(mv) - a.x, dz = L.z - 70 * Math.sin(mv) - a.z, d = Math.hypot(dx, dz); if (d > 8) { this.move(a, dx / d * Math.min(140, d * 3) * dt, dz / d * Math.min(140, d * 3) * dt, 9); a.ang = Math.atan2(dz, dx); a.step += dt * 6; } if (d > 340) { a.x = L.x; a.z = L.z; } }
+    // rooms: ambushes on first entry, ambient light once cleared
+    const lr = this.roomAt(L.x, L.z); if (lr && !lr.visited && Math.abs(L.x - lr.x) < lr.w / 2 - 50 && Math.abs(L.z - lr.z) < lr.h / 2 - 50) this.enterRoom(lr);
+    for (const r of this.rooms) if (r.visited && !r.clear && !this.enemies.some(e => !e.dead && e.room === r && !e.dormant) && !(r.pending > 0)) { r.clear = true; this.onClear(r); }
+    for (const r of this.rooms) if (r.pending > 0) { r.pendT -= dt; if (r.pendT <= 0) { r.pending = 0; const w = r.ambush; for (const t in w) for (let i = 0; i < w[t]; i++) { const p = this.edgePoint(r); this.spawn(t, p[0], p[1], { room:r }); } this.g.sfx('warn', 0.35); } }
+    // doors
+    for (const d of this.doors) { if (d.open) continue; const near = (L.x - (d.l + d.w / 2)) ** 2 + (L.z - (d.t + d.h / 2)) ** 2 < 150 * 150;
+      if (d.lock === 'clear' && this.room(d.a).clear) { d.open = true; this.toastMsg(LG('Dörren till salen glider upp.', 'The door to the hall slides open.')); }
+      if (!near) continue;
+      if (d.lock === 'power') { if (this.cells >= d.need) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Kraftcellerna sitter. Dörren öppnas.', 'The power cells are in. The door opens.')); this.obj = LG('Ta er igenom väktarhallen.', 'Get through the guardian hall.'); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG(`Dörren behöver ${d.need} kraftceller. Ni har ${this.cells}.`, `The door needs ${d.need} power cells. You have ${this.cells}.`), 3.5); } }
+      if (d.lock === 'tech') { if (this.has('sato')) { d.open = true; this.g.sfx('build'); this.g.say('sato', LG('Dörren är öppen. Jag sa ju tio sekunder.', 'The door is open. I told you, ten seconds.')); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Marsianskt lås. Bara en tekniker kan öppna det.', 'A Martian lock. Only a technician can open it.'), 3.5); } } }
+    this.combat(dt); this.tickFx(dt);
+    // finds: hidden signs show up only after the lamp has rested on them
+    for (const it of this.items) { if (it.got) continue; if (it.hidden) { if (this.inCone(it.x, it.z, 280)) { it.rev += dt; if (it.rev > 0.9) { it.hidden = false; this.g.sfx('level', 0.4); this.toastMsg(LG('Lampan avslöjade något i mörkret.', 'The lamp revealed something in the dark.')); this.fx(it.x, it.z, [127, 232, 255], 10); } } else it.rev = Math.max(0, it.rev - dt * 0.5); continue; }
+      if (this.squad.some(m => !m.down && (m.x - it.x) ** 2 + (m.z - it.z) ** 2 < 30 * 30)) this.pickup(it); }
+    for (const mu of this.murals) if (!mu.got && this.inCone(mu.x, mu.z + 20, 300) && Math.abs(L.x - mu.x) < 260) { mu.got = true; this.clues.push(mu.clue); this.toastMsg(mu.text, 6); this.g.sfx('level', 0.4); }
     if (this.toastT > 0) this.toastT -= dt; this.shake = Math.max(0, this.shake - dt * 30); this.earthFlash = Math.max(0, this.earthFlash - dt * 2);
-    // camera
-    this.camX += (L.x + L.vx * 0.2 - this.camX) * Math.min(1, dt * 4); this.camZ += (L.z + L.vz * 0.2 - this.camZ) * Math.min(1, dt * 4);
-    // Earth under siege while the squad is away
+    this.camX += (L.x + Math.cos(L.aim) * 60 - this.camX) * Math.min(1, dt * 3.5); this.camZ += (L.z + Math.sin(L.aim) * 40 - this.camZ) * Math.min(1, dt * 3.5);
+    if (this.phase === 'holdout') { this.holdT -= dt; this.waveT -= dt; if (this.waveT <= 0) { this.waveT = 4; const r = this.room('I'); for (let i = 0; i < 5; i++) { const p = this.edgePoint(r); this.spawn('larva', p[0], p[1], { room:r }); } }
+      this.obj = LG(`Håll ut tills landstigningsskeppet är här: ${Math.ceil(this.holdT)} s`, `Hold until the dropship arrives: ${Math.ceil(this.holdT)} s`); if (this.holdT <= 0) this.extract(); }
     this.siegeT -= dt; if (this.siegeT <= 0) { this.siegeT = 0.9; const es = g.es; let d = this.siegeRate * 0.9 * rnd(0.4, 1.6); const a = Math.min(es.sh, d); es.sh -= a; d -= a; es.hp -= d; if (d > 0) this.earthFlash = 0.5;
-      if (es.hp <= es.max * 0.25 && !this.warned) { this.warned = true; this.onWarn && this.onWarn(this); }
-      if (es.hp <= 0) { es.hp = 0; this.finish('earth'); } }
-    if (L.down) { if (!this.raskSaved && this.squad.some((m, i) => i && !m.down)) { this.raskT = (this.raskT || 2.5) - dt; if (this.raskT <= 0) { L.down = false; L.hp = Math.round(L.max * 0.35); this.raskSaved = true; this.toastT = 3; this.toast = 'Gruppen fick upp Rask igen. Nästa gång går det inte.'; } } else this.finish('leader'); }
+      if (es.hp <= es.max * 0.25 && !this.warned) { this.warned = true; this.onWarn && this.onWarn(this); } if (es.hp <= 0) { es.hp = 0; this.finish('earth'); } }
+    if (L.down) { if (!this.raskSaved && this.squad.some((m, i) => i && !m.down)) { this.raskT = (this.raskT || 2.5) - dt; if (this.raskT <= 0) { L.down = false; L.hp = Math.round(L.max * 0.35); this.raskSaved = true; this.toastMsg(LG('Gruppen fick upp Rask igen. Nästa gång går det inte.', "The squad got Rask back up. Next time they can't.")); } } else this.finish('leader'); }
   }
+  edgePoint(r){ for (let k = 0; k < 20; k++) { const side = Math.random() * 4 | 0, u = rnd(-0.45, 0.45); let x = r.x, z = r.z; if (side === 0) { x += u * r.w; z -= r.h / 2 - 22; } else if (side === 1) { x += u * r.w; z += r.h / 2 - 22; } else if (side === 2) { x -= r.w / 2 - 22; z += u * r.h; } else { x += r.w / 2 - 22; z += u * r.h; }
+      if (!this.lit(x, z) && this.walk(x, z, 10)) return [x, z]; } return [r.x + rnd(-r.w / 3, r.w / 3), r.z - r.h / 2 + 30]; }
+  combat(dt){ const L = this.squad[0];
+    for (const m of this.squad) { if (m.down) continue; m.cd -= dt; if (m.hurtT > 0) m.hurtT -= dt;
+      if (m.id === 'hale') { m.healCd -= dt; if (m.healCd <= 0) { m.healCd = 3; let lo = null; for (const o of this.squad) if (!o.down && o.hp < o.max && (!lo || o.hp / o.max < lo.hp / lo.max)) lo = o; if (lo) { lo.hp = Math.min(lo.max, lo.hp + 14); this.parts.push({ x:lo.x, z:lo.z, vx:0, vz:0, life:0.6, max:0.6, col:[120, 255, 170], t:'ring', s:26 }); } } }
+      let tg = null, td = m.range * m.range;
+      for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d >= td) continue;
+        if (m === L ? !this.inCone(e.x, e.z, m.range) : !this.lit(e.x, e.z)) continue; td = d; tg = e; }
+      m.tg = tg; if (m !== L && tg) { const ta = Math.atan2(tg.z - m.z, tg.x - m.x); m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 10); } else if (m !== L) { const ta = Math.hypot(m.vx, m.vz) > 10 ? Math.atan2(m.vz, m.vx) : L.aim; m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 4); }
+      if (!tg || m.cd > 0) continue; m.cd = m.rate; const a = (m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x)) + rnd(-0.05, 0.05), sp = m.id === 'volkova' ? 900 : 620;
+      this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:m.range / sp + 0.05, dmg:m.dmg * (m.id === 'volkova' && tg.type === 'guardian' ? 2 : 1), col:m.id === 'volkova' ? [200, 170, 255] : [255, 214, 140], own:'s', w:m.id === 'volkova' ? 2.6 : 1.6 });
+      this.parts.push({ x:m.x + Math.cos(a) * 18, z:m.z + Math.sin(a) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:9 }); this.g.sfx('hit', 0.12); }
+    for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; } e.wob += dt;
+      let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.id === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
+      if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1;
+      if (e.type === 'hive') { if (d < 460 && e.kids < 6) { e.cd -= dt; if (e.cd <= 0) { e.cd = 3.4; e.kids++; const k = this.spawn('larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
+      if (e.type === 'guardian') {
+        if (e.dormant) { if (d < 170 || (this.inCone(e.x, e.z, 260) && (e.lit = (e.lit || 0) + dt) > 1.2)) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', LG('Vänta. Statyerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.', "Wait. The statues aren't hunting us. They're scanning us, and they get confused. As if they recognise something.")); } } continue; }
+        e.ang = Math.atan2(dz, dx); if (e.scan > 0) { e.scan -= dt; continue; } e.pause -= dt; if (e.pause <= 0) { e.pause = rnd(5, 7); e.scan = 1; continue; }
+        if (d > 110) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt;
+        if (e.cd <= 0) { e.cd = 2.3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 165, vz:Math.sin(a) * 165, life:2.6, dmg:12, col:[127, 232, 255], own:'e', w:5 }); } this.g.sfx('beam', 0.25); } continue; }
+      if (e.type === 'spitter') { e.ang = Math.atan2(dz, dx); const want = d > 220 ? 1 : d < 160 ? -1 : 0; this.move(e, (dx / d * want + Math.cos(e.wob * 1.3) * 0.4) * e.spd * dt, (dz / d * want + Math.sin(e.wob * 1.1) * 0.4) * e.spd * dt, e.r); e.cd -= dt;
+        if (e.cd <= 0 && d < 380) { e.cd = rnd(1.8, 2.4); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 150, vz:dz / d * 150, life:Math.min(2.2, d / 150), dmg:7, col:[214, 90, 255], own:'e', w:4, acid:true }); } continue; }
+      // larva: swarms toward the squad, shies away from the lamp and burns in it
+      if (this.inCone(e.x, e.z, 300)) { e.hp -= 7 * dt; e.flee = 0.35; if (e.hp <= 0) { this.kill(e); continue; } }
+      if (e.flee > 0) { e.flee -= dt; const a = Math.atan2(e.z - L.z, e.x - L.x) + Math.sin(e.wob * 3) * 0.8; this.move(e, Math.cos(a) * e.spd * 0.7 * dt, Math.sin(a) * e.spd * 0.7 * dt, e.r); e.ang = a; }
+      else { const a = Math.atan2(dz, dx) + Math.sin(e.wob * 4) * 0.35; this.move(e, Math.cos(a) * e.spd * dt, Math.sin(a) * e.spd * dt, e.r); e.ang = a; e.cd -= dt; if (d < e.r + 12 && e.cd <= 0) { e.cd = 0.8; this.hurtM(tg, 5); } } }
+    for (const s of this.shots) { s.life -= dt; s.x += s.vx * dt; s.z += s.vz * dt; if (!this.walk(s.x, s.z, 1)) { s.life = 0; this.fx(s.x, s.z, s.col, 3); if (s.acid) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); continue; }
+      if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { e.hp -= s.dmg; e.flash = 0.08; s.life = 0; this.fx(s.x, s.z, s.col, 3); if (e.hp <= 0) this.kill(e); break; } } }
+      else { for (const m of this.squad) { if (m.down) continue; if (m === L && this.dashT > 0) continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < 140) { this.hurtM(m, s.dmg); s.life = 0; this.fx(s.x, s.z, s.col, 4); break; } } if (s.acid && s.life <= 0) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); } }
+    for (const p of this.puddles) { p.t -= dt; for (const m of this.squad) if (!m.down && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 < 26 * 26) { m.hp -= 6 * dt; m.hurtT = 0.1; if (m.hp <= 0) this.hurtM(m, 0); } }
+    this.puddles = this.puddles.filter(p => p.t > 0); this.shots = this.shots.filter(s => s.life > 0); this.enemies = this.enemies.filter(e => !e.dead); }
+  kill(e){ e.dead = true; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
+    if (e.type === 'hive') this.toastMsg(LG('Boet är förstört.', 'The nest is destroyed.')); }
   hurtM(m, d){ m.hp -= d; m.hurtT = 0.2; if (m === this.squad[0]) this.shake = Math.max(this.shake, 3);
-    if (m.hp <= 0) { m.hp = 0; m.down = true; this.fx(m.x, m.z, [255, 90, 90], 10); if (m !== this.squad[0]) { if (m.injured) { m.dead = true; this.g.say('rask', `Nej! ${m.name.split(' ')[0]} är borta. Fortsätt framåt, vi sörjer sen.`); } else this.g.say('rask', `${m.name.split(' ')[0]} är nere! Rensa rummet så tar vi hand om henne.`.replace(/henne\.$/, m.id === 'osei' ? 'honom.' : 'henne.')); } } }
-  enterRoom(r){ r.state = 'fight'; r.waveT = 0.6; this.obj = `${ROOMNAME[r.type]}: rensa rummet.`; const g = this.g;
-    if (r.type === 'camp') g.say('rask', 'Lägret. Tälten är sönderslitna, men lamporna lyser fortfarande. Någon har varit här nyligen.');
-    if (r.type === 'hall') g.say('osei', this.has('osei') ? 'Statyer. Jag gillar inte statyer som tittar på mig.' : 'Statyer längs väggarna. Var försiktiga.');
-    if (r.type === 'inscription') { r.state = 'story'; this.obj = 'Tolka inskriften.'; this.rescued.push('saarinen');
-      g.say('saarinen', 'Kapten. Ni kom. Titta på väggen innan ni säger något.'); g.say('rask', 'Det är ristningar. Fina. Kan vi gå nu?');
-      g.say('saarinen', 'Titta på tecknen. Jämför dem med de ni har hittat på vägen hit. Ser du det inte? Det är inte ett främmande språk. Det är vårt.', { then:() => { this.decodeOpen = true; this.onDecode && this.onDecode(this); } }); }
-    if (r.type === 'side') g.say('sato', 'Dörren är öppen. Jag sa ju tio sekunder.'); }
-  clearRoom(r){ r.state = 'clear'; const g = this.g; this.g.sfx('level', 0.6);
-    const lk = this.links.find(k => k.room === r.i); if (lk) lk.open = true; this.obj = lk ? 'Gå vidare genom nästa gång.' : this.obj;
-    const gk = ROOMGLYPH[r.type]; if (gk) this.pickups.push({ kind:'glyph', key:gk, x:r.x, z:r.z + 40 });
-    if (r.type === 'side') this.pickups.push({ kind:'relic', x:r.x + 50, z:r.z });
-    if (r.type === 'hall' && this.has('sato')) { this.sideLink.open = true; this.obj = 'Sato har öppnat sidorummet. Gå vidare eller utforska det.'; }
-    if (r.type === 'camp') { this.rescued.push('berg'); g.say('rask', 'Vi har en överlevande! Jonas Berg, Saarinens doktorand.'); g.say('berg', 'Hon är längre in, i salen med ristningarna. Hon vägrade lämna dem. Jag följer med er.'); }
-    for (const m of this.squad) if (m.down && !m.dead && m !== this.squad[0]) { m.down = false; m.injured = true; m.hp = Math.round(m.max * 0.35); }
-    if (r.type === 'landing') g.say('rask', 'Området är säkrat. Det där tecknet i dammet, plocka upp det. Saarinen vill se allt.'); }
-  decodeDone(ok){ this.decodeOpen = false; this.decoded = ok; const g = this.g;
-    if (ok) { g.say('saarinen', '"De kom från himlen och tog ljuset från vårt folk." Vårt folk, Rask. Inte folket. De skrev det som om de var oss.'); g.say('rask', 'Alla in. Doktorn också. Du får förklara resten när vi är i luften.'); }
-    else { g.say('saarinen', 'Väktarna vaknar! Jag har fotograferat väggen, vi tolkar resten hemma.'); g.say('rask', 'Ut, nu!'); }
-    g.say('saarinen', 'Kapten ... jag har inte berättat allt för Lind.', { then:() => this.finish('done') }); }
+    if (m.hp <= 0 && !m.down) { m.hp = 0; m.down = true; this.fx(m.x, m.z, [255, 90, 90], 10); if (m !== this.squad[0]) { const n = m.name.split(' ')[0];
+        if (m.injured) { m.dead = true; this.g.say('rask', LG(`Nej! ${n} är borta. Fortsätt framåt, vi sörjer sen.`, `No! ${n} is gone. Keep moving, we grieve later.`)); }
+        else this.toastMsg(LG(`${n} är nere! Använd ett medkit (H) eller rensa rummet.`, `${n} is down! Use a medkit (H) or clear the room.`), 3.5); } } }
+  pickup(it){ it.got = true; this.g.sfx('level', 0.5); const g = this.g;
+    if (it.kind === 'glyph') { this.lex.push(it.key); this.toastMsg(LG(`Nytt tecken: ${GLYPH_SV[it.key]}`, `New sign: ${({ himmel:'sky', ljus:'light', ta:'take', hem:'home', vaktare:'guardian', port:'gate' })[it.key]}`)); }
+    else if (it.kind === 'cell') { this.cells++; this.toastMsg(LG(`Kraftcell ${this.cells} av 2`, `Power cell ${this.cells} of 2`)); }
+    else if (it.kind === 'med') { this.med++; this.toastMsg(LG('Medkit. Tryck H för att använda.', 'Medkit. Press H to use it.')); }
+    else if (it.kind === 'relic') { this.relic = true; g.say('sato', LG('En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.', 'A Martian shield generator. It can protect Earth for a while if things go badly back home.')); } }
+  enterRoom(r){ r.visited = true; const g = this.g; this.obj = r.id === 'I' ? this.obj : LG(`${r.name}. Sök igenom rummet.`, `${r.name}. Search the room.`);
+    if (r.ambush) { r.pending = 1; r.pendT = 1.6; }
+    if (r.id === 'K') { this.actors.push({ id:'berg', x:840, z:560, ang:Math.PI, col:'#ff9a3c', hair:'#5a3a22', armor:'#9a8a6a', step:0 });
+      this.cine([{ cam:[800, 570], dur:1.2 }, { say:['berg', LG('Hallå? Är ni riktiga? Släck inte lamporna, de kommer när det är mörkt!', 'Hello? Are you real? Don\'t turn off the lamps, they come when it\'s dark!')] },
+        { say:['rask', LG('Vi har en överlevande! Jonas Berg, Saarinens doktorand. Håll dig bakom oss.', 'We have a survivor! Jonas Berg, Saarinen\'s doctoral student. Stay behind us.')] },
+        { say:['berg', LG('Aino är längre in, i salen med ristningarna. Hon vägrade lämna dem. Tältet där borta har hennes anteckningar.', 'Aino is further in, in the hall with the carvings. She refused to leave them. That tent over there has her notes.')] }, { fn:() => { const b = this.actors.find(a => a.id === 'berg'); if (b) b.follow = true; this.rescued.push('berg'); } }]); }
+    if (r.id === 'G') this.cine([{ cam:[700, -640], dur:1.4 }, { say:['rask', LG('Väggmålningar. Lys på dem, Saarinen vill ha allt vi kan hitta.', 'Murals. Shine your light on them, Saarinen will want everything we can find.')] }]);
+    if (r.id === 'N') g.say('rask', LG('Det här är ett bo. Allt det där pulserande är levande. Förstör noderna innan de fyller rummet.', 'This is a nest. All that pulsing stuff is alive. Destroy the nodes before they fill the room.'));
+    if (r.id === 'H') g.say(this.has('osei') ? 'osei' : 'rask', LG('Statyer längs väggarna. Jag gillar inte statyer som tittar på mig.', "Statues along the walls. I don't like statues that look at me."));
+    if (r.id === 'I') { const s = { id:'saarinen', x:2900, z:-150, ang:Math.PI / 2, col:'#ff9a3c', hair:'#9a3d22', armor:'#b8a27a', step:0 }; this.actors.push(s); this.rescued.push('saarinen');
+      this.cine([{ cam:[2900, -110], dur:1.8 }, { wait:0.6 }, { walk:['saarinen', 2820, -60] },
+        { say:['saarinen', LG('Kapten. Ni kom. Titta på väggen innan ni säger något.', 'Captain. You came. Look at the wall before you say anything.')] },
+        { cam:[2820, -230], dur:1.6 }, { say:['rask', LG('Det är ristningar. Fina. Kan vi gå nu?', 'They are carvings. Pretty. Can we go now?')] },
+        { say:['saarinen', LG('Jag har suttit här i tre veckor. Jämför tecknen med de ni hittade på vägen. Ser du det inte? Det är inte ett främmande språk.', "I've been sitting here for three weeks. Compare the signs with the ones you found on the way. Don't you see it? It is not an alien language.")] },
+        { say:['saarinen', LG('Det är vårt.', 'It is ours.')] }, { wait:0.5 }, { fn:() => { this.decodeOpen = true; this.onDecode && this.onDecode(this); } }]); } }
+  onClear(r){ if (r.id === 'H') this.obj = LG('Salen med ristningarna ligger österut.', 'The hall of carvings lies to the east.'); else if (r.id !== 'I') this.obj = LG(this.cells < 2 ? `Leta efter kraftceller (${this.cells} av 2) och tecken.` : 'Ni har två kraftceller. Öppna dörren österut från den rasade hallen.', this.cells < 2 ? `Look for power cells (${this.cells} of 2) and signs.` : 'You have two power cells. Open the east door from the collapsed hall.'); }
+  updateCine(dt){ const st = this.cineQ[0]; if (!st) { this.cineOn = false; return; } this.cineT += dt; const next = () => { this.cineQ.shift(); this.cineT = 0; };
+    if (st.cam) { this.camTX = st.cam[0]; this.camTZ = st.cam[1]; if (this.cineT >= (st.dur || 1.2)) next(); }
+    else if (st.say) { if (!st.sent) { st.sent = true; this.g.say(st.say[0], st.say[1]); } else if (!this.g.dlg && !this.g.dlgQ.length) next(); }
+    else if (st.walk) { const a = this.actors.find(x => x.id === st.walk[0]); if (!a) { next(); return; } const dx = st.walk[1] - a.x, dz = st.walk[2] - a.z, d = Math.hypot(dx, dz); if (d < 4) next(); else { a.x += dx / d * 70 * dt; a.z += dz / d * 70 * dt; a.ang = Math.atan2(dz, dx); a.step += dt * 5; } }
+    else if (st.wait !== undefined) { if (this.cineT >= st.wait) next(); }
+    else if (st.fn) { next(); st.fn(); } }
+  tickFx(dt){ for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vx *= Math.pow(0.03, dt); p.vz *= Math.pow(0.03, dt); } this.parts = this.parts.filter(p => p.life > 0); }
+  decodeDone(ok){ this.decodeOpen = false; this.decoded = ok; const g = this.g, I = this.room('I');
+    if (!ok) for (const [x, z] of [[2640, -170], [2640, 170]]) { const e = this.spawn('guardian', x, z, { room:I }); e.scan = 0.8; }
+    this.cine([{ say:['saarinen', ok ? LG('"De kom från himlen och tog ljuset från vårt folk." Vårt folk, Rask. De skrev det som om de var oss.', '"They came from the sky and took the light from our people." Our people, Rask. They wrote it as if they were us.') : LG('Väktarna vaknar! Jag har fotograferat väggen, vi tolkar resten hemma.', "The guardians are waking! I've photographed the wall, we'll decode the rest at home.")] },
+      { say:['rask', LG('Landstigningsskeppet är på väg. Alla mot väggarna, de kommer ur mörkret!', 'The dropship is on its way. Everyone to the walls, they are coming out of the dark!')] }, { fn:() => { this.phase = 'holdout'; this.holdT = ok ? 22 : 28; this.waveT = 1; I.clear = false; } }]); }
+  extract(){ if (this.phase === 'out') return; this.phase = 'out'; this.cine([{ say:['saarinen', LG('Kapten ... jag har inte berättat allt för Lind.', "Captain ... I haven't told Lind everything.")] }, { say:['rask', LG('Det är inte mitt problem. Men det blir det, eller hur?', "That's not my problem. But it's going to be, isn't it?")] }, { fn:() => this.finish('done') }]); }
   finish(kind){ if (this.done) return; this.done = true; this.kind = kind; this.onEnd && this.onEnd(this); }
 
   /* ---- drawing ---- */
   render(ctx, cw, ch, dpr){
-    const k = 1.95 * Math.sqrt(cw * ch / 921600) * (compactView(cw, ch) ? 1.25 : 1), sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake, ox = cw / 2 - this.camX * k + sx, oz = ch / 2 - this.camZ * k + sy;
-    const X = x => ox + x * k, Z = z => oz + z * k; this._R = this.rects();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#080406'; ctx.fillRect(0, 0, cw, ch);
-    const pat = ctx.createPattern(floorTile(), 'repeat'); if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oz).scale(k * 0.75));
-    const allR = [...this.rooms.map(r => ({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h })), ...this.links, this.sideLink, { l:this.side.x - this.side.w / 2, t:this.side.z - this.side.h / 2, w:this.side.w, h:this.side.h }];
-    for (const q of allR) { ctx.fillStyle = pat; ctx.fillRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
-    // walls: lit top edge, deep shadow below the north walls
-    for (const q of allR) { const x = X(q.l), y = Z(q.t), w = q.w * k, h = q.h * k; const gr = ctx.createLinearGradient(0, y, 0, y + 22 * k); gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(x, y, w, 22 * k);
-      ctx.strokeStyle = '#1a0d0b'; ctx.lineWidth = 7 * k; ctx.strokeRect(x, y, w, h); ctx.strokeStyle = 'rgba(220,140,100,.22)'; ctx.lineWidth = 1.2; ctx.strokeRect(x - 3 * k, y - 3 * k, w + 6 * k, h + 6 * k); }
-    // closed doors
-    const door = (q, vert) => { const t = this.t; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,138,61,${0.55 + 0.2 * Math.sin(t * 5)})`; ctx.lineWidth = 3 * k; ctx.beginPath();
-      if (vert) { const x = X(q.l + 24); ctx.moveTo(x, Z(q.t)); ctx.lineTo(x, Z(q.t + q.h)); } else { const y = Z(q.t + q.h - 14); ctx.moveTo(X(q.l), y); ctx.lineTo(X(q.l + q.w), y); } ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; };
-    for (const q of this.links) if (!q.open) door(q, true); if (!this.sideLink.open) door(this.sideLink, false);
-    // room dressing
-    for (const r of this.rooms) this.dress(ctx, r, X, Z, k); this.dress(ctx, this.side, X, Z, k);
-    // pickups
-    ctx.globalCompositeOperation = 'lighter'; for (const p of this.pickups) { if (p.got) continue; const y = Z(p.z) - Math.sin(this.t * 3) * 3 * k, c = p.kind === 'relic' ? COL.gold : [127, 232, 255]; glow(ctx, c, X(p.x), y, 26 * k, 0.8); }
-    ctx.globalCompositeOperation = 'source-over'; for (const p of this.pickups) { if (p.got) continue; const y = Z(p.z) - Math.sin(this.t * 3) * 3 * k; if (p.kind === 'glyph') this.glyph(ctx, p.key, X(p.x), y, 18 * k, '#dffaff'); else { ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(X(p.x), y, 7 * k, 0, TAU); ctx.fill(); } }
-    // enemies
-    for (const e of this.enemies) { const x = X(e.x), y = Z(e.z), a = e.spawnT > 0 ? 1 - e.spawnT / 0.6 : 1;
-      if (e.type === 'guardian') this.drawGuardian(ctx, e, x, y, k, dpr);
-      else { const sp = SPR[EXT[e.type].spr], s = k * EXT[e.type].sc; ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.pink, x - Math.cos(e.ang) * e.r * k, y - Math.sin(e.ang) * e.r * k, e.r * 1.4 * k, 0.6); ctx.globalCompositeOperation = 'source-over';
-        ctx.setTransform(dpr * s * Math.cos(e.ang), dpr * s * Math.sin(e.ang), -dpr * s * Math.sin(e.ang), dpr * s * Math.cos(e.ang), dpr * x, dpr * y); ctx.globalAlpha = a; ctx.drawImage(sp.c, -sp.w / 2, -sp.h / 2, sp.w, sp.h);
-        if (e.flash > 0) ctx.drawImage(sp.white, -sp.w / 2, -sp.h / 2, sp.w, sp.h); ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); } }
-    // squad
-    for (const m of this.squad) this.drawMember(ctx, m, X(m.x), Z(m.z), k);
-    // shots and sparks
+    const compact = compactView(cw, ch), k = 2.5 * Math.sqrt(cw * ch / 921600) * (compact ? 1.1 : 1), sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake, ox = cw / 2 - this.camX * k + sx, oz = ch / 2 - this.camZ * k + sy;
+    this.v = { ox, oz, k }; const X = x => ox + x * k, Z = z => oz + z * k; this._R = this.rects(); const t = this.t;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#050203'; ctx.fillRect(0, 0, cw, ch);
+    const floors = [...this.rooms.map(r => ({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h })), ...this.doors];
+    ctx.lineJoin = 'miter'; for (const q of floors) { ctx.strokeStyle = '#1c0f0c'; ctx.lineWidth = 46 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    for (const q of floors) { ctx.strokeStyle = '#3a221c'; ctx.lineWidth = 30 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    const tile = EXPART.tile_floor || floorTile(), pat = ctx.createPattern(tile, 'repeat'); if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oz).scale(k * 0.55));
+    for (const q of floors) { ctx.fillStyle = pat; ctx.fillRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    for (const q of floors) { const y = Z(q.t), gr = ctx.createLinearGradient(0, y, 0, y + 34 * k); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(X(q.l), y, q.w * k, 34 * k); }
+    for (const d of this.doors) if (!d.open) this.drawDoor(ctx, d, X, Z, k);
+    for (const mu of this.murals) this.drawMural(ctx, mu, X, Z, k);
+    this.drawInscription(ctx, X, Z, k);
+    for (const p of this.puddles) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [190, 70, 255], X(p.x), Z(p.z), 30 * k, Math.min(0.5, p.t * 0.3)); ctx.globalCompositeOperation = 'source-over'; }
+    for (const p of this.props) this.drawProp(ctx, p, X(p.x), Z(p.z), k);
+    for (const it of this.items) this.drawItem(ctx, it, X(it.x), Z(it.z) - Math.sin(t * 3 + it.x) * 2 * k, k);
+    for (const e of this.enemies) this.drawEnemy(ctx, e, X(e.x), Z(e.z), k, dpr);
+    for (const a of this.actors) this.drawPerson(ctx, a, X(a.x), Z(a.z), k, dpr);
+    for (const m of this.squad) this.drawPerson(ctx, m, X(m.x), Z(m.z), k, dpr);
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-    for (const s of this.shots) { const x = X(s.x), y = Z(s.z), a = Math.atan2(s.vz, s.vx); streak(ctx, s.col, x - Math.cos(a) * 6 * k, y - Math.sin(a) * 6 * k, a, (s.own === 's' ? 12 : 7) * k, s.w * k, 0.9); glow(ctx, s.col, x, y, s.w * 2.4 * k, 0.8); }
+    for (const s of this.shots) { const x = X(s.x), y = Z(s.z), a = Math.atan2(s.vz, s.vx); streak(ctx, s.col, x - Math.cos(a) * 8 * k, y - Math.sin(a) * 8 * k, a, (s.own === 's' ? 14 : 6) * k, s.w * k, 0.95); glow(ctx, s.col, x, y, s.w * 2.4 * k, 0.8); }
     for (const p of this.parts) { const f = p.life / p.max, x = X(p.x), y = Z(p.z);
       if (p.t === 'spark') { ctx.strokeStyle = rgba(p.col, f); ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.03 * k, y - p.vz * 0.03 * k); ctx.stroke(); }
       else if (p.t === 'ring') { ctx.strokeStyle = rgba(p.col, f); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, p.s * (1.4 - f) * k, 0, TAU); ctx.stroke(); }
       else glow(ctx, p.col, x, y, p.s * k * (1.2 - f * 0.4), f); }
     ctx.globalCompositeOperation = 'source-over';
-    // darkness: the ruins are lit only by the squad's lamps, glowing finds and cleared rooms
+    // darkness, cut open by the lamps
     const W = ctx.canvas.width, H = ctx.canvas.height; if (!this.fogCv) this.fogCv = document.createElement('canvas'); const fc = this.fogCv; if (fc.width !== W || fc.height !== H) { fc.width = W; fc.height = H; }
-    const f = fc.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, H); f.fillStyle = 'rgba(3,1,4,0.9)'; f.fillRect(0, 0, W, H); f.globalCompositeOperation = 'destination-out'; f.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const hole = (x, y, r, a) => { const gr = f.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.6, `rgba(0,0,0,${a * 0.7})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr; f.fillRect(x - r, y - r, 2 * r, 2 * r); };
-    for (const r of [...this.rooms, this.side]) if (r.state === 'clear' || r.state === 'story') { f.fillStyle = 'rgba(0,0,0,0.55)'; f.fillRect(X(r.x - r.w / 2), Z(r.z - r.h / 2), r.w * k, r.h * k); }
-    this.squad.forEach((m, i) => { if (!m.down) hole(X(m.x), Z(m.z), (i ? 150 : 230) * k, 1); });
-    for (const p of this.pickups) if (!p.got) hole(X(p.x), Z(p.z), 60 * k, 0.8); for (const s of this.shots) hole(X(s.x), Z(s.z), 26 * k, 0.5);
+    const f = fc.getContext('2d'); f.setTransform(1, 0, 0, 1, 0, 0); f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, W, H); f.fillStyle = 'rgba(2,1,3,0.965)'; f.fillRect(0, 0, W, H); f.globalCompositeOperation = 'destination-out'; f.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const hole = (x, y, r, a) => { const gr = f.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.55, `rgba(0,0,0,${a * 0.75})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr; f.fillRect(x - r, y - r, 2 * r, 2 * r); };
+    const cone = (x, y, ang, len, half, a) => { const gr = f.createRadialGradient(x, y, 0, x, y, len); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.7, `rgba(0,0,0,${a * 0.8})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr;
+      for (const [hh, aa] of [[half * 1.25, 0.45], [half, 1]]) { f.globalAlpha = aa; f.beginPath(); f.moveTo(x, y); f.arc(x, y, len, ang - hh, ang + hh); f.closePath(); f.fill(); } f.globalAlpha = 1; };
+    for (const r of this.rooms) if (r.clear) { f.fillStyle = 'rgba(0,0,0,0.42)'; f.fillRect(X(r.x - r.w / 2), Z(r.z - r.h / 2), r.w * k, r.h * k); }
+    this.squad.forEach((m, i) => { if (m.down) { hole(X(m.x), Z(m.z), 40 * k, 0.6); return; } hole(X(m.x), Z(m.z), (i ? 62 : 80) * k, 1); cone(X(m.x), Z(m.z), m.aim, (i ? 200 : 350) * k, i ? 0.5 : 0.46, i ? 0.8 : 1); });
+    for (const a of this.actors) hole(X(a.x), Z(a.z), 70 * k, 0.9);
+    for (const it of this.items) if (!it.got && !it.hidden) hole(X(it.x), Z(it.z), 46 * k, 0.6);
+    for (const s of this.shots) hole(X(s.x), Z(s.z), 30 * k, 0.55); for (const p of this.parts) if (p.t === 'flash') hole(X(p.x), Z(p.z), p.s * 3 * k, 0.5 * p.life / p.max);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fc, 0, 0); ctx.restore();
-    bloomPass(ctx); vignette(ctx, cw, ch); this.hud(ctx, cw, ch, k);
-  }
-  dress(ctx, r, X, Z, k){ const t = this.t;
-    if (r.type === 'landing') { ctx.fillStyle = '#2a2a33'; for (const [dx, dz, w, h, a] of [[-120, -70, 70, 30, 0.3], [90, 80, 50, 26, -0.6]]) { ctx.save(); ctx.translate(X(r.x + dx), Z(r.z + dz)); ctx.rotate(a); ctx.fillRect(-w / 2 * k, -h / 2 * k, w * k, h * k); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(-w / 2 * k, -3 * k, w * k, 4 * k); ctx.restore(); ctx.fillStyle = '#2a2a33'; } }
-    if (r.type === 'camp') for (const [dx, dz] of [[-130, -60], [-40, 90], [120, -70]]) { const x = X(r.x + dx), y = Z(r.z + dz); ctx.fillStyle = '#5a4a3a'; ctx.beginPath(); ctx.moveTo(x, y - 22 * k); ctx.lineTo(x + 26 * k, y + 16 * k); ctx.lineTo(x - 26 * k, y + 16 * k); ctx.closePath(); ctx.fill();
-      ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 200, 120], x, y + 4 * k, (20 + Math.sin(t * 9 + dx) * 2) * k, 0.7); ctx.globalCompositeOperation = 'source-over'; }
-    if (r.type === 'hall' || r.type === 'side') for (const dx of [-170, 170]) for (const dz of [-100, 100]) { const x = X(r.x + dx * (r.w / 440)), y = Z(r.z + dz * (r.h / 300)); ctx.fillStyle = '#2b1e1c'; ctx.fillRect(x - 12 * k, y - 12 * k, 24 * k, 24 * k); ctx.strokeStyle = 'rgba(127,232,255,.25)'; ctx.strokeRect(x - 12 * k, y - 12 * k, 24 * k, 24 * k); }
-    if (r.type === 'inscription') { const y = Z(r.z - r.h / 2 + 22), keys = ['himmel', 'ljus', 'ta', 'hem', 'port', 'vaktare', 'himmel', 'ljus'];
-      ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < keys.length; i++) { const x = X(r.x - 180 + i * 51); glow(ctx, [127, 232, 255], x, y, 26 * k, 0.35 + 0.15 * Math.sin(t * 2 + i)); } ctx.globalCompositeOperation = 'source-over';
-      for (let i = 0; i < keys.length; i++) this.glyph(ctx, keys[i], X(r.x - 180 + i * 51), y, 18 * k, 'rgba(200,245,255,.85)');
-      if (this.rescued.includes('saarinen')) this.drawMember(ctx, { id:'saarinen', col:'#ff9a3c', ang:Math.PI / 2, hp:1, max:1 }, X(r.x), Z(r.z - 60), k); } }
-  glyph(ctx, key, x, y, s, col){ const p = new Path2D(GLYPH[key]); ctx.save(); ctx.translate(x - s, y - s); ctx.scale(s / 20, s / 20); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore(); }
-  drawMember(ctx, m, x, y, k){ const r = 8 * k;
-    if (m.down) { ctx.fillStyle = '#3a3a44'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.3, r * 0.7, 0.4, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 70, 70], x, y, (14 + Math.sin(this.t * 6) * 3) * k, 0.7); ctx.globalCompositeOperation = 'source-over'; return; }
-    ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 230, 190], x + Math.cos(m.ang) * 30 * k, y + Math.sin(m.ang) * 30 * k, 26 * k, 0.18); ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x + 2 * k, y + 3 * k, r * 1.1, r * 0.8, 0, 0, TAU); ctx.fill();
-    ctx.save(); ctx.translate(x, y); ctx.rotate(m.ang); ctx.fillStyle = '#2b2f3a'; ctx.fillRect(2 * k, -1.6 * k, 12 * k, 3.2 * k);
-    ctx.fillStyle = '#4a4f5e'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.75, r * 1.05, 0, 0, TAU); ctx.fill(); ctx.fillStyle = m.col; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.2, r * 0.22, 0, TAU); ctx.fill(); ctx.restore();
-    if (m.hurtT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 90, 90], x, y, 14 * k, m.hurtT * 4); ctx.globalCompositeOperation = 'source-over'; }
-    if (m.hp < m.max) bar(ctx, x - 11 * k, y - 15 * k, 22 * k, 3, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0', 'rgba(0,0,0,.55)'); }
-  drawGuardian(ctx, e, x, y, k, dpr){ const r = e.r * k, t = this.t;
-    if (e.scan > 0 && !e.dormant) { ctx.globalCompositeOperation = 'lighter'; const a0 = e.ang + Math.sin(t * 6) * 0.6; ctx.fillStyle = 'rgba(127,232,255,.16)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 220 * k, a0 - 0.3, a0 + 0.3); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 5 * k, r * 1.2, r * 0.9, 0, 0, TAU); ctx.fill();
+    // eyes in the dark
+    ctx.globalCompositeOperation = 'lighter'; for (const e of this.enemies) { if (e.dormant || this.lit(e.x, e.z)) continue; const x = X(e.x), y = Z(e.z), c = e.type === 'guardian' ? [127, 232, 255] : [255, 79, 154], b = 0.5 + 0.5 * Math.sin(t * 5 + e.wob);
+      for (const s of [-1, 1]) glow(ctx, c, x + Math.cos(e.ang) * e.r * 0.6 * k - Math.sin(e.ang) * s * 3 * k, y + Math.sin(e.ang) * e.r * 0.6 * k + Math.cos(e.ang) * s * 3 * k, 4 * k, 0.5 + b * 0.4); } ctx.globalCompositeOperation = 'source-over';
+    bloomPass(ctx); vignette(ctx, cw, ch);
+    if (this.lb > 0.01) { const bh = ch * 0.1 * this.lb; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, bh); ctx.fillRect(0, ch - bh, cw, bh); }
+    if (this.lb < 0.5) this.hud(ctx, cw, ch, k); }
+  drawDoor(ctx, d, X, Z, k){ const cx = X(d.l + d.w / 2), cy = Z(d.t + d.h / 2), col = d.lock === 'power' ? [255, 181, 71] : d.lock === 'tech' ? [255, 122, 198] : [127, 232, 255];
+    ctx.save(); ctx.translate(cx, cy); if (!d.hor) ctx.rotate(Math.PI / 2); ctx.fillStyle = '#241612'; ctx.fillRect(-14 * k, -d.h / 2 * k - 4, 28 * k, (d.hor ? d.h : d.w) * k + 8);
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(col, 0.6 + 0.25 * Math.sin(this.t * 4)); ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(0, -(d.hor ? d.h : d.w) / 2 * k); ctx.lineTo(0, (d.hor ? d.h : d.w) / 2 * k); ctx.stroke(); glow(ctx, col, 0, 0, 30 * k, 0.5); ctx.restore();
+    if (d.lock === 'power') txt(ctx, `${this.cells}/${d.need}`, cx, cy + 5, 13, '#ffd27a', 700, 'center'); }
+  drawMural(ctx, mu, X, Z, k){ const x = X(mu.x), y = Z(mu.z), w = mu.w * k, h = 24 * k; ctx.fillStyle = '#3d2722'; ctx.fillRect(x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.3)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h);
+    ctx.strokeStyle = 'rgba(160,230,240,.55)'; ctx.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const px = x - w / 2 + (i + 0.5) * w / 6; ctx.beginPath(); ctx.arc(px, y + h * 0.35, 3 * k, 0, TAU); ctx.moveTo(px, y + h * 0.5); ctx.lineTo(px, y + h * 0.9); ctx.stroke(); } }
+  drawInscription(ctx, X, Z, k){ const r = this.room('I'), y = Z(r.z - r.h / 2 + 18), keys = ['himmel', 'ta', 'ljus', 'hem', 'port', 'vaktare', 'himmel', 'ljus', 'ta'];
+    ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < keys.length; i++) glow(ctx, [127, 232, 255], X(r.x - 280 + i * 70), y, 30 * k, 0.3 + 0.12 * Math.sin(this.t * 2 + i)); ctx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < keys.length; i++) this.glyph(ctx, keys[i], X(r.x - 280 + i * 70), y, 14 * k, 'rgba(200,245,255,.8)', true); }
+  glyph(ctx, key, x, y, s, col, v){ const p = new Path2D((v ? GLYPH_V : GLYPH)[key]); ctx.save(); ctx.translate(x - s, y - s); ctx.scale(s / 20, s / 20); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore(); }
+  drawItem(ctx, it, x, y, k){ if (it.got) return;
+    if (it.hidden) { if (it.rev > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], x, y, 30 * k, it.rev * 0.6); ctx.globalCompositeOperation = 'source-over'; } return; }
+    const c = it.kind === 'glyph' ? [127, 232, 255] : it.kind === 'cell' ? [255, 181, 71] : it.kind === 'med' ? [120, 255, 170] : [255, 210, 120]; ctx.globalCompositeOperation = 'lighter'; glow(ctx, c, x, y, 26 * k, 0.75); ctx.globalCompositeOperation = 'source-over';
+    if (it.kind === 'glyph') { ctx.fillStyle = '#3a2a26'; ctx.fillRect(x - 11 * k, y - 11 * k, 22 * k, 22 * k); this.glyph(ctx, it.key, x, y, 9 * k, '#dffaff'); }
+    else if (it.kind === 'cell') { ctx.fillStyle = '#2a2a33'; ctx.fillRect(x - 6 * k, y - 10 * k, 12 * k, 20 * k); ctx.fillStyle = '#ffb547'; ctx.fillRect(x - 4 * k, y - 7 * k, 8 * k, 14 * k); }
+    else if (it.kind === 'med') { ctx.fillStyle = '#eef2f6'; ctx.fillRect(x - 9 * k, y - 7 * k, 18 * k, 14 * k); ctx.fillStyle = '#2bd27a'; ctx.fillRect(x - 2 * k, y - 5 * k, 4 * k, 10 * k); ctx.fillRect(x - 5 * k, y - 2 * k, 10 * k, 4 * k); }
+    else { ctx.fillStyle = '#5a4630'; ctx.beginPath(); ctx.arc(x, y, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#7fe8ff'; ctx.beginPath(); ctx.arc(x, y, 4 * k, 0, TAU); ctx.fill(); } }
+  drawProp(ctx, p, x, y, k){ const art = EXPART['prop_' + p.type];
+    if (art) { const s = p.r * 2.4 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang); ctx.drawImage(art, -s / 2, -s / 2 * art.height / art.width, s, s * art.height / art.width); ctx.restore(); return; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang); const r = p.r * k; ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(4 * k, 6 * k, r * 1.05, r * 0.95, 0, 0, TAU); ctx.fill();
+    if (p.type === 'pillar' || p.type === 'statue') { const gr = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 0, 0, 0, r); gr.addColorStop(0, '#8a6458'); gr.addColorStop(1, '#3a2620'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
+      if (p.type === 'statue') { ctx.fillStyle = '#4a342c'; ctx.beginPath(); ctx.arc(r * 0.35, 0, r * 0.4, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], r * 0.55, 0, 6 * k, 0.6); ctx.globalCompositeOperation = 'source-over'; } else { ctx.strokeStyle = 'rgba(127,232,255,.2)'; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, TAU); ctx.stroke(); } }
+    else if (p.type === 'column') { ctx.fillStyle = '#6a4a40'; for (let i = -1; i <= 1; i++) { ctx.save(); ctx.translate(i * r * 0.8, i * 3 * k); ctx.rotate(i * 0.15); ctx.fillRect(-r * 0.4, -r * 0.35, r * 0.75, r * 0.7); ctx.restore(); } }
+    else if (p.type === 'rubble') { for (let i = 0; i < 7; i++) { const a = i * 2.4, d = (i % 3) * r * 0.32; ctx.fillStyle = i % 2 ? '#5a3c32' : '#6e4c40'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * d, Math.sin(a) * d, r * 0.38, r * 0.28, a, 0, TAU); ctx.fill(); } }
+    else if (p.type === 'rover') { ctx.fillStyle = '#2a2a30'; for (const s of [-1, 1]) for (const dx of [-0.7, 0, 0.7]) { ctx.fillRect(dx * r - 6 * k, s * r * 0.62 - 4 * k, 12 * k, 8 * k); } ctx.fillStyle = '#d8dce4'; ctx.fillRect(-r, -r * 0.5, r * 2, r); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(-r, -r * 0.12, r * 2, r * 0.24); ctx.fillStyle = '#284a7a'; ctx.fillRect(-r * 0.5, -r * 0.4, r * 0.9, r * 0.8); }
+    else if (p.type === 'tent') { ctx.fillStyle = '#c4682c'; ctx.beginPath(); ctx.moveTo(-r, -r * 0.8); ctx.lineTo(r, -r * 0.8); ctx.lineTo(r * 0.8, r * 0.8); ctx.lineTo(-r * 0.8, r * 0.8); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#7a3a14'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r, 0); ctx.lineTo(r, 0); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 200, 120], r * 0.9, r * 0.9, (18 + Math.sin(this.t * 9 + p.x) * 2) * k, 0.8); ctx.globalCompositeOperation = 'source-over'; }
+    else if (p.type === 'crates') { for (const [dx, dz] of [[-0.4, -0.4], [0.4, -0.3], [0, 0.45]]) { ctx.fillStyle = '#5a5e68'; ctx.fillRect(dx * r - r * 0.4, dz * r - r * 0.4, r * 0.8, r * 0.8); ctx.fillStyle = '#ff8a3d'; ctx.fillRect(dx * r - r * 0.4, dz * r - r * 0.06, r * 0.8, r * 0.12); } }
+    else if (p.type === 'console') { ctx.fillStyle = '#2a1e1c'; ctx.beginPath(); ctx.arc(0, 0, r, Math.PI * 0.9, Math.PI * 2.1); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], 0, -r * 0.3, 14 * k, 0.6 + 0.2 * Math.sin(this.t * 3)); ctx.globalCompositeOperation = 'source-over'; }
+    else if (p.type === 'body') { ctx.fillStyle = '#d8d8dc'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.2, r * 0.55, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#9aa2b0'; ctx.beginPath(); ctx.arc(r * 1.1, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.fillStyle = '#1a2a3a'; ctx.beginPath(); ctx.arc(r * 1.25, 0, r * 0.25, 0, TAU); ctx.fill(); }
+    ctx.restore(); }
+  drawPerson(ctx, m, x, y, k, dpr){ const art = EXPART['top_' + m.id], r = 10 * k, a = m.ang, bob = Math.sin(m.step) * 0.06;
+    if (m.down) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.2); ctx.globalAlpha = 0.85; ctx.fillStyle = m.armor || '#555'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.4, r * 0.75, 0, 0, TAU); ctx.fill(); ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 1.2, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 70, 70], x, y, (16 + Math.sin(this.t * 6) * 3) * k, 0.7); ctx.globalCompositeOperation = 'source-over'; return; }
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 5 * k, r * 1.15, r * 0.95, 0, 0, TAU); ctx.fill();
+    if (art) { const s = r * 3.6; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(1 + bob, 1 - bob * 0.5); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
+    else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const sw = Math.sin(m.step) * 3 * k;
+      ctx.fillStyle = '#1e2028'; ctx.beginPath(); ctx.ellipse(-2 * k + sw * 0.3, -5 * k, 4 * k, 3 * k, 0, 0, TAU); ctx.ellipse(-2 * k - sw * 0.3, 5 * k, 4 * k, 3 * k, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#2b2f3a'; ctx.fillRect(4 * k, -1.8 * k, 15 * k, 3.6 * k); ctx.fillStyle = '#4a4f5e'; ctx.fillRect(16 * k, -1.2 * k, 4 * k, 2.4 * k);
+      ctx.fillStyle = m.armor || '#4a4f5e'; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.7, r * 1.05, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = shadeRGB(m.armor || '#4a4f5e', -0.25); ctx.fillRect(-r * 0.75, -r * 0.45, r * 0.42, r * 0.9);
+      ctx.fillStyle = m.col; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(r * 0.1, s * r * 0.8, r * 0.32, r * 0.24, 0, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = m.armor || '#4a4f5e'; ctx.beginPath(); ctx.ellipse(r * 0.45, r * 0.5, r * 0.45, r * 0.18, -0.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 0.05, 0, r * 0.46, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(-r * 0.05, -r * 0.14, r * 0.18, 0, TAU); ctx.fill(); ctx.restore(); }
+    if (m.hurtT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 90, 90], x, y, 16 * k, m.hurtT * 4); ctx.globalCompositeOperation = 'source-over'; }
+    if (m.max && m.hp < m.max) bar(ctx, x - 12 * k, y - 17 * k, 24 * k, 3, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0', 'rgba(0,0,0,.55)'); }
+  drawEnemy(ctx, e, x, y, k, dpr){ const r = e.r * k, a = e.ang, art = EXPART[e.type], sp = e.spawnT > 0 ? 1 - e.spawnT / 0.5 : 1;
+    if (e.type === 'guardian' && !art) { this.drawGuardian(ctx, e, x, y, k); return; }
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 4 * k, r * 1.1, r * 0.9, 0, 0, TAU); ctx.fill();
+    if (art) { const s = r * 2.8 * sp; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2 + (e.type === 'larva' ? Math.sin(e.wob * 14) * 0.08 : 0)); if (e.type === 'hive') ctx.scale(1 + Math.sin(this.t * 3) * 0.04, 1 + Math.sin(this.t * 3) * 0.04); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
+    else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sp, sp);
+      if (e.type === 'larva') { ctx.strokeStyle = '#1a1020'; ctx.lineWidth = 1.6 * k; for (let i = -1; i <= 1; i++) for (const s of [-1, 1]) { const w = Math.sin(e.wob * 16 + i + s) * 2 * k; ctx.beginPath(); ctx.moveTo(i * r * 0.45, 0); ctx.lineTo(i * r * 0.45 + w, s * r * 1.05); ctx.stroke(); }
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#5a4470' : '#7a5f94'; ctx.beginPath(); ctx.ellipse(r * 0.55 - i * r * 0.42, 0, r * 0.42, r * (0.62 - i * 0.06), 0, 0, TAU); ctx.fill(); }
+        ctx.strokeStyle = '#2a1830'; ctx.lineWidth = 1.4 * k; ctx.beginPath(); ctx.moveTo(r * 0.85, -r * 0.2); ctx.lineTo(r * 1.3, -r * 0.4); ctx.moveTo(r * 0.85, r * 0.2); ctx.lineTo(r * 1.3, r * 0.4); ctx.stroke(); }
+      else if (e.type === 'spitter') { ctx.fillStyle = '#3a2848'; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#b44aff'; ctx.beginPath(); ctx.ellipse(-r * 0.25, 0, r * 0.55, r * 0.5, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#2a1a36'; ctx.fillRect(r * 0.6, -r * 0.14, r * 0.5, r * 0.28); }
+      else if (e.type === 'hive') { const pul = 1 + Math.sin(this.t * 3 + e.wob) * 0.05; for (let i = 0; i < 7; i++) { const aa = i * TAU / 7, d = r * 0.62; ctx.fillStyle = i % 2 ? '#3e2a4c' : '#4e3660'; ctx.beginPath(); ctx.ellipse(Math.cos(aa) * d, Math.sin(aa) * d, r * 0.42 * pul, r * 0.34 * pul, aa, 0, TAU); ctx.fill(); }
+        ctx.fillStyle = '#2a0c22'; ctx.beginPath(); ctx.arc(0, 0, r * 0.5, 0, TAU); ctx.fill(); }
+      ctx.restore(); }
+    ctx.globalCompositeOperation = 'lighter'; const gc = e.type === 'spitter' ? [190, 80, 255] : COL.pink; glow(ctx, gc, x, y, (e.type === 'hive' ? 18 : 6) * k * (1 + Math.sin(this.t * 3 + e.wob) * 0.15), e.flash > 0 ? 1 : 0.7); ctx.globalCompositeOperation = 'source-over';
+    if (e.flash > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 255, 255], x, y, r * 1.2, 0.6); ctx.globalCompositeOperation = 'source-over'; }
+    if (e.hp < e.max && e.type !== 'larva') bar(ctx, x - r, y - r - 8, r * 2, 3, e.hp / e.max, '#ff4f9a', 'rgba(0,0,0,.55)'); }
+  drawGuardian(ctx, e, x, y, k){ const r = e.r * k, t = this.t;
+    if (e.scan > 0 && !e.dormant) { ctx.globalCompositeOperation = 'lighter'; const a0 = e.ang + Math.sin(t * 6) * 0.6; ctx.fillStyle = 'rgba(127,232,255,.14)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 240 * k, a0 - 0.3, a0 + 0.3); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 4 * k, y + 6 * k, r * 1.2, r * 0.9, 0, 0, TAU); ctx.fill();
     ctx.save(); ctx.translate(x, y); ctx.rotate(e.ang); const gr = ctx.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, e.flash > 0 ? '#ffffff' : '#9a8a80'); gr.addColorStop(1, '#3c302c'); ctx.fillStyle = gr;
     ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1c1412'; ctx.lineWidth = 2; ctx.stroke();
     for (const s of [-1, 1]) { ctx.fillStyle = '#5a4c46'; ctx.fillRect(-r * 0.4, s * r * 0.95 - r * 0.25, r * 1.1, r * 0.5); }
@@ -2959,20 +3068,25 @@ class Expedition {
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], x + Math.cos(e.ang) * r * 0.45, y + Math.sin(e.ang) * r * 0.45, (e.dormant ? 6 : 12) * k, e.dormant ? 0.4 : 0.95); ctx.globalCompositeOperation = 'source-over';
     if (!e.dormant && e.hp < e.max) bar(ctx, x - r, y - r - 8, r * 2, 3, e.hp / e.max, '#7fe8ff', 'rgba(0,0,0,.55)'); }
   hud(ctx, cw, ch, k){ const g = this.g, compact = compactView(cw, ch), es = g.es, pad = compact ? 8 : 16;
-    if (!compact) { panel(ctx, pad, pad, 250, 66); txt(ctx, 'EXPEDITION 1 · LANDNINGEN', pad + 14, pad + 20, 10.5, '#ff8a3d', 600); txt(ctx, this.obj, pad + 14, pad + 40, 12, '#ffffff', 500, 'left', FB); txt(ctx, `Tecken: ${this.lex.length}${this.relic ? ' · Relik' : ''}`, pad + 14, pad + 57, 11, '#9ba2d0', 500, 'left', FB); }
-    else { txt(ctx, 'EXPEDITION 1', 10, 20, 11, '#ff8a3d', 700); txt(ctx, this.obj, 10, 36, 11, '#ffffff', 500, 'left', FB); txt(ctx, `Tecken: ${this.lex.length}${this.relic ? ' · Relik' : ''}`, 10, 51, 10, '#9ba2d0', 500, 'left', FB); }
-    const ew = compact ? Math.min(150, cw * 0.36) : 260, ex = cw - pad - ew, ey = pad; if (!compact) panel(ctx, ex - 12, ey, ew + 24, 48);
-    txt(ctx, 'JORDEN UNDER ANFALL', ex, ey + (compact ? 12 : 19), compact ? 9 : 10.5, this.earthFlash > 0 ? '#ff5d6c' : '#46e3c8', 600); txt(ctx, `${Math.round(es.hp / es.max * 100)} %`, ex + ew, ey + (compact ? 12 : 19), compact ? 9 : 11, '#ffffff', 700, 'right');
+    const info = LG(`Tecken: ${this.lex.length} · Kraftceller: ${this.cells}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Power cells: ${this.cells}/2 · Medkits: ${this.med}`);
+    if (!compact) { ctx.font = `500 12px ${FB}`; const w = Math.max(280, ctx.measureText(this.obj).width + 32); panel(ctx, pad, pad, w, 66); txt(ctx, LG('EXPEDITION 1 · LANDNINGEN', 'EXPEDITION 1 · THE LANDING'), pad + 14, pad + 20, 10.5, '#ff8a3d', 600); txt(ctx, this.obj, pad + 14, pad + 40, 12, '#ffffff', 500, 'left', FB); txt(ctx, info, pad + 14, pad + 57, 11, '#9ba2d0', 500, 'left', FB); }
+    else { txt(ctx, 'EXPEDITION 1', 10, 20, 11, '#ff8a3d', 700); txt(ctx, this.obj, 10, 36, 11, '#ffffff', 500, 'left', FB); txt(ctx, info, 10, 51, 10, '#9ba2d0', 500, 'left', FB); }
+    const ew = compact ? Math.min(150, cw * 0.36) : 260, ex = cw - pad - ew - (compact ? 46 : 0), ey = compact ? 66 : pad; if (!compact) panel(ctx, ex - 12, ey, ew + 24, 48);
+    txt(ctx, LG('JORDEN UNDER ANFALL', 'EARTH UNDER ATTACK'), ex, ey + (compact ? 12 : 19), compact ? 9 : 10.5, this.earthFlash > 0 ? '#ff5d6c' : '#46e3c8', 600); txt(ctx, `${Math.round(es.hp / es.max * 100)} %`, ex + ew, ey + (compact ? 12 : 19), compact ? 9 : 11, '#ffffff', 700, 'right');
     if (es.shMax > 0) bar(ctx, ex, ey + (compact ? 17 : 26), ew, 3, es.sh / es.shMax, '#5aa0ff'); bar(ctx, ex, ey + (compact ? 22 : 32), ew, compact ? 5 : 7, es.hp / es.max, es.hp / es.max < 0.3 ? '#ff5d6c' : '#46e3c8');
-    if (this.earthFlash > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 80, 80], ex - (compact ? 10 : 22), ey + (compact ? 18 : 26), 14, this.earthFlash); ctx.globalCompositeOperation = 'source-over'; }
-    const n = this.squad.length, bw = compact ? 92 : 132, by = ch - pad - (compact ? 34 : 44);
-    this.squad.forEach((m, i) => { const x = pad + i * (bw + 8); if (!compact) panel(ctx, x, by, bw, 44); txt(ctx, m.name.split(' ')[0].toUpperCase(), x + 10, by + (compact ? 10 : 17), compact ? 9 : 10.5, m.col, 700); if (m.down || !compact) txt(ctx, m.down ? (m.dead ? 'STUPAD' : 'NERE') : m.role, x + bw - 8, by + (compact ? 10 : 17), compact ? 8 : 9.5, m.down ? '#ff5d6c' : '#9ba2d0', 500, 'right', FB);
-      bar(ctx, x + 10, by + (compact ? 17 : 27), bw - 20, 5, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0'); if (m.injured && !m.dead) txt(ctx, 'skadad', x + 10, by + (compact ? 31 : 40), compact ? 8 : 9, '#ffb08a', 500, 'left', FB); });
-    const R = compact ? 26 : 30, bx = cw - pad - R, byy = ch - pad - R; ctx.beginPath(); ctx.arc(bx, byy, R, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.78)'; ctx.fill(); ctx.lineWidth = this.dashCd <= 0 ? 2 : 1.2; ctx.strokeStyle = this.dashCd <= 0 ? '#ffb547' : 'rgba(150,160,220,.35)'; ctx.stroke();
-    icon(ctx, 'dash', bx, byy, R * 0.5); g.hud.buttons.length = 0; g.hud.buttons.push({ x:bx, y:byy, r:R + 4, act:'dash' });
+    const bw = compact ? Math.max(60, Math.min(86, (cw - pad - 86) / this.squad.length - 8)) : 132, by = ch - pad - (compact ? 34 : 44); const role = { 'Expeditionsledare':'Expedition leader', 'Soldat':'Soldier', 'Tekniker':'Technician', 'Läkare':'Medic', 'Prickskytt':'Sniper' };
+    this.squad.forEach((m, i) => { const x = pad + i * (bw + 8); if (!compact) panel(ctx, x, by, bw, 44); txt(ctx, m.name.split(' ')[0].toUpperCase(), x + 10, by + (compact ? 10 : 17), compact ? 9 : 10.5, m.col, 700);
+      if (m.down || !compact) txt(ctx, m.down ? (m.dead ? LG('STUPAD', 'FALLEN') : LG('NERE', 'DOWN')) : LG(m.role, role[m.role] || m.role), x + bw - 8, by + (compact ? 10 : 17), compact ? 8 : 9.5, m.down ? '#ff5d6c' : '#9ba2d0', 500, 'right', FB);
+      bar(ctx, x + 10, by + (compact ? 17 : 27), bw - 20, 5, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0'); if (m.injured && !m.dead) txt(ctx, LG('skadad', 'injured'), x + 10, by + (compact ? 31 : 40), compact ? 8 : 9, '#ffb08a', 500, 'left', FB); });
+    g.hud.buttons.length = 0; const R = compact ? 26 : 28, b1x = cw - pad - R, b1y = ch - pad - R, b2x = compact ? b1x : b1x - R * 2.5, b2y = compact ? b1y - R * 2.4 : b1y;
+    for (const [bx, byy, act, ok, ic] of [[b1x, b1y, 'dash', this.dashCd <= 0, 'dash'], [b2x, b2y, 'med', this.med > 0, 'med']]) { ctx.beginPath(); ctx.arc(bx, byy, R, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.78)'; ctx.fill(); ctx.lineWidth = ok ? 2 : 1.2; ctx.strokeStyle = ok ? (act === 'med' ? '#7dffb0' : '#ffb547') : 'rgba(150,160,220,.35)'; ctx.stroke();
+      if (ic === 'dash') icon(ctx, 'dash', bx, byy, R * 0.5); else { ctx.fillStyle = ok ? '#7dffb0' : '#5a6070'; ctx.fillRect(bx - 3, byy - 9, 6, 18); ctx.fillRect(bx - 9, byy - 3, 18, 6); txt(ctx, String(this.med), bx + R * 0.7, byy + R * 0.85, 10, '#ffffff', 700, 'center'); }
+      if (!compact) txt(ctx, act === 'med' ? 'H' : LG('MELLANSLAG', 'SPACE'), bx, byy + R + 12, 9, '#9ba2d0', 600, 'center'); g.hud.buttons.push({ x:bx, y:byy, r:R + 4, act }); }
     if (g.touch && g.stick) { const s = g.stick; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.bx, s.by, 46, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(s.bx + s.dx * 40, s.by + s.dz * 40, 18, 0, TAU); ctx.fill(); }
-    if (this.toastT > 0) chip(ctx, cw / 2, ch * 0.2, this.toast, '#7fe8ff', compact ? 11 : 13); }
+    if (this.toastT > 0) { ctx.globalAlpha = Math.min(1, this.toastT * 2); chip(ctx, cw / 2, ch * (compact ? 0.16 : 0.13), this.toast, '#7fe8ff', compact ? 11 : 13); ctx.globalAlpha = 1; }
+    if (!g.touch && g.mouse && g.mouse.in) { const mx = g.mouse.x, my = g.mouse.y; ctx.strokeStyle = 'rgba(255,230,190,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(mx, my, 8, 0, TAU); ctx.moveTo(mx - 13, my); ctx.lineTo(mx - 5, my); ctx.moveTo(mx + 5, my); ctx.lineTo(mx + 13, my); ctx.moveTo(mx, my - 13); ctx.lineTo(mx, my - 5); ctx.moveTo(mx, my + 5); ctx.lineTo(mx, my + 13); ctx.stroke(); } }
 }
+function shadeRGB(hex, k){ const n = parseInt(hex.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; }
 
 /* =====================================================================================
    Page wiring
@@ -3113,7 +3227,7 @@ let toastT = null;
 function toast(s){ const t = $('toast'); t.textContent = tr(s); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
 
 /* input */
-const keys = new Set(), GAME = new Set(['w','a','s','d','q','e','r',' ','1','2','3','p','m','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const keys = new Set(), GAME = new Set(['w','a','s','d','q','e','r',' ','1','2','3','p','m','h','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 function updInput(){ if (!game) return; let x = 0, z = 0; if (keys.has('a') || keys.has('ArrowLeft')) x--; if (keys.has('d') || keys.has('ArrowRight')) x++; if (keys.has('w') || keys.has('ArrowUp')) z--; if (keys.has('s') || keys.has('ArrowDown')) z++; game.input.x = x; game.input.z = z; }
 function onKey(e){
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!GAME.has(k)) return false;
@@ -3122,6 +3236,7 @@ function onKey(e){
   if (k === 'Escape' && stage.classList.contains('fs') && !(game && game.phase === 'build' && game.buildFocus)) { exitFs(); return true; }
   if (!game) { if (k === 'Enter' || k === ' ') { Sound.init(); newGame(false); } return true; }
   if (k === 'm') { toggleSound(); return true; } if (k === 'p') { togglePause(); return true; }
+  if (k === 'h') { if (game.exp && !game.overlay) game.exp.trigger('med'); return true; }
   if (game.overlay === 'dialog') { if (!e.repeat && (k === ' ' || k === 'Enter')) advanceDialog(); return true; }
   if (game.overlay === 'boost') { if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') doReroll(); return true; }
   if (k === 'Escape') { if (game.phase === 'build' && game.buildFocus) unfocus(); return true; }
@@ -3189,7 +3304,7 @@ function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''
   $('sqGo').disabled = true; buildEl.hidden = true; stage.classList.remove('building'); $('squad').hidden = false; }
 $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExpedition(sqPick.slice()); });
 $('sqSkip').addEventListener('click', () => { $('squad').hidden = true; game.flags.exp1 = true; game.say('lind', 'Då får Saarinen klara sig själv ett tag till. Vi behöver alla händer här.'); showBuild(lastSum); });
-function startExpedition(squad){ const ex = new Expedition(game, squad); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
+function startExpedition(squad){ cv.style.cursor = 'none'; const ex = new Expedition(game, squad); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   ex.onDecode = showDecode; ex.onWarn = showExpWarn; ex.onEnd = endExpedition; Sound.play('build'); stage.focus({ preventScroll:true }); }
 /* the inscription: match the wall's glyphs to the ones found on the way */
 const ANSWER = ['himmel', 'ta', 'ljus'];
@@ -3201,7 +3316,10 @@ function showDecode(ex){ const lex = [...new Set(ex.lex)], opts = [...new Set([.
   const wall = $('decWall'); wall.innerHTML = ''; ANSWER.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gl'; b.innerHTML = glyphSvg(k, true) + '<span></span>'; b.addEventListener('click', () => { if (!dec.lock[i]) { dec.sel = i; drawDecode(); } }); wall.appendChild(b); });
   const lx = $('decLex'); lx.innerHTML = ''; for (const k of opts) { const known = lex.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'lx' + (known ? '' : ' guess'); b.innerHTML = (known ? glyphSvg(k, false) : '') + `<span>${tr(GLYPH_SV[k])}</span>`;
     b.addEventListener('click', () => { if (dec.done || dec.lock[dec.sel]) return; dec.fill[dec.sel] = k; const nx = dec.fill.findIndex((f, j) => !f && !dec.lock[j]); if (nx >= 0) dec.sel = nx; drawDecode(); Sound.play('ui'); }); lx.appendChild(b); }
-  $('decMsg').textContent = ex.rescued.includes('berg') ? tr('Berg känner igen det första tecknet: himmel.') : ''; drawDecode(); $('decode').hidden = false;
+  const hints = []; if (ex.rescued.includes('berg')) hints.push(LG('Berg känner igen det första tecknet: himmel.', 'Berg recognises the first sign: sky.'));
+  if (ex.clues.includes('ta')) hints.push(LG('Galleriet: tecknet som liknar en hand betyder ta.', 'The gallery: the sign that looks like a hand means take.'));
+  if (ex.clues.includes('ljus')) hints.push(LG('Galleriet: den strålande cirkeln betyder ljus.', 'The gallery: the radiant circle means light.'));
+  $('decMsg').innerHTML = hints.map(h => `<span style="display:block">${h}</span>`).join(''); drawDecode(); $('decode').hidden = false;
   clearInterval(dec.iv); dec.iv = setInterval(() => { if (paused || !dec || dec.done) return; dec.time -= 0.1; $('decTime').style.width = `${Math.max(0, dec.time / dec.max * 100)}%`; if (dec.time <= 0) closeDecode(false); }, 100); }
 function drawDecode(){ $('decWall').querySelectorAll('.gl').forEach((b, i) => { b.classList.toggle('sel', i === dec.sel && !dec.lock[i]); b.classList.toggle('lock', dec.lock[i]); b.querySelector('span').textContent = dec.fill[i] ? tr(GLYPH_SV[dec.fill[i]]) : '?'; }); }
 function closeDecode(ok){ if (!dec || dec.done) return; dec.done = true; clearInterval(dec.iv);
@@ -3213,7 +3331,7 @@ function showExpWarn(ex){ ex.hold = true; $('ewRelic').hidden = !ex.relic; $('ex
 $('ewGo').addEventListener('click', () => { $('expWarn').hidden = true; game.exp.hold = false; stage.focus({ preventScroll:true }); });
 $('ewRelic').addEventListener('click', () => { const ex = game.exp; ex.relic = false; ex.relicUsed = true; game.es.hp = Math.min(game.es.max, game.es.hp + game.es.max * 0.3); ex.warned = false; $('expWarn').hidden = true; ex.hold = false; game.say('lind', 'Skölden från Mars håller! Jorden andas igen.'); });
 $('ewAbort').addEventListener('click', () => { $('expWarn').hidden = true; game.exp.hold = false; game.exp.finish('abort'); });
-function endExpedition(ex){ const li = [], g = game, ok = ex.kind === 'done';
+function endExpedition(ex){ cv.style.cursor = ''; const li = [], g = game, ok = ex.kind === 'done';
   if (ex.kind === 'earth') { g.exp = null; g.phase = 'dying'; g.dieKind = 'earth'; g.dieT = 0; g.slowT = 0; g.dlgQ = []; return; }
   if (ex.kind === 'leader') for (const m of ex.squad) if (m.down && m !== ex.squad[0]) m.dead = true;
   g.injured = {}; g.fallen = g.fallen || []; g.fallenIds = g.fallenIds || {};
