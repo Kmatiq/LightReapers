@@ -2761,7 +2761,7 @@ const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
 const EXT = { larva:{ hp:22, r:8, spd:92 }, spitter:{ hp:50, r:11, spd:55 }, hive:{ hp:260, r:24, spd:0 }, guardian:{ hp:520, r:20, spd:40 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
-const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva'];
+const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato'];
 const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
 function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -3034,7 +3034,7 @@ class Expedition {
     if (m.down) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.2); ctx.globalAlpha = 0.85; ctx.fillStyle = m.armor || '#555'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.4, r * 0.75, 0, 0, TAU); ctx.fill(); ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 1.2, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 70, 70], x, y, (16 + Math.sin(this.t * 6) * 3) * k, 0.7); ctx.globalCompositeOperation = 'source-over'; return; }
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 5 * k, r * 1.15, r * 0.95, 0, 0, TAU); ctx.fill();
-    if (art) { const s = r * 3.6; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(1 + bob, 1 - bob * 0.5); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
+    if (art) { const s = art.width / 6.4 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(1 + bob, 1 - bob * 0.5); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
     else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const sw = Math.sin(m.step) * 3 * k;
       ctx.fillStyle = '#1e2028'; ctx.beginPath(); ctx.ellipse(-2 * k + sw * 0.3, -5 * k, 4 * k, 3 * k, 0, 0, TAU); ctx.ellipse(-2 * k - sw * 0.3, 5 * k, 4 * k, 3 * k, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#2b2f3a'; ctx.fillRect(4 * k, -1.8 * k, 15 * k, 3.6 * k); ctx.fillStyle = '#4a4f5e'; ctx.fillRect(16 * k, -1.2 * k, 4 * k, 2.4 * k);
