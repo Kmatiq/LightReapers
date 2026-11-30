@@ -62,7 +62,8 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .ov-card{width:min(760px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;animation:popIn .3s ease-out backwards}
 .ov-card.small{width:min(520px,100%)}.ov-card h3{font-size:1.4rem;margin:0}.ov-sub{color:var(--muted);margin:0;font-size:.92rem}
 .ov-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.sq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.sq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px}
+.sq.lead{border-color:#ffb547;cursor:default;box-shadow:inset 0 0 0 1px rgba(255,181,71,.3)}
 .sq{display:grid;gap:6px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:8px;color:var(--fg);cursor:pointer;font:inherit}
 .sq img,.sq .av{width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:8px;display:block;background:#0b0d22}
 .sq .av{display:grid;place-items:center;font-family:var(--display);font-size:2rem;font-weight:700;color:var(--c)}
@@ -368,7 +369,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <div class="toast" id="toast" hidden></div>
       <div class="ov" id="squad" hidden><div class="ov-card">
         <p class="eyebrow">Expedition 1 · Landningen</p><h3>Välj ditt lag</h3>
-        <p class="ov-sub">Kapten Rask leder gruppen och det är henne du styr. Välj två till. Den som faller i ruinerna blir skadad, och den som faller igen dör.</p>
+        <p class="ov-sub">Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller i ruinerna blir skadad, och den som faller igen dör.</p>
         <div class="sq-grid" id="sqGrid"></div>
         <div class="ov-row"><button class="btn ghost" id="sqSkip" type="button">Skicka ingen</button><button class="btn primary" id="sqGo" type="button" disabled>Landa på Mars</button></div>
       </div></div>
@@ -963,6 +964,12 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Ledare":"Leader",
+  "Följer alltid med. Karbin, nödbloss och de vapen ni hittar.":"Always comes along. Carbine, flares and any weapons you find.",
+  "Kulspruta. Tål mest och drar till sig fiender.":"Machine gun. Toughest, and draws enemies to him.",
+  "Kulsprutepistol med elstötar. Öppnar låsta dörrar.":"SMG with shock arcs. Opens locked doors.",
+  "Pistol. Lagar gruppen under strid.":"Pistol. Heals the squad in combat.",
+  "Prickskyttegevär som går igenom flera fiender.":"Sniper rifle that pierces several enemies.",
   "Landningsplatsen: rensa rummet.":"The landing site: clear the room.",
   "Den rasade gången: rensa rummet.":"The collapsed passage: clear the room.",
   "Lägret: rensa rummet.":"The camp: clear the room.",
@@ -1080,7 +1087,7 @@ const EN = {
   "Skadad, vilar den här gången":"Injured, resting this time",
   "Expedition 1 · Landningen":"Expedition 1 · The landing",
   "Välj ditt lag":"Pick your team",
-  "Kapten Rask leder gruppen och det är henne du styr. Välj två till. Den som faller i ruinerna blir skadad, och den som faller igen dör.":"Captain Rask leads the squad and she is the one you control. Pick two more. Whoever falls in the ruins is injured, and whoever falls again dies.",
+  "Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller i ruinerna blir skadad, och den som faller igen dör.":"Captain Rask always leads the squad, and she is the one you control. Pick two more to make three. Whoever falls in the ruins is injured, and whoever falls again dies.",
   "Skicka ingen":"Send no one",
   "Landa på Mars":"Land on Mars",
   "Ristningarnas sal":"The hall of carvings",
@@ -2754,17 +2761,28 @@ class Sim {
    ===================================================================================== */
 const LG = (sv, en) => LANG === 'en' ? en : sv;
 const RECRUITS = {
-  osei:{ name:'Malik Osei', role:'Soldat', trait:'Tål mest och drar till sig fiender.', hp:190, rate:0.15, dmg:8, range:290, img:'portratt/osei.webp', col:'#7fd06a', hair:'#1a1412', armor:'#5a6a3e', he:true },
-  sato:{ name:'Kira Sato', role:'Tekniker', trait:'Öppnar låsta dörrar till sidorum.', hp:120, rate:0.26, dmg:10, range:280, img:'portratt/sato.webp', col:'#ff7ac6', hair:'#eee8ff', armor:'#4a3366' },
-  hale:{ name:'Lena Hale', role:'Läkare', trait:'Lagar gruppen under strid.', hp:120, rate:0.35, dmg:7, range:270, col:'#7fe8ff', hair:'#e8d08a', armor:'#c9ced8' },
-  volkova:{ name:'Nadia Volkova', role:'Prickskytt', trait:'Lång räckvidd och stor skada mot väktare.', hp:110, rate:1.0, dmg:48, range:460, col:'#c4a8ff', hair:'#2a2020', armor:'#3a3448' },
+  osei:{ name:'Malik Osei', role:'Soldat', trait:'Kulspruta. Tål mest och drar till sig fiender.', hp:200, range:290, img:'portratt/osei.webp', col:'#7fd06a', hair:'#1a1412', armor:'#5a6a3e', he:true },
+  sato:{ name:'Kira Sato', role:'Tekniker', trait:'Kulsprutepistol med elstötar. Öppnar låsta dörrar.', hp:120, range:280, img:'portratt/sato.webp', col:'#ff7ac6', hair:'#eee8ff', armor:'#4a3366' },
+  hale:{ name:'Lena Hale', role:'Läkare', trait:'Pistol. Lagar gruppen under strid.', hp:120, range:270, img:'portratt/hale.webp', col:'#7fe8ff', hair:'#e8d08a', armor:'#c9ced8' },
+  volkova:{ name:'Nadia Volkova', role:'Prickskytt', trait:'Prickskyttegevär som går igenom flera fiender.', hp:110, range:460, img:'portratt/volkova.webp', col:'#c4a8ff', hair:'#2a2020', armor:'#3a3448' },
 };
+/* Rask's weapons (more are found in the ruins) and each recruit's own gun */
+const WPN = {
+  carbine:{ sv:'Karbin', en:'Carbine', rate:0.17, dmg:10, range:340, spread:0.05, sp:640, col:[255, 214, 140] },
+  shotgun:{ sv:'Hagelgevär', en:'Shotgun', rate:0.72, dmg:8, n:7, range:210, spread:0.3, sp:560, col:[255, 186, 110], knock:8, w:1.4 },
+  lance:{ sv:'Solspjut', en:'Sun lance', beam:true, range:300, col:[255, 232, 170] } };
+const FW = {
+  osei:{ rate:0.09, dmg:4, range:290, spread:0.13, sp:650, col:[255, 200, 120], w:1.4 },
+  sato:{ rate:0.2, dmg:6, range:280, spread:0.07, sp:660, col:[255, 150, 220], w:1.4, zap:6 },
+  hale:{ rate:0.42, dmg:7, range:270, spread:0.04, sp:600, col:[200, 255, 235], w:1.5 },
+  volkova:{ rate:1.25, dmg:36, range:460, spread:0, sp:950, col:[200, 170, 255], w:2.6, pierce:4, guard:2 } };
+
 const GLYPH = { himmel:'M6 27 Q20 5 34 27 M12 32 h.1 M20 35 h.1 M28 32 h.1', ljus:'M20 13 a7 7 0 1 0 .1 0 M20 3 v5 M20 32 v5 M3 20 h5 M32 20 h5 M8 8 l3.5 3.5 M28.5 28.5 L32 32 M32 8 l-3.5 3.5 M11.5 28.5 L8 32',
   ta:'M8 31 H32 M11 31 L14 13 M18 31 L20 9 M24 31 L25 11 M29 31 L33 16', hem:'M8 31 V18 L20 8 L32 18 V31 Z M17 31 V23 H23 V31', vaktare:'M20 5 L35 32 H5 Z M20 18 a4 4 0 1 0 .1 0', port:'M20 6 a14 14 0 1 0 .1 0 M20 13 a7 7 0 1 0 .1 0' };
 /* the wall's older, more human forms of the same signs */
 const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 3 m-3 0 l3 -3 M27 31 l3 3 m-3 0 l3 -3', ta:'M9 29 Q20 37 31 29 M12 30 L13 14 M18 31 L19 9 M24 31 L26 11 M30 28 L36 19', ljus:'M20 14 a6 6 0 1 0 .1 0 M20 3 v7 M20 30 v7 M3 20 h7 M30 20 h7', hem:'M8 31 V17 L20 7 L32 17 V31 M8 31 H32', vaktare:'M20 5 L35 32 H5 Z', port:'M20 6 a14 14 0 1 0 .1 0' };
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
-const EXT = { larva:{ hp:22, r:8, spd:92 }, spitter:{ hp:50, r:11, spd:55 }, hive:{ hp:260, r:24, spd:0 }, guardian:{ hp:520, r:20, spd:40 } };
+const EXT = { larva:{ hp:34, r:8, spd:112 }, spitter:{ hp:80, r:11, spd:62 }, hive:{ hp:420, r:24, spd:0 }, guardian:{ hp:800, r:20, spd:44 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
 const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask'];
 const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
@@ -2782,7 +2800,7 @@ class Expedition {
   constructor(game, squad){
     this.g = game; this.t = 0; this.done = false; this.lex = []; this.clues = []; this.relic = false; this.rescued = []; this.decoded = null; this.med = 1; this.cells = 0;
     this.parts = []; this.shots = []; this.enemies = []; this.items = []; this.puddles = []; this.actors = []; this.cineQ = []; this.cineOn = false; this.lb = 0; this.hold = false; this.decodeOpen = false;
-    this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.toastT = 0; this.phase = 'explore'; this.v = { ox:0, oz:0, k:1 };
+    this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.toastT = 0; this.phase = 'explore'; this.v = { ox:0, oz:0, k:1 }; this.wpn = 'carbine'; this.wpns = ['carbine']; this.heat = 0; this.overheat = 0; this.flares = []; this.flareCd = 0; this.zaps = []; this.beamFx = null; this.ambT = 18;
     const mk = (id, b) => ({ id, name:b.name, role:b.role, hp:b.hp, max:b.hp, rate:b.rate, dmg:b.dmg, range:b.range, x:0, z:0, ang:0, aim:0, vx:0, vz:0, cd:rnd(0.3), down:false, injured:false, hurtT:0, col:b.col, hair:b.hair, armor:b.armor, healCd:3, he:!!b.he, step:0 });
     this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:160, rate:0.2, dmg:12, range:340, col:'#ffb547', hair:'#121018', armor:'#3a3f4c' }), ...squad.map(id => mk(id, RECRUITS[id]))];
     this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
@@ -2790,7 +2808,8 @@ class Expedition {
     this.siegeRate = game.es.max * 0.0022 / (1 + 0.5 * pw); this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
     this.cine([{ cam:[-60, 0], dur:1 }, { say:['rask', LG('Vi är nere. Det är beckmörkt här inne, så håll lamporna framåt. Det som lever här hatar ljus, hoppas jag.', "We're down. It's pitch black in here, so keep your lamps forward. Whatever lives here hates light, I hope.")] },
       ...(this.has('sato') ? [{ say:['sato', LG('Mina sensorer visar ett förråd med marsiansk låsteknik någonstans söderut. Ge mig tio sekunder med den dörren.', 'My sensors show a storeroom with Martian lock tech somewhere to the south. Give me ten seconds with that door.')] }] : []),
-      { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The door to the east needs two power cells. We will have to search. And commander: every minute down here is a minute Earth stands without the Sunsmith.')] }]);
+      { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The door to the east needs two power cells. We will have to search. And commander: every minute down here is a minute Earth stands without the Sunsmith.')] },
+      { fn:() => this.toastMsg(LG('E: kasta nödbloss · Q: byt vapen · H: medkit', 'E: throw a flare · Q: switch weapon · H: medkit'), 6) }]);
   }
   has(id){ return this.squad.some(m => m.id === id && !m.down); }
   buildMap(){
@@ -2816,13 +2835,14 @@ class Expedition {
     P('statue', 2580, -140, 26, Math.PI / 2); P('statue', 2580, 140, 26, Math.PI / 2); P('console', 2940, 120, 24);
     const I = (kind, x, z, o = {}) => this.items.push(Object.assign({ kind, x, z, got:false, rev:0 }, o));
     I('glyph', 120, 40, { key:'himmel' }); I('med', 700, 140); I('glyph', 880, -650, { key:'ta', hidden:true }); I('cell', 520, -660); I('glyph', 610, 430, { key:'ljus' }); I('cell', 920, 760, { hidden:true });
-    I('relic', 1300, 560); I('med', 1210, 660); I('glyph', 1560, 170, { key:'hem', hidden:true }); I('cell', 1500, -650); I('glyph', 1260, -480, { key:'port' }); I('med', 1520, -460); I('glyph', 2250, -190, { key:'vaktare' });
+    I('relic', 1300, 560); I('med', 1210, 660); I('glyph', 1560, 170, { key:'hem', hidden:true }); I('cell', 1500, -650); I('glyph', 1260, -480, { key:'port' }); I('med', 1520, -460); I('glyph', 2250, -190, { key:'vaktare' }); I('weapon', 790, 470, { key:'shotgun' }); I('weapon', 1320, -720, { key:'lance' });
     this.murals = [{ x:560, z:-750, w:180, clue:'ta', got:false, text:LG('Väggmålning: händer sträcks upp mot en sol och drar ner den. Tecknet bredvid ser ut som en hand.', 'Mural: hands reach up to a sun and pull it down. The sign beside it looks like a hand.') },
       { x:860, z:-750, w:180, clue:'ljus', got:false, text:LG('Väggmålning: en strålande cirkel som folk böjer sig för. Under den samma tecken som för sol och ljus.', 'Mural: a radiant circle that people bow to. Below it, the same sign as for sun and light.') }];
     const E = (type, x, z, room, o = {}) => this.spawn(type, x, z, Object.assign({ room:byId(room), quiet:true }, o));
     E('guardian', 700, -660, 'G', { dormant:true }); E('hive', 1320, 640, 'S'); E('hive', 1230, -40, 'C'); E('hive', 1540, 60, 'C'); E('hive', 1260, -640, 'N'); E('hive', 1500, -540, 'N'); E('hive', 1380, -700, 'N');
     E('guardian', 1960, -120, 'H', { dormant:true }); E('guardian', 2200, 120, 'H', { dormant:true });
-    const amb = { L:{ larva:4 }, J:{ spitter:2, larva:4 }, G:{ larva:6 }, K:{ larva:7, spitter:2 }, C:{ spitter:3, larva:3 }, N:{ larva:6 }, H:{ larva:6 } }; for (const id in amb) byId(id).ambush = amb[id];
+    const amb = { L:{ larva:6 }, J:{ spitter:2, larva:6 }, G:{ larva:8, spitter:1 }, K:{ larva:9, spitter:2 }, C:{ spitter:3, larva:6 }, N:{ larva:8 }, H:{ larva:8 } }; for (const id in amb) byId(id).ambush = amb[id];
+    const amb2 = { K:{ larva:6, spitter:1 }, C:{ larva:6 }, N:{ larva:6 }, H:{ larva:5, spitter:2 } }; for (const id in amb2) byId(id).wave2 = amb2[id];
   }
   rects(){ const R = []; for (const r of this.rooms) R.push({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h }); for (const d of this.doors) if (d.open) R.push(d); return R; }
   walk(x, z, r){ let ok = false; for (const q of this._R) if (x - r >= q.l && x + r <= q.l + q.w && z - r >= q.t && z + r <= q.t + q.h) { ok = true; break; } if (!ok) return false;
@@ -2834,12 +2854,20 @@ class Expedition {
   fx(x, z, col, n){ for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(60, 240); this.parts.push({ x, z, vx:Math.cos(a) * v, vz:Math.sin(a) * v, life:rnd(0.2, 0.5), max:0.5, col, t:'spark' }); } this.parts.push({ x, z, vx:0, vz:0, life:0.22, max:0.22, col, t:'flash', s:n * 2 + 6 }); }
   cine(steps){ this.cineQ.push(...steps); this.cineOn = true; this.cineT = 0; }
   toastMsg(t, s = 2.8){ this.toast = t; this.toastT = s; }
-  lit(x, z, onlyLamp){ const L = this.squad[0];
+  inFlare(x, z){ for (const f of this.flares) if (f.fly <= 0 && (x - f.x) ** 2 + (z - f.z) ** 2 < 135 * 135) return f; return null; }
+  darkPoint(L, r0, r1){ for (let k = 0; k < 30; k++) { const a = rnd(TAU), d = rnd(r0, r1), x = L.x + Math.cos(a) * d, z = L.z + Math.sin(a) * d; if (this.walk(x, z, 12) && !this.lit(x, z)) return [x, z]; } return null; }
+  selWeapon(i){ const w = this.wpns[i]; if (!w || w === this.wpn) return; this.wpn = w; this.squad[0].range = WPN[w].range; this.squad[0].cd = 0.25; this.toastMsg(LG(WPN[w].sv, WPN[w].en), 1.2); this.g.sfx('ui'); }
+  lit(x, z, onlyLamp){ const L = this.squad[0]; if (!onlyLamp && this.inFlare(x, z)) return true;
     for (const m of this.squad) { if (m.down) continue; const d2 = (x - m.x) ** 2 + (z - m.z) ** 2; if (d2 < 75 * 75) return true; const len = m === L ? 350 : 200, half = m === L ? 0.46 : 0.5;
       if (d2 < len * len) { const a = Math.atan2(z - m.z, x - m.x), da = Math.abs(((a - m.aim) % TAU + TAU * 1.5) % TAU - Math.PI); if (da < half) return true; } if (onlyLamp) break; }
     if (onlyLamp) return false; const r = this.roomAt(x, z); return !!(r && r.clear); }
   inCone(x, z, len = 350){ const L = this.squad[0]; if (L.down) return false; const d2 = (x - L.x) ** 2 + (z - L.z) ** 2; if (d2 > len * len) return false; const a = Math.atan2(z - L.z, x - L.x); return Math.abs(((a - L.aim) % TAU + TAU * 1.5) % TAU - Math.PI) < 0.46; }
   trigger(act){ const L = this.squad[0]; if (this.cineOn || L.down) return;
+    if (act === 'q') { if (this.wpns.length > 1) this.selWeapon((this.wpns.indexOf(this.wpn) + 1) % this.wpns.length); return; }
+    if (act === 'e') { if (this.flareCd > 0) return; this.flareCd = 14; const g = this.g; let tx = L.x + Math.cos(L.aim) * 220, tz = L.z + Math.sin(L.aim) * 220;
+      if (g.mouse && g.mouse.in && !g.touch) { const wx = (g.mouse.x - this.v.ox) / this.v.k, wz = (g.mouse.y - this.v.oz) / this.v.k, dd = Math.hypot(wx - L.x, wz - L.z) || 1, m = Math.min(dd, 260); tx = L.x + (wx - L.x) / dd * m; tz = L.z + (wz - L.z) / dd * m; }
+      this._R = this.rects(); let fx = L.x, fz = L.z; for (let i = 1; i <= 24; i++) { const x = L.x + (tx - L.x) * i / 24, z = L.z + (tz - L.z) * i / 24; if (!this.walk(x, z, 4)) break; fx = x; fz = z; }
+      this.flares.push({ x0:L.x, z0:L.z, x:fx, z:fz, fly:0.4, t:10 }); g.sfx('dash', 0.6); return; }
     if (act === 'dash' && this.dashCd <= 0) { const m = Math.hypot(L.vx, L.vz) || 1; this.dashT = 0.22; this.dashCd = 2.6; this.dashV = [L.vx / m * 380, L.vz / m * 380]; this.g.sfx('dash'); }
     if (act === 'med') { if (this.med <= 0) { this.toastMsg(LG('Inga medkit kvar.', 'No medkits left.')); return; } this.med--; for (const m of this.squad) { if (m.dead) continue; if (m.down) { m.down = false; m.injured = true; m.hp = Math.round(m.max * 0.4); } else m.hp = Math.min(m.max, m.hp + m.max * 0.45); this.parts.push({ x:m.x, z:m.z, vx:0, vz:0, life:0.7, max:0.7, col:[120, 255, 170], t:'ring', s:30 }); } this.g.sfx('level', 0.5); } }
 
@@ -2864,7 +2892,7 @@ class Expedition {
     for (const a of this.actors) if (a.follow) { const dx = L.x - 70 * Math.cos(mv) - a.x, dz = L.z - 70 * Math.sin(mv) - a.z, d = Math.hypot(dx, dz); if (d > 8) { this.move(a, dx / d * Math.min(140, d * 3) * dt, dz / d * Math.min(140, d * 3) * dt, 9); a.ang = Math.atan2(dz, dx); a.step += dt * 6; } if (d > 340) { a.x = L.x; a.z = L.z; } }
     // rooms: ambushes on first entry, ambient light once cleared
     const lr = this.roomAt(L.x, L.z); if (lr && !lr.visited && Math.abs(L.x - lr.x) < lr.w / 2 - 50 && Math.abs(L.z - lr.z) < lr.h / 2 - 50) this.enterRoom(lr);
-    for (const r of this.rooms) if (r.visited && !r.clear && !this.enemies.some(e => !e.dead && e.room === r && !e.dormant) && !(r.pending > 0)) { r.clear = true; this.onClear(r); }
+    for (const r of this.rooms) if (r.visited && !r.clear && !this.enemies.some(e => !e.dead && e.room === r && !e.dormant) && !(r.pending > 0)) { if (r.wave2) { r.ambush = r.wave2; r.wave2 = null; r.pending = 1; r.pendT = 1; this.toastMsg(LG('Fler kommer ur mörkret!', 'More are coming out of the dark!'), 2.2); continue; } r.clear = true; this.onClear(r); }
     for (const r of this.rooms) if (r.pending > 0) { r.pendT -= dt; if (r.pendT <= 0) { r.pending = 0; const w = r.ambush; for (const t in w) for (let i = 0; i < w[t]; i++) { const p = this.edgePoint(r); this.spawn(t, p[0], p[1], { room:r }); } this.g.sfx('warn', 0.35); } }
     // doors
     for (const d of this.doors) { if (d.open) continue; const near = (L.x - (d.l + d.w / 2)) ** 2 + (L.z - (d.t + d.h / 2)) ** 2 < 150 * 150;
@@ -2873,8 +2901,14 @@ class Expedition {
       if (d.lock === 'power') { if (this.cells >= d.need) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Kraftcellerna sitter. Dörren öppnas.', 'The power cells are in. The door opens.')); this.obj = LG('Ta er igenom väktarhallen.', 'Get through the guardian hall.'); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG(`Dörren behöver ${d.need} kraftceller. Ni har ${this.cells}.`, `The door needs ${d.need} power cells. You have ${this.cells}.`), 3.5); } }
       if (d.lock === 'tech') { if (this.has('sato')) { d.open = true; this.g.sfx('build'); this.g.say('sato', LG('Dörren är öppen. Jag sa ju tio sekunder.', 'The door is open. I told you, ten seconds.')); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Marsianskt lås. Bara en tekniker kan öppna det.', 'A Martian lock. Only a technician can open it.'), 3.5); } } }
     this.combat(dt); this.tickFx(dt);
+    if (this.overheat > 0) this.overheat -= dt; if (!this.firing) this.heat = Math.max(0, this.heat - dt * 0.45); this.firing = false;
+    this.flareCd = Math.max(0, this.flareCd - dt); for (const f of this.flares) { if (f.fly > 0) f.fly -= dt; else { f.t -= dt; if (Math.random() < dt * 25) this.parts.push({ x:f.x, z:f.z, vx:rnd(-50, 50), vz:rnd(-50, 50), life:0.4, max:0.4, col:[255, 140, 80], t:'spark' }); } } this.flares = this.flares.filter(f => f.t > 0);
+    for (const z of this.zaps) z.t -= dt; this.zaps = this.zaps.filter(z => z.t > 0); if (this.beamFx) { this.beamFx.t -= dt; if (this.beamFx.t <= 0) this.beamFx = null; }
+    if (this.phase !== 'out') { this.ambT -= dt; if (this.ambT <= 0) { this.ambT = Math.max(6, 15 - this.t / 25) + rnd(-2, 2); const n = 3 + Math.min(4, Math.floor(this.t / 70)) + (Math.random() * 2 | 0); let made = 0;
+      for (let i = 0; i < n; i++) { const pt = this.darkPoint(L, 230, 380); if (!pt) continue; const e = this.spawn('larva', pt[0], pt[1], { room:null }); e.amb = true; made++; }
+      if (made) { this.g.sfx('warn', 0.2); if (!this.ambSaid) { this.ambSaid = 1; this.toastMsg(LG('Något rör sig i mörkret ...', 'Something is moving in the dark ...'), 2.4); } } } }
     // finds: hidden signs show up only after the lamp has rested on them
-    for (const it of this.items) { if (it.got) continue; if (it.hidden) { if (this.inCone(it.x, it.z, 280)) { it.rev += dt; if (it.rev > 0.9) { it.hidden = false; this.g.sfx('level', 0.4); this.toastMsg(LG('Lampan avslöjade något i mörkret.', 'The lamp revealed something in the dark.')); this.fx(it.x, it.z, [127, 232, 255], 10); } } else it.rev = Math.max(0, it.rev - dt * 0.5); continue; }
+    for (const it of this.items) { if (it.got) continue; if (it.hidden) { if (this.inCone(it.x, it.z, 280) || this.inFlare(it.x, it.z)) { it.rev += dt; if (it.rev > 0.9) { it.hidden = false; this.g.sfx('level', 0.4); this.toastMsg(LG('Lampan avslöjade något i mörkret.', 'The lamp revealed something in the dark.')); this.fx(it.x, it.z, [127, 232, 255], 10); } } else it.rev = Math.max(0, it.rev - dt * 0.5); continue; }
       if (this.squad.some(m => !m.down && (m.x - it.x) ** 2 + (m.z - it.z) ** 2 < 30 * 30)) this.pickup(it); }
     for (const mu of this.murals) if (!mu.got && this.inCone(mu.x, mu.z + 20, 300) && Math.abs(L.x - mu.x) < 260) { mu.got = true; this.clues.push(mu.clue); this.toastMsg(mu.text, 6); this.g.sfx('level', 0.4); }
     if (this.toastT > 0) this.toastT -= dt; this.shake = Math.max(0, this.shake - dt * 30); this.earthFlash = Math.max(0, this.earthFlash - dt * 2);
@@ -2894,30 +2928,45 @@ class Expedition {
       for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d >= td) continue;
         if (m === L ? !this.inCone(e.x, e.z, m.range) : !this.lit(e.x, e.z)) continue; td = d; tg = e; }
       m.tg = tg; if (m !== L && tg) { const ta = Math.atan2(tg.z - m.z, tg.x - m.x); m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 10); } else if (m !== L) { const ta = Math.hypot(m.vx, m.vz) > 10 ? Math.atan2(m.vz, m.vx) : L.aim; m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 4); }
-      if (!tg || m.cd > 0) continue; m.cd = m.rate; const a = (m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x)) + rnd(-0.05, 0.05), sp = m.id === 'volkova' ? 900 : 620;
-      this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:m.range / sp + 0.05, dmg:m.dmg * (m.id === 'volkova' && tg.type === 'guardian' ? 2 : 1), col:m.id === 'volkova' ? [200, 170, 255] : [255, 214, 140], own:'s', w:m.id === 'volkova' ? 2.6 : 1.6 });
-      this.parts.push({ x:m.x + Math.cos(a) * 18, z:m.z + Math.sin(a) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:9 }); this.g.sfx('hit', 0.12); }
+      if (m === L && this.wpn === 'lance') { if (this.overheat > 0 || !tg) continue; this.firing = true; this.heat += dt * 0.42;
+        if (this.heat >= 1) { this.heat = 1; this.overheat = 1.8; this.toastMsg(LG('Solspjutet är överhettat.', 'The sun lance has overheated.'), 1.6); continue; }
+        const ca = Math.cos(m.aim), sa = Math.sin(m.aim); let len = 300; for (let q = 10; q <= 300; q += 10) if (!this.walk(m.x + ca * q, m.z + sa * q, 2)) { len = q; break; }
+        this.beamFx = { x1:m.x + ca * 14, z1:m.z + sa * 14, x2:m.x + ca * len, z2:m.z + sa * len, t:0.1 }; this.beamTick = (this.beamTick || 0) - dt;
+        if (this.beamTick <= 0) { this.beamTick = 0.07; for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const ex = e.x - m.x, ez = e.z - m.z, along = ex * ca + ez * sa;
+            if (along > 0 && along < len && Math.abs(-ex * sa + ez * ca) < e.r + 5) { e.hp -= e.type === 'larva' ? 6.5 : 3.4; e.flash = 0.06; if (Math.random() < 0.3) this.fx(e.x, e.z, [255, 230, 160], 2); if (e.hp <= 0) this.kill(e); } } this.g.sfx('zap', 0.12); }
+        continue; }
+      if (!tg || m.cd > 0) continue; const w = m === L ? WPN[this.wpn] : (FW[m.id] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
+      for (let q = 0; q < (w.n || 1); q++) { const a = base + rnd(-w.spread, w.spread), sp = w.sp * (w.n > 1 ? rnd(0.85, 1.1) : 1);
+        this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:w.range / sp + 0.05, dmg:w.dmg, col:w.col, own:'s', w:w.w || 1.6, pierce:w.pierce || 0, knock:w.knock || 0, guard:w.guard || 0 }); }
+      this.parts.push({ x:m.x + Math.cos(base) * 18, z:m.z + Math.sin(base) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:w.n > 1 ? 16 : 9 }); this.g.sfx(w.n > 1 ? 'boom' : 'hit', w.n > 1 ? 0.2 : 0.12);
+      if (w.zap && (m.zapN = (m.zapN || 0) + 1) % w.zap === 0) this.zap(m, tg); }
     for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; } e.wob += dt;
       let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.id === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
       if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1;
-      if (e.type === 'hive') { if (d < 460 && e.kids < 6) { e.cd -= dt; if (e.cd <= 0) { e.cd = 3.4; e.kids++; const k = this.spawn('larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
+      if (e.type === 'hive') { if (d < 460 && e.kids < 9) { e.cd -= dt; if (e.cd <= 0) { e.cd = 2.5; e.kids++; const k = this.spawn('larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
       if (e.type === 'guardian') {
         if (e.dormant) { if (d < 170 || (this.inCone(e.x, e.z, 260) && (e.lit = (e.lit || 0) + dt) > 1.2)) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', LG('Vänta. Statyerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.', "Wait. The statues aren't hunting us. They're scanning us, and they get confused. As if they recognise something.")); } } continue; }
         e.ang = Math.atan2(dz, dx); if (e.scan > 0) { e.scan -= dt; continue; } e.pause -= dt; if (e.pause <= 0) { e.pause = rnd(5, 7); e.scan = 1; continue; }
         if (d > 110) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt;
-        if (e.cd <= 0) { e.cd = 2.3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 165, vz:Math.sin(a) * 165, life:2.6, dmg:12, col:[127, 232, 255], own:'e', w:5 }); } this.g.sfx('beam', 0.25); } continue; }
+        if (e.cd <= 0) { e.cd = 2.3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 175, vz:Math.sin(a) * 175, life:2.6, dmg:15, col:[127, 232, 255], own:'e', w:5 }); } this.g.sfx('beam', 0.25); } continue; }
       if (e.type === 'spitter') { e.ang = Math.atan2(dz, dx); const want = d > 220 ? 1 : d < 160 ? -1 : 0; this.move(e, (dx / d * want + Math.cos(e.wob * 1.3) * 0.4) * e.spd * dt, (dz / d * want + Math.sin(e.wob * 1.1) * 0.4) * e.spd * dt, e.r); e.cd -= dt;
-        if (e.cd <= 0 && d < 380) { e.cd = rnd(1.8, 2.4); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 150, vz:dz / d * 150, life:Math.min(2.2, d / 150), dmg:7, col:[214, 90, 255], own:'e', w:4, acid:true }); } continue; }
-      // larva: swarms toward the squad, shies away from the lamp and burns in it
-      if (this.inCone(e.x, e.z, 300)) { e.hp -= 7 * dt; e.flee = 0.35; if (e.hp <= 0) { this.kill(e); continue; } }
-      if (e.flee > 0) { e.flee -= dt; const a = Math.atan2(e.z - L.z, e.x - L.x) + Math.sin(e.wob * 3) * 0.8; this.move(e, Math.cos(a) * e.spd * 0.7 * dt, Math.sin(a) * e.spd * 0.7 * dt, e.r); e.ang = a; }
-      else { const a = Math.atan2(dz, dx) + Math.sin(e.wob * 4) * 0.35; this.move(e, Math.cos(a) * e.spd * dt, Math.sin(a) * e.spd * dt, e.r); e.ang = a; e.cd -= dt; if (d < e.r + 12 && e.cd <= 0) { e.cd = 0.8; this.hurtM(tg, 5); } } }
+        if (e.cd <= 0 && d < 380) { e.cd = rnd(1.8, 2.4); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 185, vz:dz / d * 185, life:Math.min(2.2, d / 185), dmg:10, col:[214, 90, 255], own:'e', w:4, acid:true }); } continue; }
+      // larva: swarms toward the squad; the lamp slows it, a flare burns it and drives it off
+      const fl = this.inFlare(e.x, e.z); if (fl) { e.hp -= 9 * dt; e.flee = 0.4; e.ffx = fl.x; e.ffz = fl.z; if (e.hp <= 0) { this.kill(e); continue; } }
+      const slow = this.inCone(e.x, e.z, 300) ? 0.65 : 1;
+      if (e.flee > 0) { e.flee -= dt; const a = Math.atan2(e.z - e.ffz, e.x - e.ffx) + Math.sin(e.wob * 3) * 0.6; this.move(e, Math.cos(a) * e.spd * 0.8 * dt, Math.sin(a) * e.spd * 0.8 * dt, e.r); e.ang = a; }
+      else { const a = Math.atan2(dz, dx) + Math.sin(e.wob * 4) * 0.35; this.move(e, Math.cos(a) * e.spd * slow * dt, Math.sin(a) * e.spd * slow * dt, e.r); e.ang = a; e.cd -= dt; if (d < e.r + 12 && e.cd <= 0) { e.cd = 0.7; this.hurtM(tg, 7); } } }
     for (const s of this.shots) { s.life -= dt; s.x += s.vx * dt; s.z += s.vz * dt; if (!this.walk(s.x, s.z, 1)) { s.life = 0; this.fx(s.x, s.z, s.col, 3); if (s.acid) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); continue; }
-      if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { e.hp -= s.dmg; e.flash = 0.08; s.life = 0; this.fx(s.x, s.z, s.col, 3); if (e.hp <= 0) this.kill(e); break; } } }
+      if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant || (s.hit && s.hit.has(e))) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { e.hp -= s.dmg * (s.guard && e.type === 'guardian' ? s.guard : 1); e.flash = 0.08; this.fx(s.x, s.z, s.col, 3);
+          if (s.knock && e.type !== 'guardian' && e.type !== 'hive') { const mv = Math.hypot(s.vx, s.vz) || 1; this.move(e, s.vx / mv * s.knock, s.vz / mv * s.knock, e.r); }
+          if (e.hp <= 0) this.kill(e); if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = new Set())).add(e); } else { s.life = 0; break; } } } }
       else { for (const m of this.squad) { if (m.down) continue; if (m === L && this.dashT > 0) continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < 140) { this.hurtM(m, s.dmg); s.life = 0; this.fx(s.x, s.z, s.col, 4); break; } } if (s.acid && s.life <= 0) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); } }
     for (const p of this.puddles) { p.t -= dt; for (const m of this.squad) if (!m.down && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 < 26 * 26) { m.hp -= 6 * dt; m.hurtT = 0.1; if (m.hp <= 0) this.hurtM(m, 0); } }
     this.puddles = this.puddles.filter(p => p.t > 0); this.shots = this.shots.filter(s => s.life > 0); this.enemies = this.enemies.filter(e => !e.dead); }
-  kill(e){ e.dead = true; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
+  zap(m, tg){ const pts = [[m.x, m.z], [tg.x, tg.z]], hit = new Set([tg]); let cur = tg; tg.hp -= 12; tg.flash = 0.1; if (tg.hp <= 0) this.kill(tg);
+    for (let j = 0; j < 2; j++) { let nb = null, nd = 150 * 150; for (const e of this.enemies) { if (e.dead || e.dormant || hit.has(e)) continue; const q = (e.x - cur.x) ** 2 + (e.z - cur.z) ** 2; if (q < nd) { nd = q; nb = e; } } if (!nb) break; hit.add(nb); pts.push([nb.x, nb.z]); nb.hp -= 12; nb.flash = 0.1; if (nb.hp <= 0) this.kill(nb); cur = nb; }
+    this.zaps.push({ pts, t:0.18 }); this.g.sfx('zap', 0.3); }
+  kill(e){ if (e.dead) return; e.dead = true; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
     if (e.type === 'hive') this.toastMsg(LG('Boet är förstört.', 'The nest is destroyed.')); }
   hurtM(m, d){ m.hp -= d; m.hurtT = 0.2; if (m === this.squad[0]) this.shake = Math.max(this.shake, 3);
     if (m.hp <= 0 && !m.down) { m.hp = 0; m.down = true; this.fx(m.x, m.z, [255, 90, 90], 10); if (m !== this.squad[0]) { const n = m.name.split(' ')[0];
@@ -2927,6 +2976,9 @@ class Expedition {
     if (it.kind === 'glyph') { this.lex.push(it.key); this.toastMsg(LG(`Nytt tecken: ${GLYPH_SV[it.key]}`, `New sign: ${({ himmel:'sky', ljus:'light', ta:'take', hem:'home', vaktare:'guardian', port:'gate' })[it.key]}`)); }
     else if (it.kind === 'cell') { this.cells++; this.toastMsg(LG(`Kraftcell ${this.cells} av 2`, `Power cell ${this.cells} of 2`)); }
     else if (it.kind === 'med') { this.med++; this.toastMsg(LG('Medkit. Tryck H för att använda.', 'Medkit. Press H to use it.')); }
+    else if (it.kind === 'weapon') { this.wpns.push(it.key); this.selWeapon(this.wpns.length - 1);
+      if (it.key === 'shotgun') g.say('rask', LG('Ett hagelgevär från lägret. Det här tar hand om svärmarna på nära håll. Byt med Q.', 'A shotgun from the camp. This will deal with the swarms up close. Switch with Q.'));
+      else g.say(this.has('sato') ? 'sato' : 'rask', LG('Marsiansk teknik. Den skjuter rent solljus, och larverna hatar det. Den blir varm fort, så släpp avtryckaren ibland.', 'Martian tech. It fires pure sunlight, and the larvae hate it. It heats up fast, so ease off now and then.')); }
     else if (it.kind === 'relic') { this.relic = true; g.say('sato', LG('En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.', 'A Martian shield generator. It can protect Earth for a while if things go badly back home.')); } }
   enterRoom(r){ r.visited = true; const g = this.g; this.obj = r.id === 'I' ? this.obj : LG(`${r.name}. Sök igenom rummet.`, `${r.name}. Search the room.`);
     if (r.ambush) { r.pending = 1; r.pendT = 1.6; }
@@ -2960,7 +3012,7 @@ class Expedition {
 
   /* ---- drawing ---- */
   render(ctx, cw, ch, dpr){
-    const compact = compactView(cw, ch), k = 2.5 * Math.sqrt(cw * ch / 921600) * (compact ? 1.1 : 1), sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake, ox = cw / 2 - this.camX * k + sx, oz = ch / 2 - this.camZ * k + sy;
+    const compact = compactView(cw, ch), k = 2.1 * Math.sqrt(cw * ch / 921600) * (compact ? 1.1 : 1), sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake, ox = cw / 2 - this.camX * k + sx, oz = ch / 2 - this.camZ * k + sy;
     this.v = { ox, oz, k }; const X = x => ox + x * k, Z = z => oz + z * k; this._R = this.rects(); const t = this.t;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#050203'; ctx.fillRect(0, 0, cw, ch);
     const floors = [...this.rooms.map(r => ({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h })), ...this.doors];
@@ -2975,10 +3027,16 @@ class Expedition {
     for (const p of this.puddles) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [190, 70, 255], X(p.x), Z(p.z), 30 * k, Math.min(0.5, p.t * 0.3)); ctx.globalCompositeOperation = 'source-over'; }
     for (const p of this.props) this.drawProp(ctx, p, X(p.x), Z(p.z), k);
     for (const it of this.items) this.drawItem(ctx, it, X(it.x), Z(it.z) - Math.sin(t * 3 + it.x) * 2 * k, k);
+    ctx.globalCompositeOperation = 'lighter'; for (const f of this.flares) { const q = f.fly > 0 ? 1 - f.fly / 0.4 : 1, fx = X(f.x0 + (f.x - f.x0) * q), fy = Z(f.z0 + (f.z - f.z0) * q) - Math.sin(q * Math.PI) * 30 * k, fl = 0.85 + Math.random() * 0.15, fade = Math.min(1, f.t / 1.5);
+      glow(ctx, [255, 90, 50], fx, fy, 70 * k * fl * fade, 0.55 * fade); glow(ctx, [255, 200, 150], fx, fy, 12 * k, fade); } ctx.globalCompositeOperation = 'source-over';
     for (const e of this.enemies) this.drawEnemy(ctx, e, X(e.x), Z(e.z), k, dpr);
     for (const a of this.actors) this.drawPerson(ctx, a, X(a.x), Z(a.z), k, dpr);
     for (const m of this.squad) this.drawPerson(ctx, m, X(m.x), Z(m.z), k, dpr);
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    if (this.beamFx) { const b = this.beamFx, x1 = X(b.x1), y1 = Z(b.z1), x2 = X(b.x2), y2 = Z(b.z2), w = (5 + Math.random() * 2) * k; ctx.strokeStyle = 'rgba(255,200,110,.35)'; ctx.lineWidth = w * 3; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,240,200,.95)'; ctx.lineWidth = w * 0.7; ctx.stroke(); glow(ctx, [255, 220, 150], x2, y2, 16 * k, 0.8); }
+    for (const z of this.zaps) { const a = Math.min(1, z.t / 0.1); for (let pass = 0; pass < 2; pass++) { ctx.strokeStyle = pass ? `rgba(255,240,255,${a})` : `rgba(255,120,220,${0.6 * a})`; ctx.lineWidth = pass ? 1.4 : 4; ctx.beginPath();
+        z.pts.forEach((p, i) => { const x = X(p[0]), y = Z(p[1]); if (!i) { ctx.moveTo(x, y); return; } const q = z.pts[i - 1], px = X(q[0]), py = Z(q[1]); for (let j = 1; j <= 4; j++) ctx.lineTo(px + (x - px) * j / 4 + (j < 4 ? rnd(-6, 6) * k : 0), py + (y - py) * j / 4 + (j < 4 ? rnd(-6, 6) * k : 0)); }); ctx.stroke(); } }
     for (const s of this.shots) { const x = X(s.x), y = Z(s.z), a = Math.atan2(s.vz, s.vx); streak(ctx, s.col, x - Math.cos(a) * 8 * k, y - Math.sin(a) * 8 * k, a, (s.own === 's' ? 14 : 6) * k, s.w * k, 0.95); glow(ctx, s.col, x, y, s.w * 2.4 * k, 0.8); }
     for (const p of this.parts) { const f = p.life / p.max, x = X(p.x), y = Z(p.z);
       if (p.t === 'spark') { ctx.strokeStyle = rgba(p.col, f); ctx.lineWidth = 1.6 * k; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - p.vx * 0.03 * k, y - p.vz * 0.03 * k); ctx.stroke(); }
@@ -2992,9 +3050,11 @@ class Expedition {
     const cone = (x, y, ang, len, half, a) => { const gr = f.createRadialGradient(x, y, 0, x, y, len); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.7, `rgba(0,0,0,${a * 0.8})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr;
       for (const [hh, aa] of [[half * 1.25, 0.45], [half, 1]]) { f.globalAlpha = aa; f.beginPath(); f.moveTo(x, y); f.arc(x, y, len, ang - hh, ang + hh); f.closePath(); f.fill(); } f.globalAlpha = 1; };
     for (const r of this.rooms) if (r.clear) { f.fillStyle = 'rgba(0,0,0,0.42)'; f.fillRect(X(r.x - r.w / 2), Z(r.z - r.h / 2), r.w * k, r.h * k); }
-    this.squad.forEach((m, i) => { if (m.down) { hole(X(m.x), Z(m.z), 40 * k, 0.6); return; } hole(X(m.x), Z(m.z), (i ? 62 : 80) * k, 1); const fo = !i && EXPART.top_rask ? 17 : 0; cone(X(m.x + Math.cos(m.aim) * fo), Z(m.z + Math.sin(m.aim) * fo), m.aim, (i ? 200 : 350) * k, i ? 0.5 : 0.46, i ? 0.8 : 1); });
+    this.squad.forEach((m, i) => { if (m.down) { hole(X(m.x), Z(m.z), 40 * k, 0.6); return; } hole(X(m.x), Z(m.z), (i ? 62 : 80) * k, 1); const fo = !i && EXPART.top_rask ? 15 : 0; cone(X(m.x + Math.cos(m.aim) * fo), Z(m.z + Math.sin(m.aim) * fo), m.aim, (i ? 200 : 350) * k, i ? 0.5 : 0.46, i ? 0.8 : 1); });
     for (const a of this.actors) hole(X(a.x), Z(a.z), 70 * k, 0.9);
     for (const it of this.items) if (!it.got && !it.hidden) hole(X(it.x), Z(it.z), 46 * k, 0.6);
+    for (const f of this.flares) { if (f.fly > 0) continue; const fade = Math.min(1, f.t / 1.5); hole(X(f.x), Z(f.z), (150 + Math.random() * 8) * k, fade); }
+    if (this.beamFx) { const b = this.beamFx; for (let q = 0; q <= 1; q += 0.12) hole(X(b.x1 + (b.x2 - b.x1) * q), Z(b.z1 + (b.z2 - b.z1) * q), 34 * k, 0.8); }
     for (const s of this.shots) hole(X(s.x), Z(s.z), 30 * k, 0.55); for (const p of this.parts) if (p.t === 'flash') hole(X(p.x), Z(p.z), p.s * 3 * k, 0.5 * p.life / p.max);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fc, 0, 0); ctx.restore();
     // eyes in the dark
@@ -3019,6 +3079,7 @@ class Expedition {
     if (it.kind === 'glyph') { ctx.fillStyle = '#3a2a26'; ctx.fillRect(x - 11 * k, y - 11 * k, 22 * k, 22 * k); this.glyph(ctx, it.key, x, y, 9 * k, '#dffaff'); }
     else if (it.kind === 'cell') { ctx.fillStyle = '#2a2a33'; ctx.fillRect(x - 6 * k, y - 10 * k, 12 * k, 20 * k); ctx.fillStyle = '#ffb547'; ctx.fillRect(x - 4 * k, y - 7 * k, 8 * k, 14 * k); }
     else if (it.kind === 'med') { ctx.fillStyle = '#eef2f6'; ctx.fillRect(x - 9 * k, y - 7 * k, 18 * k, 14 * k); ctx.fillStyle = '#2bd27a'; ctx.fillRect(x - 2 * k, y - 5 * k, 4 * k, 10 * k); ctx.fillRect(x - 5 * k, y - 2 * k, 10 * k, 4 * k); }
+    else if (it.kind === 'weapon') { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = '#2b2f3a'; ctx.fillRect(-15 * k, -2.5 * k, 30 * k, 5 * k); ctx.fillStyle = it.key === 'lance' ? '#7fe8ff' : '#ff8a3d'; ctx.fillRect(-5 * k, -3.5 * k, 10 * k, 7 * k); ctx.restore(); }
     else { ctx.fillStyle = '#5a4630'; ctx.beginPath(); ctx.arc(x, y, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#7fe8ff'; ctx.beginPath(); ctx.arc(x, y, 4 * k, 0, TAU); ctx.fill(); } }
   drawProp(ctx, p, x, y, k){ const art = EXPART['prop_' + p.type];
     if (art) { const L = p.r * (p.type === 'column' ? 2.9 : 2.5) * k, sc = L / Math.max(art.width, art.height), w = art.width * sc, h = art.height * sc; ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang);
@@ -3039,7 +3100,7 @@ class Expedition {
     if (m.down) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.2); ctx.globalAlpha = 0.85; ctx.fillStyle = m.armor || '#555'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.4, r * 0.75, 0, 0, TAU); ctx.fill(); ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 1.2, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 70, 70], x, y, (16 + Math.sin(this.t * 6) * 3) * k, 0.7); ctx.globalCompositeOperation = 'source-over'; return; }
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 5 * k, r * 1.15, r * 0.95, 0, 0, TAU); ctx.fill();
-    if (art) { const s = art.width / 6.4 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(1 + bob, 1 - bob * 0.5); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
+    if (art) { const s = art.width / 7.4 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(1 + bob, 1 - bob * 0.5); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
     else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const sw = Math.sin(m.step) * 3 * k;
       ctx.fillStyle = '#1e2028'; ctx.beginPath(); ctx.ellipse(-2 * k + sw * 0.3, -5 * k, 4 * k, 3 * k, 0, 0, TAU); ctx.ellipse(-2 * k - sw * 0.3, 5 * k, 4 * k, 3 * k, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#2b2f3a'; ctx.fillRect(4 * k, -1.8 * k, 15 * k, 3.6 * k); ctx.fillStyle = '#4a4f5e'; ctx.fillRect(16 * k, -1.2 * k, 4 * k, 2.4 * k);
@@ -3048,7 +3109,7 @@ class Expedition {
       ctx.fillStyle = m.col; for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(r * 0.1, s * r * 0.8, r * 0.32, r * 0.24, 0, 0, TAU); ctx.fill(); }
       ctx.fillStyle = m.armor || '#4a4f5e'; ctx.beginPath(); ctx.ellipse(r * 0.45, r * 0.5, r * 0.45, r * 0.18, -0.5, 0, TAU); ctx.fill();
       ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 0.05, 0, r * 0.46, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(-r * 0.05, -r * 0.14, r * 0.18, 0, TAU); ctx.fill(); ctx.restore(); }
-    if (art && m.id === 'rask') { const fx = x + Math.cos(a) * 20.5 * k + Math.cos(a + Math.PI / 2) * 3.2 * k, fy = y + Math.sin(a) * 20.5 * k + Math.sin(a + Math.PI / 2) * 3.2 * k; ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 245, 220], fx, fy, 9 * k, 0.9); ctx.globalCompositeOperation = 'source-over'; }
+    if (art && m.id === 'rask') { const fx = x + Math.cos(a) * 17.7 * k + Math.cos(a + Math.PI / 2) * 2.8 * k, fy = y + Math.sin(a) * 17.7 * k + Math.sin(a + Math.PI / 2) * 2.8 * k; ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 245, 220], fx, fy, 9 * k, 0.9); ctx.globalCompositeOperation = 'source-over'; }
     if (m.hurtT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 90, 90], x, y, 16 * k, m.hurtT * 4); ctx.globalCompositeOperation = 'source-over'; }
     if (m.max && m.hp < m.max) bar(ctx, x - 12 * k, y - 17 * k, 24 * k, 3, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0', 'rgba(0,0,0,.55)'); }
   drawEnemy(ctx, e, x, y, k, dpr){ const r = e.r * k, a = e.ang, art = EXPART[e.type], sp = e.spawnT > 0 ? 1 - e.spawnT / 0.5 : 1;
@@ -3084,20 +3145,30 @@ class Expedition {
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], x + Math.cos(e.ang) * r * 0.45, y + Math.sin(e.ang) * r * 0.45, (e.dormant ? 6 : 12) * k, e.dormant ? 0.4 : 0.95); ctx.globalCompositeOperation = 'source-over';
     if (!e.dormant && e.hp < e.max) bar(ctx, x - r, y - r - 8, r * 2, 3, e.hp / e.max, '#7fe8ff', 'rgba(0,0,0,.55)'); }
   hud(ctx, cw, ch, k){ const g = this.g, compact = compactView(cw, ch), es = g.es, pad = compact ? 8 : 16;
-    const info = LG(`Tecken: ${this.lex.length} · Kraftceller: ${this.cells}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Power cells: ${this.cells}/2 · Medkits: ${this.med}`);
+    const info = LG(`Tecken: ${this.lex.length} · Kraftceller: ${this.cells}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Power cells: ${this.cells}/2 · Medkits: ${this.med}`) + (compact ? ` · ${LG(WPN[this.wpn].sv, WPN[this.wpn].en)}` : '');
     if (!compact) { ctx.font = `500 12px ${FB}`; const w = Math.max(280, ctx.measureText(this.obj).width + 32); panel(ctx, pad, pad, w, 66); txt(ctx, LG('EXPEDITION 1 · LANDNINGEN', 'EXPEDITION 1 · THE LANDING'), pad + 14, pad + 20, 10.5, '#ff8a3d', 600); txt(ctx, this.obj, pad + 14, pad + 40, 12, '#ffffff', 500, 'left', FB); txt(ctx, info, pad + 14, pad + 57, 11, '#9ba2d0', 500, 'left', FB); }
     else { txt(ctx, 'EXPEDITION 1', 10, 20, 11, '#ff8a3d', 700); txt(ctx, this.obj, 10, 36, 11, '#ffffff', 500, 'left', FB); txt(ctx, info, 10, 51, 10, '#9ba2d0', 500, 'left', FB); }
     const ew = compact ? Math.min(150, cw * 0.36) : 260, ex = cw - pad - ew - (compact ? 46 : 0), ey = compact ? 66 : pad; if (!compact) panel(ctx, ex - 12, ey, ew + 24, 48);
     txt(ctx, LG('JORDEN UNDER ANFALL', 'EARTH UNDER ATTACK'), ex, ey + (compact ? 12 : 19), compact ? 9 : 10.5, this.earthFlash > 0 ? '#ff5d6c' : '#46e3c8', 600); txt(ctx, `${Math.round(es.hp / es.max * 100)} %`, ex + ew, ey + (compact ? 12 : 19), compact ? 9 : 11, '#ffffff', 700, 'right');
     if (es.shMax > 0) bar(ctx, ex, ey + (compact ? 17 : 26), ew, 3, es.sh / es.shMax, '#5aa0ff'); bar(ctx, ex, ey + (compact ? 22 : 32), ew, compact ? 5 : 7, es.hp / es.max, es.hp / es.max < 0.3 ? '#ff5d6c' : '#46e3c8');
-    const bw = compact ? Math.max(60, Math.min(86, (cw - pad - 86) / this.squad.length - 8)) : 132, by = ch - pad - (compact ? 34 : 44); const role = { 'Expeditionsledare':'Expedition leader', 'Soldat':'Soldier', 'Tekniker':'Technician', 'Läkare':'Medic', 'Prickskytt':'Sniper' };
+    const bw = compact ? Math.max(54, Math.min(86, (cw - pad - 132) / this.squad.length - 8)) : 132, by = ch - pad - (compact ? 34 : 44); const role = { 'Expeditionsledare':'Expedition leader', 'Soldat':'Soldier', 'Tekniker':'Technician', 'Läkare':'Medic', 'Prickskytt':'Sniper' };
     this.squad.forEach((m, i) => { const x = pad + i * (bw + 8); if (!compact) panel(ctx, x, by, bw, 44); txt(ctx, m.name.split(' ')[0].toUpperCase(), x + 10, by + (compact ? 10 : 17), compact ? 9 : 10.5, m.col, 700);
       if (m.down || !compact) txt(ctx, m.down ? (m.dead ? LG('STUPAD', 'FALLEN') : LG('NERE', 'DOWN')) : LG(m.role, role[m.role] || m.role), x + bw - 8, by + (compact ? 10 : 17), compact ? 8 : 9.5, m.down ? '#ff5d6c' : '#9ba2d0', 500, 'right', FB);
       bar(ctx, x + 10, by + (compact ? 17 : 27), bw - 20, 5, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0'); if (m.injured && !m.dead) txt(ctx, LG('skadad', 'injured'), x + 10, by + (compact ? 31 : 40), compact ? 8 : 9, '#ffb08a', 500, 'left', FB); });
-    g.hud.buttons.length = 0; const R = compact ? 26 : 28, b1x = cw - pad - R, b1y = ch - pad - R, b2x = compact ? b1x : b1x - R * 2.5, b2y = compact ? b1y - R * 2.4 : b1y;
-    for (const [bx, byy, act, ok, ic] of [[b1x, b1y, 'dash', this.dashCd <= 0, 'dash'], [b2x, b2y, 'med', this.med > 0, 'med']]) { ctx.beginPath(); ctx.arc(bx, byy, R, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.78)'; ctx.fill(); ctx.lineWidth = ok ? 2 : 1.2; ctx.strokeStyle = ok ? (act === 'med' ? '#7dffb0' : '#ffb547') : 'rgba(150,160,220,.35)'; ctx.stroke();
-      if (ic === 'dash') icon(ctx, 'dash', bx, byy, R * 0.5); else { ctx.fillStyle = ok ? '#7dffb0' : '#5a6070'; ctx.fillRect(bx - 3, byy - 9, 6, 18); ctx.fillRect(bx - 9, byy - 3, 18, 6); txt(ctx, String(this.med), bx + R * 0.7, byy + R * 0.85, 10, '#ffffff', 700, 'center'); }
-      if (!compact) txt(ctx, act === 'med' ? 'H' : LG('MELLANSLAG', 'SPACE'), bx, byy + R + 12, 9, '#9ba2d0', 600, 'center'); g.hud.buttons.push({ x:bx, y:byy, r:R + 4, act }); }
+    if (!compact) { let wx = pad; const wy = by - 30; ctx.font = `600 11px ${FD}`; for (let i = 0; i < this.wpns.length; i++) { const w = WPN[this.wpns[i]], on = this.wpns[i] === this.wpn, label = `${i + 1}  ${LG(w.sv, w.en)}`, tw = ctx.measureText(label).width + 22;
+        rr(ctx, wx, wy, tw, 22, 11); ctx.fillStyle = on ? 'rgba(255,181,71,.22)' : 'rgba(9,11,30,.72)'; ctx.fill(); ctx.strokeStyle = on ? '#ffb547' : 'rgba(130,150,255,.25)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, label, wx + 11, wy + 15, 11, on ? '#ffd27a' : '#9ba2d0', 600); wx += tw + 6; }
+      if (this.wpn === 'lance') bar(ctx, wx + 4, wy + 8, 70, 6, this.heat, this.overheat > 0 ? '#ff5d6c' : '#ffd27a'); }
+    g.hud.buttons.length = 0; const R = compact ? 24 : 28, gx = R * 2.5, b1x = cw - pad - R, b1y = ch - pad - R;
+    const pos = compact ? [[b1x, b1y], [b1x, b1y - R * 2.3], [b1x - gx * 0.95, b1y], [b1x - gx * 0.95, b1y - R * 2.3]] : [[b1x, b1y], [b1x - gx, b1y], [b1x - gx * 2, b1y], [b1x - gx * 3, b1y]];
+    [['dash', this.dashCd <= 0, LG('MELLANSLAG', 'SPACE'), '#ffb547'], ['med', this.med > 0, 'H', '#7dffb0'], ['e', this.flareCd <= 0, 'E', '#ff7a4a'], ['q', this.wpns.length > 1, 'Q', '#ffd27a']].forEach(([act, ok, key, col], i) => { const [bx, byy] = pos[i];
+      ctx.beginPath(); ctx.arc(bx, byy, R, 0, TAU); ctx.fillStyle = 'rgba(9,11,30,0.78)'; ctx.fill();
+      if (act === 'e' && this.flareCd > 0) { ctx.beginPath(); ctx.moveTo(bx, byy); ctx.arc(bx, byy, R, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - this.flareCd / 14)); ctx.closePath(); ctx.fillStyle = 'rgba(255,122,74,.18)'; ctx.fill(); }
+      ctx.lineWidth = ok ? 2 : 1.2; ctx.strokeStyle = ok ? col : 'rgba(150,160,220,.35)'; ctx.beginPath(); ctx.arc(bx, byy, R, 0, TAU); ctx.stroke();
+      if (act === 'dash') icon(ctx, 'dash', bx, byy, R * 0.5);
+      else if (act === 'med') { ctx.fillStyle = ok ? '#7dffb0' : '#5a6070'; ctx.fillRect(bx - 3, byy - 9, 6, 18); ctx.fillRect(bx - 9, byy - 3, 18, 6); txt(ctx, String(this.med), bx + R * 0.7, byy + R * 0.85, 10, '#ffffff', 700, 'center'); }
+      else if (act === 'e') { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 110, 60], bx, byy - 3, R * 0.55, ok ? 0.9 : 0.3); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = ok ? '#ffd2b0' : '#6a6070'; ctx.fillRect(bx - 2.5, byy - 3, 5, 12); if (!ok) txt(ctx, Math.ceil(this.flareCd) + 's', bx, byy + R * 0.6, 9, '#ffffff', 700, 'center'); }
+      else txt(ctx, `${this.wpns.indexOf(this.wpn) + 1}/${this.wpns.length}`, bx, byy + 4, 11, ok ? '#ffd27a' : '#6a6f90', 700, 'center');
+      if (!compact) txt(ctx, key, bx, byy + R + 12, 9, '#9ba2d0', 600, 'center'); g.hud.buttons.push({ x:bx, y:byy, r:R + 4, act }); });
     if (g.touch && g.stick) { const s = g.stick; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.bx, s.by, 46, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(s.bx + s.dx * 40, s.by + s.dz * 40, 18, 0, TAU); ctx.fill(); }
     if (this.toastT > 0) { ctx.globalAlpha = Math.min(1, this.toastT * 2); chip(ctx, cw / 2, ch * (compact ? 0.16 : 0.13), this.toast, '#7fe8ff', compact ? 11 : 13); ctx.globalAlpha = 1; }
     if (!g.touch && g.mouse && g.mouse.in) { const mx = g.mouse.x, my = g.mouse.y; ctx.strokeStyle = 'rgba(255,230,190,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(mx, my, 8, 0, TAU); ctx.moveTo(mx - 13, my); ctx.lineTo(mx - 5, my); ctx.moveTo(mx + 5, my); ctx.lineTo(mx + 13, my); ctx.moveTo(mx, my - 13); ctx.lineTo(mx, my - 5); ctx.moveTo(mx, my + 5); ctx.lineTo(mx, my + 13); ctx.stroke(); } }
@@ -3145,7 +3216,7 @@ $('endRetry').addEventListener('click', () => { Sound.init(); newGame(true); });
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
 let dlgFull = '', dlgShown = 0, dlgWho = null;
 /* painted portraits: shown when a file exists for the speaker, the drawn face otherwise */
-const PORTRAIT = { osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp' }, RADIO = { saarinen:1, signal:1, modern:1 };
+const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp' }, RADIO = { saarinen:1, signal:1, modern:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 function showDialog(d){
@@ -3253,6 +3324,7 @@ function onKey(e){
   if (!game) { if (k === 'Enter' || k === ' ') { Sound.init(); newGame(false); } return true; }
   if (k === 'm') { toggleSound(); return true; } if (k === 'p') { togglePause(); return true; }
   if (k === 'h') { if (game.exp && !game.overlay) game.exp.trigger('med'); return true; }
+  if (game.exp && !game.overlay && (k === '1' || k === '2' || k === '3')) { game.exp.selWeapon(+k - 1); return true; }
   if (game.overlay === 'dialog') { if (!e.repeat && (k === ' ' || k === 'Enter')) advanceDialog(); return true; }
   if (game.overlay === 'boost') { if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') doReroll(); return true; }
   if (k === 'Escape') { if (game.phase === 'build' && game.buildFocus) unfocus(); return true; }
@@ -3311,11 +3383,12 @@ $('pmFull').addEventListener('click', toggleFs);
 const expPending = () => game && game.kind === 'game' && game.round === 3 && !game.flags.exp1;
 let sqPick = [];
 function initials(n){ return n.split(' ').map(w => w[0]).join(''); }
-function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''; const inj = game.injured || {}, dead = game.fallenIds || {};
+function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''; const lead = document.createElement('div'); lead.className = 'sq lead'; lead.style.setProperty('--c', '#ffb547');
+  lead.innerHTML = `<img src="portratt/rask.webp" alt=""><span class="rl">${tr('Ledare')}</span><b>Vega Rask</b><small>${tr('Följer alltid med. Karbin, nödbloss och de vapen ni hittar.')}</small>`; grid.appendChild(lead); const inj = game.injured || {}, dead = game.fallenIds || {};
   for (const id in RECRUITS) { const r = RECRUITS[id], b = document.createElement('button'); b.type = 'button'; b.className = 'sq'; b.style.setProperty('--c', r.col); b.setAttribute('aria-pressed', 'false'); b.disabled = !!(inj[id] || dead[id]);
     b.innerHTML = `${r.img ? `<img src="${r.img}" alt="">` : `<div class="av">${initials(r.name)}</div>`}<span class="rl">${tr(r.role)}</span><b>${r.name}</b><small>${tr(dead[id] ? 'Stupad' : inj[id] ? 'Skadad, vilar den här gången' : r.trait)}</small>`;
     b.addEventListener('click', () => { const i = sqPick.indexOf(id); if (i >= 0) sqPick.splice(i, 1); else { if (sqPick.length >= 2) sqPick.shift(); sqPick.push(id); }
-      grid.querySelectorAll('.sq').forEach(x => x.setAttribute('aria-pressed', String(sqPick.includes(x.dataset.id)))); $('sqGo').disabled = sqPick.length < 1; Sound.play('ui'); });
+      grid.querySelectorAll('.sq[data-id]').forEach(x => x.setAttribute('aria-pressed', String(sqPick.includes(x.dataset.id)))); $('sqGo').disabled = sqPick.length < 1; Sound.play('ui'); });
     b.dataset.id = id; grid.appendChild(b); }
   $('sqGo').disabled = true; buildEl.hidden = true; stage.classList.remove('building'); $('squad').hidden = false; }
 $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExpedition(sqPick.slice()); });
