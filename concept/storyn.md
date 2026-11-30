@@ -38,7 +38,7 @@ Människorna tror att de försvarar Jorden mot främlingar, men på Mars upptäc
 ## Personerna
 
 **Kommendör Erik Lind** (52), Jordens försvar
-Före detta testpilot, lugn utåt och sliten inåt. Han förlorade sin fru i Mars-programmets första olycka och har aldrig litat på Saarinen. Hans båge: från misstro till att förstå varför hon gjorde det, och att välja att lita på henne när det verkligen gäller.
+Före detta testpilot, lugn utåt och sliten inåt. Hans fru, ingenjören Maria Lind, dog för åtta år sedan när landaren Ares-2 kraschade på Mars. Saarinen var uppdragets forskningsledare och drev på för att landa trots varningar om stormen. Därför har Lind aldrig litat på henne. Hans båge: från misstro till att förstå varför hon gjorde det, och att välja att lita på henne när det verkligen gäller.
 
 **Dr. Aino Saarinen** (34), utgrävningen på Mars
 Briljant, envis och skuldtyngd. Hon sitter fast på Mars med de överlevande ur sitt team när attacken börjar. Hennes båge: från att dölja sanningen till att erkänna den, och kanske offra sig för att rätta till det hon gjorde.
@@ -163,6 +163,22 @@ Tecknen betyder **himmel**, **ljus** och **ta**. Den färdiga meningen:
 
 ### Runda 4
 **Lind:** Välkommen tillbaka, Kapten. Jorden höll. Knappt.
+
+### Byggfasen efter runda 4 · Linds scen
+*Rymdstationen, sent. Lind står vid ett fönster med ett gammalt foto: en kvinna i tryckdräkt framför landaren Ares-2. Saarinen kommer in, nyss hemkommen från Mars.*
+
+**Saarinen:** Erik. De sa att du ville prata.
+**Lind:** Jag vill inte prata. Jag vill förstå. Åtta år sedan stod du i samma kontrollrum som jag och sa att stormen skulle hålla sig undan.
+**Saarinen:** Jag trodde det.
+**Lind:** Maria trodde på dig. Hon landade för att du sa att det var säkert. Nu säger du att du öppnade porten för att du *trodde* att det var ett arkiv.
+*Lång paus.*
+**Saarinen:** Jag har burit Ares-2 varje dag sedan dess. Varje grävning, varje fynd ... jag ville att det skulle betyda något. Att hon dog för något.
+**Lind:** Hon dog för att du hade bråttom.
+**Saarinen:** Ja.
+*Lind lägger ner fotot.*
+**Lind:** Gör dig själv en tjänst. Ha inte bråttom den här gången.
+
+Scenen förklarar varför Lind är hård mot Saarinen, och den gör hans val i runda 10 starkare, när han säger att han förstår henne.
 **Saarinen:** Lind. Ruinerna är marsianska. Och marsianerna skrev som vi. Tidiga tecken, samma rötter.
 **Lind:** Säger du att vi har varit där förut?
 **Saarinen:** Jag säger att vi kanske kommer därifrån.
@@ -172,10 +188,21 @@ Tecknen betyder **himmel**, **ljus** och **ta**. Den färdiga meningen:
 **Lind:** Vad betyder det?
 **Saarinen** *(tyst)*: Det betyder att de tycker att vi tillhör dem.
 
-### Runda 6 · Modern visar sig
-Fabriksskeppet kommer genom porten för första gången. Det är för starkt för att besegras här: när det har tagit tillräckligt med skada drar det sig tillbaka genom porten.
-**Modern:** ̷E̷N̷ ̷D̷E̷L̷ ̷A̷V̷ ̷G̷R̷Ö̷D̷A̷N̷ ̷V̷Ä̷X̷T̷E̷ ̷T̷A̷G̷G̷A̷R̷.̷ ̷I̷N̷T̷E̷ ̷V̷I̷K̷T̷I̷G̷T̷.
-**Lind:** Den drog sig tillbaka. Den flydde inte, den väntar.
+### Runda 6 · Skräckscenen: Modern visar sig
+En vanlig runda börjar. Efter en minut tystnar allt: fienderna drar sig undan, musiken dör, och porten blir svart.
+
+1. **Ankomsten.** Modern glider ut genom porten, så stor att den täcker halva skärmen. Kameran zoomar ut för att få plats med den. Den går inte att skada, skotten studsar.
+2. **Skörden börjar.** Den släcker stationerna en efter en med en rosa stråle. Rymdstationens jaktplan exploderar. Utposterna slocknar. Jordens hälsa rasar mot 10 %. Solsmeden träffas och hamnar på några få procent.
+3. **Precis innan slutet** stannar allt. Strålen slocknar några meter från Jorden.
+4. **Modern talar** och glider sedan tillbaka genom porten, som om ingenting hänt.
+
+**Modern:** ̷E̷N̷ ̷D̷E̷L̷ ̷A̷V̷ ̷G̷R̷Ö̷D̷A̷N̷ ̷V̷Ä̷X̷T̷E̷ ̷T̷A̷G̷G̷A̷R̷.̷ ̷B̷R̷A̷.̷ ̷T̷A̷G̷G̷A̷R̷ ̷G̷E̷R̷ ̷S̷T̷A̷R̷K̷A̷R̷E̷ ̷L̷J̷U̷S̷.
+**Modern:** ̷V̷Ä̷X̷.̷ ̷V̷I̷ ̷K̷O̷M̷M̷E̷R̷ ̷T̷I̷L̷L̷B̷A̷K̷A̷ ̷N̷Ä̷R̷ ̷N̷I̷ ̷Ä̷R̷ ̷M̷O̷G̷N̷A̷.
+*Tystnad. Bara Jordens larm hörs.*
+**Lind:** ...Den kunde ha tagit oss. Varför gjorde den inte det?
+**Saarinen:** För att vi inte är färdiga än. Den vill att vi ska bli starkare. Det är så man odlar.
+
+**I spelet:** scenen är förskriven, så spelaren kan inte dö här. Skadan på stationerna lagas i nästa byggfas, men Jorden får bara tillbaka en del av sin hälsa, så spåren syns. Det är omgångens vändpunkt: hittills har man försvarat sig, nu vet man att det inte räcker.
 
 ### Runda 7 · Loggarna
 Sato har återställt raderade delar av utgrävningens loggar.
@@ -226,7 +253,7 @@ Sigillet måste stämmas in från valvet medan porten är öppen. Någon måste 
 **Saarinen:** Jag stannar. Jag kan språket. Det är jag som öppnade den.
 **Rask:** Tre in, tre ut. Det är regeln.
 
-**Spelaren väljer:**
+**Spelaren väljer, med två tydliga knappar i dialogen.** Valet är medvetet synligt, så att spelaren förstår att det spelar roll och minns det efteråt:
 - **Saarinen stannar.** Hon stämmer in sigillet. I finalen stänger hon porten för alltid, och dör när valvet rasar. Lind får hennes sista meddelande.
 - **Saarinen följer med hem.** Hon överlever och hjälper till med fler tolkningar, men sigillet blir inte helt inställt. Porten stängs inte helt i finalen, och kapitel 2 börjar med en port som står på glänt.
 
@@ -278,6 +305,16 @@ Modern kommer tillbaka, större och reparerad. När den har tagit tillräckligt 
 
 ---
 
+## De stupade: Minnesväggen
+
+Rekryter som dör på en expedition är borta för resten av omgången, och de ska inte glömmas.
+
+- **Minnesväggen** finns i rymdstationen runt Jorden. I byggfasen kan man öppna den och se en plakett för varje stupad: namn, roll, vilken expedition, vad de gjorde (till exempel *"Höll gången så att resten kunde ta sig ut"*) och hur många fiender de fällde.
+- **Ett ljus för varje namn.** På översiktsbilden lyser en liten ljuspunkt på rymdstationen för varje stupad, så att väggen syns även när man inte tittar efter den.
+- **Gruppen pratar om dem.** Efter en förlust säger Rask eller någon i gruppen en kort replik, till exempel *"Nadia skulle ha skrattat åt det här."* Lind nämner dem i nästa runda.
+- **Nya rekryter fyller på.** Precis som i Cannon Fodder kommer nya namn in på listan när någon har fallit, så att man alltid kan välja tre. Men de är gröna, och det märks.
+- **Slutskärmen** visar alla stupade under omgången innan statistiken.
+
 ## Tolkningarna: hur minispelet fungerar
 
 - Under expeditionerna hittar gruppen tecken på väggar, föremål och fallna väktare. Varje fynd läggs i **ordlistan** med en gissad betydelse.
@@ -290,9 +327,9 @@ Modern kommer tillbaka, större och reparerad. När den har tagit tillräckligt 
 
 ---
 
-## Öppna frågor till nästa version
+## Beslutat
 
-1. Ska Moderns första framträdande i runda 6 vara en riktig strid (den drar sig tillbaka vid halv hälsa) eller bara en kort skräckscen?
-2. Valet om Saarinen: ska det synas för spelaren som ett tydligt val, eller ske via det man gör i valvet?
-3. Ska rekryter som dör kommenteras i dialogen efteråt? Det gör förlusterna mer kännbara, men kräver fler repliker.
-4. Behöver Lind en egen personlig scen, till exempel om sin fru och Mars-programmet, för att hans misstro ska kännas förtjänad?
+- **Runda 6** blir en förskriven skräckscen. Modern är så stark att nästan allt förstörs, men den väljer att lämna i sista stund.
+- **Valet om Saarinen** görs med två tydliga knappar efter expedition 2.
+- **De stupade** hedras på Minnesväggen i rymdstationen, i Cannon Fodder-anda.
+- **Lind** får en egen scen om sin fru och Ares-2 i byggfasen efter runda 4.

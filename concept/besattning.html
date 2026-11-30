@@ -37,7 +37,11 @@ h2{font-family:var(--display);font-size:1.3rem;margin:0;text-wrap:balance}
 .card h3{font-family:var(--display);font-size:1.15rem;margin:0}
 .card .line{font-style:italic;color:var(--fg);margin:2px 0 0}
 .card .bio{color:var(--muted);font-size:.9rem;margin:0}
-svg.portrait{display:block;width:100%;height:auto;aspect-ratio:200/240}
+svg.portrait,img.portrait{display:block;width:100%;height:auto;aspect-ratio:200/240;object-fit:cover}
+.pf{overflow:hidden}img.portrait{animation:breatheImg 5s ease-in-out infinite}
+@keyframes breatheImg{0%,100%{transform:scale(1.02)}50%{transform:scale(1.045) translateY(-1px)}}
+.talk img.portrait{animation:breatheImg 5s ease-in-out infinite,talkImg .5s ease-in-out infinite alternate}
+@keyframes talkImg{from{filter:brightness(1)}to{filter:brightness(1.12)}}
 .blink{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
 @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 .breathe{animation:breathe 4.5s ease-in-out infinite}
@@ -49,7 +53,7 @@ svg.portrait{display:block;width:100%;height:auto;aspect-ratio:200/240}
 @keyframes flick{0%,100%{opacity:.92}47%{opacity:.92}48%{opacity:.55}49%{opacity:.95}80%{opacity:.85}}
 .glitch{animation:gl 2.6s infinite steps(1)}
 @keyframes gl{0%,100%{transform:none}31%{transform:translate(3px,0)}32%{transform:translate(-2px,1px)}33%{transform:none}71%{transform:translate(-3px,0) skewX(4deg)}72%{transform:none}}
-@media (prefers-reduced-motion:reduce){.blink,.breathe,.holo,.glitch,.talk .mouthOpen{animation:none}}
+@media (prefers-reduced-motion:reduce){img.portrait,.blink,.breathe,.holo,.glitch,.talk .mouthOpen{animation:none}}
 .note{color:var(--muted);font-size:.88rem;max-width:70ch;margin:0}
 </style>
 
@@ -57,7 +61,7 @@ svg.portrait{display:block;width:100%;height:auto;aspect-ratio:200/240}
   <header>
     <p class="eyebrow">Galaxy Defence · Kapitel 1 · Porten på Mars</p>
     <h1>Besättningen</h1>
-    <p class="lead">Förslag på porträtt till dialogerna. Varje grupp har sin färg: blått för Jordens försvar, orange för expeditionen och Mars-teamet, rosa för Skördarna och turkos för förfädernas eko. Porträtten blinkar och andas, och munnen rör sig när personen pratar.</p>
+    <p class="lead">Förslag på porträtt till dialogerna. Varje grupp har sin färg: blått för Jordens försvar, orange för expeditionen och Mars-teamet, rosa för Skördarna och turkos för förfädernas eko. Bilderna är framtagna med en bildgenerator. Lind och Modern visas som skisser tills deras bilder finns.</p>
   </header>
 
   <section class="demo" aria-label="Så ser det ut i spelet">
@@ -75,7 +79,7 @@ svg.portrait{display:block;width:100%;height:auto;aspect-ratio:200/240}
   <section aria-label="Personerna" style="display:grid;gap:14px">
     <h2>Personerna</h2>
     <div class="grid" id="grid"></div>
-    <p class="note">Porträtten ritas med kod direkt i spelet, så de blir skarpa på alla skärmar och laddar direkt. Säg vad du vill ändra: ansikten, frisyrer, kläder, hur kaxiga de är eller stilen i stort.</p>
+    <p class="note">Lind och Modern är fortfarande skisser ritade med kod. När deras bilder finns byts de ut här och i spelet.</p>
   </section>
 </div>
 
@@ -125,17 +129,17 @@ const HAIR = {
 const C = [
   { id:'lind', name:'Kommendör Erik Lind', tag:'Jordens försvar', col:'#5aa0ff', sex:'m', skin:'#e8c1a3', hair:'slick', hairCol:'#6b6f78', hairHi:'#c9ccd4', eye:'#4f7fa8', brow:'#6b6f78', stubble:true, outfit:'uniform', acc:'headset',
     line:'Sex minuter till nästa våg. Använd dem väl.', bio:'52 år. Före detta testpilot som leder Jordens försvar. Lugn utåt, sliten inåt. Han litar inte på Saarinen och har skäl till det.' },
-  { id:'saarinen', name:'Dr. Aino Saarinen', tag:'Utgrävningen på Mars', col:'#ff8a3d', sex:'f', skin:'#f2ceb4', hair:'wavy', hairCol:'#9a3d22', hairHi:'#e07a45', eye:'#3f8f6a', brow:'#7a3420', lips:'#b9485a', outfit:'shirt', acc:'earring',
+  { id:'saarinen', img:'portratt/saarinen.webp', name:'Dr. Aino Saarinen', tag:'Utgrävningen på Mars', col:'#ff8a3d', sex:'f', skin:'#f2ceb4', hair:'wavy', hairCol:'#9a3d22', hairHi:'#e07a45', eye:'#3f8f6a', brow:'#7a3420', lips:'#b9485a', outfit:'shirt', acc:'earring',
     line:'Det är inte ett främmande språk, Lind. Det är vårt.', bio:'34 år. Den briljanta arkeologen som hittade Porten. Sitter fast på Mars med sitt team, och bär på en hemlighet om vad hon visste innan den öppnades.' },
-  { id:'vega', name:'Kapten Vega Rask', tag:'Expeditionsledare', col:'#ff8a3d', sex:'f', skin:'#d6a37c', hair:'bob', hairCol:'#15131c', hairHi:'#3fd6c0', eye:'#6b4a2a', brow:'#15131c', lips:'#a8424e', outfit:'flight', acc:'scar',
+  { id:'vega', img:'portratt/rask.webp', name:'Kapten Vega Rask', tag:'Expeditionsledare', col:'#ff8a3d', sex:'f', skin:'#d6a37c', hair:'bob', hairCol:'#15131c', hairHi:'#3fd6c0', eye:'#6b4a2a', brow:'#15131c', lips:'#a8424e', outfit:'flight', acc:'scar',
     line:'Tre in, tre ut. Det är den enda regeln.', bio:'31 år. Landstigningspilot med fler uppdrag än någon annan. Sarkastisk, snabb och beskyddande. Leder expeditionen till ruinerna.' },
-  { id:'malik', name:'Sergeant Malik Osei', tag:'Expeditionen · Soldat', col:'#ff8a3d', sex:'m', skin:'#8a5536', hair:'crop', hairCol:'#141014', hairHi:'#3a3036', eye:'#3a2414', brow:'#141014', stubble:true, outfit:'vest', acc:'',
+  { id:'malik', img:'portratt/osei.webp', name:'Sergeant Malik Osei', tag:'Expeditionen · Soldat', col:'#ff8a3d', sex:'m', skin:'#8a5536', hair:'crop', hairCol:'#141014', hairHi:'#3a3036', eye:'#3a2414', brow:'#141014', stubble:true, outfit:'vest', acc:'',
     line:'Jag tar vänster flank. Som vanligt.', bio:'28 år. Tål mest i gruppen och skämtar när det är som värst. Har följt Rask på tre uppdrag och tänker inte låta henne gå in ensam.' },
-  { id:'kira', name:'Ingenjör Kira Sato', tag:'Expeditionen · Tekniker', col:'#ff8a3d', sex:'f', skin:'#f0d2bb', hair:'pony', hairCol:'#e8e4ff', hairHi:'#ff7ac6', eye:'#2b2a3a', brow:'#5a5470', lips:'#c4507a', outfit:'crop', acc:'goggles', almond:true,
+  { id:'kira', img:'portratt/sato.webp', name:'Ingenjör Kira Sato', tag:'Expeditionen · Tekniker', col:'#ff8a3d', sex:'f', skin:'#f0d2bb', hair:'pony', hairCol:'#e8e4ff', hairHi:'#ff7ac6', eye:'#2b2a3a', brow:'#5a5470', lips:'#c4507a', outfit:'crop', acc:'goggles', almond:true,
     line:'Ge mig tio sekunder med den där dörren.', bio:'26 år. Hackare och mekaniker som får gamla marsianska lås att öppna sig. Säger vad hon tycker, oftast högt.' },
   { id:'modern', name:'Modern', tag:'Skördarnas röst', col:'#ff4f9a', alien:true,
     line:'NI ÄR SÅDDEN. VI ÄR SKÖRDEN.', bio:'Skördarnas fabriksskepp talar genom brus och störningar. Den kallar människorna för gröda, och den menar det bokstavligt.' },
-  { id:'ekot', name:'Ekot', tag:'Förfäderna', col:'#7fe8ff', sex:'f', skin:'#d9b8a0', hair:'braids', hairCol:'#3a2a20', hairHi:'#8a6a50', eye:'#3a5a70', brow:'#3a2a20', lips:'#a05a5a', outfit:'robe', acc:'circlet', holo:true,
+  { id:'ekot', img:'portratt/ekot.webp', name:'Ekot', tag:'Förfäderna', col:'#7fe8ff', sex:'f', skin:'#d9b8a0', hair:'braids', hairCol:'#3a2a20', hairHi:'#8a6a50', eye:'#3a5a70', brow:'#3a2a20', lips:'#a05a5a', outfit:'robe', acc:'circlet', holo:true,
     line:'Om ni hör detta har de kommit tillbaka.', bio:'Ett hologram som vaknar när gruppen tolkar inskrifterna. Rösten från dem som flydde Mars för 70 000 år sedan och blev människor.' }
 ];
 
@@ -296,6 +300,7 @@ function alien(c, k){
 }
 
 function portrait(c){
+  if (c.img) return `<img class="portrait" src="${c.img}" alt="Porträtt av ${c.name}">`;
   const k = ++uid, col = c.col;
   const bg = `<defs><radialGradient id="bg${k}" cx="45%" cy="38%" r="75%"><stop offset="0" stop-color="${col}" stop-opacity=".42"/><stop offset=".55" stop-color="#0d0f2c" stop-opacity="1"/><stop offset="1" stop-color="#05060f"/></radialGradient>
     <pattern id="sl${k}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#fff" opacity=".05"/></pattern>

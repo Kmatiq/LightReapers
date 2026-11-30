@@ -100,12 +100,21 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .dlg-wrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(4,5,16,.05) 30%,rgba(4,5,16,.6))}
 .dlg{width:min(680px,100%);display:flex;gap:14px;align-items:flex-start;background:rgba(10,12,34,.96);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 50px -20px rgba(0,0,0,.9)}
 .dlg canvas{width:76px;height:76px;border-radius:10px;flex:none;display:block}
+.dlg-pf{--pc:#ff9a3c;width:104px;aspect-ratio:5/6;flex:none;position:relative;border-radius:10px;overflow:hidden;border:1.5px solid var(--pc);box-shadow:0 0 22px -6px var(--pc);background:#0b0d22}
+.dlg-pf img{width:100%;height:100%;object-fit:cover;display:block;animation:pfBreathe 5s ease-in-out infinite}
+.dlg-pf::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.45));pointer-events:none}
+.dlg-pf.speaking{box-shadow:0 0 30px -4px var(--pc)}.dlg-pf.speaking img{animation:pfBreathe 5s ease-in-out infinite,pfTalk .5s ease-in-out infinite alternate}
+.dlg-pf.radio img{animation:pfBreathe 5s ease-in-out infinite,pfFlick 4s steps(1) infinite}
+@keyframes pfBreathe{0%,100%{transform:scale(1.02)}50%{transform:scale(1.045) translateY(-1px)}}
+@keyframes pfTalk{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+@keyframes pfFlick{0%,100%{opacity:1}61%{opacity:.75}62%{opacity:1}88%{opacity:.88}89%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dlg-pf img{animation:none!important}}
 .dlg-body{display:grid;gap:6px;min-width:0;flex:1}
 .dlg-who{font-family:var(--display);font-size:.78rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .dlg p{font-size:1.02rem;line-height:1.45;min-height:2.9em}
 .dlg p.glitch{font-family:var(--display);font-weight:700;letter-spacing:.14em;color:var(--pink)}
 .dlg-act{display:flex;justify-content:flex-end;gap:8px;align-items:center;flex-wrap:wrap}
-@media (max-width:640px){.dlg-wrap{padding:8px}.dlg{padding:10px;gap:10px}.dlg canvas{width:52px;height:52px}.dlg p{font-size:.9rem}}
+@media (max-width:640px){.dlg-wrap{padding:8px}.dlg{padding:10px;gap:10px}.dlg canvas{width:52px;height:52px}.dlg-pf{width:66px}.dlg p{font-size:.9rem}}
 
 /* boost overlay */
 .boost{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:radial-gradient(ellipse at center,rgba(8,10,30,.55),rgba(4,5,16,.88))}
@@ -242,6 +251,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .stage.short .dlg-wrap{padding:6px}
 .stage.short .dlg{padding:8px 10px;gap:10px}
 .stage.short .dlg canvas{width:46px;height:46px}
+.stage.short .dlg-pf{width:54px}
 .stage.short .dlg-body{gap:3px}
 .stage.short .dlg p{font-size:.9rem;line-height:1.35;min-height:0}
 .stage.short .dlg-act .btn{padding:6px 12px}
@@ -312,7 +322,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       </div>
       <div class="dlg-wrap" id="dlgWrap" hidden>
         <div class="dlg" role="dialog" aria-live="polite">
-          <canvas id="dlgFace" width="144" height="144" aria-hidden="true"></canvas>
+          <canvas id="dlgFace" width="144" height="144" aria-hidden="true"></canvas><div class="dlg-pf" id="dlgPf" hidden><img id="dlgImg" alt="" decoding="async"></div>
           <div class="dlg-body">
             <div class="dlg-who" id="dlgWho"></div>
             <p id="dlgText"></p>
@@ -2482,9 +2492,14 @@ $('endRetry').addEventListener('click', () => { Sound.init(); newGame(true); });
 /* dialog */
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
 let dlgFull = '', dlgShown = 0, dlgWho = null;
+/* painted portraits: shown when a file exists for the speaker, the drawn face otherwise */
+const PORTRAIT = { saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp' }, RADIO = { saarinen:1 };
+const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
+const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 function showDialog(d){
   if (!d) { dlgWrap.hidden = true; stage.classList.remove('talking'); dlgWho = null; return; }
-  dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who]; $('dlgWho').textContent = `${tr(c.name)} · ${tr(c.role)}`; $('dlgWho').style.color = c.col;
+  dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who];
+  const pic = pfReady[d.who] ? PORTRAIT[d.who] : null; dlgPf.hidden = !pic; faceCv.hidden = !!pic; if (pic) { if (dlgImg.getAttribute('src') !== pic) dlgImg.src = pic; dlgImg.alt = tr(c.name); dlgPf.style.setProperty('--pc', c.col); dlgPf.classList.toggle('radio', !!RADIO[d.who]); } $('dlgWho').textContent = `${tr(c.name)} · ${tr(c.role)}`; $('dlgWho').style.color = c.col;
   dlgFull = tr(d.text); dlgShown = 0; dlgText.textContent = ''; dlgText.classList.toggle('glitch', d.who === 'signal');
   $('dlgSkip').hidden = !(d.tut || d.intro) || game.skipTut; $('dlgSkip').textContent = tr(mainSize.w < 640 ? 'Hoppa över' : 'Hoppa över introt och tipsen'); $('dlgNext').textContent = game.dlgQ.length ? tr('Fortsätt') : 'OK';
 }
@@ -2732,7 +2747,7 @@ function loop(now){
   for (const a of arenas) if (a.vis) { if (!REDUCED) a.sim.update(dt); a.sim.render(a.ctx, a.size.w, a.size.h, a.size.dpr, { view:a.view }); }
   if (frame % 2 === 0) for (const g of gallery) if (g.vis) drawGallery(g, REDUCED ? 0 : now / 1000);
   if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { dlgShown = Math.min(dlgFull.length, dlgShown + dt * 55); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
-    drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
+    if (faceCv.hidden) dlgPf.classList.toggle('speaking', dlgShown < dlgFull.length); else drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
   requestAnimationFrame(loop);
 }
 updatePlanetSprites(attract);
