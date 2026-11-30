@@ -153,6 +153,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .bcard .key{font-family:var(--display);font-size:.75rem;color:var(--muted)}
 .bcard svg{width:44px;height:44px;color:var(--cat);fill:currentColor}
 .bcard h4{margin:0;font-family:var(--display);font-size:1.12rem;font-weight:700;line-height:1.15}
+.bcard .evohint{color:var(--energy);font-family:var(--display);font-size:.76rem;letter-spacing:.02em}
 .bcard p{font-size:.88rem;color:var(--muted);line-height:1.4}
 .bcard .body{display:grid;gap:6px;min-width:0}
 .pips{display:flex;gap:4px}
@@ -533,7 +534,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <article class="card"><canvas data-ship="solsmeden"></canvas><div class="in">
         <div class="row"><h3>Solsmeden</h3><span class="chip" style="color:var(--gold)">Spelbar</span></div>
         <span class="tag" style="color:var(--gold)">Skada</span>
-        <ul class="abil"><li><b>Solkraft:</b> mer skada ju närmare solen.</li><li><kbd>Q</kbd><b>Solstråle</b> från nivå 5.</li><li><kbd>E</kbd><b>Solflamma</b> från nivå 10.</li></ul>
+        <ul class="abil"><li><b>Solladdning:</b> fylls snabbast nära solen och driver Solstrålen och Solflamman.</li><li><kbd>Q</kbd><b>Solstråle</b> från nivå 5.</li><li><kbd>E</kbd><b>Solflamma</b> från nivå 10.</li></ul>
       </div></article>
       <article class="card"><canvas data-ship="vaktaren"></canvas><div class="in">
         <div class="row"><h3>Väktaren</h3></div>
@@ -964,6 +965,61 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Rälsgevär":"Railgun",
+  "Gravitationsminor":"Gravity mines",
+  "Eskortdrönare":"Escort drones",
+  "Plasmaspår":"Plasma trail",
+  "Kritisk lins":"Critical lens",
+  "Tvillingmagasin":"Twin magazine",
+  "Kylsystem":"Cooling system",
+  "Solsegel":"Solar sail",
+  "Nanoreparation":"Nano-repair",
+  "Vid fokus":"Wide focus",
+  "Svärmrobotar":"Swarm missiles",
+  "Stormkrona":"Storm crown",
+  "Solkrona":"Solar crown",
+  "Portspjut":"Gate spear",
+  "Svart hål":"Black hole",
+  "Jaktflock":"Hunting flock",
+  "Kometsvans":"Comet tail",
+  "Solens vrede":"The Sun's wrath",
+  "Händelsehorisont":"Event horizon",
+  "Fenixflock":"Phoenix flock",
+  "Fusion":"Fusion",
+  "Leder till:":"Leads to:",
+  "SOLLADDNING":"SOLAR CHARGE",
+  "SOLLADDNING FULL":"SOLAR CHARGE FULL",
+  "HÅLET STÄNGT":"RIFT CLOSED",
+  "Mer skada.":"More damage.",
+  "Laddar snabbare.":"Charges faster.",
+  "Två skott i en solfjäder.":"Two shots in a fan.",
+  "Bredare skott och mer skada.":"Wider shot and more damage.",
+  "Nytt vapen. Ett tungt skott som går igenom alla fiender i en linje.":"New weapon. A heavy shot that goes through every enemy in a line.",
+  "Fler minor, starkare drag och mer skada.":"More mines, stronger pull and more damage.",
+  "Nytt vapen. Släpper minor bakom dig som drar in fiender innan de exploderar.":"New weapon. Drops mines behind you that pull enemies in before they explode.",
+  "+1 drönare och mer skada.":"+1 drone and more damage.",
+  "Nytt vapen. En liten drönare flyger med dig och skjuter själv.":"New weapon. A small drone flies with you and fires on its own.",
+  "Spåret brinner längre och hetare.":"The trail burns longer and hotter.",
+  "Nytt vapen. Skeppet lämnar ett brinnande spår efter sig.":"New weapon. The ship leaves a burning trail behind it.",
+  "+8 % chans till dubbel skada.":"+8% chance of double damage.",
+  "+1 skott för pulskanon, robotar och drönare.":"+1 projectile for pulse cannon, missiles and drones.",
+  "Solstrålen och Solflamman drar 15 % mindre solladdning.":"The Sunbeam and Solar Flame use 15% less solar charge.",
+  "Solladdningen fylls 25 % snabbare.":"Solar charge fills 25% faster.",
+  "Lagar 1 skrov per sekund.":"Repairs 1 hull per second.",
+  "+15 % yta för explosioner, blad, minor och blixtar.":"+15% area for explosions, blades, mines and lightning.",
+  "Utveckling! Varje robot delar sig i tre mindre när den träffar.":"Evolution! Each missile splits into three smaller ones on impact.",
+  "Utveckling! Blixtar slår ner runt skeppet hela tiden när solladdningen är över hälften.":"Evolution! Lightning strikes around the ship non-stop while the solar charge is above half.",
+  "Utveckling! Dubbelt så många blad, och de förstör fiendens skott.":"Evolution! Twice as many blades, and they destroy enemy shots.",
+  "Utveckling! Skottet stannar aldrig och stänger hål det passerar.":"Evolution! The shot never stops and closes rifts it passes through.",
+  "Utveckling! Minorna blir svarta hål som drar ihop hela svärmar.":"Evolution! The mines become black holes that pull whole swarms together.",
+  "Utveckling! Drönarna jagar själva över hela skärmen och skjuter snabbare.":"Evolution! The drones hunt on their own across the screen and fire faster.",
+  "Utveckling! Rusningen lämnar ett brinnande spår som exploderar.":"Evolution! The dash leaves a burning trail that explodes.",
+  "Fusion! Kedjeblixten går upp i Plasmastormen och frigör en vapenplats. Blixtarna slår ner oavsett solladdning.":"Fusion! The chain lightning merges into the Plasma storm and frees a weapon slot. The lightning strikes whatever your solar charge.",
+  "Fusion! Minorna går upp i Portspjutet och frigör en vapenplats. Varje skott lämnar ett svart hål.":"Fusion! The mines merge into the Gate spear and free a weapon slot. Every shot leaves a black hole.",
+  "Fusion! Plasmaspåret går upp i drönarna och frigör en vapenplats. Drönarna lämnar brinnande spår.":"Fusion! The plasma trail merges into the drones and frees a weapon slot. The drones leave burning trails.",
+  "Solstrålen är redo. Håll Q för att ladda och sikta med musen, släpp för att skjuta. Den går igenom allt och spräcker sköldar. Den drar solladdning, som fylls snabbast nära solen.":"The Sunbeam is ready. Hold Q to charge and aim with the mouse, release to fire. It goes through everything and cracks shields. It uses solar charge, which fills fastest near the Sun.",
+  "Solstrålen är redo. Håll strålknappen och dra åt det håll du vill skjuta, släpp för att skjuta. Den drar solladdning, som fylls snabbast nära solen.":"The Sunbeam is ready. Hold the beam button and drag the way you want to fire, release to shoot. It uses solar charge, which fills fastest near the Sun.",
+  "Solladdningen är full! Solsmeden gör 25 % mer skada tills du använder Solstrålen eller Solflamman. Flyg nära solen för att ladda snabbare.":"Solar charge is full! The Sunsmith deals 25% more damage until you use the Sunbeam or Solar Flame. Fly close to the Sun to charge faster.",
   "Ledare":"Leader",
   "Följer alltid med. Karbin, nödbloss och de vapen ni hittar.":"Always comes along. Carbine, flares and any weapons you find.",
   "Kulspruta. Tål mest och drar till sig fiender.":"Machine gun. Toughest, and draws enemies to him.",
@@ -1182,7 +1238,7 @@ const EN = {
   'Station':'Station', 'En försvarsstation du bygger. Strålen håller fast sitt mål och biter igenom sköldar.':'A defense station you build. The beam locks onto its target and bites through shields.',
   'Specialkraft · Q':'Special power · Q', 'Solsmedens kraft från nivå 5. En bred stråle som sveper rent en hel anfallsväg.':'The Sunsmith’s power from level 5. A wide beam that sweeps a whole attack lane clean.',
   'Hjältar':'Heroes', 'Du styr alltid en hjälte':'You always control a hero', 'Du väljer hjälte före varje omgång. Hjälten bestämmer vilka krafter du har, ungefär som doktrinerna i Company of Heroes.':'You choose a hero before each run. The hero decides which powers you have, a bit like the doctrines in Company of Heroes.',
-  'Spelbar':'Playable', 'Skada':'Damage', 'Solkraft:':'Solar power:', 'mer skada ju närmare solen.':'more damage the closer you are to the Sun.', 'från nivå 5.':'from level 5.', 'från nivå 10.':'from level 10.',
+  'Spelbar':'Playable', 'Skada':'Damage', 'Solladdning:':'Solar charge:', 'fylls snabbast nära solen och driver Solstrålen och Solflamman.':'fills fastest near the Sun and powers the Sunbeam and Solar Flame.', 'från nivå 5.':'from level 5.', 'från nivå 10.':'from level 10.',
   'Väktaren':'The Warden', 'Skyddsfält:':'Shield field:', 'stationer nära hjälten får sköld.':'stations near the hero get shields.', 'Sköldvägg:':'Shield wall:', 'en vägg som stoppar skott.':'a wall that stops shots.',
   'Dragstråle:':'Tractor beam:', 'släpar bort ett stort skepp från Jorden.':'drags a large ship away from Earth.', 'Ingenjören':'The Engineer', 'Bygg':'Build', 'Lagning:':'Repair:', 'reparerar byggnader i närheten.':'repairs nearby buildings.',
   'Snabbtorn:':'Quick turret:', 'sätter ut ett tillfälligt torn.':'deploys a temporary turret.', 'Drönarsvärm:':'Drone swarm:', 'små drönare som jagar fiender.':'small drones that hunt enemies.',
@@ -1225,8 +1281,8 @@ const EN = {
   '▚▞ SKÖRD ▚ PÅBÖRJAD ▞▚':'▚▞ HARVEST ▚ BEGUN ▞▚',
   'Träff! Plocka upp de violetta kristallerna. När mätaren längst ner är full går Solsmeden upp en nivå och blir starkare.':'Hit! Pick up the violet crystals. When the bar at the bottom is full, the Sunsmith levels up and gets stronger.',
   'Jorden tar skada! Om skrovet når noll har vi förlorat. Du kan reparera Jorden i byggfasen.':'Earth is taking damage! If its hull reaches zero, we have lost. You can repair Earth in the build phase.',
-  'Solstrålen är laddad. Tryck Q för en bred stråle. Musen bestämmer riktningen.':'The Sunbeam is charged. Press Q for a wide beam. The mouse sets the direction.',
-  'Solstrålen är laddad. Tryck på strålknappen till höger för en bred stråle.':'The Sunbeam is charged. Tap the beam button on the right for a wide beam.',
+  'Solstrålen är redo. Håll Q för att ladda och sikta med musen, släpp för att skjuta. Den går igenom allt och spräcker sköldar. Den drar solladdning, som fylls snabbast nära solen.':'The Sunbeam is ready. Hold Q to charge and aim with the mouse, release to fire. It goes through everything and cracks shields. It uses solar charge, which fills fastest near the Sun.',
+  'Solstrålen är redo. Håll strålknappen och dra åt det håll du vill skjuta, släpp för att skjuta. Den drar solladdning, som fylls snabbast nära solen.':'The Sunbeam is ready. Hold the beam button and drag the way you want to fire, release to shoot. It uses solar charge, which fills fastest near the Sun.',
   'Solflamman är redo. Tryck E för en eldring som slår undan allt runt dig.':'The Solar Flare is ready. Press E for a ring of fire that knocks back everything around you.',
   'Solflamman är redo. Tryck på ringknappen för en eldring som slår undan allt runt dig.':'The Solar Flare is ready. Tap the ring button for a ring of fire that knocks back everything around you.',
   'Jägarna skjuter tillbaka. Tryck mellanslag för att rusa undan.':'The hunters shoot back. Press Space to dash away.',
@@ -1333,7 +1389,7 @@ const ENP = [
   [/^Klart: (.+)$/, (m, a) => `Built: ${PL(a)}`], [/^(.+): låst$/, (m, a) => `${CAP(PL(a))}: locked`], [/^(.+): (Gruva|Solfarm|Kristallgruva)$/, (m, a, b) => `${CAP(PL(a))}: ${PL(b)}`],
   [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Skrov (\d+)$/, 'Shield $1 · Hull $2'], [/^Skrov (\d+) av (\d+)$/, 'Hull $1 of $2'],
   [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'],
-  [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
+  [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^Nivå (\d+) · Sol (\d+) %$/, 'Level $1 · Sun $2%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
   [/^(\d+) kvar$/, '$1 left'], [/^Rensa de sista: (\d+) kvar$/, 'Clear the last: $1 left'], [/^MÅL · (.+)$/, (m, a) => `GOAL · ${tr(a)}`], [/^(\d+) lediga platser$/, '$1 free slots'],
   [/^Blixten träffar (\d+) fiender och gör mer skada\.$/, 'The lightning hits $1 enemies and deals more damage.'], [/^\+1 blad och mer skada \((\d+) blad\)\.$/, '+1 blade and more damage ($1 blades).'],
   [/^\+150 skrov\. Nu (\d+) av (\d+)\.$/, '+150 hull. Now $1 of $2.'], [/^Välj en plats vid (.+)$/, (m, a) => `Choose a slot at ${PL(a)}`],
@@ -1383,7 +1439,9 @@ for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']
 const ESPR = { devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
 /* ---------- extra HUD icons ---------- */
+const ICON2X = { rail:'#7fe8ff', mine:'#c4a8ff', drone:'#46e3c8', trail:'#ff8a3d', crit:'#ff5d6c', twin:'#ffb547', cool:'#9fdcff', sail:'#ffd84a', nano:'#7dffb0', area:'#c4a8ff' };
 function icon2(ctx, k, x, y, r){
+  if (ICON2X[k]) { ctx.save(); ctx.fillStyle = ICON2X[k]; ctx.beginPath(); ctx.arc(x, y, r * 0.62, 0, TAU); ctx.fill(); ctx.fillStyle = '#0b0d22'; ctx.font = `700 ${Math.round(r * 0.95)}px ${FD}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k[0].toUpperCase(), x, y + r * 0.05); ctx.restore(); return; }
   ctx.save(); ctx.translate(x, y);
   switch (k) {
     case 'pulse': ctx.fillStyle = '#ffb547'; for (const [px, q] of [[-0.55, 0.32], [0.02, 0.26], [0.55, 0.2]]) { ctx.beginPath(); ctx.arc(px * r, 0, q * r, 0, TAU); ctx.fill(); } break;
@@ -1545,8 +1603,9 @@ const ST = {
   signal1:'▚▞ SKÖRD ▚ PÅBÖRJAD ▞▚',
   firstKill:'Träff! Plocka upp de violetta kristallerna. När mätaren längst ner är full går Solsmeden upp en nivå och blir starkare.',
   earthHit:'Jorden tar skada! Om skrovet når noll har vi förlorat. Du kan reparera Jorden i byggfasen.',
-  qK:'Solstrålen är laddad. Tryck Q för en bred stråle. Musen bestämmer riktningen.',
-  qT:'Solstrålen är laddad. Tryck på strålknappen till höger för en bred stråle.',
+  chargeFull:'Solladdningen är full! Solsmeden gör 25 % mer skada tills du använder Solstrålen eller Solflamman. Flyg nära solen för att ladda snabbare.',
+  qK:'Solstrålen är redo. Håll Q för att ladda och sikta med musen, släpp för att skjuta. Den går igenom allt och spräcker sköldar. Den drar solladdning, som fylls snabbast nära solen.',
+  qT:'Solstrålen är redo. Håll strålknappen och dra åt det håll du vill skjuta, släpp för att skjuta. Den drar solladdning, som fylls snabbast nära solen.',
   eK:'Solflamman är redo. Tryck E för en eldring som slår undan allt runt dig.',
   eT:'Solflamman är redo. Tryck på ringknappen för en eldring som slår undan allt runt dig.',
   dashK:'Jägarna skjuter tillbaka. Tryck mellanslag för att rusa undan.',
@@ -1593,26 +1652,49 @@ const STORY = {
   11:[['lind', 'Porten öppnas helt. Allt de har kommer nu. Håll ut en runda till.']],
   12:[['signal', '▚ GRÖDA ▞ SKA INTE ▚ VÄXA VILT ▞'], ['rask', 'Den här grödan bits.'], ['lind', 'Modern är tillbaka, större än förra gången. Allt eller inget, kommendör.']],
 };
+const EVOS = [ ['evoPulse', 'pulse', 'rate', 3, 'Plasmastorm', 'Utveckling! Pulskanonen blir Plasmastorm: skotten exploderar när de träffar.'],
+  ['evoMissile', 'missile', 'twin', 2, 'Svärmrobotar', 'Utveckling! Varje robot delar sig i tre mindre när den träffar.'],
+  ['evoChain', 'chain', 'sail', 2, 'Stormkrona', 'Utveckling! Blixtar slår ner runt skeppet hela tiden när solladdningen är över hälften.'],
+  ['evoBlades', 'blades', 'hull', 3, 'Solkrona', 'Utveckling! Dubbelt så många blad, och de förstör fiendens skott.'],
+  ['evoRail', 'rail', 'pierce', 2, 'Portspjut', 'Utveckling! Skottet stannar aldrig och stänger hål det passerar.'],
+  ['evoMine', 'mine', 'area', 3, 'Svart hål', 'Utveckling! Minorna blir svarta hål som drar ihop hela svärmar.'],
+  ['evoDrone', 'drone', 'crit', 3, 'Jaktflock', 'Utveckling! Drönarna jagar själva över hela skärmen och skjuter snabbare.'],
+  ['evoTrail', 'trail', 'thrust', 3, 'Kometsvans', 'Utveckling! Rusningen lämnar ett brinnande spår som exploderar.'] ];
+const FUSIONS = [ ['fusSun', 'evoPulse', 'evoChain', 'chain', 'Solens vrede', 'Fusion! Kedjeblixten går upp i Plasmastormen och frigör en vapenplats. Blixtarna slår ner oavsett solladdning.'],
+  ['fusHorizon', 'evoRail', 'evoMine', 'mine', 'Händelsehorisont', 'Fusion! Minorna går upp i Portspjutet och frigör en vapenplats. Varje skott lämnar ett svart hål.'],
+  ['fusPhoenix', 'evoDrone', 'evoTrail', 'trail', 'Fenixflock', 'Fusion! Plasmaspåret går upp i drönarna och frigör en vapenplats. Drönarna lämnar brinnande spår.'] ];
 const BOOSTS = [
   { id:'pulse', kind:'weapon', name:'Pulskanon', max:5, desc:l => ['', '+1 skott per salva.', '+25 % skada per skott.', '+1 skott per salva.', '+1 skott, och skotten går igenom en fiende.'][l] || '' },
   { id:'missile', kind:'weapon', name:'Målsökande robotar', max:5, desc:l => l ? (l === 4 ? '+1 robot och större explosioner.' : '+1 robot per salva och mer skada.') : 'Nytt vapen. En robot som jagar fiender och exploderar.' },
   { id:'chain', kind:'weapon', name:'Kedjeblixt', max:5, desc:l => l ? (l === 4 ? 'Träffar 6 fiender och laddar snabbare.' : `Blixten träffar ${2 + l} fiender och gör mer skada.`) : 'Nytt vapen. En blixt som hoppar mellan 2 fiender.' },
   { id:'blades', kind:'weapon', name:'Solbladen', max:5, desc:l => l ? `+1 blad och mer skada (${l + 1} blad).` : 'Nytt vapen. Ett glödande blad kretsar runt skeppet.' },
+  { id:'rail', kind:'weapon', name:'Rälsgevär', max:5, desc:l => l ? ['', 'Mer skada.', 'Laddar snabbare.', 'Två skott i en solfjäder.', 'Bredare skott och mer skada.'][l] : 'Nytt vapen. Ett tungt skott som går igenom alla fiender i en linje.' },
+  { id:'mine', kind:'weapon', name:'Gravitationsminor', max:5, desc:l => l ? 'Fler minor, starkare drag och mer skada.' : 'Nytt vapen. Släpper minor bakom dig som drar in fiender innan de exploderar.' },
+  { id:'drone', kind:'weapon', name:'Eskortdrönare', max:5, desc:l => l ? ['', '+1 drönare och mer skada.', 'Mer skada.', '+1 drönare och mer skada.', 'Mer skada.'][l] : 'Nytt vapen. En liten drönare flyger med dig och skjuter själv.' },
+  { id:'trail', kind:'weapon', name:'Plasmaspår', max:5, desc:l => l ? 'Spåret brinner längre och hetare.' : 'Nytt vapen. Skeppet lämnar ett brinnande spår efter sig.' },
   { id:'rate', kind:'passive', name:'Överhettning', max:5, desc:() => '+12 % eldhastighet för alla hjältevapen.' },
   { id:'power', kind:'passive', name:'Solkärna', max:5, desc:() => '+15 % skada för alla hjältevapen.' },
   { id:'magnet', kind:'passive', name:'Xenomagnet', max:3, desc:() => 'Drar till dig kristaller och skrot från 35 % längre håll.' },
   { id:'hull', kind:'passive', name:'Pansarplåt', max:5, desc:() => '+25 skrov, och lagar 25 direkt.' },
   { id:'thrust', kind:'passive', name:'Efterbrännare', max:3, desc:() => '+10 % fart och kortare väntetid för rusning.' },
+  { id:'crit', kind:'passive', name:'Kritisk lins', max:3, desc:() => '+8 % chans till dubbel skada.' },
+  { id:'twin', kind:'passive', name:'Tvillingmagasin', max:2, desc:() => '+1 skott för pulskanon, robotar och drönare.' },
+  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => 'Solstrålen och Solflamman drar 15 % mindre solladdning.' },
+  { id:'sail', kind:'passive', name:'Solsegel', max:3, desc:() => 'Solladdningen fylls 25 % snabbare.' },
+  { id:'nano', kind:'passive', name:'Nanoreparation', max:3, desc:() => 'Lagar 1 skrov per sekund.' },
+  { id:'area', kind:'passive', name:'Vid fokus', max:3, desc:() => '+15 % yta för explosioner, blad, minor och blixtar.' },
   { id:'pierce', kind:'xeno', name:'Portkristall', max:2, desc:() => 'En kristall från porten. Skotten går igenom en fiende till.' },
   { id:'laser', kind:'def', name:'Fokuserade linser', max:3, req:s => s.turrets.some(t => t.type === 'laser'), desc:() => 'Laserstationer gör 30 % mer skada.' },
   { id:'shield', kind:'def', name:'Sköldförstärkare', max:3, req:s => s.es.shMax > 0, desc:() => 'Jordens sköld laddas 50 % snabbare.' },
   { id:'hangar', kind:'fleet', name:'Hangarmodul', max:2, req:s => !!s.station, desc:() => 'Rymdstationen håller 2 jaktplan till.' },
   { id:'eco', kind:'eco', name:'Effektiv gruvdrift', max:3, req:s => s.outposts.length > 0, desc:() => 'Utposterna levererar 25 % mer.' },
-  { id:'evoPulse', kind:'evo', name:'Plasmastorm', max:1, req:s => s.W.pulse >= 5 && s.W.rate >= 2, desc:() => 'Utveckling! Pulskanonen blir Plasmastorm: skotten exploderar när de träffar.' },
+  ...EVOS.map(([id, w, ps, pl, name, d]) => ({ id, kind:'evo', name, max:1, req:s => s.W[w] >= 5 && s.W[ps] >= pl, desc:() => d })),
+  ...FUSIONS.map(([id, e1, e2, gone, name, d]) => ({ id, kind:'fusion', name, max:1, req:s => s.W[e1] > 0 && s.W[e2] > 0, desc:() => d })),
 ];
 const FALLBACK = { id:'fallback', kind:'passive', name:'Reservdelar', max:99, desc:() => 'Lagar skeppet helt och ger 50 metall.' };
-const CATS = { weapon:['Vapen', 'var(--gold)'], weaponNew:['Nytt vapen', 'var(--gold)'], passive:['Hjälte', 'var(--teal)'], def:['Försvar', 'var(--teal)'], fleet:['Flotta', 'var(--blue)'], eco:['Ekonomi', 'var(--energy)'], xeno:['Portteknik', 'var(--violet)'], evo:['Utveckling', 'var(--energy)'] };
-const WEAPONS = ['pulse', 'missile', 'chain', 'blades'], PASSIVES = ['rate', 'power', 'magnet', 'hull', 'thrust', 'pierce'];
+const CATS = { weapon:['Vapen', 'var(--gold)'], weaponNew:['Nytt vapen', 'var(--gold)'], passive:['Hjälte', 'var(--teal)'], def:['Försvar', 'var(--teal)'], fleet:['Flotta', 'var(--blue)'], eco:['Ekonomi', 'var(--energy)'], xeno:['Portteknik', 'var(--violet)'], evo:['Utveckling', 'var(--energy)'], fusion:['Fusion', 'var(--pink)'] };
+const WEAPONS = ['pulse', 'missile', 'chain', 'blades', 'rail', 'mine', 'drone', 'trail'], PASSIVES = ['rate', 'power', 'magnet', 'hull', 'thrust', 'crit', 'twin', 'cool', 'sail', 'nano', 'area', 'pierce'];
+const MERGED = { chain:'fusSun', mine:'fusHorizon', trail:'fusPhoenix' };
 
 /* =====================================================================================
    Simulation. kind 'game' is the playable run, 'attract' is the self-playing showcase
@@ -1623,13 +1705,13 @@ class Sim {
     this.kind = cfg.kind || 'game'; this.arena = cfg.arena || null;
     this.t = 0; this.rt = 0; this.silent = false; this.hitStop = 0; this.slowT = 0; this.punch = 0; this.flash = 0;
     this.enemies = []; this.bullets = []; this.missiles = []; this.shells = []; this.parts = []; this.nums = []; this.shards = [];
-    this.fighters = []; this.cargo = []; this.bolts = []; this.turrets = []; this.outposts = []; this.rifts = [];
+    this.fighters = []; this.cargo = []; this.bolts = []; this.rails = []; this.mines = []; this.drones = []; this.trail = []; this.turrets = []; this.outposts = []; this.rifts = [];
     this.shake = 0; this.kills = 0; this.flags = {}; this.built = {}; this.station = null;
     this.camX = 0; this.camZ = 0; this.camZoom = 1.6; this.userZoom = 1.6; this.buildZoom = 0.6; this.buildShift = 120; this.buildShiftX = 0; this.focusZoom = 2; this.focusShift = 40; this.focusShiftX = 0; this.sideRes = false; this.buildFocus = null; this.introView = false; this.introZoom = 0.9; this.introShift = 0;
     this.phase = 'play'; this.overlay = null; this.levelUps = 0; this.pendingChest = 0; this.boostKind = null; this.boostChoices = null;
     this.round = 1; this.roundT = 0; this.plan = []; this.bossRound = false; this.spawnAcc = 0; this.introT = 0;
     this.power = 1; this.lastUpkeep = 0; this.rerollCost = 10; this.miteAcc = 0; this.reserves = 0; this.viewR = 600; this.dieKind = 'earth'; this.dieX = 0; this.dieZ = 0; this.fieldT = 0; this.newSlot = false; this.bal = Object.assign({ count:1, hp:1, xp:1, dmg:1 }, cfg.bal || {});
-    this.W = { pulse:0, missile:0, chain:0, blades:0, rate:0, power:0, magnet:0, hull:0, thrust:0, pierce:0, laser:0, shield:0, hangar:0, eco:0, evoPulse:0 };
+    this.W = {}; for (const b of BOOSTS) this.W[b.id] = 0; this.charge = 30;
     this.tm = { pulse:0, missile:0.6, chain:0.9, hunter:4, crusher:6, bomber:8, station:2 };
     this.dlg = null; this.dlgQ = []; this.banner = null; this.boss = null; this.bossBoom = null; this.obj = null; this.skipTut = false; this.touch = false;
     this.auto = this.kind === 'attract'; this.autoAng = 0;
@@ -1898,7 +1980,7 @@ class Sim {
     const h = this.hero; h.hp = h.max; h.dead = false; h.beam = null; h.nova = null;
     for (const t of this.turrets) { t.hp = t.max; t.off = false; } for (const o of this.outposts) { o.hp = o.max; o.off = false; } if (this.station) { this.station.hp = this.station.max; this.station.off = false; }
     this.recalcShield(); this.es.sh = this.es.shMax; if (this.horrorDone) { this.horrorDone = false; this.es.hp = Math.max(this.es.hp, this.es.max * 0.35); }
-    this.bullets.length = 0; this.missiles.length = 0; this.shells.length = 0; this.rifts.length = 0; this.bossRound = false;
+    this.bullets.length = 0; this.missiles.length = 0; this.shells.length = 0; this.rifts.length = 0; this.bossRound = false; this.mines.length = 0; this.trail.length = 0; this.rails.length = 0;
     if (r >= LAST_ROUND) { this.phase = 'won'; this.say('lind', ST.win1); this.say('signal', ST.win2); this.say('lind', ST.win3, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
     this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level');
     this.shake = 0; this.punch = 0; this.flash = 0; this.hitStop = 0; this.slowT = 0; this.lvlFx = 0; this.parts.length = 0; this.nums.length = 0; this.bolts.length = 0; this.later = [];
@@ -1964,7 +2046,12 @@ class Sim {
   speed(){ return 190 * (1 + 0.1 * this.W.thrust); }
   dashMax(){ return 2.8 * (1 - 0.15 * this.W.thrust); }
   rateMul(){ return 1 + 0.12 * this.W.rate; }
-  dmgMul(){ return (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (1 + this.solar()); }
+  dmgMul(){ return (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (this.kind === 'game' ? (this.charge >= 100 ? 1.25 : 1) : 1 + this.solar()); }
+  critP(){ return 0.12 + 0.08 * this.W.crit; }
+  qCost(){ return 45 * (1 - 0.15 * this.W.cool); } eCost(){ return 60 * (1 - 0.15 * this.W.cool); }
+  abQ(){ const h = this.hero; return this.kind === 'game' ? [Math.max(h.qCd, this.qCost() - this.charge), this.qCost()] : [h.qCd, h.qMax]; }
+  abE(){ const h = this.hero; return this.kind === 'game' ? [Math.max(h.eCd, this.eCost() - this.charge), this.eCost()] : [h.eCd, h.eMax]; }
+  releaseQ(){ const h = this.hero; if (h.qHold == null) return; const p = clamp(h.qHold / 1.5, 0.25, 1), ang = h.qAim != null ? h.qAim : this.aimAngle(); h.qHold = null; this.useQ(ang, p); }
   magR(){ return 90 * (1 + 0.35 * this.W.magnet); }
   solar(){ if (this.arena) return 0.3; const h = this.hero; return clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1) * 0.4; }
   nearestEnemy(x, z, R, ex){ let best = null, bd = R * R; for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || (ex && ex.has(e))) continue; const d = dist2(x, z, e.x, e.z); if (d < bd) { bd = d; best = e; } } return best; }
@@ -1992,6 +2079,10 @@ class Sim {
     if (h.vx * h.vx + h.vz * h.vz > 100) h.ang = angLerp(h.ang, Math.atan2(h.vz, h.vx), Math.min(1, dt * 9));
     h.inv -= dt; h.hurtT -= dt; h.regenT -= dt; if (h.regenT <= 0 && this.kind !== 'game') h.hp = Math.min(h.max, h.hp + 2 * dt);
     h.qCd -= dt; h.eCd -= dt; h.dashCd -= dt; h.muzzle -= dt;
+    if (this.kind === 'game') { const c = clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1), was = this.charge; this.charge = Math.min(100, this.charge + (1.6 + 13 * c) * (1 + 0.25 * this.W.sail) * dt);
+      if (was < 100 && this.charge >= 100 && this.qUnlocked && !this.flags.chargeTip) { this.flags.chargeTip = 1; this.say('lind', ST.chargeFull); }
+      if (this.W.nano && !h.dead) h.hp = Math.min(h.max, h.hp + this.W.nano * dt);
+      if (h.qHold != null) { h.qHold += dt; h.qAim = this.qTouch && this.qTouch.ang != null ? this.qTouch.ang : this.aimAngle(); if (h.qHold > 3) this.releaseQ(); } }
     h.trailT -= dt; if (h.trailT <= 0) { h.trailT = 0.018; const c = Math.cos(h.ang), s = Math.sin(h.ang);
       this.part(h.x - c * 14 + rnd(-1.5, 1.5), h.z - s * 14 + rnd(-1.5, 1.5), -c * 60 + rnd(-15, 15), -s * 60 + rnd(-15, 15), rnd(0.25, 0.42), h.dashT > 0 ? COL.white : COL.orange, rnd(3, 5), 'glow'); }
     if (this.phase === 'intro') return;
@@ -2013,8 +2104,9 @@ class Sim {
     if (h.dashCd <= 0 && rx * rx + rz * rz > 1.5) this.useDash(rx, rz);
     return { x:ax + rx, z:az + rz };
   }
-  useQ(ang){ const h = this.hero; if (h.qCd > 0 || h.dead) return; h.qCd = h.qMax; h.beam = { t:1.6, ang }; this.lastUse.q = this.rt; this.sfx('beam'); if (this.obj && this.obj.id === 'useQ') this.obj = null; }
-  useE(){ const h = this.hero; if (h.eCd > 0 || h.dead) return; h.eCd = h.eMax; h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
+  useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 0.4; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
+    h.beam = { t:0.9 + 0.8 * p, ang, p, w:12 + 18 * p, L:420 + 220 * p }; this.lastUse.q = this.rt; this.sfx('beam'); if (this.obj && this.obj.id === 'useQ') this.obj = null; }
+  useE(){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.eCost() || h.eCd > 0) return; this.charge -= this.eCost(); h.eCd = 0.4; } else { if (h.eCd > 0) return; h.eCd = h.eMax; } h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
   useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
   aimAngle(){
     const h = this.hero;
@@ -2024,40 +2116,79 @@ class Sim {
   trigger(act){
     if (this.exp) { this.exp.trigger(act); return; }
     const h = this.hero; if (h.dead || this.overlay || !(this.phase === 'play' || this.phase === 'clear')) return;
-    if (act === 'q') { if (this.qUnlocked) this.useQ(this.aimAngle()); }
+    if (act === 'q') { if (!this.qUnlocked) return; if (this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0 && h.qHold == null) h.qHold = 0; } else this.useQ(this.aimAngle()); }
     else if (act === 'e') { if (this.eUnlocked) this.useE(); }
     else if (act === 'dash') { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } this.useDash(dx, dz); }
   }
   heroWeapons(dt){
     const h = this.hero, W = this.W, rate = this.rateMul(), dm = this.dmgMul(), tm = this.tm;
-    if (W.pulse > 0) { tm.pulse -= dt * rate; if (tm.pulse <= 0) { const n = [1, 2, 2, 3, 4][W.pulse - 1], tgs = this.nearestN(h.x, h.z, 430, n), tg = tgs[0];
+    if (W.pulse > 0) { tm.pulse -= dt * rate; if (tm.pulse <= 0) { const n = [1, 2, 2, 3, 4][W.pulse - 1] + W.twin, tgs = this.nearestN(h.x, h.z, 430, n), tg = tgs[0];
       if (tg) { tm.pulse = 0.38; const base = Math.atan2(tg.z - h.z, tg.x - h.x), dmg = 10 * (W.pulse >= 3 ? 1.25 : 1) * dm, pierce = W.pierce + (W.pulse >= 5 ? 1 : 0);
-        for (let i = 0; i < n; i++) { const t2 = tgs[i % tgs.length], rep = Math.floor(i / tgs.length), a = Math.atan2(t2.z - h.z, t2.x - h.x) + (rep ? (rep % 2 ? 0.12 : -0.12) * Math.ceil(rep / 2) : 0), crit = Math.random() < 0.12;
+        for (let i = 0; i < n; i++) { const t2 = tgs[i % tgs.length], rep = Math.floor(i / tgs.length), a = Math.atan2(t2.z - h.z, t2.x - h.x) + (rep ? (rep % 2 ? 0.12 : -0.12) * Math.ceil(rep / 2) : 0), crit = Math.random() < this.critP();
           this.bullets.push({ x:h.x + Math.cos(a) * 14, z:h.z + Math.sin(a) * 14, vx:Math.cos(a) * 640, vz:Math.sin(a) * 640, life:0.75, dmg:dmg * (crit ? 2 : 1), crit, owner:1, col:W.evoPulse ? COL.white : COL.gold, pierce, r:W.evoPulse ? 4 : 3, last:null, big:false, evo:W.evoPulse > 0 }); }
         h.muzzle = 0.06; if (!this.arena) { h.vx -= Math.cos(base) * 10; h.vz -= Math.sin(base) * 10; } this.sfx('shot'); } else tm.pulse = 0.1; } }
-    if (W.missile > 0) { tm.missile -= dt * rate; if (tm.missile <= 0) { tm.missile = 2.2; const n = W.missile; let any = false;
+    if (W.missile > 0) { tm.missile -= dt * rate; if (tm.missile <= 0) { tm.missile = 2.2; const n = W.missile + W.twin; let any = false;
       for (let i = 0; i < n; i++) { const tg = this.randomEnemyNear(h.x, h.z, 500); if (!tg) break; any = true; const a = h.ang + Math.PI + (i - (n - 1) / 2) * 0.55 + (i % 2 ? 0.9 : -0.9);
-        this.missiles.push({ x:h.x, z:h.z, vx:Math.cos(a) * 170, vz:Math.sin(a) * 170, tg, life:3, spd:170, max:430, dmg:(14 + 3 * W.missile) * dm, aoe:W.missile >= 5 ? 44 : 30, owner:1, col:COL.orange, trail:0 }); }
+        this.missiles.push({ x:h.x, z:h.z, vx:Math.cos(a) * 170, vz:Math.sin(a) * 170, tg, life:3, spd:170, max:430, dmg:(14 + 3 * W.missile) * dm, aoe:(W.missile >= 5 ? 44 : 30) * (1 + 0.15 * W.area), owner:1, col:COL.orange, trail:0 }); }
       if (any) this.sfx('missile'); } }
     if (W.chain > 0) { tm.chain -= dt * rate; if (tm.chain <= 0) { const first = this.nearestEnemy(h.x, h.z, 360);
       if (first) { tm.chain = W.chain >= 5 ? 1.8 : 2.6; const pts = [h.x, h.z], hit = new Set(); let cur = first; const maxN = 1 + W.chain;
-        for (let i = 0; i < maxN && cur; i++) { hit.add(cur); pts.push(cur.x, cur.z); this.hurt(cur, (12 + 2 * W.chain) * dm, 1); cur = this.nearestEnemy(cur.x, cur.z, 135, hit); }
+        for (let i = 0; i < maxN && cur; i++) { hit.add(cur); pts.push(cur.x, cur.z); this.hurt(cur, (12 + 2 * W.chain) * dm, 1); cur = this.nearestEnemy(cur.x, cur.z, 135 * (1 + 0.15 * W.area), hit); }
         this.bolts.push({ pts, t:0.28 }); this.sfx('zap'); } else tm.chain = 0.2; } }
-    if (W.blades > 0) { h.bladeAng += dt * 3.4; const n = W.blades, R = 48;
+    if (W.blades > 0) { h.bladeAng += dt * 3.4; const n = W.blades * (W.evoBlades ? 2 : 1), R = 48 * (1 + 0.15 * W.area);
       for (let i = 0; i < n; i++) { const a = h.bladeAng + i * TAU / n, bx = h.x + Math.cos(a) * R, bz = h.z + Math.sin(a) * R;
+        if (W.evoBlades) for (const b of this.bullets) if (b.owner === 2 && b.life > 0 && dist2(bx, bz, b.x, b.z) < 196) { b.life = 0; this.part(b.x, b.z, 0, 0, 0.15, COL.gold, 8, 'flash'); }
         for (const e of this.enemies) { if (e.dead) continue; if (dist2(bx, bz, e.x, e.z) < (e.r + 8) * (e.r + 8) && e.bladeCd <= this.t) { e.bladeCd = this.t + 0.35; this.hurt(e, (8 + 2 * W.blades) * dm, 1); this.sfx('hit');
           this.part(e.x, e.z, rnd(-90, 90), rnd(-90, 90), 0.3, COL.gold, 4, 'glow'); } } } }
+    this.heroWeapons2(dt);
+  }
+  railShot(x, z, a, len, wd, dmg, evo){ const cx = Math.cos(a), cz = Math.sin(a);
+    for (const e of this.enemies) { if (e.dead) continue; const rx = e.x - x, rz = e.z - z, al = rx * cx + rz * cz; if (al < 0 || al > len) continue; if (Math.abs(rx * cz - rz * cx) < wd + e.r) { const crit = Math.random() < this.critP(); this.hurt(e, dmg * (crit ? 2 : 1), 1, true, crit); this.part(e.x, e.z, rnd(-80, 80), rnd(-80, 80), 0.3, COL.bolt, 4, 'glow'); } }
+    if (evo) for (const f of this.rifts) { const rx = f.x - x, rz = f.z - z, al = rx * cx + rz * cz; if (al > 0 && al < len && Math.abs(rx * cz - rz * cx) < 70 && f.left > 0) { f.left = 0; f.warn = 0; this.explode(f.x, f.z, 20, COL.bolt, 1); if (!this.silent) this.banner = { text:'HÅLET STÄNGT', sub:'', t:0, dur:1.6 }; } }
+    if (this.W.fusHorizon) this.mines.push({ x:x + cx * Math.min(len, 360), z:z + cz * Math.min(len, 360), t:4, arm:0, hole:2.2 });
+    this.rails.push({ x1:x + cx * 14, z1:z + cz * 14, x2:x + cx * len, z2:z + cz * len, t:0.3, evo }); }
+  heroWeapons2(dt){
+    const h = this.hero, W = this.W, rate = this.rateMul(), dm = this.dmgMul(), tm = this.tm, area = 1 + 0.15 * W.area;
+    if (W.rail > 0) { tm.rail = (tm.rail ?? 1) - dt * rate; if (tm.rail <= 0) { const tg = this.nearestEnemy(h.x, h.z, 620);
+      if (tg) { tm.rail = W.rail >= 3 ? 1.9 : 2.4; const base = Math.atan2(tg.z - h.z, tg.x - h.x), n = W.rail >= 4 ? 2 : 1, evo = W.evoRail > 0, len = evo ? 1500 : 760, wd = (W.rail >= 5 ? 14 : 9) * area, dmg = (36 + 14 * W.rail) * dm * (evo ? 1.5 : 1);
+        for (let i = 0; i < n; i++) this.railShot(h.x, h.z, base + (n > 1 ? (i ? 0.08 : -0.08) : 0), len, wd, dmg, evo); this.sfx('zap', 0.5); if (!this.arena) this.shake = Math.max(this.shake, 2.5); h.vx -= Math.cos(base) * 30; h.vz -= Math.sin(base) * 30; } else tm.rail = 0.2; } }
+    if (W.mine > 0) { tm.mine = (tm.mine ?? 0.5) - dt * rate; if (tm.mine <= 0 && this.mines.length < 6 + W.mine) { tm.mine = [1.6, 1.45, 1.3, 1.15, 1][W.mine - 1]; this.mines.push({ x:h.x - Math.cos(h.ang) * 16, z:h.z - Math.sin(h.ang) * 16, t:9, arm:0.5, hole:0 }); } }
+    const ml = Math.max(W.mine, 5);
+    for (const m of this.mines) { m.t -= dt; if (m.arm > 0) { m.arm -= dt; continue; }
+      if (m.hole > 0) { m.hole -= dt; const R = 210 * area; for (const e of this.enemies) { if (e.dead || e.type === 'boss') continue; const dx = m.x - e.x, dz = m.z - e.z, d = Math.hypot(dx, dz) || 1; if (d < R) { const k = 150 / ET[e.type].mass * dt; e.x += dx / d * Math.min(d, k); e.z += dz / d * Math.min(d, k); this.hurt(e, (20 + 6 * ml) * dm * dt, 1, false); } }
+        if (m.hole <= 0) { this.aoe(m.x, m.z, 90 * area, (50 + 15 * ml) * dm, 1); this.explode(m.x, m.z, 30, COL.violet, 1.2); this.sfx('bigboom', 0.4); m.t = 0; } continue; }
+      const pr = (70 + 12 * W.mine) * area; let trig = false;
+      for (const e of this.enemies) { if (e.dead) continue; const dx = m.x - e.x, dz = m.z - e.z, d = Math.hypot(dx, dz) || 1; if (d < pr && e.type !== 'boss') { const k = 40 / ET[e.type].mass * dt; e.x += dx / d * k; e.z += dz / d * k; } if (d < 20 + e.r) trig = true; }
+      if (trig) { if (W.evoMine) { m.hole = 2.6; m.t = 4; this.sfx('charge', 0.5); } else { this.aoe(m.x, m.z, 55 * area, (26 + 9 * W.mine) * dm, 1); this.explode(m.x, m.z, 12, COL.violet, 0.8); this.sfx('boom', 0.3); m.t = 0; } } }
+    this.mines = this.mines.filter(m => m.t > 0);
+    if (W.drone > 0) { const n = 1 + Math.floor(W.drone / 2) + W.twin; while (this.drones.length < n) this.drones.push({ x:h.x, z:h.z, cd:Math.random() * 0.6, ang:0, tt:0 }); if (this.drones.length > n) this.drones.length = n;
+      this.drones.forEach((d, i) => { const hunt = W.evoDrone > 0; let tx, tz;
+        if (hunt) { const tg = this.nearestEnemy(d.x, d.z, 520); if (tg) { const a = this.t * 1.5 + i * 2; tx = tg.x + Math.cos(a) * 60; tz = tg.z + Math.sin(a) * 60; } }
+        if (tx === undefined) { const a = this.t * 1.6 + i * TAU / n; tx = h.x + Math.cos(a) * 36; tz = h.z + Math.sin(a) * 36; }
+        const k = Math.min(1, dt * (hunt ? 4 : 8)); d.x += (tx - d.x) * k; d.z += (tz - d.z) * k;
+        if (W.fusPhoenix) { d.tt -= dt; if (d.tt <= 0) { d.tt = 0.08; this.trail.push({ x:d.x, z:d.z, t:1, tick:0 }); } }
+        d.cd -= dt * rate; if (d.cd <= 0) { const tg = this.nearestEnemy(d.x, d.z, hunt ? 300 : 330); if (tg) { d.cd = hunt ? 0.35 : 0.7; const a = Math.atan2(tg.z - d.z, tg.x - d.x), crit = Math.random() < this.critP(); d.ang = a;
+            this.bullets.push({ x:d.x, z:d.z, vx:Math.cos(a) * 620, vz:Math.sin(a) * 620, life:0.6, dmg:(6 + 2 * W.drone) * dm * (crit ? 2 : 1), crit, owner:1, col:COL.teal, pierce:0, r:2.5, last:null, big:false }); } else d.cd = 0.2; } }); }
+    else if (!W.fusPhoenix) this.drones.length = 0;
+    if (W.trail > 0) { tm.trail = (tm.trail ?? 0) - dt; if (tm.trail <= 0 && Math.hypot(h.vx, h.vz) > 40) { tm.trail = 0.07; this.trail.push({ x:h.x - Math.cos(h.ang) * 12, z:h.z - Math.sin(h.ang) * 12, t:1.1 + 0.3 * W.trail, tick:0 }); } }
+    if (W.evoTrail && h.dashT > 0) { tm.comet = (tm.comet ?? 0) - dt; if (tm.comet <= 0) { tm.comet = 0.035; this.trail.push({ x:h.x, z:h.z, t:0.45, tick:0, comet:true }); } }
+    const tl = Math.max(W.trail, 3), tdmg = (14 + 5 * tl) * dm, tr = 16 * area;
+    for (const p of this.trail) { p.t -= dt; p.tick -= dt; if (p.tick <= 0) { p.tick = 0.25; for (const e of this.enemies) if (!e.dead && dist2(p.x, p.z, e.x, e.z) < (tr + e.r) ** 2) this.hurt(e, tdmg * 0.25, 1, false); }
+      if (p.comet && p.t <= 0) { this.aoe(p.x, p.z, 42 * area, (30 + 6 * tl) * dm, 1); this.explode(p.x, p.z, 9, COL.orange, 0.5); } }
+    this.trail = this.trail.filter(p => p.t > 0);
+    if ((W.evoChain && W.chain) || W.fusSun) { tm.storm = (tm.storm ?? 0) - dt; if (tm.storm <= 0 && (this.kind !== 'game' || this.charge >= 50 || W.fusSun)) { tm.storm = W.fusSun ? 0.25 : 0.35; const tg = this.randomEnemyNear(h.x, h.z, 240 * area);
+      if (tg) { this.hurt(tg, 18 * dm, 1); this.bolts.push({ pts:[h.x, h.z, tg.x, tg.z], t:0.2 }); this.sfx('zap', 0.25); } } }
   }
   updateAbilities(dt){
     const h = this.hero, dm = this.dmgMul();
     if (h.beam) { const b = h.beam; b.t -= dt;
-      if (!this.arena) { if (this.kind === 'game' && this.mouse.in && !this.touch) b.ang = angLerp(b.ang, this.aimAngle(), Math.min(1, dt * 6)); else { const c = this.cluster(h.x, h.z, 480); if (c.n) b.ang = angLerp(b.ang, Math.atan2(c.z - h.z, c.x - h.x), Math.min(1, dt * 2)); } }
-      const L = 520, Wd = 20, cx = Math.cos(b.ang), cz = Math.sin(b.ang), dps = 120 * dm;
+      if (!this.arena && this.kind !== 'game') { const c = this.cluster(h.x, h.z, 480); if (c.n) b.ang = angLerp(b.ang, Math.atan2(c.z - h.z, c.x - h.x), Math.min(1, dt * 2)); }
+      const L = b.L || 520, Wd = b.w || 20, cx = Math.cos(b.ang), cz = Math.sin(b.ang), dps = 120 * dm * (b.p ? 0.8 + 0.6 * b.p : 1);
       for (const e of this.enemies) { if (e.dead) continue; const rx = e.x - h.x, rz = e.z - h.z, al = rx * cx + rz * cz; if (al < 0 || al > L) continue;
-        if (Math.abs(rx * cz - rz * cx) < Wd + e.r) { this.hurt(e, dps * dt, 1, false); if (this.t > e.numT) { e.numT = this.t + 0.25; this.num(e.x, e.z, Math.round(dps * 0.25), false); }
+        if (Math.abs(rx * cz - rz * cx) < Wd + e.r) { this.hurt(e, dps * dt * (e.sh > 0 ? 3 : 1), 1, false); if (e.type !== 'boss' && this.kind === 'game') { const ms = ET[e.type].mass; e.x += cx * 70 * dt / ms; e.z += cz * 70 * dt / ms; } if (this.t > e.numT) { e.numT = this.t + 0.25; this.num(e.x, e.z, Math.round(dps * 0.25), false); }
           if (Math.random() < dt * 14) this.part(e.x, e.z, rnd(-90, 90), rnd(-90, 90), 0.3, COL.gold, 4, 'glow'); } }
       if (!this.arena) this.shake = Math.max(this.shake, 2); if (b.t <= 0) h.beam = null; }
-    if (h.nova) { const n = h.nova; n.t += dt; const R = 240 * Math.min(1, n.t / 0.45);
+    if (h.nova) { const n = h.nova; n.t += dt; const R = 240 * Math.min(1, n.t / 0.45) * (1 + 0.15 * this.W.area);
       for (const e of this.enemies) { if (e.dead || n.hit.has(e)) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1;
         if (d < R + e.r) { n.hit.add(e); this.hurt(e, 70 * dm, 1); if (e.type !== 'boss') { const k = 300 / ET[e.type].mass; e.vx += dx / d * k; e.vz += dz / d * k; } } }
       if (n.t > 0.6) h.nova = null; }
@@ -2167,7 +2298,7 @@ class Sim {
     if (e.hp <= 0) this.kill(e, src);
   }
   kill(e, src){
-    if (e.dead) return; e.dead = true; this.kills++; const d = ET[e.type];
+    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 1.2 * (1 + 0.25 * this.W.sail)); const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
     this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
@@ -2236,7 +2367,9 @@ class Sim {
     for (const m of this.missiles) {
       m.life -= dt; if (!m.tg || m.tg.dead) m.tg = this.nearestEnemy(m.x, m.z, 400); m.spd = Math.min(m.max, m.spd + dt * 420);
       if (m.tg) { const dx = m.tg.x - m.x, dz = m.tg.z - m.z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, dt * 4.5); m.vx += (dx / d * m.spd - m.vx) * k; m.vz += (dz / d * m.spd - m.vz) * k;
-        if (d < m.tg.r + 6) { this.aoe(m.x, m.z, m.aoe, m.dmg, m.owner); this.explode(m.x, m.z, 8, m.col, 0.8); this.sfx('boom', 0.35); m.life = 0; continue; } }
+        if (d < m.tg.r + 6) { this.aoe(m.x, m.z, m.aoe, m.dmg, m.owner); this.explode(m.x, m.z, 8, m.col, 0.8); this.sfx('boom', 0.35);
+          if (this.W.evoMissile && m.owner === 1 && !m.mini) for (let k = 0; k < 3; k++) { const a = rnd(TAU), tg = this.randomEnemyNear(m.x, m.z, 300) || m.tg; this.missiles.push({ x:m.x, z:m.z, vx:Math.cos(a) * 200, vz:Math.sin(a) * 200, tg, life:1.6, spd:260, max:520, dmg:m.dmg * 0.45, aoe:m.aoe * 0.6, owner:1, col:COL.gold, trail:0, mini:true }); }
+          m.life = 0; continue; } }
       m.x += m.vx * dt; m.z += m.vz * dt; m.trail -= dt; if (m.trail <= 0) { m.trail = 0.025; this.part(m.x, m.z, rnd(-10, 10), rnd(-10, 10), 0.5, [150, 150, 175], 4, 'smoke'); }
       if (m.life <= 0) this.explode(m.x, m.z, 5, m.col, 0.5);
     }
@@ -2274,7 +2407,7 @@ class Sim {
     if (this.later && this.later.length) { for (const L of this.later) { L.t -= dt; if (L.t <= 0) { this.explode(L.x, L.z, L.r, L.col, L.s); this.sfx('boom', 0.3); } } this.later = this.later.filter(L => L.t > 0); }
     const hh = this.hero; if (hh) { const wk = hh.wake || (hh.wake = []); if (!hh.dead && !hh.hidden) { wk.push(hh.x, hh.z); if (wk.length > 36) wk.splice(0, 2); } else wk.length = 0; }
     if (this.lvlFx > 0) this.lvlFx -= dt;
-    for (const n of this.nums) n.t += dt; for (const b of this.bolts) b.t -= dt;
+    for (const n of this.nums) n.t += dt; for (const b of this.bolts) b.t -= dt; for (const r of this.rails) r.t -= dt; this.rails = this.rails.filter(r => r.t > 0);
   }
 
   /* ----- boosts ----- */
@@ -2287,8 +2420,8 @@ class Sim {
   weaponSlots(){ const L = this.hero.level; return 1 + (L >= 4) + (L >= 8) + (L >= 13); }
   pickChoices(kind){
     const W = this.W, owned = WEAPONS.filter(k => W[k] > 0).length, slots = this.kind === 'game' ? this.weaponSlots() : 4;
-    const pool = BOOSTS.filter(b => b.kind !== 'evo' && W[b.id] < b.max && (!b.req || b.req(this)) && !(b.kind === 'weapon' && W[b.id] === 0 && owned >= slots));
-    const out = [], evo = BOOSTS.find(b => b.kind === 'evo' && W[b.id] < b.max && b.req(this)); if (evo) out.push(evo);
+    const pool = BOOSTS.filter(b => b.kind !== 'evo' && b.kind !== 'fusion' && W[b.id] < b.max && (!b.req || b.req(this)) && !(MERGED[b.id] && W[MERGED[b.id]]) && !(b.kind === 'weapon' && W[b.id] === 0 && owned >= slots));
+    const out = []; if (kind === 'chest' || this.kind !== 'game') for (const e of BOOSTS.filter(b => (b.kind === 'evo' || b.kind === 'fusion') && W[b.id] < b.max && b.req(this)).slice(0, 2)) out.push(e);
     const weight = b => (b.kind === 'weapon' ? (W[b.id] ? 1.5 : 1.1) : b.kind === 'passive' ? 1 : 0.85) * (kind === 'chest' && W[b.id] > 0 ? 2 : 1);
     let newW = 0;
     while (out.length < 3 && pool.length) { let tot = 0; for (const b of pool) tot += weight(b); let x = Math.random() * tot, i = 0; for (; i < pool.length - 1; i++) { x -= weight(pool[i]); if (x <= 0) break; }
@@ -2303,7 +2436,7 @@ class Sim {
     if (this.boostKind === 'chest') this.pendingChest = Math.max(0, this.pendingChest - 1); else this.levelUps = Math.max(0, this.levelUps - 1);
     this.overlay = null; this.boostChoices = null; return b;
   }
-  applyBoost(b){ if (b.id === 'fallback') { this.hero.hp = this.hero.max; this.res.metal += 50; return; } this.W[b.id]++; if (b.id === 'hull') { this.hero.max += 25; this.hero.hp += 25; } }
+  applyBoost(b){ if (b.id === 'fallback') { this.hero.hp = this.hero.max; this.res.metal += 50; return; } this.W[b.id]++; if (b.id === 'hull') { this.hero.max += 25; this.hero.hp += 25; } const f = FUSIONS.find(x => x[0] === b.id); if (f) { this.W[f[3]] = 0; if (f[3] === 'mine') this.mines.length = 0; if (f[3] === 'trail') this.trail.length = 0; } }
 
   /* ----- build phase ----- */
   slotLocked(s){ return !!(s.lock && !this.built[s.lock]); }
@@ -2517,12 +2650,12 @@ class Sim {
   drawHero(ctx, dpr){
     const h = this.hero, v = this.view; if (h.dead || h.hidden) return;
     v.proj(h.x, h.z, 4, P); const s = P.s, hx = P.x, hy = P.y;
-    if (this.W.blades > 0) { const n = this.W.blades, R = 48 * s; ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, 0.08); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.lineCap = 'round';
+    if (this.W.blades > 0) { const n = this.W.blades * (this.W.evoBlades ? 2 : 1), R = 48 * s * (1 + 0.15 * this.W.area); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, 0.08); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.lineCap = 'round';
       for (let i = 0; i < n; i++) { const a = h.bladeAng + i * TAU / n; ctx.strokeStyle = rgba(COL.gold, 0.9); ctx.lineWidth = 4.5 * s; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, a - 0.32, a + 0.06); ctx.stroke();
         ctx.strokeStyle = 'rgba(255,250,230,0.95)'; ctx.lineWidth = 1.6 * s; ctx.stroke(); glow(ctx, COL.gold, hx + Math.cos(a) * R, hy + Math.sin(a) * R * SP, 10 * s, 0.7); } ctx.globalCompositeOperation = 'source-over'; }
-    if (h.nova) { const t = h.nova.t, R = 240 * Math.min(1, t / 0.45) * s, a = Math.max(0, 1 - t / 0.6); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, a * 0.8); ctx.lineWidth = 12 * s * a + 1;
+    if (h.nova) { const t = h.nova.t, R = 240 * Math.min(1, t / 0.45) * s * (1 + 0.15 * this.W.area), a = Math.max(0, 1 - t / 0.6); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, a * 0.8); ctx.lineWidth = 12 * s * a + 1;
       ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = rgba(COL.white, a); ctx.lineWidth = 2.5; ctx.stroke(); glow(ctx, COL.sun, hx, hy, 60 * s * a, a); ctx.globalCompositeOperation = 'source-over'; }
-    if (h.beam) { const b = h.beam, L = 520, ex = h.x + Math.cos(b.ang) * L, ez = h.z + Math.sin(b.ang) * L; v.proj(ex, ez, 4, P2); const w = (17 + Math.sin(this.rt * 50) * 3) * s * Math.min(1, b.t * 4);
+    if (h.beam) { const b = h.beam, L = b.L || 520, ex = h.x + Math.cos(b.ang) * L, ez = h.z + Math.sin(b.ang) * L; v.proj(ex, ez, 4, P2); const w = (17 + Math.sin(this.rt * 50) * 3) * ((b.w || 20) / 20) * s * Math.min(1, b.t * 4);
       this.beam(ctx, hx, hy, P2.x, P2.y, COL.gold, w); glow(ctx, COL.sun, hx, hy, 34 * s, 1); ctx.globalCompositeOperation = 'source-over'; }
     const wk = h.wake, nw = wk ? wk.length / 2 : 0;
     if (nw > 3) { ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; let px = 0, py = 0;
@@ -2533,6 +2666,9 @@ class Sim {
       streak(ctx, COL.gold, hx, hy - ph * 0.45, -Math.PI / 2, ph * 0.55, pw, 0.7 * f); streak(ctx, [255, 250, 230], hx, hy - ph * 0.4, -Math.PI / 2, ph * 0.45, pw * 0.25, 0.8 * f);
       const R = (20 + u * 130) * s; ctx.strokeStyle = rgba(COL.gold, f * 0.9); ctx.lineWidth = 3 * f * s + 1; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); glow(ctx, COL.sun, hx, hy, 40 * s * f, f * 0.55);
       for (let i = 0; i < 10; i++) { const a = i * 0.628 + u * 2.5, r2 = (14 + u * 50) * s; glow(ctx, COL.energy, hx + Math.cos(a) * r2, hy + Math.sin(a) * r2 * SP - u * 70 * s, 5 * s, f); } ctx.globalCompositeOperation = 'source-over'; }
+    if (h.qHold != null) { const p = clamp(h.qHold / 1.5, 0.25, 1), L = 420 + 220 * p, a = h.qAim != null ? h.qAim : h.ang; v.proj(h.x + Math.cos(a) * L, h.z + Math.sin(a) * L, 4, P2); ctx.globalCompositeOperation = 'lighter'; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -this.rt * 60;
+      ctx.setLineDash([]); ctx.strokeStyle = rgba(COL.gold, 0.06 + 0.08 * p); ctx.lineWidth = (12 + 18 * p) * 2 * s; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.setLineDash([10, 8]); ctx.strokeStyle = rgba(COL.gold, 0.55 + 0.4 * p); ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]); glow(ctx, COL.gold, P2.x, P2.y, 10 * s, 0.6); ctx.lineDashOffset = 0; glow(ctx, COL.sun, hx, hy, (20 + 34 * p) * s, 0.5 + 0.4 * p); ctx.globalCompositeOperation = 'source-over'; }
+    if (this.kind === 'game' && this.charge >= 100) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.sun, hx, hy, 30 * s * (1 + 0.12 * Math.sin(this.rt * 6)), 0.4); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalCompositeOperation = 'lighter'; const c = Math.cos(h.ang), sn = Math.sin(h.ang), fa = Math.atan2(-sn * SP, -c), fl = (h.dashT > 0 ? 34 : 15 + Math.random() * 4) * s;
     streak(ctx, COL.orange, hx - c * (14 * s + fl * 0.5), hy - sn * (14 * s + fl * 0.5) * SP, fa, fl, 5 * s, 0.85); streak(ctx, [255, 236, 190], hx - c * (13 * s + fl * 0.3), hy - sn * (13 * s + fl * 0.3) * SP, fa, fl * 0.55, 2.2 * s, 1);
     glow(ctx, COL.orange, hx - c * 15 * s, hy - sn * 15 * s * SP, (h.dashT > 0 ? 20 : 9 + Math.random() * 2) * s, 0.8);
@@ -2558,7 +2694,15 @@ class Sim {
     ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const p of this.parts) { if (p.type !== 'debris') continue; v.proj(p.x, p.z, 4, P); if (P.x < -20 || P.x > v.cw + 20 || P.y < -20 || P.y > v.ch + 20) continue; const f = Math.min(1, p.life / p.max * 1.5), r = p.size * P.s;
       ctx.fillStyle = rgba(p.col, f); ctx.beginPath(); ctx.moveTo(P.x + Math.cos(p.rot) * r, P.y + Math.sin(p.rot) * r); ctx.lineTo(P.x + Math.cos(p.rot + 2.4) * r * 0.6, P.y + Math.sin(p.rot + 2.4) * r * 0.6); ctx.lineTo(P.x + Math.cos(p.rot + 4) * r * 0.7, P.y + Math.sin(p.rot + 4) * r * 0.7); ctx.closePath(); ctx.fill(); }
+    for (const m of this.mines) if (m.hole > 0) { v.proj(m.x, m.z, 2, P); const r = 26 * P.s * (1 + Math.sin(this.rt * 9) * 0.06); ctx.fillStyle = '#05010a'; ctx.beginPath(); ctx.ellipse(P.x, P.y, r, r * SP, 0, 0, TAU); ctx.fill(); }
+    for (const d of this.drones) this.spr(ctx, SPR.fighter, d.x, d.z, 6, d.ang, 0.75, 1, dpr, 0);
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    for (const p of this.trail) { v.proj(p.x, p.z, 2, P); const f = Math.min(1, p.t / 0.6); glow(ctx, p.comet ? COL.white : COL.orange, P.x, P.y, (p.comet ? 16 : 11) * P.s, 0.55 * f); }
+    for (const m of this.mines) { v.proj(m.x, m.z, 3, P); const s = P.s;
+      if (m.hole > 0) { for (let i = 0; i < 3; i++) { const R = (34 + i * 16) * s, a0 = this.rt * (3 - i * 0.7); ctx.strokeStyle = rgba(i % 2 ? COL.violet : COL.pink, 0.7 - i * 0.18); ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, a0, a0 + 4); ctx.stroke(); } glow(ctx, COL.violet, P.x, P.y, 90 * s, 0.35); }
+      else { const pul = 0.6 + 0.4 * Math.sin(this.rt * 8 + m.x); glow(ctx, COL.violet, P.x, P.y, 9 * s, m.arm > 0 ? 0.3 : pul); if (m.arm <= 0) { const R = (70 + 12 * this.W.mine) * s * (1 + 0.15 * this.W.area); ctx.strokeStyle = rgba(COL.violet, 0.12); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke(); } } }
+    for (const d of this.drones) { v.proj(d.x, d.z, 6, P); glow(ctx, COL.teal, P.x, P.y, 7 * P.s, 0.7); }
+    for (const r of this.rails) { v.proj(r.x1, r.z1, 4, P); v.proj(r.x2, r.z2, 4, P2); const f = r.t / 0.3, c = r.evo ? COL.violet : COL.bolt; ctx.strokeStyle = rgba(c, 0.35 * f); ctx.lineWidth = 14 * f + 2; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${0.9 * f})`; ctx.lineWidth = 2.5 * f + 0.5; ctx.stroke(); }
     for (const b of this.bullets) { v.proj(b.x, b.z, 4, P); if (P.x < -20 || P.x > v.cw + 20 || P.y < -20 || P.y > v.ch + 20) continue; const s = P.s;
       if (b.big) { glow(ctx, b.col, P.x, P.y, b.r * 3.4 * s, 0.9); ctx.fillStyle = '#fff2f8'; ctx.beginPath(); ctx.arc(P.x, P.y, b.r * 0.55 * s, 0, TAU); ctx.fill(); continue; }
       v.proj(b.x - b.vx * 0.045, b.z - b.vz * 0.045, 4, P2); const ba = Math.atan2(P.y - P2.y, P.x - P2.x), bl = Math.hypot(P.x - P2.x, P.y - P2.y) / 2;
@@ -2663,7 +2807,7 @@ class Sim {
     ctx.lineWidth = ready ? 2 : 1.2; ctx.strokeStyle = ready ? '#ffb547' : 'rgba(150,160,220,0.35)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
     if (used) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.gold, x, y, r * 2, 0.6); ctx.globalCompositeOperation = 'source-over'; }
     if (locked) { ctx.globalAlpha = 0.35; icon(ctx, ic, x, y - 4, r * 0.45); ctx.globalAlpha = 1; icon2(ctx, 'lock', x, y + r * 0.1, r * 0.3); txt(ctx, lockTxt, x, y + r * 0.62, Math.max(8, r * 0.3), '#c9cdee', 700, 'center'); }
-    else { ctx.globalAlpha = ready ? 1 : 0.45; icon(ctx, ic, x, y - (ready ? 0 : 3), r * 0.5); ctx.globalAlpha = 1; if (!ready) txt(ctx, Math.ceil(cd) + 's', x, y + r * 0.55, Math.max(9, r * 0.38), '#ffffff', 700, 'center'); }
+    else { ctx.globalAlpha = ready ? 1 : 0.45; icon(ctx, ic, x, y - (ready ? 0 : 3), r * 0.5); ctx.globalAlpha = 1; if (!ready) txt(ctx, this.kind === 'game' && (act === 'q' || act === 'e') ? Math.floor(this.charge) + '%' : Math.ceil(cd) + 's', x, y + r * 0.55, Math.max(9, r * 0.38), '#ffffff', 700, 'center'); }
     if (key) { key = tr(key); ctx.font = `700 9.5px ${FD}`; const w = Math.max(16, ctx.measureText(key).width + 8); rr(ctx, x - w / 2, y + r - 7, w, 14, 4); ctx.fillStyle = locked ? '#5a5f80' : '#ffb547'; ctx.fill(); txt(ctx, key, x, y + r + 3.5, 9.5, '#1b1206', 700, 'center'); }
     if (o.main) this.hud.buttons.push({ x, y, r:r + 4, act });
   }
@@ -2702,13 +2846,13 @@ class Sim {
     for (let i = 0; i < 4; i++) { const k = wl[i]; rr(ctx, wx, hy + 41, 24, 24, 6); ctx.fillStyle = k ? 'rgba(255,181,71,0.12)' : 'rgba(255,255,255,0.03)'; ctx.fill(); ctx.setLineDash(k ? [] : [3, 3]); ctx.strokeStyle = k ? 'rgba(255,181,71,0.55)' : 'rgba(150,160,220,0.25)'; ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
       if (k) { icon2(ctx, k === 'pulse' && this.W.evoPulse ? 'evoPulse' : k, wx + 12, hy + 52, 7.5); txt(ctx, String(this.W[k]), wx + 22, hy + 63, 9, '#ffffff', 700, 'right'); } else if (this.kind === 'game' && i >= this.weaponSlots()) txt(ctx, 'NV ' + [0, 4, 8, 13][i], wx + 12, hy + 56, 7.5, '#7b82b0', 700, 'center'); wx += 27; }
     let px = pad + 66 + 4 * 27 + 8; for (const k of PASSIVES) { if (!this.W[k]) continue; icon2(ctx, k, px + 7, hy + 52, 6); txt(ctx, String(this.W[k]), px + 16, hy + 63, 8.5, '#c9cdee', 700, 'right'); px += 18; }
-    icon(ctx, 'sun', pad + 71, hy + 80, 5.5); txt(ctx, `Solkraft +${Math.round(this.solar() * 100)} %`, pad + 82, hy + 84, 10.5, '#ffd84a', 600); txt(ctx, `Nivå ${h.level}`, pad + PW - 14, hy + 84, 10.5, '#c9b3ff', 700, 'right');
+    icon(ctx, 'sun', pad + 71, hy + 80, 5.5); if (this.kind === 'game') { const full = this.charge >= 100; txt(ctx, full ? 'SOLLADDNING FULL' : 'SOLLADDNING', pad + 82, hy + 84, 9.5, full ? '#fff2b0' : '#ffd84a', 700); if (!full) bar(ctx, pad + 162, hy + 78, 70, 6, this.charge / 100, '#ffd84a'); } else txt(ctx, `Solkraft +${Math.round(this.solar() * 100)} %`, pad + 82, hy + 84, 10.5, '#ffd84a', 600); txt(ctx, `Nivå ${h.level}`, pad + PW - 14, hy + 84, 10.5, '#c9b3ff', 700, 'right');
     const xw = Math.min(420, cw * 0.3), xx = cw / 2 - xw / 2 + 20, xy = ch - 24;
     txt(ctx, `NIVÅ ${h.level}`, xx, xy - 8, 11, '#c9b3ff', 700); txt(ctx, `${Math.floor(h.xp)} / ${h.xpNext} kristaller`, xx + xw, xy - 8, 10.5, '#9ba2d0', 500, 'right', FB); bar(ctx, xx, xy, xw, 8, h.xp / h.xpNext, '#a77bff');
     const R = 25, by = ch - 16 - R - 8;
     this.abilityBtn(ctx, cw - 16 - R, by, R, 'dash', 'MELLANSLAG', h.dashCd, this.dashMax(), 'dash', o, false, '');
-    this.abilityBtn(ctx, cw - 16 - R - 82, by, R, 'e', 'E', h.eCd, h.eMax, 'nova', o, !this.eUnlocked, 'NIVÅ 10');
-    this.abilityBtn(ctx, cw - 16 - R - 144, by, R, 'q', 'Q', h.qCd, h.qMax, 'beam', o, !this.qUnlocked, 'NIVÅ 5');
+    this.abilityBtn(ctx, cw - 16 - R - 82, by, R, 'e', 'E', ...this.abE(), 'nova', o, !this.eUnlocked, 'NIVÅ 10');
+    this.abilityBtn(ctx, cw - 16 - R - 144, by, R, 'q', 'Q', ...this.abQ(), 'beam', o, !this.qUnlocked, 'NIVÅ 5');
   }
   hudCompact(ctx, cw, ch, o){
     const h = this.hero, S = this.es, D = this.roundDur(this.round);
@@ -2719,11 +2863,11 @@ class Sim {
     if (S.shMax > 0) bar(ctx, ex, 23, ew, 3, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, 28, ew, 5, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8');
     let cy = 42; if (this.boss) { const b = this.boss; txt(ctx, 'MODERN', cw / 2, 46, 9, '#ff4f9a', 600, 'center'); bar(ctx, ex, 50, ew, 5, b.hp / b.max, '#ff4f9a'); cy = 62; }
     if (this.obj && !o.phone) chip(ctx, cw / 2, cy, this.obj.text, '#46e3c8', 10);
-    const hw = Math.min(120, cw * 0.3); txt(ctx, `Nivå ${h.level} · Solkraft +${Math.round(this.solar() * 100)} %`, cw / 2, ch - 20, 9.5, '#c9cdee', 600, 'center'); bar(ctx, cw / 2 - hw / 2, ch - 13, hw, 5, h.hp / h.max, '#7dffb0');
+    const hw = Math.min(120, cw * 0.3); txt(ctx, this.kind === 'game' ? `Nivå ${h.level} · Sol ${Math.floor(this.charge)} %` : `Nivå ${h.level} · Solkraft +${Math.round(this.solar() * 100)} %`, cw / 2, ch - 20, 9.5, '#c9cdee', 600, 'center'); if (this.kind === 'game') bar(ctx, cw / 2 - hw / 2, ch - 6, hw, 3, this.charge / 100, '#ffd84a'); bar(ctx, cw / 2 - hw / 2, ch - 13, hw, 5, h.hp / h.max, '#7dffb0');
     const R = Math.max(22, Math.min(30, ch * 0.075));
     this.abilityBtn(ctx, cw - 14 - R, ch - 14 - R, R, 'dash', '', h.dashCd, this.dashMax(), 'dash', o, false, '');
-    this.abilityBtn(ctx, cw - 14 - R * 3.3, ch - 14 - R * 0.75, R * 0.8, 'q', '', h.qCd, h.qMax, 'beam', o, !this.qUnlocked, 'NV 5');
-    this.abilityBtn(ctx, cw - 14 - R * 1.1, ch - 14 - R * 3.2, R * 0.8, 'e', '', h.eCd, h.eMax, 'nova', o, !this.eUnlocked, 'NV 10');
+    this.abilityBtn(ctx, cw - 14 - R * 3.3, ch - 14 - R * 0.75, R * 0.8, 'q', '', ...this.abQ(), 'beam', o, !this.qUnlocked, 'NV 5');
+    this.abilityBtn(ctx, cw - 14 - R * 1.1, ch - 14 - R * 3.2, R * 0.8, 'e', '', ...this.abE(), 'nova', o, !this.eUnlocked, 'NV 10');
     if (this.touch || o.phone) { let bx, by, kx, ky; const BR = Math.max(34, Math.min(46, ch * 0.12));
       if (this.stick && !o.phone) { bx = this.stick.bx; by = this.stick.by; kx = bx + this.stick.dx * BR * 0.8; ky = by + this.stick.dz * BR * 0.8; }
       else { bx = 18 + BR * 1.2; by = ch - 18 - BR * 1.2; const sp = Math.hypot(h.vx, h.vz) / 200, a = Math.atan2(h.vz, h.vx); kx = bx + Math.cos(a) * Math.min(1, sp) * BR * 0.7; ky = by + Math.sin(a) * Math.min(1, sp) * BR * 0.7; }
@@ -3232,6 +3376,16 @@ $('dlgSkip').addEventListener('click', () => { if (game) { game.skipTutorial(); 
 
 /* boost cards */
 const ICONS = {
+  rail:'<svg viewBox="0 0 48 48"><path d="M4 22h30v4H4zM34 18h10v12H34zM10 16h4v16h-4z"/></svg>',
+  mine:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8M10 10l6 6M32 32l6 6M38 10l-6 6M16 32l-6 6"/></svg>',
+  drone:'<svg viewBox="0 0 48 48"><path d="M24 10l14 22-14-6-14 6z"/><circle cx="10" cy="38" r="4"/><circle cx="38" cy="38" r="4"/></svg>',
+  trail:'<svg viewBox="0 0 48 48"><path d="M40 8 28 20l6 2-14 14 4 2L6 42l12-16-5-1 13-15-4-2z"/></svg>',
+  crit:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="5"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10"/></svg>',
+  twin:'<svg viewBox="0 0 48 48"><circle cx="16" cy="24" r="6"/><circle cx="32" cy="24" r="6"/><path d="M14 10h4v6h-4zM30 10h4v6h-4z"/></svg>',
+  cool:'<svg viewBox="0 0 48 48"><path d="M22 4h4v40h-4zM4 22h40v4H4zM9 11l3-3 27 27-3 3zM36 8l3 3-27 27-3-3z"/></svg>',
+  sail:'<svg viewBox="0 0 48 48"><path d="M8 40 40 8v32z"/><circle cx="14" cy="14" r="6"/></svg>',
+  nano:'<svg viewBox="0 0 48 48"><path d="M20 6h8v14h14v8H28v14h-8V28H6v-8h14z"/></svg>',
+  area:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="6"/><circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/></svg>',
   pulse:'<svg viewBox="0 0 48 48"><circle cx="10" cy="24" r="6"/><circle cx="25" cy="24" r="4.5"/><circle cx="38" cy="24" r="3.2"/></svg>',
   rate:'<svg viewBox="0 0 48 48"><path d="M24 4c3 9 13 13 13 25a13 13 0 0 1-26 0c0-6 3-10 6-13 0 5 2 8 5 9-1-8 0-15 2-21z"/></svg>',
   missile:'<svg viewBox="0 0 48 48"><path d="M40 8 22 14l-8 8 12 12 8-8zM14 26l-6 2 12 12 2-6zM10 38l-4 4 2 2 4-4z"/></svg>',
@@ -3255,9 +3409,10 @@ function showBoost(choices, kind, s){
   $('boostLvl').textContent = tr(kind === 'chest' ? 'Xeno-kista' : `Nivå ${s.hero.level - s.levelUps + 1}`);
   $('boostTitle').textContent = tr(kind === 'chest' ? 'Välj en extra förstärkning' : 'Välj en förstärkning');
   const wrapEl = $('cards'); wrapEl.innerHTML = '';
-  choices.forEach((b, i) => { const lvl = s.W[b.id] || 0, catKey = b.kind === 'weapon' ? (lvl ? 'weapon' : 'weaponNew') : b.kind, [cat, col] = CATS[catKey]; const btn = document.createElement('button'); btn.className = 'bcard' + (b.kind === 'evo' ? ' evo' : ''); btn.type = 'button'; btn.style.setProperty('--cat', col);
+  choices.forEach((b, i) => { const lvl = s.W[b.id] || 0, catKey = b.kind === 'weapon' ? (lvl ? 'weapon' : 'weaponNew') : b.kind, [cat, col] = CATS[catKey]; const btn = document.createElement('button'); btn.className = 'bcard' + (b.kind === 'evo' || b.kind === 'fusion' ? ' evo' : ''); btn.type = 'button'; btn.style.setProperty('--cat', col);
     let pips = ''; if (b.max < 10) for (let p = 0; p < b.max; p++) pips += `<i class="${p < lvl ? 'on' : p === lvl ? 'next' : ''}"></i>`;
-    btn.innerHTML = `<div class="top"><span class="cat">${catKey === 'weapon' && LANG === 'en' ? 'Weapon' : tr(cat)}</span><span class="key">${i + 1}</span></div>${ICONS[b.id] || ICONS.fallback}<div class="body"><h4>${tr(b.name)}</h4><div class="pips">${pips}</div><p>${tr(b.desc(lvl))}</p></div>`;
+    const hint = EVOS.filter(([id, w, ps]) => !s.W[id] && (b.id === w || (b.id === ps && s.W[w] > 0))).map(x => tr(x[4])); const hintHTML = hint.length ? `<p class="evohint">${tr('Leder till:')} ${hint.join(', ')}</p>` : '';
+    btn.innerHTML = `<div class="top"><span class="cat">${catKey === 'weapon' && LANG === 'en' ? 'Weapon' : tr(cat)}</span><span class="key">${i + 1}</span></div>${ICONS[b.id] || ICONS.fallback}<div class="body"><h4>${tr(b.name)}</h4><div class="pips">${pips}</div><p>${tr(b.desc(lvl))}</p>${hintHTML}</div>`;
     btn.addEventListener('click', () => pickCard(i)); wrapEl.appendChild(btn); });
   $('boostHint').textContent = tr(!seenBoost ? 'Du blir starkare för varje nivå. Nya vapen, starkare skott eller tåligare skepp.' : isTouch ? 'Tryck på ett kort' : 'Tryck 1, 2 eller 3, eller klicka på ett kort');
   if (s.newSlot) { $('boostHint').textContent = tr('En ny vapenplats har öppnats. Nu kan du välja ett nytt vapen.'); s.newSlot = false; }
@@ -3335,7 +3490,7 @@ function onKey(e){
 }
 stage.addEventListener('keydown', onKey);
 document.addEventListener('keydown', e => { if (!game || stage.contains(document.activeElement)) return; if (game.overlay === 'boost' && (e.key === '1' || e.key === '2' || e.key === '3')) { e.preventDefault(); pickCard(+e.key - 1); return; } if (document.activeElement && document.activeElement !== document.body) return; if (game.overlay || e.key === 'Enter') onKey(e); });
-stage.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); updInput(); });
+stage.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); updInput(); if (k === 'q' && game) game.releaseQ(); });
 stage.addEventListener('blur', () => { keys.clear(); updInput(); });
 const local = e => { const r = cv.getBoundingClientRect(); return { x:e.clientX - r.left, y:e.clientY - r.top, w:r.width }; };
 cv.addEventListener('pointerdown', e => {
@@ -3343,12 +3498,12 @@ cv.addEventListener('pointerdown', e => {
   if (game.overlay === 'dialog') { advanceDialog(); return; }
   if (game.phase === 'build') { const hit = game.pickSlot(p.x, p.y); if (hit) { if (hit.group) focusGroup(hit.group); else { game.selSlot = hit.s.id; renderPanel(hit.s.id); Sound.play('ui'); } } return; }
   if (game.overlay) return;
-  for (const b of game.hud.buttons) if (Math.hypot(p.x - b.x, p.y - b.y) < b.r) { game.trigger(b.act); return; }
+  for (const b of game.hud.buttons) if (Math.hypot(p.x - b.x, p.y - b.y) < b.r) { game.trigger(b.act); if (b.act === 'q' && !game.exp && game.hero.qHold != null) { game.qTouch = { id:e.pointerId, bx:b.x, by:b.y, ang:null }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} } return; }
   if (e.pointerType === 'touch' && !game.stick && p.x < p.w * 0.6) { game.stick = { id:e.pointerId, bx:p.x, by:p.y, dx:0, dz:0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
 });
-cv.addEventListener('pointermove', e => { if (!game) return; const p = local(e); if (e.pointerType !== 'touch') { game.mouse.x = p.x; game.mouse.y = p.y; game.mouse.in = true; if (game.phase === 'build') { game.hovSlot = game.hoverKey(game.pickSlot(p.x, p.y)); cv.style.cursor = game.hovSlot ? 'pointer' : ''; } }
+cv.addEventListener('pointermove', e => { if (!game) return; const p = local(e); const qt = game.qTouch; if (qt && e.pointerId === qt.id) { const dx = p.x - qt.bx, dy = p.y - qt.by; if (Math.hypot(dx, dy) > 18) qt.ang = Math.atan2(dy / SP, dx); } if (e.pointerType !== 'touch') { game.mouse.x = p.x; game.mouse.y = p.y; game.mouse.in = true; if (game.phase === 'build') { game.hovSlot = game.hoverKey(game.pickSlot(p.x, p.y)); cv.style.cursor = game.hovSlot ? 'pointer' : ''; } }
   const s = game.stick; if (s && e.pointerId === s.id) { let dx = (p.x - s.bx) / 50, dz = (p.y - s.by) / 50; const m = Math.hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; } s.dx = dx; s.dz = dz; } });
-const endStick = e => { if (game && game.stick && e.pointerId === game.stick.id) game.stick = null; };
+const endStick = e => { if (game && game.stick && e.pointerId === game.stick.id) game.stick = null; if (game && game.qTouch && e.pointerId === game.qTouch.id) { game.releaseQ(); game.qTouch = null; } };
 cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick);
 cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch') game.mouse.in = false; });
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
