@@ -1572,8 +1572,7 @@ function drawFace(ctx, who, s, t, talk){
 
 /* ---------- synthesized sound (Web Audio, starts on the first click) ---------- */
 /* recorded sounds in ljud/<name>.mp3; v = volume, gap = shortest time between two plays, pr = random pitch spread. Sounds without a file use the synth below. */
-const SFX_FILES = { mother:{ v:0.9, gap:2 }, nova:{ v:0.75, gap:0.3 }, dash:{ v:0.5, gap:0.2, pr:0.06 }, shield:{ v:0.35, gap:0.12, pr:0.08 }, zap:{ v:0.32, gap:0.09, pr:0.12 },
-  boom:{ v:0.42, gap:0.07, pr:0.12 }, bigboom:{ v:0.85, gap:0.25, rate:0.72, pr:0.05 }, hurt:{ v:0.6, gap:0.45 } };
+const SFX_FILES = { mother:{ v:0.5, gap:2 }, nova:{ v:0.4, gap:0.3 }, dash:{ v:0.28, gap:0.2, pr:0.06 }, shield:{ v:0.2, gap:0.12, pr:0.08 }, zap:{ v:0.17, gap:0.09, pr:0.12 }, hurt:{ v:0.32, gap:0.45 } };
 const Sound = {
   ac:null, master:null, noise:null, on:true, last:{}, buf:{},
   loadFiles(){ for (const k in SFX_FILES) fetch(`ljud/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => this.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[k] = b; }).catch(() => {}); },
