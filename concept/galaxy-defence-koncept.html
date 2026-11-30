@@ -2761,7 +2761,7 @@ const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
 const EXT = { larva:{ hp:22, r:8, spd:92 }, spitter:{ hp:50, r:11, spd:55 }, hive:{ hp:260, r:24, spd:0 }, guardian:{ hp:520, r:20, spd:40 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
-const EXP_ART_FILES = [];
+const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble'];
 const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
 function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -3016,7 +3016,9 @@ class Expedition {
     else if (it.kind === 'med') { ctx.fillStyle = '#eef2f6'; ctx.fillRect(x - 9 * k, y - 7 * k, 18 * k, 14 * k); ctx.fillStyle = '#2bd27a'; ctx.fillRect(x - 2 * k, y - 5 * k, 4 * k, 10 * k); ctx.fillRect(x - 5 * k, y - 2 * k, 10 * k, 4 * k); }
     else { ctx.fillStyle = '#5a4630'; ctx.beginPath(); ctx.arc(x, y, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#7fe8ff'; ctx.beginPath(); ctx.arc(x, y, 4 * k, 0, TAU); ctx.fill(); } }
   drawProp(ctx, p, x, y, k){ const art = EXPART['prop_' + p.type];
-    if (art) { const s = p.r * 2.4 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang); ctx.drawImage(art, -s / 2, -s / 2 * art.height / art.width, s, s * art.height / art.width); ctx.restore(); return; }
+    if (art) { const L = p.r * (p.type === 'column' ? 2.9 : 2.5) * k, sc = L / Math.max(art.width, art.height), w = art.width * sc, h = art.height * sc; ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang);
+      if (p.type !== 'rubble') { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(5 * k, 7 * k, w * 0.46, h * 0.46, 0, 0, TAU); ctx.fill(); } ctx.drawImage(art, -w / 2, -h / 2, w, h);
+      if (p.type === 'tent') { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 200, 120], w * 0.42, h * 0.3, (20 + Math.sin(this.t * 9 + p.x) * 2) * k, 0.8); ctx.globalCompositeOperation = 'source-over'; } ctx.restore(); return; }
     ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang); const r = p.r * k; ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(4 * k, 6 * k, r * 1.05, r * 0.95, 0, 0, TAU); ctx.fill();
     if (p.type === 'pillar' || p.type === 'statue') { const gr = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 0, 0, 0, r); gr.addColorStop(0, '#8a6458'); gr.addColorStop(1, '#3a2620'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 2; ctx.stroke();
       if (p.type === 'statue') { ctx.fillStyle = '#4a342c'; ctx.beginPath(); ctx.arc(r * 0.35, 0, r * 0.4, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], r * 0.55, 0, 6 * k, 0.6); ctx.globalCompositeOperation = 'source-over'; } else { ctx.strokeStyle = 'rgba(127,232,255,.2)'; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, TAU); ctx.stroke(); } }
