@@ -1,0 +1,330 @@
+<title>Galaxy Defence besättning</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* Layout: a crew dossier. One in-game dialog mockup on top, then the cast as portrait cards in a wrapping grid. Single dark look, same world as the game. */
+:root{
+  --bg:#070818; --panel:#10133a; --panel2:#171b4a; --line:rgba(130,150,255,.2);
+  --fg:#eef0ff; --muted:#a3a9d6; --gold:#ffb547; --teal:#46e3c8; --orange:#ff8a3d; --pink:#ff4f9a; --cyan:#7fe8ff;
+  --display:'Chakra Petch',system-ui,sans-serif; --body:'Rubik',system-ui,sans-serif;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:34px}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:6px 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-size:1.3rem;margin:0;text-wrap:balance}
+.lead{color:var(--muted);max-width:68ch;margin:0}
+/* dialog mockup */
+.demo{display:grid;gap:12px}
+.dlg{display:flex;gap:16px;align-items:flex-start;background:rgba(10,12,34,.96);border:1px solid var(--line);border-radius:14px;padding:14px;max-width:760px;box-shadow:0 18px 50px -20px #000}
+.dlg .pf{width:132px;flex:none;border-radius:10px;overflow:hidden;border:1.5px solid var(--c);box-shadow:0 0 24px -8px var(--c)}
+.dlg .who{font-family:var(--display);font-size:.8rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.dlg p{margin:6px 0 0;font-size:1.08rem;min-height:3em}
+.dlg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chipbtn{font-family:var(--display);font-weight:600;font-size:.82rem;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
+.chipbtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* cast grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{--c:var(--teal);background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.card .pf{border-bottom:1.5px solid var(--c);position:relative}
+.card .pf::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 40px -10px var(--c);pointer-events:none}
+.card .in{padding:14px 16px 16px;display:grid;gap:6px}
+.tag{font-family:var(--display);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.card h3{font-family:var(--display);font-size:1.15rem;margin:0}
+.card .line{font-style:italic;color:var(--fg);margin:2px 0 0}
+.card .bio{color:var(--muted);font-size:.9rem;margin:0}
+svg.portrait{display:block;width:100%;height:auto;aspect-ratio:200/240}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.breathe{animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1px)}}
+.talk .mouthOpen{animation:talk .32s steps(2) infinite}
+.mouthOpen{opacity:0}
+@keyframes talk{0%{opacity:0}50%{opacity:1}}
+.holo{animation:flick 3.5s infinite}
+@keyframes flick{0%,100%{opacity:.92}47%{opacity:.92}48%{opacity:.55}49%{opacity:.95}80%{opacity:.85}}
+.glitch{animation:gl 2.6s infinite steps(1)}
+@keyframes gl{0%,100%{transform:none}31%{transform:translate(3px,0)}32%{transform:translate(-2px,1px)}33%{transform:none}71%{transform:translate(-3px,0) skewX(4deg)}72%{transform:none}}
+@media (prefers-reduced-motion:reduce){.blink,.breathe,.holo,.glitch,.talk .mouthOpen{animation:none}}
+.note{color:var(--muted);font-size:.88rem;max-width:70ch;margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Galaxy Defence · Kapitel 1 · Porten på Mars</p>
+    <h1>Besättningen</h1>
+    <p class="lead">Förslag på porträtt till dialogerna. Varje grupp har sin färg: blått för Jordens försvar, orange för expeditionen och Mars-teamet, rosa för Skördarna och turkos för förfädernas eko. Porträtten blinkar och andas, och munnen rör sig när personen pratar.</p>
+  </header>
+
+  <section class="demo" aria-label="Så ser det ut i spelet">
+    <h2>Så ser det ut i spelet</h2>
+    <div class="dlg" id="demo" style="--c:var(--orange)">
+      <div class="pf" id="demoPf"></div>
+      <div>
+        <div class="who" id="demoWho"></div>
+        <p id="demoText"></p>
+        <div class="row" id="demoBtns" role="group" aria-label="Välj person"></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Personerna" style="display:grid;gap:14px">
+    <h2>Personerna</h2>
+    <div class="grid" id="grid"></div>
+    <p class="note">Porträtten ritas med kod direkt i spelet, så de blir skarpa på alla skärmar och laddar direkt. Säg vad du vill ändra: ansikten, frisyrer, kläder, hur kaxiga de är eller stilen i stort.</p>
+  </section>
+</div>
+
+<script>
+(() => {
+/* ---------- portrait builder: layered SVG bust, light from the left, faction rim light ---------- */
+let uid = 0;
+const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return `rgb(${f(r)},${f(g)},${f(b)})`; };
+
+const FACE = {
+  f: 'M100,151 C88,151 75,141 69,125 C65,113 64,101 65,89 C66,63 81,47 100,47 C119,47 134,63 135,89 C136,101 135,113 131,125 C125,141 112,151 100,151 Z',
+  m: 'M100,156 C86,156 72,148 68,132 C65,120 64,105 65,91 C66,63 81,46 100,46 C119,46 134,63 135,91 C136,105 135,120 132,132 C128,148 114,156 100,156 Z'
+};
+const TORSO = {
+  f: 'M100,166 C80,168 60,175 42,187 C27,197 19,214 16,240 L184,240 C181,214 173,197 158,187 C140,175 120,168 100,166 Z',
+  m: 'M100,164 C76,166 52,172 34,184 C18,195 10,214 6,240 L194,240 C190,214 182,195 166,184 C148,172 124,166 100,164 Z'
+};
+
+const HAIR = {
+  wavy: { // long auburn waves, side part
+    back: 'M62,78 C50,118 46,168 54,206 C66,218 84,206 86,184 L114,184 C116,206 134,218 146,206 C154,168 150,118 138,78 Z',
+    front: 'M100,43 C74,40 56,60 59,94 C60,106 63,114 66,121 C67,98 72,80 87,67 C94,77 107,80 120,78 C127,85 133,96 136,116 C142,98 142,60 117,47 C111,44 106,43 100,43 Z',
+    strands: ['M66,120 C60,140 58,160 62,186', 'M136,116 C142,140 144,166 138,196', 'M87,67 C80,76 74,92 72,110'] },
+  bob: { // sharp asymmetric bob
+    back: 'M63,70 C54,98 56,134 64,146 L136,146 C144,134 146,98 137,70 Z',
+    front: 'M100,41 C71,41 57,62 61,102 C65,88 74,74 90,69 C96,82 113,92 133,96 C139,101 139,120 135,140 C143,112 145,62 119,46 C113,43 107,41 100,41 Z',
+    strands: ['M90,69 C84,80 78,92 74,104', 'M133,96 C136,110 137,124 135,140'] },
+  pony: { // slicked back, high ponytail, loose bang
+    back: 'M118,50 C152,36 166,84 156,138 C150,104 140,78 121,64 Z',
+    front: 'M100,42 C75,42 61,60 62,94 C69,74 84,61 100,59 C116,61 131,74 138,94 C139,60 125,42 100,42 Z',
+    strands: ['M80,56 C70,72 66,92 68,116', 'M121,64 C140,80 150,104 152,128'] },
+  slick: { // distinguished swept back, silver temples
+    back: 'M66,72 C62,84 62,96 64,104 L136,104 C138,96 138,84 134,72 Z',
+    front: 'M100,42 C77,42 63,57 64,86 C70,70 84,61 100,61 C116,61 131,69 136,86 C137,57 123,42 100,42 Z',
+    strands: ['M76,58 C88,52 104,50 122,56', 'M72,66 C86,58 106,56 128,64'] },
+  crop: { // textured top, faded sides
+    back: '',
+    front: 'M100,37 C79,35 64,50 66,78 C70,66 80,58 91,57 C97,49 111,47 119,53 C129,57 135,66 135,79 C138,51 122,37 100,37 Z',
+    strands: ['M84,46 C92,42 104,41 112,45', 'M78,54 C90,48 108,47 122,54'] },
+  braids: { // ancestral: crown braids
+    back: 'M60,76 C52,112 54,150 62,172 C70,176 78,170 80,160 L120,160 C122,170 130,176 138,172 C146,150 148,112 140,76 Z',
+    front: 'M100,42 C74,42 60,60 61,92 C66,74 80,62 100,61 C120,62 134,74 139,92 C140,60 126,42 100,42 Z',
+    strands: ['M64,70 C80,52 120,52 136,70', 'M62,80 C80,62 120,62 138,80'] }
+};
+
+const C = [
+  { id:'lind', name:'Kommendör Erik Lind', tag:'Jordens försvar', col:'#5aa0ff', sex:'m', skin:'#e8c1a3', hair:'slick', hairCol:'#6b6f78', hairHi:'#c9ccd4', eye:'#4f7fa8', brow:'#6b6f78', stubble:true, outfit:'uniform', acc:'headset',
+    line:'Sex minuter till nästa våg. Använd dem väl.', bio:'52 år. Före detta testpilot som leder Jordens försvar. Lugn utåt, sliten inåt. Han litar inte på Saarinen och har skäl till det.' },
+  { id:'saarinen', name:'Dr. Aino Saarinen', tag:'Utgrävningen på Mars', col:'#ff8a3d', sex:'f', skin:'#f2ceb4', hair:'wavy', hairCol:'#9a3d22', hairHi:'#e07a45', eye:'#3f8f6a', brow:'#7a3420', lips:'#b9485a', outfit:'shirt', acc:'earring',
+    line:'Det är inte ett främmande språk, Lind. Det är vårt.', bio:'34 år. Den briljanta arkeologen som hittade Porten. Sitter fast på Mars med sitt team, och bär på en hemlighet om vad hon visste innan den öppnades.' },
+  { id:'vega', name:'Kapten Vega Rask', tag:'Expeditionsledare', col:'#ff8a3d', sex:'f', skin:'#d6a37c', hair:'bob', hairCol:'#15131c', hairHi:'#3fd6c0', eye:'#6b4a2a', brow:'#15131c', lips:'#a8424e', outfit:'flight', acc:'scar',
+    line:'Tre in, tre ut. Det är den enda regeln.', bio:'31 år. Landstigningspilot med fler uppdrag än någon annan. Sarkastisk, snabb och beskyddande. Leder expeditionen till ruinerna.' },
+  { id:'malik', name:'Sergeant Malik Osei', tag:'Expeditionen · Soldat', col:'#ff8a3d', sex:'m', skin:'#8a5536', hair:'crop', hairCol:'#141014', hairHi:'#3a3036', eye:'#3a2414', brow:'#141014', stubble:true, outfit:'vest', acc:'',
+    line:'Jag tar vänster flank. Som vanligt.', bio:'28 år. Tål mest i gruppen och skämtar när det är som värst. Har följt Rask på tre uppdrag och tänker inte låta henne gå in ensam.' },
+  { id:'kira', name:'Ingenjör Kira Sato', tag:'Expeditionen · Tekniker', col:'#ff8a3d', sex:'f', skin:'#f0d2bb', hair:'pony', hairCol:'#e8e4ff', hairHi:'#ff7ac6', eye:'#2b2a3a', brow:'#5a5470', lips:'#c4507a', outfit:'crop', acc:'goggles', almond:true,
+    line:'Ge mig tio sekunder med den där dörren.', bio:'26 år. Hackare och mekaniker som får gamla marsianska lås att öppna sig. Säger vad hon tycker, oftast högt.' },
+  { id:'modern', name:'Modern', tag:'Skördarnas röst', col:'#ff4f9a', alien:true,
+    line:'NI ÄR SÅDDEN. VI ÄR SKÖRDEN.', bio:'Skördarnas fabriksskepp talar genom brus och störningar. Den kallar människorna för gröda, och den menar det bokstavligt.' },
+  { id:'ekot', name:'Ekot', tag:'Förfäderna', col:'#7fe8ff', sex:'f', skin:'#d9b8a0', hair:'braids', hairCol:'#3a2a20', hairHi:'#8a6a50', eye:'#3a5a70', brow:'#3a2a20', lips:'#a05a5a', outfit:'robe', acc:'circlet', holo:true,
+    line:'Om ni hör detta har de kommit tillbaka.', bio:'Ett hologram som vaknar när gruppen tolkar inskrifterna. Rösten från dem som flydde Mars för 70 000 år sedan och blev människor.' }
+];
+
+function eyes(c, k){
+  const a = c.almond, f = c.sex === 'f';
+  const L = f ? (a ? 'M72,99 Q84,89.5 97,96.5 Q86,104 72,99 Z' : 'M72,98.5 Q84,86.5 97,96 Q86,106 72,98.5 Z') : 'M73,98 Q84,89.5 96,96.5 Q85,104 73,98 Z';
+  const R = L.replace(/(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)/g, (m, x, y) => `${200 - x},${y}`);
+  const irisR = f ? 7 : 6;
+  const one = (P, cx, side) => `
+    <clipPath id="e${side}${k}"><path d="${P}"/></clipPath>
+    <path d="${P}" fill="#f6f1f4"/>
+    <g clip-path="url(#e${side}${k})">
+      <circle cx="${cx}" cy="97.5" r="${irisR}" fill="url(#iris${k})"/><circle cx="${cx}" cy="97.5" r="${irisR * 0.45}" fill="#0b0810"/>
+      <circle cx="${cx - 2}" cy="95.4" r="1.7" fill="#fff"/><circle cx="${cx + 2.2}" cy="99.4" r=".8" fill="#fff" opacity=".8"/>
+      <path d="${P}" fill="none" stroke="rgba(60,30,40,.25)" stroke-width="3" transform="translate(0,-1.4)"/>
+    </g>`;
+  const lid = f ? 'M71,98.5 Q84,85.5 98,95.5' : 'M72,98 Q84,88.5 97,96';
+  const lidR = lid.replace(/(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)/g, (m, x, y) => `${200 - x},${y}`);
+  const lash = f ? `<path d="M71,98.5 L64,94 M73,95.5 L68,90.5" stroke="#1a1018" stroke-width="1.6" stroke-linecap="round"/><path d="M129,98.5 L136,94 M127,95.5 L132,90.5" stroke="#1a1018" stroke-width="1.6" stroke-linecap="round"/>` : '';
+  return `<g class="blink" style="animation-delay:${(k % 5) * 1.3}s">${one(L, 85, 'l')}${one(R, 115, 'r')}
+    <path d="${lid}" fill="none" stroke="#1a1018" stroke-width="${f ? 3.2 : 2.2}" stroke-linecap="round"/><path d="${lidR}" fill="none" stroke="#1a1018" stroke-width="${f ? 3.2 : 2.2}" stroke-linecap="round"/>${lash}
+    <path d="M75,101.5 Q85,104.5 94,100.5" fill="none" stroke="rgba(90,50,50,.25)" stroke-width="1"/><path d="M125,101.5 Q115,104.5 106,100.5" fill="none" stroke="rgba(90,50,50,.25)" stroke-width="1"/></g>`;
+}
+
+function outfit(c, k){
+  const s = c.skin, sd = shade(s, -0.28);
+  switch (c.outfit) {
+    case 'uniform': return `
+      <path d="${TORSO.m}" fill="#1c2742"/>
+      <path d="M100,164 C86,165 76,168 70,172 L84,200 L100,184 L116,200 L130,172 C124,168 114,165 100,164 Z" fill="#26355a"/>
+      <path d="M84,160 L86,180 L100,190 L114,180 L116,160 C110,166 90,166 84,160 Z" fill="#2f416c"/>
+      <path d="M100,190 L100,240" stroke="#121a30" stroke-width="2"/>
+      <path d="M34,184 C48,176 64,172 76,171 L72,186 C58,188 44,194 30,204 Z" fill="#33477a"/><path d="M166,184 C152,176 136,172 124,171 L128,186 C142,188 156,194 170,204 Z" fill="#33477a"/>
+      <path d="M40,190 L66,182 M42,196 L68,188" stroke="#ffb547" stroke-width="2"/>
+      <rect x="128" y="200" width="22" height="8" rx="2" fill="#5aa0ff"/><rect x="128" y="211" width="22" height="4" rx="1" fill="#ffb547"/>
+      <circle cx="62" cy="214" r="5" fill="#ffb547"/><circle cx="62" cy="214" r="2.2" fill="#1c2742"/>`;
+    case 'shirt': return `
+      <path d="${TORSO.f}" fill="${s}"/>
+      <path d="M72,212 C80,206 92,206 100,214 C108,206 120,206 128,212 L132,240 L68,240 Z" fill="#2b2420"/>
+      <path d="M100,214 C98,222 99,232 100,240" stroke="${sd}" stroke-width="2" fill="none" opacity=".7"/>
+      <path d="M84,208 C90,204 96,206 100,212" stroke="${shade(s, 0.25)}" stroke-width="2" fill="none" opacity=".55"/>
+      <path d="M100,166 C80,168 60,175 42,187 C27,197 19,214 16,240 L80,240 C84,222 88,200 92,184 L88,170 Z" fill="#c7a77c"/>
+      <path d="M100,166 C120,168 140,175 158,187 C173,197 181,214 184,240 L120,240 C116,222 112,200 108,184 L112,170 Z" fill="#b8976c"/>
+      <path d="M88,170 L80,184 L92,192 Z M112,170 L120,184 L108,192 Z" fill="#d9bb90"/>
+      <path d="M92,184 C88,202 84,222 80,240" stroke="#8e7250" stroke-width="1.4" fill="none"/><path d="M108,184 C112,202 116,222 120,240" stroke="#8e7250" stroke-width="1.4" fill="none"/>
+      <circle cx="83" cy="226" r="1.8" fill="#f2e6d0"/><circle cx="117" cy="230" r="1.8" fill="#f2e6d0"/>
+      <path d="M40,200 L58,196 L60,206 L42,210 Z" fill="#ff8a3d"/><path d="M44,204 L56,201" stroke="#2b2420" stroke-width="1.4"/>`;
+    case 'flight': return `
+      <path d="${TORSO.f}" fill="${s}"/>
+      <path d="M78,214 C86,207 94,207 100,213 C106,207 114,207 122,214 L126,240 L74,240 Z" fill="#141218"/>
+      <path d="M100,213 C99,222 99,232 100,240" stroke="${sd}" stroke-width="2" fill="none" opacity=".75"/>
+      <path d="M86,209 C92,205 97,207 100,212" stroke="${shade(s, 0.28)}" stroke-width="2" fill="none" opacity=".5"/>
+      <path d="M100,166 C80,168 60,175 42,187 C27,197 19,214 16,240 L84,240 C86,220 90,196 94,176 Z" fill="#2c2f3a"/>
+      <path d="M100,166 C120,168 140,175 158,187 C173,197 181,214 184,240 L116,240 C114,220 110,196 106,176 Z" fill="#262934"/>
+      <path d="M94,176 C90,196 86,220 84,240" stroke="#ff8a3d" stroke-width="3" fill="none"/><path d="M106,176 C110,196 114,220 116,240" stroke="#ff8a3d" stroke-width="3" fill="none"/>
+      <path d="M86,168 L94,176 L100,170 L106,176 L114,168 C108,164 92,164 86,168 Z" fill="#3a3e4c"/>
+      <path d="M30,198 L62,190 L64,198 L32,207 Z" fill="#ff8a3d"/><circle cx="148" cy="204" r="7" fill="#3a3e4c" stroke="#ff8a3d" stroke-width="1.5"/><path d="M144,204 L152,204 M148,200 L148,208" stroke="#ff8a3d" stroke-width="1.5"/>`;
+    case 'vest': return `
+      <path d="${TORSO.m}" fill="#3b4232"/>
+      <path d="M100,164 C88,165 80,167 74,170 L80,180 C88,176 112,176 120,180 L126,170 C120,167 112,165 100,164 Z" fill="#2c3226"/>
+      <path d="M58,182 C70,176 82,175 90,177 L92,240 L50,240 C50,214 52,196 58,182 Z" fill="#4c5440"/><path d="M142,182 C130,176 118,175 110,177 L108,240 L150,240 C150,214 148,196 142,182 Z" fill="#454d3a"/>
+      <rect x="62" y="200" width="22" height="14" rx="2" fill="#363d2e"/><rect x="116" y="200" width="22" height="14" rx="2" fill="#363d2e"/>
+      <rect x="62" y="218" width="22" height="14" rx="2" fill="#363d2e"/><rect x="116" y="218" width="22" height="14" rx="2" fill="#363d2e"/>
+      <path d="M100,178 L100,240" stroke="#2a2f22" stroke-width="3"/><rect x="66" y="186" width="18" height="7" rx="1.5" fill="#ff8a3d"/>
+      <path d="M20,196 C30,188 42,184 54,182 L56,192 C44,194 32,200 22,208 Z" fill="#59624b"/><path d="M180,196 C170,188 158,184 146,182 L144,192 C156,194 168,200 178,208 Z" fill="#59624b"/>`;
+    case 'crop': return `
+      <path d="${TORSO.f}" fill="${s}"/>
+      <path d="M76,206 C86,200 94,203 100,210 C106,203 114,200 124,206 L128,240 L72,240 Z" fill="#1c1a24"/>
+      <path d="M100,210 C99,220 99,232 100,240" stroke="${shade(s, -0.25)}" stroke-width="2" fill="none" opacity=".7"/>
+      <path d="M84,203 C91,200 97,203 100,208" stroke="${shade(s, 0.3)}" stroke-width="2" fill="none" opacity=".5"/>
+      <path d="M82,182 L78,206 M118,182 L122,206" stroke="#1c1a24" stroke-width="3"/>
+      <path d="M42,187 C56,178 70,174 80,174 C78,196 74,218 70,240 L16,240 C19,214 27,197 42,187 Z" fill="#3c2a5c"/>
+      <path d="M158,187 C144,178 130,174 120,174 C122,196 126,218 130,240 L184,240 C181,214 173,197 158,187 Z" fill="#35254f"/>
+      <path d="M80,174 C78,196 74,218 70,240" stroke="#ff7ac6" stroke-width="2.4" fill="none"/><path d="M120,174 C122,196 126,218 130,240" stroke="#ff7ac6" stroke-width="2.4" fill="none"/>
+      <path d="M100,150 L100,166" stroke="none"/><path d="M86,160 C92,166 108,166 114,160 L114,164 C108,170 92,170 86,164 Z" fill="#1c1a24"/>
+      <circle cx="100" cy="168" r="2.4" fill="#ff7ac6"/><path d="M36,206 L58,200 L59,208 L37,214 Z" fill="#ff8a3d"/>`;
+    case 'robe': return `
+      <path d="${TORSO.f}" fill="#1d3a4a"/>
+      <path d="M100,166 C84,168 72,172 64,178 C76,196 88,206 100,210 C112,206 124,196 136,178 C128,172 116,168 100,166 Z" fill="${s}"/>
+      <path d="M64,178 C76,196 88,206 100,210 C112,206 124,196 136,178" stroke="#7fe8ff" stroke-width="2.2" fill="none"/>
+      <path d="M42,187 C56,180 64,178 64,178 C70,200 80,220 90,240 L16,240 C19,214 27,197 42,187 Z" fill="#244a5e"/><path d="M158,187 C144,180 136,178 136,178 C130,200 120,220 110,240 L184,240 C181,214 173,197 158,187 Z" fill="#244a5e"/>
+      <circle cx="100" cy="222" r="9" fill="none" stroke="#7fe8ff" stroke-width="1.6"/><path d="M100,213 L100,231 M91,222 L109,222" stroke="#7fe8ff" stroke-width="1.2"/>`;
+  }
+  return '';
+}
+
+function accessory(c){
+  switch (c.acc) {
+    case 'headset': return `<path d="M63,96 C60,70 76,52 100,50 C124,52 140,70 137,96" fill="none" stroke="#20283c" stroke-width="3.5"/><rect x="58" y="90" width="9" height="18" rx="3" fill="#2a3450"/><path d="M62,106 C66,120 76,130 88,132" fill="none" stroke="#2a3450" stroke-width="2.2"/><circle cx="89" cy="132" r="2.6" fill="#5aa0ff"/>`;
+    case 'earring': return `<circle cx="66" cy="110" r="2.2" fill="#ffd27a"/><path d="M66,112 L66,120" stroke="#ffd27a" stroke-width="1.2"/><path d="M63,120 L66,126 L69,120 Z" fill="#ff8a3d"/>`;
+    case 'scar': return `<path d="M121,106 L128,121" stroke="${'#b06a58'}" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><path d="M123,108 L120,111 M125,113 L122,115 M127,118 L124,119" stroke="#b06a58" stroke-width="1" opacity=".7"/><circle cx="66" cy="110" r="2" fill="#3fd6c0"/>`;
+    case 'goggles': return `<path d="M64,64 C70,52 130,52 136,64" fill="none" stroke="#2a2438" stroke-width="5"/><ellipse cx="86" cy="58" rx="12" ry="8" fill="#2a2438"/><ellipse cx="114" cy="58" rx="12" ry="8" fill="#2a2438"/><ellipse cx="86" cy="58" rx="8.5" ry="5.5" fill="#ff7ac6" opacity=".85"/><ellipse cx="114" cy="58" rx="8.5" ry="5.5" fill="#ff7ac6" opacity=".85"/><path d="M80,55 L84,53 M108,55 L112,53" stroke="#fff" stroke-width="1.4" opacity=".8"/><circle cx="134" cy="110" r="1.8" fill="#ff7ac6"/><circle cx="134" cy="116" r="1.8" fill="#ff7ac6"/>`;
+    case 'circlet': return `<path d="M64,74 C76,66 124,66 136,74" fill="none" stroke="#7fe8ff" stroke-width="2"/><path d="M100,64 L104,70 L100,76 L96,70 Z" fill="#7fe8ff"/>`;
+  }
+  return '';
+}
+
+function human(c, k){
+  const s = c.skin, sd = shade(s, -0.22), sdd = shade(s, -0.4), sl = shade(s, 0.18), f = c.sex === 'f', H = HAIR[c.hair];
+  const face = FACE[c.sex], neck = f ? 'M88,138 L88,172 C92,180 108,180 112,172 L112,138 Z' : 'M84,140 L83,170 C90,180 110,180 117,170 L116,140 Z';
+  const brows = f ? `<path d="M73,87 Q83,79.5 95,84.5" fill="none" stroke="${c.brow}" stroke-width="2.6" stroke-linecap="round"/><path d="M127,87 Q117,79.5 105,84.5" fill="none" stroke="${c.brow}" stroke-width="2.6" stroke-linecap="round"/>`
+                  : `<path d="M71,87 Q83,81 96,85" fill="none" stroke="${c.brow}" stroke-width="4.2" stroke-linecap="round"/><path d="M129,87 Q117,81 104,85" fill="none" stroke="${c.brow}" stroke-width="4.2" stroke-linecap="round"/>`;
+  const nose = f ? `<path d="M101,103 Q104,113 100,118" fill="none" stroke="${sdd}" stroke-width="1.4" opacity=".5"/><path d="M95,119.5 Q100,122.5 105,119.5" fill="none" stroke="${sdd}" stroke-width="1.5" opacity=".65"/><circle cx="98" cy="114" r="1.3" fill="${sl}" opacity=".8"/>`
+                 : `<path d="M102,100 Q106,113 102,120" fill="none" stroke="${sdd}" stroke-width="1.8" opacity=".55"/><path d="M94,121 Q100,125 106,121" fill="none" stroke="${sdd}" stroke-width="1.8" opacity=".7"/><circle cx="98" cy="113" r="1.5" fill="${sl}" opacity=".7"/>`;
+  const lips = c.lips || shade(s, -0.3);
+  const mouth = f ? `<path d="M88,131 Q94.5,126.6 100,129 Q105.5,126.6 112,131 Q100,133.6 88,131 Z" fill="${shade(lips, -0.15)}"/><path d="M89,131 Q100,142 111,131 Q100,134.8 89,131 Z" fill="${lips}"/><path d="M95,135 Q100,136.6 105,135" stroke="${shade(lips, 0.45)}" stroke-width="1.2" fill="none" opacity=".8"/>
+      <path class="mouthOpen" d="M91,131 Q100,141 109,131 Q100,135 91,131 Z" fill="#3a1420"/>`
+                  : `<path d="M90,132 Q100,134.5 110,132" fill="none" stroke="${shade(s, -0.45)}" stroke-width="2" stroke-linecap="round"/><path d="M93,136 Q100,139 107,136" fill="none" stroke="${sd}" stroke-width="1.6" opacity=".6"/>
+      <path class="mouthOpen" d="M92,132 Q100,140 108,132 Q100,135 92,132 Z" fill="#2a1014"/>`;
+  const stub = c.stubble ? `<path d="M70,124 C74,142 86,154 100,155 C114,154 126,142 130,124 C124,136 114,142 100,142 C86,142 76,136 70,124 Z" fill="${shade(c.hairCol, -0.2)}" opacity="${c.skin < '#a' ? .25 : .22}"/><path d="M88,126 Q100,122 112,126 Q100,128 88,126 Z" fill="${shade(c.hairCol, -0.2)}" opacity=".25"/>` : '';
+  const fade = c.hair === 'crop' ? `<path d="M65,82 C64,66 72,54 84,50 L80,74 C74,78 70,84 68,92 Z" fill="${c.hairCol}" opacity=".45"/><path d="M135,82 C136,66 128,54 116,50 L120,74 C126,78 130,84 132,92 Z" fill="${c.hairCol}" opacity=".45"/>` : '';
+  const temples = c.hair === 'slick' ? `<path d="M66,84 C66,72 70,66 76,62 L74,80 Z M134,84 C134,72 130,66 124,62 L126,80 Z" fill="${c.hairHi}" opacity=".8"/>` : '';
+  return `
+  <defs>
+    <radialGradient id="iris${k}" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="${shade(c.eye, 0.45)}"/><stop offset=".6" stop-color="${c.eye}"/><stop offset="1" stop-color="${shade(c.eye, -0.5)}"/></radialGradient>
+    <linearGradient id="fs${k}" x1="0" x2="1"><stop offset=".45" stop-color="${sdd}" stop-opacity="0"/><stop offset="1" stop-color="${sdd}" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="hg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.hairHi}"/><stop offset=".35" stop-color="${c.hairCol}"/><stop offset="1" stop-color="${shade(c.hairCol, -0.35)}"/></linearGradient>
+    <clipPath id="fc${k}"><path d="${face}"/></clipPath>
+    <filter id="rim${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </defs>
+  <g class="breathe">
+    ${H.back ? `<path d="${H.back}" fill="url(#hg${k})"/><path d="${H.back}" fill="${shade(c.hairCol, -0.4)}" opacity=".35"/>` : ''}
+    ${outfit(c, k)}
+    <path d="${neck}" fill="${sd}"/><path d="M${f ? 88 : 84},${f ? 146 : 148} C95,160 105,160 ${f ? 112 : 116},${f ? 146 : 148} L${f ? 112 : 116},${f ? 150 : 152} C104,166 96,166 ${f ? 88 : 84},${f ? 150 : 152} Z" fill="${sdd}" opacity=".45"/>
+    ${f ? `<path d="M92,166 L86,184 M108,166 L114,184" stroke="${sd}" stroke-width="1.6" opacity=".5"/>` : ''}
+    <ellipse cx="65" cy="100" rx="5.5" ry="11" fill="${sd}"/><ellipse cx="135" cy="100" rx="5.5" ry="11" fill="${sdd}"/>
+    <path d="${face}" fill="${s}"/>
+    <g clip-path="url(#fc${k})">
+      <rect x="60" y="40" width="80" height="120" fill="url(#fs${k})"/>
+      <ellipse cx="100" cy="74" rx="40" ry="18" fill="${sdd}" opacity=".18"/>
+      <ellipse cx="80" cy="114" rx="9" ry="5" fill="#ff7a8a" opacity="${f ? .22 : .08}"/><ellipse cx="120" cy="114" rx="9" ry="5" fill="#ff7a8a" opacity="${f ? .18 : .06}"/>
+      <path d="M72,92 C74,108 80,118 88,124" fill="none" stroke="${sl}" stroke-width="5" opacity=".35"/>
+      ${fade}
+    </g>
+    ${stub}${eyes(c, k)}${brows}${nose}${mouth}${temples}
+    <path d="${H.front}" fill="url(#hg${k})"/>
+    ${H.strands.map(d => `<path d="${d}" fill="none" stroke="${c.hairHi}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`).join('')}
+    ${accessory(c)}
+    <g filter="url(#rim${k})" opacity=".9" style="mix-blend-mode:screen"><clipPath id="rc${k}"><rect x="0" y="0" width="86" height="240"/></clipPath>
+      <g clip-path="url(#rc${k})"><path d="${face}" fill="none" stroke="${c.col}" stroke-width="2.6"/><path d="${TORSO[c.sex]}" fill="none" stroke="${c.col}" stroke-width="3"/>${H.front ? `<path d="${H.front}" fill="none" stroke="${c.col}" stroke-width="2"/>` : ''}</g></g>
+  </g>`;
+}
+
+function alien(c, k){
+  const head = 'M100,26 C70,26 58,66 64,118 C68,150 84,178 100,186 C116,178 132,150 136,118 C142,66 130,26 100,26 Z';
+  const body = `<path d="${head}" fill="#140b16"/><path d="${head}" fill="url(#ag${k})"/>
+    <path d="M100,30 L100,182" stroke="#ff4f9a" stroke-width="1" opacity=".5"/>
+    <path d="M74,92 Q87,86 96,92 M126,92 Q113,86 104,92" stroke="#ff4f9a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M80,108 Q90,104 97,108 M120,108 Q110,104 103,108" stroke="#ff4f9a" stroke-width="2" fill="none" opacity=".75"/>
+    <path d="M86,140 L114,140 M90,148 L110,148 M94,156 L106,156" stroke="#ff4f9a" stroke-width="1.6" opacity=".7"/>
+    <path d="M20,240 C30,200 60,178 100,176 C140,178 170,200 180,240 Z" fill="#1a0e1c"/><path d="M40,240 C48,214 70,196 100,194 C130,196 152,214 160,240" fill="none" stroke="#ff4f9a" stroke-width="1.6" opacity=".6"/>
+    <path d="M30,226 L60,206 M170,226 L140,206" stroke="#ff4f9a" stroke-width="1.2" opacity=".5"/>`;
+  return `<defs><radialGradient id="ag${k}" cx="50%" cy="38%" r="60%"><stop offset="0" stop-color="#ff4f9a" stop-opacity=".35"/><stop offset="1" stop-color="#ff4f9a" stop-opacity="0"/></radialGradient>
+    <filter id="ab${k}"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+    <g class="glitch"><g transform="translate(-2.5,0)" opacity=".45" style="mix-blend-mode:screen"><g filter="url(#ab${k})">${body.replaceAll('#ff4f9a', '#46e3ff')}</g></g>${body}
+    <g filter="url(#ab${k})" style="mix-blend-mode:screen"><path d="M74,92 Q87,86 96,92 M126,92 Q113,86 104,92" stroke="#ff9cc8" stroke-width="5" fill="none"/></g>
+    <rect x="0" y="118" width="200" height="5" fill="#ff4f9a" opacity=".18"/><rect x="0" y="64" width="200" height="2" fill="#fff" opacity=".12"/></g>`;
+}
+
+function portrait(c){
+  const k = ++uid, col = c.col;
+  const bg = `<defs><radialGradient id="bg${k}" cx="45%" cy="38%" r="75%"><stop offset="0" stop-color="${col}" stop-opacity=".42"/><stop offset=".55" stop-color="#0d0f2c" stop-opacity="1"/><stop offset="1" stop-color="#05060f"/></radialGradient>
+    <pattern id="sl${k}" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1" fill="#fff" opacity=".05"/></pattern>
+    <radialGradient id="vg${k}" cx="50%" cy="45%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+    ${c.holo ? `<filter id="ho${k}"><feColorMatrix type="matrix" values=".1 .25 .08 0 0  .25 .6 .2 0 .05  .3 .7 .25 0 .12  0 0 0 1 0"/></filter>` : ''}</defs>
+    <rect width="200" height="240" fill="url(#bg${k})"/><circle cx="100" cy="96" r="70" fill="${col}" opacity=".08"/>`;
+  const fig = c.alien ? alien(c, k) : human(c, k);
+  const body = c.holo ? `<g class="holo" filter="url(#ho${k})" opacity=".92">${fig}</g>` : fig;
+  return `<svg class="portrait" viewBox="0 0 200 240" role="img" aria-label="Porträtt av ${c.name}">${bg}${body}<rect width="200" height="240" fill="url(#sl${k})"/><rect width="200" height="240" fill="url(#vg${k})"/></svg>`;
+}
+
+/* ---------- page ---------- */
+const grid = document.getElementById('grid');
+for (const c of C) {
+  const el = document.createElement('article'); el.className = 'card'; el.style.setProperty('--c', c.col);
+  el.innerHTML = `<div class="pf">${portrait(c)}</div><div class="in"><span class="tag">${c.tag}</span><h3>${c.name}</h3><p class="line">"${c.line}"</p><p class="bio">${c.bio}</p></div>`;
+  grid.appendChild(el);
+}
+const demo = document.getElementById('demo'), pf = document.getElementById('demoPf'), who = document.getElementById('demoWho'), text = document.getElementById('demoText'), btns = document.getElementById('demoBtns');
+let timer = 0;
+function show(c){
+  demo.style.setProperty('--c', c.col); pf.innerHTML = portrait(c); pf.classList.add('talk'); who.textContent = `${c.name} · ${c.tag}`;
+  btns.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === c.id)));
+  clearInterval(timer); let i = 0; text.textContent = '';
+  const full = c.line, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { text.textContent = full; pf.classList.remove('talk'); return; }
+  timer = setInterval(() => { i++; text.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(timer); pf.classList.remove('talk'); } }, 38);
+}
+for (const c of C) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.dataset.id = c.id; b.textContent = c.name.split(' ').slice(-1)[0]; b.addEventListener('click', () => show(c)); btns.appendChild(b); }
+show(C[1]);
+})();
+</script>
