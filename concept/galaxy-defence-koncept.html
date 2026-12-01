@@ -224,6 +224,19 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .end-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;text-align:center}
 .end-card h3{font-size:1.8rem}
 .end-card p{color:var(--muted)}
+.tbtns,.endbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.end-card .cores,.forge-card .cores{color:var(--energy);font-family:var(--display);font-weight:600}
+.forge-card{width:min(560px,100%);max-height:calc(100% - 8px);overflow:auto;text-align:left}
+.forge-card h3,.forge-card .eyebrow,.forge-card .cores,#forgeClose{text-align:center;justify-self:center}
+.forge-list{display:grid;gap:8px}
+.frow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.frow b{font-family:var(--display)}.frow small{color:var(--muted);font-size:.82rem;grid-column:1}
+.frow .pips{grid-column:1}.frow .btn{grid-row:1 / span 3;grid-column:2;padding:8px 12px;white-space:nowrap}
+.frow .pips i.on{background:var(--energy)}
+.wsel{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.wsel button{font:inherit;font-size:.78rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.wsel button.on{border-color:var(--energy);color:var(--fg);background:color-mix(in srgb,var(--energy) 18%,transparent)}
+.stage.short .end-card{padding:12px;gap:8px}.stage.short .end-card h3{font-size:1.3rem}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 .stats div{background:var(--panel-2);border-radius:10px;padding:8px}
 .stats dt{font-size:.72rem;color:var(--muted);font-family:var(--display);letter-spacing:.1em;text-transform:uppercase}
@@ -333,6 +346,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <h2>Porten på Mars</h2>
         <p class="tsub">Något har vaknat djupt under Tharsis. Håll ut i tolv rundor och skydda Jorden.</p>
         <button class="btn primary big" id="startBtn" type="button">Starta</button>
+        <div class="tbtns" id="tbtns"><button class="btn" id="contBtn" type="button" hidden>Fortsätt</button><button class="btn" id="forgeBtn" type="button">Solsmedjan</button></div>
         <p class="hint">Dator: W A S D · Mobil: tumstyrning · Med ljud</p>
         <div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div>
       </div>
@@ -368,7 +382,17 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <h3 id="endTitle">Jorden har fallit</h3>
           <dl class="stats" id="endStats"></dl>
           <p id="endText"></p>
-          <button class="btn primary big" id="endRetry" type="button">Spela igen</button>
+          <p class="cores" id="endCores"></p>
+          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">Ny omgång</button><button class="btn" id="endCheck" type="button" hidden>Försök igen</button><button class="btn" id="endForge" type="button">Solsmedjan</button></div>
+        </div>
+      </div>
+      <div class="end" id="forge" hidden>
+        <div class="end-card forge-card">
+          <p class="eyebrow">Mellan omgångarna</p>
+          <h3>Solsmedjan</h3>
+          <p class="cores" id="forgeCores"></p>
+          <div class="forge-list" id="forgeList"></div>
+          <button class="btn primary" id="forgeClose" type="button">Klar</button>
         </div>
       </div>
       <div class="toast" id="toast" hidden></div>
@@ -970,6 +994,31 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Fortsätt":"Continue",
+  "Solsmedjan":"The Sunforge",
+  "Ny omgång":"New run",
+  "Försök igen":"Try again",
+  "Mellan omgångarna":"Between runs",
+  "Klar":"Done",
+  "Max":"Max",
+  "Förstärkt skrov":"Reinforced hull",
+  "+10 skrov per nivå.":"+10 hull per level.",
+  "Solbatteri":"Solar battery",
+  "Börja med 15 % mer solladdning per nivå.":"Start with 15% more solar charge per level.",
+  "Vapenfabrik":"Weapon factory",
+  "Låser upp ett nytt startvapen per nivå.":"Unlocks a new starting weapon per level.",
+  "Förrådslinjer":"Supply lines",
+  "+50 metall vid start per nivå.":"+50 metal at the start per level.",
+  "Lyckostjärnor":"Lucky stars",
+  "En gratis kortbyte per omgång per nivå.":"One free reroll per run per level.",
+  "Veteranpilot":"Veteran pilot",
+  "+5 % erfarenhet per nivå.":"+5% experience per level.",
+  "Reservhangar":"Reserve hangar",
+  "Börja varje omgång med ett reservskepp.":"Start every run with a reserve ship.",
+  "Planetsköld":"Planetary shield",
+  "Jorden får 10 % mer skrov per nivå.":"Earth gets 10% more hull per level.",
+  "Använd solkärnorna i Solsmedjan för att bli starkare till nästa försök.":"Spend your Sun cores in the Sunforge to get stronger for the next attempt.",
+  "(färre eftersom du försökte igen)":"(fewer because you tried again)",
   "Aino säger att de kom hit för att ta vårt ljus. Då slår vi tillbaka med ljus. Solsmeden, expeditionen, alla som bär en lampa där ute: från i dag är ni Lightreapers.":"Aino says they came here to take our light. Then we strike back with light. The Sunsmith, the expedition, everyone out there carrying a lamp: from today, you are the Lightreapers.",
   "En fraktdrönare från de yttre planeterna blev nedskjuten. Vägen från Jupiter och Saturnus är lång. Eskortera dem med Solsmeden, eller bygg försvar längs vägen.":"A cargo drone from the outer planets was shot down. The route from Jupiter and Saturn is long. Escort them with the Sunsmith, or build defences along the way.",
   "Bannlys":"Banish",
@@ -1455,7 +1504,8 @@ const ENP = [
   [/^(.+) uppgraderad till nivå (\d+)$/, (m, a, b) => `${PL(a)} upgraded to level ${b}`], [/^(.+) byggd på (.+)$/, (m, a, b) => `${PL(a)} built on ${PL(b)}`], [/^(.+) byggd$/, (m, a) => `${PL(a)} built`],
   [/^Klart: (.+)$/, (m, a) => `Built: ${PL(a)}`], [/^(.+): låst$/, (m, a) => `${CAP(PL(a))}: locked`], [/^(.+): (Gruva|Solfarm|Kristallgruva|Gasskördare|Ringgruva)$/, (m, a, b) => `${CAP(PL(a))}: ${PL(b)}`],
   [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Skrov (\d+)$/, 'Shield $1 · Hull $2'], [/^Skrov (\d+) av (\d+)$/, 'Hull $1 of $2'],
-  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'],
+  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
+  [/^Solsmedjan · (\d+) solkärnor$/, 'The Sunforge · $1 Sun cores'], [/^Du har (\d+) solkärnor$/, 'You have $1 Sun cores'], [/^Köp · (\d+)$/, 'Buy · $1'], [/^\+(\d+) solkärnor den här omgången · totalt (\d+)$/, '+$1 Sun cores this run · $2 in total'],
   [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^Nivå (\d+) · Sol (\d+) %$/, 'Level $1 · Sun $2%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
   [/^(\d+) kvar$/, '$1 left'], [/^Rensa de sista: (\d+) kvar$/, 'Clear the last: $1 left'], [/^MÅL · (.+)$/, (m, a) => `GOAL · ${tr(a)}`], [/^(\d+) lediga platser$/, '$1 free slots'],
   [/^Blixten träffar (\d+) fiender och gör mer skada\.$/, 'The lightning hits $1 enemies and deals more damage.'], [/^\+1 blad och mer skada \((\d+) blad\)\.$/, '+1 blade and more damage ($1 blades).'],
@@ -1574,6 +1624,19 @@ function drawFace(ctx, who, s, t, talk){
 /* ---------- synthesized sound (Web Audio, starts on the first click) ---------- */
 /* recorded sounds in ljud/<name>.mp3; v = volume, gap = shortest time between two plays, pr = random pitch spread. Sounds without a file use the synth below. */
 const SFX_FILES = { mother:{ v:0.5, gap:2 }, nova:{ v:0.4, gap:0.3 }, dash:{ v:0.28, gap:0.2, pr:0.06 }, shield:{ v:0.2, gap:0.12, pr:0.08 }, zap:{ v:0.17, gap:0.09, pr:0.12 }, hurt:{ v:0.32, gap:0.45 } };
+/* permanent progress between runs (saved on this device) */
+const META_KEY = 'lr-meta', RUN_KEY = 'lr-run';
+const Meta = { d:{ cores:0, up:{}, wpn:'pulse', best:0, runs:0 },
+  load(){ try { const v = JSON.parse(localStorage.getItem(META_KEY) || '{}'); if (v && typeof v === 'object') Object.assign(this.d, v); } catch (_) {} },
+  save(){ try { localStorage.setItem(META_KEY, JSON.stringify(this.d)); } catch (_) {} }, lv(id){ return this.d.up[id] || 0; } };
+Meta.load();
+const UPG = [ ['hull', 'Förstärkt skrov', '+10 skrov per nivå.', [20, 35, 55, 80, 110]], ['battery', 'Solbatteri', 'Börja med 15 % mer solladdning per nivå.', [25, 45, 70]],
+  ['weapon', 'Vapenfabrik', 'Låser upp ett nytt startvapen per nivå.', [30, 45, 60, 75, 90, 105, 120]], ['supply', 'Förrådslinjer', '+50 metall vid start per nivå.', [20, 35, 55, 80]],
+  ['luck', 'Lyckostjärnor', 'En gratis kortbyte per omgång per nivå.', [30, 55, 85]], ['veteran', 'Veteranpilot', '+5 % erfarenhet per nivå.', [25, 45, 70, 100]],
+  ['reserveU', 'Reservhangar', 'Börja varje omgång med ett reservskepp.', [120]], ['planet', 'Planetsköld', 'Jorden får 10 % mer skrov per nivå.', [25, 45, 70, 100]] ];
+const START_WPN = ['pulse', 'missile', 'chain', 'blades', 'rail', 'mine', 'drone', 'trail'];
+const readRun = () => { try { const v = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return v && v.v === 1 ? v : null; } catch (_) { return null; } };
+const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (_) {} };
 const Sound = {
   ac:null, master:null, noise:null, on:true, last:{}, buf:{},
   loadFiles(){ for (const k in SFX_FILES) fetch(`ljud/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => this.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[k] = b; }).catch(() => {}); },
@@ -1851,6 +1914,11 @@ class Sim {
     this.round = 7; this.phase = 'play'; this.roundT = 20; this.plan = this.makePlan(7).filter(e => e.t > 20 && e.type !== 'encircle');
     const E = this.earth; this.hero.x = E.x + 110; this.hero.z = E.z; this.camX = this.hero.x; this.camZ = this.hero.z;
   }
+  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
+    const w = Meta.d.wpn, wi = START_WPN.indexOf(w); if (wi > 0 && wi <= L('weapon')) { this.W.pulse = 0; this.W[w] = 1; }
+    this.res.metal += 50 * L('supply'); this.metaRerolls = L('luck'); this.xpMeta = 1 + 0.05 * L('veteran'); this.reserves += L('reserveU');
+    this.es.max = Math.round(this.es.max * (1 + 0.1 * L('planet'))); this.es.hp = this.es.max; }
+  addCores(n){ if (this.kind !== 'game') return; const v = Math.round(n * (this.coreMul ?? 1)); if (v <= 0) return; this.runCores = (this.runCores || 0) + v; Meta.d.cores += v; Meta.save(); }
   setupGame(){
     this.W.pulse = 1; this.phase = 'intro'; this.round = 1;
     const E = this.earth; this.hero.x = E.x + 60; this.hero.z = E.z - 30; this.hero.ang = -Math.PI / 2; this.camX = E.x; this.camZ = E.z;
@@ -2075,6 +2143,7 @@ class Sim {
   roundComplete(){
     const r = this.round, d = this.dr || r, rew = { metal:100 + 15 * d, energy:30 + 5 * d, xeno:(r === 6 || r === LAST_ROUND) ? 30 : 0 }; if (r === 1) rew.metal += 20; if (r === 6) rew.metal += 150;
     for (const k in rew) this.res[k] += rew[k];
+    this.addCores(3 + 2 * r); if (r >= LAST_ROUND) this.addCores(30);
     for (const s of this.shards) this.collect(s, true); this.shards.length = 0;
     const sum = { round:r, reward:rew, deliv:Object.assign({}, this.deliv), scrap:this.scrapGot }; this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0;
     const h = this.hero; h.hp = h.max; h.dead = false; h.beam = null; h.nova = null;
@@ -2443,7 +2512,7 @@ class Sim {
     if (e.hp <= 0) this.kill(e, src);
   }
   kill(e, src){
-    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); const d = ET[e.type];
+    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); if (e.elite) this.addCores(2); if (e.type === 'boss') this.addCores(25); const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
     this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
@@ -2537,7 +2606,7 @@ class Sim {
       s.x += s.vx * dt; s.z += s.vz * dt; if (s.t > (s.type === 'xp' ? 25 : 60)) s.done = true; }
   }
   gainXP(v){
-    const h = this.hero; if (this.built.academy) v *= 1.15; h.xp += v;
+    const h = this.hero; if (this.built.academy) v *= 1.15; v *= this.xpMeta || 1; h.xp += v;
     while (h.xp >= h.xpNext) { h.xp -= h.xpNext; h.level++; h.xpNext = Math.round(h.xpNext * (this.kind === 'game' ? 1.2 : 1.18) + (this.kind === 'game' ? 8 : 6)); if (this.kind === 'game' && (h.level === 4 || h.level === 8 || h.level === 13)) this.newSlot = true; this.levelUps++; this.sfx('level');
       if (this.kind === 'game') {
         if (h.level === 5) { this.qUnlocked = true; this.say('lind', this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
@@ -2579,7 +2648,7 @@ class Sim {
   banish(i){ const b = this.boostChoices && this.boostChoices[i]; if (!b || b.kind === 'evo' || b.kind === 'fusion' || b.id === 'fallback' || this.res.xeno < 15) return false; this.res.xeno -= 15; this.banned.add(b.id); if (this.lockedId === b.id) this.lockedId = null;
     const have = new Set(this.boostChoices.map(x => x.id)), alt = this.pickChoices(this.boostKind).concat(this.pickChoices(this.boostKind)).find(x => !have.has(x.id) && x.kind !== 'evo' && x.kind !== 'fusion'); this.boostChoices[i] = alt || FALLBACK; this.sfx('ui'); return true; }
   lockCard(i){ const b = this.boostChoices && this.boostChoices[i]; if (!b || b.kind === 'evo' || b.kind === 'fusion' || b.id === 'fallback' || this.lockedId === b.id || this.res.xeno < 10) return false; this.res.xeno -= 10; this.lockedId = b.id; this.sfx('ui'); return true; }
-  reroll(){ if (this.overlay !== 'boost') return false; if (this.freeRerolls > 0) this.freeRerolls--; else { if (this.res.xeno < this.rerollCost) return false; this.res.xeno -= this.rerollCost; this.rerollCost += 5; } this.boostChoices = this.pickChoices(this.boostKind); this.sfx('ui'); return true; }
+  reroll(){ if (this.overlay !== 'boost') return false; if (this.freeRerolls > 0) this.freeRerolls--; else if (this.metaRerolls > 0) this.metaRerolls--; else { if (this.res.xeno < this.rerollCost) return false; this.res.xeno -= this.rerollCost; this.rerollCost += 5; } this.boostChoices = this.pickChoices(this.boostKind); this.sfx('ui'); return true; }
   chooseBoost(i){
     const b = this.boostChoices && this.boostChoices[i]; if (b) { this.applyBoost(b); if (b.id === this.lockedId) this.lockedId = null; }
     const hz = this.hero; if (b && hz && !hz.dead) { this.lvlFx = 1; this.ring(hz.x, hz.z, COL.gold, 80, 0.55); for (let k = 0; k < 18; k++) { const a = k / 18 * TAU; this.part(hz.x, hz.z, Math.cos(a) * rnd(140, 280), Math.sin(a) * rnd(140, 280), rnd(0.3, 0.5), k % 3 ? COL.energy : COL.white, 1.6, 'spark'); } }
@@ -3529,15 +3598,47 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 
 /* new game */
 let lastSum = null, triedOnce = false;
+function wireGame(){ game = new Sim({ kind:'game', bal:BAL }); game.mainView = mainView; game.touch = isTouch;
+  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; }
+function saveRun(died){ if (!game || game.kind !== 'game') return; const g = game;
+  const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
+    banned:[...g.banned], lockedId:g.lockedId, flags:g.flags, kills:g.kills, q:g.qUnlocked, e:g.eUnlocked, charge:g.charge, es:{ hp:g.es.hp, max:g.es.max },
+    turrets:g.turrets.map(t => [t.type, t.slot, t.lvl]), outposts:g.outposts.map(o => [o.slot, o.lvl]), station:!!g.station,
+    injured:g.injured || {}, fallen:g.fallen || [], fallenIds:g.fallenIds || {}, know:g.know || {}, berg:!!g.recruitsBerg, metaRerolls:g.metaRerolls || 0, xpMeta:g.xpMeta || 1,
+    runCores:g.runCores || 0, retries:g.retries || 0, died:!!died };
+  try { localStorage.setItem(RUN_KEY, JSON.stringify(snap)); } catch (_) {} }
+function loadRun(){ const s = readRun(); if (!s) return false; Sound.init(); wireGame(); const g = game; g.skipTut = true;
+  g.round = s.round; Object.assign(g.W, s.W); Object.assign(g.hero, s.hero); g.hero.hp = g.hero.max; g.res = s.res; g.built = s.built; g.reserves = s.reserves; g.rerollCost = s.rerollCost;
+  g.banned = new Set(s.banned); g.lockedId = s.lockedId; g.flags = s.flags; g.kills = s.kills; g.qUnlocked = s.q; g.eUnlocked = s.e; g.charge = s.charge; g.es.max = s.es.max; g.es.hp = s.es.hp;
+  for (const [type, slot, lvl] of s.turrets) { g.addTurret(type, slot); g.turrets[g.turrets.length - 1].lvl = lvl; } for (const [slot, lvl] of s.outposts) { g.addOutpost(slot); g.outposts[g.outposts.length - 1].lvl = lvl; }
+  if (s.station) { g.station = g.mkStation(); for (let i = 0; i < 4 + 2 * (g.built.hangar || 0); i++) g.spawnFighter(); } g.recalcShield(); g.es.sh = g.es.shMax;
+  g.injured = s.injured; g.fallen = s.fallen; g.fallenIds = s.fallenIds; g.know = s.know; g.recruitsBerg = s.berg; g.metaRerolls = s.metaRerolls; g.xpMeta = s.xpMeta; g.runCores = s.runCores;
+  g.retries = (s.retries || 0) + (s.died ? 1 : 0); g.coreMul = g.retries ? Math.max(0.05, 0.25 ** g.retries) : 1; saveRun(false);
+  $('title').hidden = true; $('end').hidden = true; $('forge').hidden = true; $('boost').hidden = true; g.phase = 'build'; g.flags.build1 = 1; showBuild(null); stage.focus({ preventScroll:true }); return true; }
 function newGame(retry){
-  game = new Sim({ kind:'game', bal:BAL }); game.mainView = mainView; game.touch = isTouch; game.skipTut = !!retry;
-  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition;
+  clearRun(); wireGame(); game.skipTut = !!retry || Meta.d.runs > 0; game.applyMeta(); Meta.d.runs++; Meta.save();
   const E = game.earth, g = game.gatePos(), d = Math.hypot(g.x - E.x, g.z - E.z) || 1; game.introZoom = clamp(Math.min(mainSize.w * 0.5, mainSize.h * 0.55) / (k0() * d), 0.45, 1.4); game.introShift = 0.16 * mainSize.h / (k0() * game.introZoom * SP);
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building');
   game.beginIntro(retry); stage.focus({ preventScroll:true });
 }
 $('startBtn').addEventListener('click', () => { Sound.init(); newGame(false); });
 $('endRetry').addEventListener('click', () => { Sound.init(); newGame(true); });
+$('endCheck').addEventListener('click', () => { loadRun(); });
+$('contBtn').addEventListener('click', () => { loadRun(); });
+$('forgeBtn').addEventListener('click', () => openForge()); $('endForge').addEventListener('click', () => openForge());
+$('forgeClose').addEventListener('click', () => { $('forge').hidden = true; Sound.play('ui'); updTitleBtns(); });
+function updTitleBtns(){ const r = readRun(), c = $('contBtn'); c.hidden = !r; if (r) c.textContent = r.died ? tr(`Försök igen från runda ${r.round + 1}`) : tr(`Fortsätt · runda ${r.round + 1}`);
+  $('forgeBtn').textContent = tr(`Solsmedjan · ${Meta.d.cores} solkärnor`); }
+function openForge(){ Sound.play('ui'); renderForge(); $('forge').hidden = false; }
+function renderForge(){ $('forgeCores').textContent = tr(`Du har ${Meta.d.cores} solkärnor`);
+  $('forgeList').innerHTML = UPG.map(([id, name, desc, costs]) => { const l = Meta.lv(id), mx = costs.length, c = costs[l], pips = costs.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
+    const btn = l >= mx ? `<button class="btn" type="button" disabled>${tr('Max')}</button>` : `<button class="btn" type="button" data-up="${id}" ${Meta.d.cores >= c ? '' : 'disabled'}>${tr(`Köp · ${c}`)}</button>`;
+    const ws = id === 'weapon' ? `<div class="wsel">${START_WPN.slice(0, l + 1).map(w => `<button type="button" data-w="${w}" class="${Meta.d.wpn === w ? 'on' : ''}">${tr(BOOSTS.find(b => b.id === w).name)}</button>`).join('')}</div>` : '';
+    return `<div class="frow"><b>${tr(name)}</b>${btn}<small>${tr(desc)}</small><div class="pips">${pips}</div>${ws}</div>`; }).join('');
+  $('forgeList').querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const u = UPG.find(x => x[0] === b.dataset.up), l = Meta.lv(u[0]), c = u[3][l]; if (Meta.d.cores < c) return;
+    Meta.d.cores -= c; Meta.d.up[u[0]] = l + 1; Meta.save(); Sound.play('build'); renderForge(); updTitleBtns(); }));
+  $('forgeList').querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { Meta.d.wpn = b.dataset.w; Meta.save(); Sound.play('ui'); renderForge(); })); }
+updTitleBtns();
 
 /* dialog */
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
@@ -3599,7 +3700,7 @@ function showBoost(choices, kind, s){
     btn.addEventListener('click', () => pickCard(i)); wrapEl.appendChild(btn); });
   $('boostHint').textContent = tr(!seenBoost ? 'Du blir starkare för varje nivå. Nya vapen, starkare skott eller tåligare skepp.' : isTouch ? 'Tryck på ett kort' : 'Tryck 1, 2 eller 3, eller klicka på ett kort');
   if (s.newSlot) { $('boostHint').textContent = tr('En ny vapenplats har öppnats. Nu kan du välja ett nytt vapen.'); s.newSlot = false; }
-  const rc = $('reroll'); rc.textContent = s.freeRerolls > 0 ? tr('Byt kort · gratis') : tr(`Byt kort · ${s.rerollCost} xeno`); rc.disabled = s.res.xeno < s.rerollCost && !(s.freeRerolls > 0);
+  const rc = $('reroll'); const freeR = (s.freeRerolls || 0) + (s.metaRerolls || 0); rc.textContent = freeR > 0 ? tr('Byt kort · gratis') : tr(`Byt kort · ${s.rerollCost} xeno`); rc.disabled = s.res.xeno < s.rerollCost && !(freeR > 0);
   const bn = $('banish'), lk = $('lockc'); bn.textContent = tr('Bannlys · 15 xeno'); lk.textContent = tr('Spara · 10 xeno'); bn.disabled = s.res.xeno < 15; lk.disabled = s.res.xeno < 10;
   bn.classList.toggle('on', cardMode === 'ban'); lk.classList.toggle('on', cardMode === 'lock'); wrapEl.classList.toggle('mode', !!cardMode); if (cardMode) $('boostHint').textContent = tr(cardMode === 'ban' ? 'Välj kortet som ska försvinna för resten av omgången.' : 'Välj kortet som ska sparas till nästa nivå.');
   seenBoost = true; $('boost').hidden = false;
@@ -3615,7 +3716,7 @@ function pickCard(i){ if (!game || game.overlay !== 'boost') return;
 /* build phase */
 const buildEl = $('build'), panelEl = $('buildPanel');
 function setBuildLabels(){ if (!game) return; $('buildBack').textContent = tr(isWide() ? 'Hela solsystemet' : 'Översikt'); $('startRound').textContent = expPending() ? tr(isWide() ? 'Till expeditionen' : 'Expedition ▸') : tr(isWide() ? `Starta runda ${game.round + 1}` : `Runda ${game.round + 1} ▸`); }
-function showBuild(sum){ lastSum = sum; game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); setBuildLabels(); renderPanel(null); }
+function showBuild(sum){ lastSum = sum; saveRun(false); game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); setBuildLabels(); renderPanel(null); }
 function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${tr(n[k])} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
 const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
 function renderPanel(id){
@@ -3643,7 +3744,7 @@ function renderPanel(id){
   panelEl.innerHTML = `<div><h4>${title}</h4><p class="sub">${sub}</p></div><div class="opts">${opts.map(o => `<button class="opt" type="button" data-opt="${o.id}" ${o.ok ? '' : 'disabled'}><b>${cap(tr(o.name))}${o.done && o.id !== 'max' && o.id !== 'locked' ? ' · ' + tr('byggd') : ''}</b><span>${tr(o.desc)}</span>${o.done ? '' : costHTML(o.cost)}${o.upkeep && !o.done ? `<span class="upk">${tr(`Drift +${o.upkeep} energi per runda`)}</span>` : ''}</button>`).join('')}</div>`;
   panelEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { const msg = game.build(id, b.dataset.opt); if (msg) toast(msg); renderPanel(id); }));
 }
-$('startRound').addEventListener('click', () => { if (!game || game.phase !== 'build' || game.overlay) return; Sound.play('ui'); if (expPending()) { showSquad(); return; } game.startRound(game.round + 1); game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building'); stage.focus({ preventScroll:true }); });
+$('startRound').addEventListener('click', () => { if (!game || game.phase !== 'build' || game.overlay) return; Sound.play('ui'); if (expPending()) { saveRun(false); showSquad(); return; } saveRun(false); game.startRound(game.round + 1); game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building'); stage.focus({ preventScroll:true }); });
 $('buildBack').addEventListener('click', () => { unfocus(); stage.focus({ preventScroll:true }); });
 
 /* end screen */
@@ -3651,7 +3752,10 @@ function showEnd(won, st){
   lastEnd = [won, st]; $('end').hidden = false; $('endEyebrow').textContent = tr(won ? 'Kapitel 1 klart' : 'Omgången är slut');
   $('endTitle').textContent = tr(won ? 'Porten är stängd' : st.hero ? 'Solsmeden förstördes' : 'Jorden har fallit');
   $('endStats').innerHTML = `<div><dt>${tr('Runda')}</dt><dd>${st.round}</dd></div><div><dt>${tr('Nivå')}</dt><dd>${st.level}</dd></div><div><dt>${tr('Nedskjutna')}</dt><dd>${fmtNum(st.kills)}</dd></div>`;
-  $('endText').textContent = tr(won ? 'Nästa kapitel: Porten vid Alfa Centauri.' : 'I det färdiga spelet ger varje försök forskningspoäng som låser upp saker till nästa gång.');
+  $('endText').textContent = tr(won ? 'Nästa kapitel: Porten vid Alfa Centauri.' : 'Använd solkärnorna i Solsmedjan för att bli starkare till nästa försök.');
+  const g = game, rc = (g && g.runCores) || 0; $('endCores').textContent = tr(`+${rc} solkärnor den här omgången · totalt ${Meta.d.cores}`) + (g && g.retries ? ' ' + tr('(färre eftersom du försökte igen)') : '');
+  if (!lastEnd.done && g) { lastEnd.done = true; Meta.d.best = Math.max(Meta.d.best || 0, st.round); Meta.save(); if (won) clearRun(); else { const r = readRun(); if (r) { r.died = true; try { localStorage.setItem(RUN_KEY, JSON.stringify(r)); } catch (_) {} } } }
+  const r = readRun(), ch = $('endCheck'); ch.hidden = won || !r; if (r && !won) ch.textContent = tr(`Försök igen från runda ${r.round + 1} · färre solkärnor`); updTitleBtns();
 }
 
 let toastT = null;
@@ -3775,6 +3879,7 @@ function endExpedition(ex){ cv.style.cursor = ''; const li = [], g = game, ok = 
   if (ex.relic) { g.es.hp = Math.min(g.es.max, g.es.hp + g.es.max * 0.3); li.push(['good', 'Den oanvända reliken stärker Jorden: +30 % skrov.']); }
   if (ok) { g.res.metal += 150; g.res.xeno += 25; li.push(['good', 'Fynd från ruinerna: +150 metall och +25 xeno.']); }
   li.push(['', `Jordens skrov: ${Math.round(g.es.hp / g.es.max * 100)} %.`]);
+  g.addCores((ok ? 8 : 0) + 3 * ex.rescued.length + (ex.decoded ? 4 : 0));
   g.flags.exp1 = true; g.exp = null; g.phase = 'build'; g.recruitsBerg = ex.rescued.includes('berg');
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
 $('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; showBuild(lastSum); stage.focus({ preventScroll:true }); });
@@ -3840,7 +3945,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,output,.langsw';
+const DYN = '#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
@@ -3853,6 +3958,7 @@ function setLang(l){
   applyStatic(); updBarLabels();
   if (game) { if (!buildEl.hidden) { setBuildLabels(); renderPanel(game.selSlot); } if (!$('boost').hidden && lastBoost) showBoost(lastBoost[0], lastBoost[1], game);
     if (!dlgWrap.hidden && game.dlg) showDialog(game.dlg); if (!$('end').hidden && lastEnd) showEnd(lastEnd[0], lastEnd[1]); }
+  if (!$('forge').hidden) renderForge(); updTitleBtns();
 }
 document.querySelectorAll('.langsw button').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang); Sound.play('ui'); }));
 applyStatic(); updBarLabels();
