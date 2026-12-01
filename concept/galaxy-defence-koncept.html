@@ -3185,7 +3185,7 @@ class Expedition {
     this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:160, rate:0.2, dmg:12, range:340, col:'#ffb547', hair:'#121018', armor:'#3a3f4c' }), ...squad.map(id => mk(id, RECRUITS[id]))];
     this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
     let pw = 0; for (const t of game.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (game.station) pw += 1.5;
-    this.siegeRate = game.es.max * 0.0014 / (1 + 0.5 * pw); this.trickle = []; this.holdPos = false; this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
+    this.siegeRate = game.es.max * 0.0014 / (1 + 0.5 * pw); this.trickle = []; this.holdPos = false; this.crumbs = []; this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
     this.cine([{ cam:[-60, 0], dur:1 }, { say:['rask', LG('Vi är nere. Det är beckmörkt här inne, så håll lamporna framåt. Det som lever här hatar ljus, hoppas jag.', "We're down. It's pitch black in here, so keep your lamps forward. Whatever lives here hates light, I hope.")] },
       ...(this.has('sato') ? [{ say:['sato', LG('Mina sensorer visar ett förråd med marsiansk låsteknik någonstans söderut. Ge mig tio sekunder med den dörren.', 'My sensors show a storeroom with Martian lock tech somewhere to the south. Give me ten seconds with that door.')] }] : []),
       { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The door to the east needs two power cells. We will have to search. And commander: every minute down here is a minute Earth stands without the Sunsmith.')] },
@@ -3228,6 +3228,21 @@ class Expedition {
   walk(x, z, r){ let ok = false; for (const q of this._R) if (x - r >= q.l && x + r <= q.l + q.w && z - r >= q.t && z + r <= q.t + q.h) { ok = true; break; } if (!ok) return false;
     for (const p of this.solids) if ((x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + r) ** 2) return false; return true; }
   move(o, dx, dz, r){ if (this.walk(o.x + dx, o.z, r)) o.x += dx; if (this.walk(o.x, o.z + dz, r)) o.z += dz; }
+  /* followers: slide around round obstacles instead of stopping dead */
+  moveS(o, dx, dz, r){ const x0 = o.x, z0 = o.z, want = Math.abs(dx) + Math.abs(dz); this.move(o, dx, dz, r); if (Math.abs(o.x - x0) + Math.abs(o.z - z0) > 0.3 * want) return;
+    for (const a of [0.8, -0.8, 1.5, -1.5]) { const c = Math.cos(a), sn = Math.sin(a), nx = dx * c - dz * sn, nz = dx * sn + dz * c; if (this.walk(o.x + nx, o.z + nz, r)) { o.x += nx; o.z += nz; return; } } }
+  clearLine(x1, z1, x2, z2, r){ const n = Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 10); for (let i = 1; i <= n; i++) if (!this.walk(x1 + (x2 - x1) * i / n, z1 + (z2 - z1) * i / n, r)) return false; return true; }
+  /* go straight to the formation slot if the way is free, otherwise follow the leader's trail */
+  followTarget(m, tx, tz, dt, r){ m.pathT = (m.pathT || 0) - dt; const c = this.crumbs;
+    if (m.pathT <= 0) { m.pathT = 0.2; m.via = null; const slotOk = this.walk(tx, tz, r);
+      if (!slotOk || !this.clearLine(m.x, m.z, tx, tz, r - 1)) { for (let j = c.length - 1, n = 0; j >= 0 && n < 36; j -= 2, n++) if (this.clearLine(m.x, m.z, c[j].x, c[j].z, r - 1)) { m.via = c[j]; break; }
+        if (!m.via && !slotOk && c.length) m.via = c[Math.max(0, c.length - 4)]; } }
+    if (m.via && Math.hypot(m.via.x - m.x, m.via.z - m.z) < 8) m.pathT = 0; return m.via ? [m.via.x, m.via.z] : [tx, tz]; }
+  unstick(m, d, dt, r){ m.stT = (m.stT || 0) + dt; if (m.stT < 0.5) return; const moved = Math.hypot(m.x - (m.sx ?? m.x), m.z - (m.sz ?? m.z)); m.sx = m.x; m.sz = m.z; m.stT = 0;
+    const L = this.squad[0]; if (d > 24 && moved < 5 && Math.hypot(m.x - L.x, m.z - L.z) > 100) { m.stuck = (m.stuck || 0) + 1; if (m.stuck >= 3) { m.stuck = 0; this.warpBehind(m, r); } } else m.stuck = 0; }
+  warpBehind(m, r){ const c = this.crumbs, L = this.squad[0], put = (x, z) => { m.x = x; m.z = z; m.via = null; m.pathT = 0; m.stuck = 0; };
+    for (let j = c.length - 1; j >= 0; j--) { const q = Math.hypot(c[j].x - L.x, c[j].z - L.z); if (q > 140) break; if (q >= 40 && this.walk(c[j].x, c[j].z, r)) return put(c[j].x, c[j].z); }
+    for (const R of [50, 80, 30]) for (let k = 0; k < 12; k++) { const a = L.aim + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5, x = L.x + Math.cos(a) * R, z = L.z + Math.sin(a) * R; if (this.walk(x, z, r) && this.clearLine(L.x, L.z, x, z, r - 2)) return put(x, z); } }
   roomAt(x, z){ for (const r of this.rooms) if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2) return r; return null; }
   spawn(type, x, z, o = {}){ const d = EXT[type], e = { type, x, z, hp:d.hp, max:d.hp, r:d.r, spd:d.spd * rnd(0.9, 1.1), cd:rnd(0.6, 1.6), ang:rnd(TAU), flash:0, dormant:!!o.dormant, scan:0, pause:rnd(5, 7), room:o.room, spawnT:o.quiet ? 0 : 0.5, dead:false, flee:0, kids:0, wob:rnd(TAU) };
     this.enemies.push(e); if (!o.quiet) this.fx(x, z, COL.pink, 8); return e; }
@@ -3262,7 +3277,7 @@ class Expedition {
     let ix = g.input.x, iz = g.input.z; if (g.stick) { ix = g.stick.dx; iz = g.stick.dz; } const im = Math.hypot(ix, iz); if (im > 1) { ix /= im; iz /= im; }
     this.dashCd -= dt;
     if (!L.down) { const sp = 104; if (this.dashT > 0) { this.dashT -= dt; this.move(L, this.dashV[0] * dt, this.dashV[1] * dt, 10); } else { L.vx += (ix * sp - L.vx) * Math.min(1, dt * 7); L.vz += (iz * sp - L.vz) * Math.min(1, dt * 7); this.move(L, L.vx * dt, L.vz * dt, 10); }
-      L.step += Math.hypot(L.vx, L.vz) * dt * 0.06;
+      L.step += Math.hypot(L.vx, L.vz) * dt * 0.06; const lc = this.crumbs[this.crumbs.length - 1]; if (!lc || Math.hypot(L.x - lc.x, L.z - lc.z) > 14) { this.crumbs.push({ x:L.x, z:L.z }); if (this.crumbs.length > 120) this.crumbs.shift(); }
       if (g.mouse && g.mouse.in && !g.touch) { const wx = (g.mouse.x - this.v.ox) / this.v.k, wz = (g.mouse.y - this.v.oz) / this.v.k; L.aim = Math.atan2(wz - L.z, wx - L.x); }
       else { let best = null, bd = 330 * 330; for (const e of this.enemies) { if (e.dead || e.dormant) continue; const d = (e.x - L.x) ** 2 + (e.z - L.z) ** 2; if (d < bd) { bd = d; best = e; } } const ta = best ? Math.atan2(best.z - L.z, best.x - L.x) : im > 0.2 ? Math.atan2(iz, ix) : L.aim; L.aim += ((ta - L.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 8); }
       L.ang = L.aim; }
@@ -3271,9 +3286,10 @@ class Expedition {
     this.squad.forEach((m, i) => { if (!i || m.down) return;
       if (this.holdPos && m.hx != null) { const dx = m.hx - m.x, dz = m.hz - m.z, d = Math.hypot(dx, dz); if (d > 4) { const sp = Math.min(120, d * 3); m.vx = dx / d * sp; m.vz = dz / d * sp; this.move(m, m.vx * dt, m.vz * dt, 10); m.step += sp * dt * 0.06; } else { m.vx = m.vz = 0; }
         if (!m.tg) { let nb = null, nd = 170 * 170; for (const e of this.enemies) { if (e.dead || e.dormant) continue; const q = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (q < nd) { nd = q; nb = e; } } const ta = nb ? Math.atan2(nb.z - m.z, nb.x - m.x) : m.haim; m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 4); } m.ang = m.aim; return; } const s = slots[(i - 1) % 4], tx = L.x + Math.cos(mv) * s[0] - Math.sin(mv) * s[1], tz = L.z + Math.sin(mv) * s[0] + Math.cos(mv) * s[1];
-      const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz); if (d > 6) { const sp = Math.min(150, d * 3); m.vx = dx / d * sp; m.vz = dz / d * sp; this.move(m, m.vx * dt, m.vz * dt, 10); m.step += sp * dt * 0.06; } else { m.vx = m.vz = 0; }
-      if (d > 320) { m.x = L.x - Math.cos(mv) * 30; m.z = L.z - Math.sin(mv) * 30; } if (!m.tg) m.aim += ((Math.atan2(m.vz, m.vx) || L.aim) - m.aim) * 0; m.ang = m.aim; });
-    for (const a of this.actors) if (a.follow) { const dx = L.x - 70 * Math.cos(mv) - a.x, dz = L.z - 70 * Math.sin(mv) - a.z, d = Math.hypot(dx, dz); if (d > 8) { this.move(a, dx / d * Math.min(140, d * 3) * dt, dz / d * Math.min(140, d * 3) * dt, 9); a.ang = Math.atan2(dz, dx); a.step += dt * 6; } if (d > 340) { a.x = L.x; a.z = L.z; } }
+      const [gx, gz] = this.followTarget(m, tx, tz, dt, 10), dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz); if (d > 6) { const sp = Math.min(150, d * 3 + (m.via ? 60 : 0)); m.vx = dx / d * sp; m.vz = dz / d * sp; this.moveS(m, m.vx * dt, m.vz * dt, 10); m.step += sp * dt * 0.06; } else { m.vx = m.vz = 0; }
+      for (const o of this.squad) if (o !== m && o !== L && !o.down) { const ox = m.x - o.x, oz = m.z - o.z, q = Math.hypot(ox, oz); if (q > 0.1 && q < 20) this.move(m, ox / q * 40 * dt, oz / q * 40 * dt, 10); }
+      this.unstick(m, d, dt, 10); if (Math.hypot(L.x - m.x, L.z - m.z) > 320) this.warpBehind(m, 10); if (!m.tg) m.aim += ((Math.atan2(m.vz, m.vx) || L.aim) - m.aim) * 0; m.ang = m.aim; });
+    for (const a of this.actors) if (a.follow) { const [gx, gz] = this.followTarget(a, L.x - 70 * Math.cos(mv), L.z - 70 * Math.sin(mv), dt, 9), dx = gx - a.x, dz = gz - a.z, d = Math.hypot(dx, dz); if (d > 8) { const sp = Math.min(140, d * 3 + (a.via ? 60 : 0)); this.moveS(a, dx / d * sp * dt, dz / d * sp * dt, 9); a.ang = Math.atan2(dz, dx); a.step += dt * 6; } this.unstick(a, d, dt, 9); if (Math.hypot(L.x - a.x, L.z - a.z) > 340) this.warpBehind(a, 9); }
     // rooms: ambushes on first entry, ambient light once cleared
     const lr = this.roomAt(L.x, L.z); if (lr && !lr.visited && Math.abs(L.x - lr.x) < lr.w / 2 - 50 && Math.abs(L.z - lr.z) < lr.h / 2 - 50) this.enterRoom(lr);
     for (const r of this.rooms) if (r.visited && !r.clear && !this.enemies.some(e => !e.dead && e.room === r && !e.dormant) && !(r.pending > 0) && !this.trickle.some(tk => tk.r === r)) { if (r.wave2) { r.ambush = r.wave2; r.wave2 = null; r.pending = 1; r.pendT = 4; this.toastMsg(LG('Fler kommer ur mörkret!', 'More are coming out of the dark!'), 2.2); continue; } r.clear = true; this.onClear(r); }
