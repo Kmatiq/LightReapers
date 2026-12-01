@@ -2,6 +2,66 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
+## Still missing (December 2026)
+These are still drawn as simple shapes in the game. Everything else in the expedition already has painted art.
+
+| Priority | File | What it is | Where it is seen |
+|---|---|---|---|
+| 1 | `prop_statue.png` | kneeling Martian statue | 4 in the guardian hall and the vault |
+| 1 | `prop_console.png` | Martian console | 3 in the ruins |
+| 1 | `prop_body.png` | fallen team member | 2 in the ruins |
+| 2 | `tile_floor.png` | stone floor, repeats | every room |
+| 2 | `tile_wall.png` | top of the walls, repeats | around every room |
+| 2 | `door.png` | closed Martian stone door | locked doors |
+| 3 | `item_glyph.png` | carved sign tablet | the signs you collect |
+| 3 | `item_cell.png` | power cell | the 2 power cells |
+| 3 | `item_med.png` | medkit | medkits |
+| 3 | `item_shotgun.png` | shotgun on the floor | weapon pickup |
+| 3 | `item_lance.png` | sun lance on the floor | weapon pickup |
+| 3 | `item_relic.png` | Martian shield generator | the relic |
+| 4 | `mural.png` | long carved relief on a wall | the murals you light up |
+
+The prompts for the statue, console, body, floor, wall and mural are further down in this file. The new ones are here. Use the shared top-down style and the green background as for all props.
+
+**Door** (`door.png`)
+```
+a massive closed ancient Martian stone door seen from directly above, a thick rectangular slab of red-brown carved stone set in a bronze frame, a glowing cyan geometric seal in the middle, wider than it is deep (about 3:1)
+```
+
+**Sign tablet** (`item_glyph.png`)
+```
+a small square ancient stone tablet lying on the floor seen from above, red-brown stone, one carved geometric symbol glowing soft cyan
+```
+
+**Power cell** (`item_cell.png`)
+```
+a small cylindrical sci-fi power cell lying on the floor seen from above, dark grey metal casing with a glowing amber core visible through a window, handle on top
+```
+
+**Medkit** (`item_med.png`)
+```
+a compact white and light grey medical kit case seen from above, a bright green cross on the lid, rounded corners, small handle
+```
+
+**Shotgun on the floor** (`item_shotgun.png`)
+```
+a futuristic pump-action shotgun lying on the floor seen from above, dark gunmetal and orange details, pointing toward the top of the image
+```
+
+**Sun lance on the floor** (`item_lance.png`)
+```
+an ancient alien beam weapon lying on the floor seen from above, long and slender, pale gold and bronze metal with a glowing warm white crystal at the front, pointing toward the top of the image
+```
+
+**Martian shield generator** (`item_relic.png`)
+```
+an ancient Martian device seen from above, a round bronze and stone disc with concentric rings, a softly glowing cyan crystal sphere in the centre, small carved runes around the edge
+```
+
+**Tip:** the pickups are small in the game, so simple, clear shapes with one bright glowing part read best.
+
+---
+
 ## Rules for every top-down image (characters, creatures, props)
 - Seen **exactly from directly above** (bird's-eye view), not from the side or at an angle.
 - **Facing up**: the front of the character, creature or object points to the top of the image.
