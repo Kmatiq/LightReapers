@@ -35,25 +35,19 @@ button:active { transform: translateY(1px); }
 <main>
   <header>
     <p class="eyebrow">Lightreapers · ljud</p>
-    <h1>Välj skott och upplockning</h1>
-    <p class="lede">Tre nya varianter av varje, skapade med ElevenLabs. Spela dem en gång, och fem i snabb följd för att höra hur de känns när de upprepas i strid. Den streckade rutan är ljudet som ligger i spelet nu.</p>
+    <h1>Välj upplockningsljud</h1>
+    <p class="lede">Skott B ligger nu i spelet. Här är fem nya upplockningsljud, alla dämpade och djupare än förra omgången. Spela dem en gång, och fem i snabb följd för att höra hur de känns när du plockar upp många kristaller. Den streckade rutan är ljudet som ligger i spelet nu.</p>
   </header>
-  <section>
-    <h2>Skott <code>shot</code></h2>
-    <p>Spelas varje gång Solsmeden skjuter, flera gånger i sekunden.</p>
-    <div class="vars" id="shot"></div>
-  </section>
   <section>
     <h2>Upplockning <code>pickup</code></h2>
     <p>Spelas för varje kristall du plockar upp, ofta många i rad.</p>
     <div class="vars" id="pickup"></div>
   </section>
-  <p class="how">Skriv i chatten vilken bokstav du vill ha för varje ljud, till exempel "skott B, upplockning A", eller "ingen" om alla är fel.</p>
+  <p class="how">Skriv i chatten vilken bokstav du vill ha, eller "ingen" och vad som är fel.</p>
 </main>
 <script>
 const SETS = {
-  shot: [['now', 'Nu i spelet', 'den du inte gillade'], ['a', 'A', 'mjuk, dov och varm'], ['b', 'B', 'kraftig och basig, arkadkänsla'], ['c', 'C', 'klar laser i mellanregistret']],
-  pickup: [['now', 'Nu i spelet', 'den du inte gillade'], ['a', 'A', 'mjukt bubbligt plopp'], ['b', 'B', 'klart glasklingande'], ['c', 'C', 'varmt mynt-blipp, retrostil']]
+  pickup: [['now', 'Nu i spelet', 'den du inte gillade'], ['d', 'D', 'mjukt, dovt träknack'], ['e', 'E', 'lågt, mjukt kristallsurr'], ['f', 'F', 'djupt, runt bubbelplopp'], ['g', 'G', 'förra A, bubblan, fem halvtoner djupare'], ['h', 'H', 'förra B, glaset, fem halvtoner djupare']]
 };
 const play = src => { const a = new Audio(src); a.volume = 0.8; a.play().catch(() => {}); };
 for (const [name, vars] of Object.entries(SETS)) {
