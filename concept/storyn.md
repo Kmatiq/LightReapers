@@ -1,4 +1,6 @@
-# SOWN: The Gate on Mars (kapitel 1, Porten på Mars)
+# Lightreapers: The Gate on Mars (kapitel 1, Porten på Mars)
+
+**Namnet.** Skördarna kommer för att skörda ljuset, alltså medvetandet hos Jordens folk. Människorna slår tillbaka med ljus: solstrålen, lamporna och nödblossen. Därför kallar Lind sitt folk för *Lightreapers*, de som skördar skördarna med ljus. Namnet är detsamma på svenska och engelska.
 
 Storyutkast, version 1. Riktning B (mänsklighetens ursprung) med en tråd av C (Saarinens hemlighet).
 
@@ -163,6 +165,8 @@ Tecknen betyder **himmel**, **ljus** och **ta**. Den färdiga meningen:
 
 ### Runda 4
 **Lind:** Välkommen tillbaka, Kapten. Jorden höll. Knappt.
+
+**Lind** (efter Saarinens fynd): *"Aino säger att de kom hit för att ta vårt ljus. Då slår vi tillbaka med ljus. Solsmeden, expeditionen, alla som bär en lampa där ute: från i dag är ni Lightreapers."* Här får spelet sitt namn.
 
 ### Byggfasen efter runda 4 · Linds scen
 *Rymdstationen, sent. Lind står vid ett fönster med ett gammalt foto: en kvinna i tryckdräkt framför landaren Ares-2. Saarinen kommer in, nyss hemkommen från Mars.*

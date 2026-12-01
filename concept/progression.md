@@ -1,4 +1,4 @@
-# SOWN: The Gate on Mars – progression plan
+# Lightreapers: The Gate on Mars – progression plan
 
 A proposal for more weapons, more level-up choices, evolutions built from combinations, and more to build around Earth and the planets, including Saturn.
 

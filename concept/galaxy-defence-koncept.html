@@ -1,4 +1,4 @@
-<title>SOWN: The Gate on Mars</title>
+<title>Lightreapers: The Gate on Mars</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,9 +114,9 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 
 /* title screen */
 .title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:radial-gradient(ellipse at center,rgba(6,7,20,.45),rgba(4,5,16,.86) 75%)}
-.title .logo{margin:0 0 -2px;font-family:var(--display);font-weight:700;font-size:clamp(3.2rem,12vw,7rem);line-height:1;letter-spacing:.3em;padding-left:.3em}
+.title .logo{margin:0 0 -2px;font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,8.4vw,5.6rem);line-height:1;letter-spacing:.14em;padding-left:.14em;white-space:nowrap}
 .title h2{font-size:clamp(1.3rem,3.6vw,2.2rem);letter-spacing:.06em;margin:0}
-.stage.short .title{gap:6px}.stage.short .title .logo{font-size:2.8rem}.stage.short .title .tsub,.stage.short .title .hint{display:none}
+.stage.short .title{gap:6px}.stage.short .title .logo{font-size:2.3rem}.stage.short .title .tsub,.stage.short .title .hint{display:none}
 .title .tsub{color:#d6daf5;max-width:44ch}
 .title .hint{color:var(--muted);font-size:.85rem}
 
@@ -319,7 +319,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 
 <div class="wrap">
   <header class="intro">
-    <div class="introbar"><p class="eyebrow">SOWN · spelbar prototyp</p><div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div></div>
+    <div class="introbar"><p class="eyebrow">Lightreapers · spelbar prototyp</p><div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div></div>
     <h1>Försvara Jorden mot det som kommer genom porten</h1>
     <p class="lead">Du börjar med ett enda skepp och ett enkelt vapen, och Jorden saknar försvar. Svärmar jagar dig från första sekunden, och om Solsmeden förstörs är det slut. Varje nivå och varje byggfas gör dig lite starkare.</p>
   </header>
@@ -328,7 +328,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
     <div class="stage" id="stage" tabindex="0" aria-label="Spelvy">
       <canvas id="cv"></canvas>
       <div class="title" id="title">
-        <p class="logo">SOWN</p>
+        <p class="logo">LIGHTREAPERS</p>
         <p class="eyebrow">Kapitel 1</p>
         <h2>Porten på Mars</h2>
         <p class="tsub">Något har vaknat djupt under Tharsis. Håll ut i tolv rundor och skydda Jorden.</p>
@@ -608,7 +608,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
     </div>
   </section>
 
-  <p class="foot">Prototyp för SOWN: The Gate on Mars. Siffror och balans är arbetsförslag. Rundorna är kortare här än i det tänkta spelet, så att byggfaserna kommer ofta.</p>
+  <p class="foot">Prototyp för Lightreapers: The Gate on Mars. Siffror och balans är arbetsförslag. Rundorna är kortare här än i det tänkta spelet, så att byggfaserna kommer ofta.</p>
 </div>
 
 <script>
@@ -970,6 +970,7 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Aino säger att de kom hit för att ta vårt ljus. Då slår vi tillbaka med ljus. Solsmeden, expeditionen, alla som bär en lampa där ute: från i dag är ni Lightreapers.":"Aino says they came here to take our light. Then we strike back with light. The Sunsmith, the expedition, everyone out there carrying a lamp: from today, you are the Lightreapers.",
   "En fraktdrönare från de yttre planeterna blev nedskjuten. Vägen från Jupiter och Saturnus är lång. Eskortera dem med Solsmeden, eller bygg försvar längs vägen.":"A cargo drone from the outer planets was shot down. The route from Jupiter and Saturn is long. Escort them with the Sunsmith, or build defences along the way.",
   "Bannlys":"Banish",
   "Spara":"Save",
@@ -1257,7 +1258,7 @@ const EN = {
   "Förrådet":"The storeroom",
 
   // page
-  'SOWN · spelbar prototyp':'SOWN · playable prototype',
+  'Lightreapers · spelbar prototyp':'Lightreapers · playable prototype',
   'Försvara Jorden mot det som kommer genom porten':'Defend Earth from what comes through the gate',
   'Du börjar med ett enda skepp och ett enkelt vapen, och Jorden saknar försvar. Svärmar jagar dig från första sekunden, och om Solsmeden förstörs är det slut. Varje nivå och varje byggfas gör dig lite starkare.':'You start with a single ship and one simple weapon, and Earth has no defenses. Swarms hunt you from the first second, and if the Sunsmith is destroyed, it is over. Every level and every build phase makes you a little stronger.',
   'Spelbar prototyp':'Playable prototype', 'Spelvy':'Game view', 'Kapitel 1':'Chapter 1', 'Porten på Mars':'The Gate on Mars',
@@ -1330,7 +1331,7 @@ const EN = {
   'Musen':'Mouse', 'Sikta Solstrålen.':'Aim the Sunbeam.', 'Specialkrafter, när de är upplåsta.':'Special powers, once unlocked.', 'Rusning, en snabb undanmanöver.':'Dash, a quick evasive move.',
   'Fortsätt i dialoger och starta nästa runda.':'Continue dialogue and start the next round.', 'Välj förstärkning.':'Pick an upgrade.', 'Klick':'Click', 'Välj planet, plats och byggnad i byggfasen.':'Pick a planet, slot and building in the build phase.',
   'Mobil':'Mobile', 'Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.':'Your left thumb is a joystick that appears where you put your finger. Your right thumb taps the powers. The weapons fire on their own, and dialogue and build phases pause the game, so everything works with two thumbs.',
-  'Prototyp för SOWN: The Gate on Mars. Siffror och balans är arbetsförslag. Rundorna är kortare här än i det tänkta spelet, så att byggfaserna kommer ofta.':'Prototype for SOWN: The Gate on Mars. Numbers and balance are working proposals. The rounds are shorter here than in the planned game, so the build phases come often.',
+  'Prototyp för Lightreapers: The Gate on Mars. Siffror och balans är arbetsförslag. Rundorna är kortare här än i det tänkta spelet, så att byggfaserna kommer ofta.':'Prototype for Lightreapers: The Gate on Mars. Numbers and balance are working proposals. The rounds are shorter here than in the planned game, so the build phases come often.',
   // characters and story
   'Kommendör Lind':'Commander Lind', 'Jordens försvar':'Earth Defense', 'Dr. Saarinen':'Dr. Saarinen', 'Utgrävningen på Mars':'Mars excavation', 'Okänd signal':'Unknown signal', 'Porten':'The Gate',
   'Kommendör, det här är Lind på Jordens försvarsstab. För tre dagar sedan grävde gruvarbetarna på Mars fram något djupt under Tharsis.':'Commander, this is Lind at Earth Defense command. Three days ago, the miners on Mars dug up something deep beneath Tharsis.',
@@ -1734,7 +1735,7 @@ const STORY = {
   1:[['lind', 'Små drönare. Många. De letar efter något.']],
   2:[['lind', 'Mars har flyttat sig i sin bana, och porten följer med. De kommer från nya håll varje gång.'], ['saarinen', 'Lind? Det är Aino. Vi lever, sex av oss. Vi har gömt oss i ruinerna. De rör inte ruinerna. Varför rör de inte ruinerna?']],
   3:[['lind', 'Jägare. De skjuter tillbaka nu.'], ['saarinen', 'Lind, du måste skicka någon hit. Det som står på väggarna här nere förklarar allt.'], ['lind', 'Det enda du borde förklara är varför porten öppnades i din utgrävning.']],
-  4:[['lind', 'Välkommen tillbaka. Jorden höll. Knappt.'], ['saarinen', 'Ruinerna är marsianska, Lind. Och marsianerna skrev som vi. Samma tidiga tecken, samma rötter.'], ['lind', 'Säger du att vi har varit där förut?'], ['saarinen', 'Jag säger att vi kanske kommer därifrån.']],
+  4:[['lind', 'Välkommen tillbaka. Jorden höll. Knappt.'], ['saarinen', 'Ruinerna är marsianska, Lind. Och marsianerna skrev som vi. Samma tidiga tecken, samma rötter.'], ['lind', 'Säger du att vi har varit där förut?'], ['saarinen', 'Jag säger att vi kanske kommer därifrån.'], ['lind', 'Aino säger att de kom hit för att ta vårt ljus. Då slår vi tillbaka med ljus. Solsmeden, expeditionen, alla som bär en lampa där ute: från i dag är ni Lightreapers.']],
   5:[['signal', '▚ NI ÄR SÅDDEN ▞ VI ÄR SKÖRDEN ▚'], ['lind', 'Vad betyder det?'], ['saarinen', 'Det betyder att de tycker att vi tillhör dem.']],
   6:[['lind', 'Det är tyst vid porten. För tyst.']],
   7:[['sato', 'Kommendör, de här filerna raderades från Mars för tre veckor sedan. Inloggad användare: A. Saarinen.'], ['lind', 'Spela upp.'], ['saarinen', 'Logg 198. Förseglingen är ett lås, inte en vägg. Om jag öppnar den får vi svaret på varifrån vi kommer. Jag ansöker inte om tillstånd. De skulle säga nej.'], ['lind', 'Du öppnade den. Du visste.'], ['saarinen', 'Jag trodde att det var ett arkiv. Det finns ett valv under salen, och inskrifterna säger att marsianerna lämnade något där. Låt mig rätta till det.']],

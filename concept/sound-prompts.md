@@ -1,4 +1,4 @@
-# SOWN: The Gate on Mars – sound and music prompts
+# Lightreapers: The Gate on Mars – sound and music prompts
 
 Prompts for every sound in the game, ready to paste into a sound generator. When the files are done, send them to me and I build them in.
 
