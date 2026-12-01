@@ -459,6 +459,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <button class="btn" id="tRes" type="button">+500 resurser</button>
         <button class="btn" id="tLvl" type="button">+1 nivå</button>
         <button class="btn" id="tR10" type="button">Hoppa till runda 10 (Modern)</button>
+        <button class="btn" id="tExp" type="button">Direkt till expeditionen</button>
       </div>
       <div class="knobs">
         <label for="kCount">Antal fiender</label><input type="range" id="kCount" min="0.5" max="3" step="0.1" value="1"><output id="oCount" for="kCount">100 %</output>
@@ -1318,7 +1319,7 @@ const EN = {
   'Pausa':'Pause', 'Ljud: på':'Sound: on', 'Ljud: av':'Sound: off', 'Zooma ut':'Zoom out', 'Zooma in':'Zoom in', 'Helskärm':'Fullscreen',
   'flyga':'fly', 'Mellanslag':'Space', 'rusning':'dash', 'fortsätt':'continue', 'välj kort':'pick card', 'paus':'pause', 'ljud':'sound',
   'Testläge':'Test mode', 'Genvägar för att prova spelet snabbare. De finns inte i det riktiga spelet.':'Shortcuts for trying the game faster. They are not part of the real game.',
-  'Avsluta rundan':'End the round', '+500 resurser':'+500 resources', '+1 nivå':'+1 level', 'Hoppa till runda 10 (Modern)':'Jump to round 10 (the Mother)',
+  'Avsluta rundan':'End the round', '+500 resurser':'+500 resources', '+1 nivå':'+1 level', 'Hoppa till runda 10 (Modern)':'Jump to round 10 (the Mother)', 'Direkt till expeditionen':'Straight to the expedition', 'Expeditionen pågår redan':'The expedition is already running',
   'Antal fiender':'Number of enemies', 'Fiendernas tålighet':'Enemy toughness', 'Fiendernas skada':'Enemy damage', 'Erfarenhet per kristall':'Experience per crystal',
   'Reglagen gäller direkt, även mitt i en runda. Tålighet påverkar fiender som kommer efter ändringen.':'The sliders apply right away, even mid-round. Toughness affects enemies that arrive after the change.',
   'Återställ':'Reset', 'Så växer du':'How you grow', 'Från ett ensamt skepp till en hel försvarslinje':'From a lone ship to a full line of defense',
@@ -1918,7 +1919,7 @@ class Sim {
     const w = Meta.d.wpn, wi = START_WPN.indexOf(w); if (wi > 0 && wi <= L('weapon')) { this.W.pulse = 0; this.W[w] = 1; }
     this.res.metal += 50 * L('supply'); this.metaRerolls = L('luck'); this.xpMeta = 1 + 0.05 * L('veteran'); this.reserves += L('reserveU');
     this.es.max = Math.round(this.es.max * (1 + 0.1 * L('planet'))); this.es.hp = this.es.max; }
-  addCores(n){ if (this.kind !== 'game') return; const v = Math.round(n * (this.coreMul ?? 1)); if (v <= 0) return; this.runCores = (this.runCores || 0) + v; Meta.d.cores += v; Meta.save(); }
+  addCores(n){ if (this.kind !== 'game' || this.noSave) return; const v = Math.round(n * (this.coreMul ?? 1)); if (v <= 0) return; this.runCores = (this.runCores || 0) + v; Meta.d.cores += v; Meta.save(); }
   setupGame(){
     this.W.pulse = 1; this.phase = 'intro'; this.round = 1;
     const E = this.earth; this.hero.x = E.x + 60; this.hero.z = E.z - 30; this.hero.ang = -Math.PI / 2; this.camX = E.x; this.camZ = E.z;
@@ -3606,7 +3607,7 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 let lastSum = null, triedOnce = false;
 function wireGame(){ game = new Sim({ kind:'game', bal:BAL }); game.mainView = mainView; game.touch = isTouch;
   game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; }
-function saveRun(died){ if (!game || game.kind !== 'game') return; const g = game;
+function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave) return; const g = game;
   const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
     banned:[...g.banned], lockedId:g.lockedId, flags:g.flags, kills:g.kills, q:g.qUnlocked, e:g.eUnlocked, charge:g.charge, es:{ hp:g.es.hp, max:g.es.max },
     turrets:g.turrets.map(t => [t.type, t.slot, t.lvl]), outposts:g.outposts.map(o => [o.slot, o.lvl]), station:!!g.station,
@@ -3895,6 +3896,10 @@ $('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; showBuild
 const needGame = () => { if (!game || game.phase === 'over' || game.phase === 'won') { toast('Starta spelet först'); return false; } return true; };
 $('tEnd').addEventListener('click', () => { if (!needGame()) return; if (game.phase !== 'play' && game.phase !== 'clear') { toast('Det går bara under en runda'); return; } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.boss = null; game.bossBoom = null; game.plan = []; game.bossRound = false; game.phase = 'clear'; });
 $('tRes').addEventListener('click', () => { if (!needGame()) return; game.res.metal += 500; game.res.energy += 300; game.res.xeno += 30; if (game.phase === 'build') renderPanel(game.selSlot); toast('+500 metall, +300 energi, +30 xeno'); });
+$('tExp').addEventListener('click', () => { Sound.init(); if (game && game.exp) { toast('Expeditionen pågår redan'); return; }
+  if (!game || game.phase === 'over' || game.phase === 'won') { wireGame(); game.skipTut = true; game.applyMeta(); $('title').hidden = true; $('end').hidden = true; }
+  const g = game; g.noSave = true; g.skipTutorial(); g.obj = null; g.dlgQ = []; g.dlg = null; dlgWrap.hidden = true; for (const e of g.enemies) e.dead = true; g.enemies.length = 0; g.plan = []; g.introView = false;
+  g.round = 3; g.flags.exp1 = false; g.flags.build1 = 1; g.phase = 'build'; g.overlay = null; $('boost').hidden = true; $('forge').hidden = true; showBuild(null); showSquad(); stage.scrollIntoView({ block:'nearest' }); });
 $('tLvl').addEventListener('click', () => { if (!needGame()) return; game.gainXP(game.hero.xpNext - game.hero.xp); });
 $('tR10').addEventListener('click', () => { if (!needGame()) return; if (game.phase === 'intro') { game.obj = null; game.dlgQ = []; game.startRound(1); } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.round = 9; game.phase = 'clear'; game.plan = []; game.bossRound = false; toast('Nästa runda blir runda 10'); });
 
