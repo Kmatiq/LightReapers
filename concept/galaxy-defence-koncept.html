@@ -3168,7 +3168,9 @@ const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'v√
 const EXT = { larva:{ hp:34, r:8, spd:64 }, spitter:{ hp:80, r:11, spd:42 }, hive:{ hp:420, r:24, spd:0 }, guardian:{ hp:800, r:20, spd:32 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
 const EXP_ART_FILES = ['prop_statue', 'prop_console', 'prop_body', 'tile_floor', 'tile_wall', 'door', 'mural', 'item_glyph', 'item_cell', 'item_med', 'item_shotgun', 'item_lance', 'item_relic', 'prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask'];
-const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
+const EXPART = {}, ART_CAP = { mural:640, door:420, tile_floor:512, tile_wall:512 };
+for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { const cap = ART_CAP[k] || (k.startsWith('item_') ? 160 : 256), sc = Math.min(1, cap / Math.max(im.width, im.height));
+    if (sc >= 1) { EXPART[k] = im; return; } const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); EXPART[k] = c; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
 function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   g.fillStyle = '#4a2e26'; g.fillRect(0, 0, 256, 256);
@@ -3425,11 +3427,11 @@ class Expedition {
     this.v = { ox, oz, k }; const X = x => ox + x * k, Z = z => oz + z * k; this._R = this.rects(); const t = this.t;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#050203'; ctx.fillRect(0, 0, cw, ch);
     const floors = [...this.rooms.map(r => ({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h })), ...this.doors];
-    ctx.lineJoin = 'miter'; for (const q of floors) { ctx.strokeStyle = '#1c0f0c'; ctx.lineWidth = 46 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    ctx.lineJoin = 'miter'; ctx.beginPath(); for (const q of floors) ctx.rect(X(q.l), Z(q.t), q.w * k, q.h * k); ctx.strokeStyle = '#1c0f0c'; ctx.lineWidth = 46 * k; ctx.stroke();
     let wallS = '#3a221c'; if (EXPART.tile_wall) { wallS = ctx.createPattern(EXPART.tile_wall, 'repeat'); if (wallS.setTransform) wallS.setTransform(new DOMMatrix().translate(ox, oz).scale(k * 150 / EXPART.tile_wall.width)); }
-    for (const q of floors) { ctx.strokeStyle = wallS; ctx.lineWidth = 30 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    ctx.strokeStyle = wallS; ctx.lineWidth = 30 * k; ctx.stroke();
     const tile = EXPART.tile_floor || floorTile(), pat = ctx.createPattern(tile, 'repeat'); if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oz).scale(EXPART.tile_floor ? k * 240 / tile.width : k * 0.55));
-    for (const q of floors) { ctx.fillStyle = pat; ctx.fillRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    ctx.fillStyle = pat; ctx.fill();
     for (const q of floors) { const y = Z(q.t), gr = ctx.createLinearGradient(0, y, 0, y + 34 * k); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(X(q.l), y, q.w * k, 34 * k); }
     for (const d of this.doors) if (!d.open) this.drawDoor(ctx, d, X, Z, k);
     for (const mu of this.murals) this.drawMural(ctx, mu, X, Z, k);
@@ -3604,7 +3606,7 @@ let game = null, paused = false, mainSize = { w:800, h:450, dpr:1 }, visMain = t
 const cur = () => game || attract;
 const BAL = { count:1, hp:1, xp:1, dmg:1 };
 try { Object.assign(BAL, JSON.parse(localStorage.getItem('gd-bal') || '{}')); } catch (_) {}
-const DPR = () => Math.min(window.devicePixelRatio || 1, 1.75);
+let RES = 1; const DPR = () => Math.max(Math.min(window.devicePixelRatio || 1, 1), Math.min(window.devicePixelRatio || 1, 1.75) * RES);
 function sizeCanvas(c, el, dprCap){ const r = el.getBoundingClientRect(), d = Math.min(DPR(), dprCap || 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return { w:r.width, h:r.height, dpr:d }; }
 new ResizeObserver(() => { mainSize = sizeCanvas(cv, stage); stage.classList.toggle('wide', isWide()); stage.classList.toggle('compact', compactView(mainSize.w, mainSize.h)); stage.classList.toggle('short', mainSize.h < 460); if (typeof game !== 'undefined' && game && game.phase === 'build') { game.buildZoom = fitBuildZoom(); if (game.buildFocus) focusGroup(game.buildFocus); setBuildLabels(); } }).observe(stage);
 mainSize = sizeCanvas(cv, stage);
@@ -3996,13 +3998,14 @@ document.querySelectorAll('.langsw button').forEach(b => b.addEventListener('cli
 applyStatic(); updBarLabels();
 
 /* loop */
-let last = performance.now(), frame = 0, perfEma = 0.016, slowT = 0; const menuBtn = $('menuBtn');
+let last = performance.now(), frame = 0, perfEma = 0.016, slowT = 0, resEma = 0.016, resT = 0; const menuBtn = $('menuBtn');
 function loop(now){
-  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)) || 0.016; last = now; frame++;
+  const rawDt = Math.min(0.5, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, rawDt) || 0.016; last = now; frame++;
   if (BLOOM.on && game && visMain && frame > 90 && !document.hidden) { perfEma = perfEma * 0.95 + dt * 0.05; if (perfEma > 0.026) { if ((slowT += dt) > 2.5) BLOOM.on = false; } else slowT = 0; }
+  if (game && visMain && frame > 120 && !document.hidden && !paused && RES > 0.56 && (!BLOOM.on || game.exp)) { resEma = resEma * 0.95 + rawDt * 0.05; if (resEma > 0.024) { if ((resT += rawDt) > 3) { RES = Math.max(0.55, RES - 0.15); resT = 0; resEma = 0.016; mainSize = sizeCanvas(cv, stage); } } else resT = 0; }
   if (visMain || visPhone) {
     if (!paused) { if (game && visMain) { game.update(dt); if (game.exp && !game.overlay) game.exp.update(dt); } if (!game || visPhone) attract.update(dt); }
-    updatePlanetSprites(game && visMain ? game : attract);
+    if (!(game && visMain && game.exp)) updatePlanetSprites(game && visMain ? game : attract);
   }
   const mb = !!game && game.phase !== 'over' && game.phase !== 'won'; if (menuBtn.hidden === mb) menuBtn.hidden = !mb;
   if (visMain) cur().render(ctx, mainSize.w, mainSize.h, mainSize.dpr, { view:mainView, main:true });
