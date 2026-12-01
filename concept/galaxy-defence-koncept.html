@@ -3163,7 +3163,7 @@ const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port' };
 const EXT = { larva:{ hp:34, r:8, spd:64 }, spitter:{ hp:80, r:11, spd:42 }, hive:{ hp:420, r:24, spd:0 }, guardian:{ hp:800, r:20, spd:32 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
-const EXP_ART_FILES = ['prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask'];
+const EXP_ART_FILES = ['prop_statue', 'prop_console', 'prop_body', 'tile_floor', 'tile_wall', 'door', 'mural', 'item_glyph', 'item_cell', 'item_med', 'item_shotgun', 'item_lance', 'item_relic', 'prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask'];
 const EXPART = {}; for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { EXPART[k] = im; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
 function floorTile(){ if (FLOOR) return FLOOR; const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
@@ -3405,8 +3405,9 @@ class Expedition {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#050203'; ctx.fillRect(0, 0, cw, ch);
     const floors = [...this.rooms.map(r => ({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h })), ...this.doors];
     ctx.lineJoin = 'miter'; for (const q of floors) { ctx.strokeStyle = '#1c0f0c'; ctx.lineWidth = 46 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
-    for (const q of floors) { ctx.strokeStyle = '#3a221c'; ctx.lineWidth = 30 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
-    const tile = EXPART.tile_floor || floorTile(), pat = ctx.createPattern(tile, 'repeat'); if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oz).scale(k * 0.55));
+    let wallS = '#3a221c'; if (EXPART.tile_wall) { wallS = ctx.createPattern(EXPART.tile_wall, 'repeat'); if (wallS.setTransform) wallS.setTransform(new DOMMatrix().translate(ox, oz).scale(k * 150 / EXPART.tile_wall.width)); }
+    for (const q of floors) { ctx.strokeStyle = wallS; ctx.lineWidth = 30 * k; ctx.strokeRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
+    const tile = EXPART.tile_floor || floorTile(), pat = ctx.createPattern(tile, 'repeat'); if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(ox, oz).scale(EXPART.tile_floor ? k * 240 / tile.width : k * 0.55));
     for (const q of floors) { ctx.fillStyle = pat; ctx.fillRect(X(q.l), Z(q.t), q.w * k, q.h * k); }
     for (const q of floors) { const y = Z(q.t), gr = ctx.createLinearGradient(0, y, 0, y + 34 * k); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(X(q.l), y, q.w * k, 34 * k); }
     for (const d of this.doors) if (!d.open) this.drawDoor(ctx, d, X, Z, k);
@@ -3452,10 +3453,13 @@ class Expedition {
     if (this.lb > 0.01) { const bh = ch * 0.1 * this.lb; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, bh); ctx.fillRect(0, ch - bh, cw, bh); }
     if (this.lb < 0.5) this.hud(ctx, cw, ch, k); }
   drawDoor(ctx, d, X, Z, k){ const cx = X(d.l + d.w / 2), cy = Z(d.t + d.h / 2), col = d.lock === 'power' ? [255, 181, 71] : d.lock === 'tech' ? [255, 122, 198] : [127, 232, 255];
-    ctx.save(); ctx.translate(cx, cy); if (!d.hor) ctx.rotate(Math.PI / 2); ctx.fillStyle = '#241612'; ctx.fillRect(-14 * k, -d.h / 2 * k - 4, 28 * k, (d.hor ? d.h : d.w) * k + 8);
-    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(col, 0.6 + 0.25 * Math.sin(this.t * 4)); ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(0, -(d.hor ? d.h : d.w) / 2 * k); ctx.lineTo(0, (d.hor ? d.h : d.w) / 2 * k); ctx.stroke(); glow(ctx, col, 0, 0, 30 * k, 0.5); ctx.restore();
+    ctx.save(); ctx.translate(cx, cy); if (!d.hor) ctx.rotate(Math.PI / 2); const dL = (d.hor ? d.h : d.w) * k + 8;
+    if (EXPART.door) { const im = EXPART.door, T = Math.max(30 * k, dL * im.height / im.width); ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(im, -dL / 2, -T / 2, dL, T); ctx.restore(); } else { ctx.fillStyle = '#241612'; ctx.fillRect(-14 * k, -d.h / 2 * k - 4, 28 * k, dL); }
+    ctx.globalCompositeOperation = 'lighter'; if (EXPART.door) glow(ctx, col, 0, 0, 26 * k, 0.22 + 0.1 * Math.sin(this.t * 4)); else { ctx.strokeStyle = rgba(col, 0.6 + 0.25 * Math.sin(this.t * 4)); ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(0, -(d.hor ? d.h : d.w) / 2 * k); ctx.lineTo(0, (d.hor ? d.h : d.w) / 2 * k); ctx.stroke(); glow(ctx, col, 0, 0, 30 * k, 0.5); } ctx.restore();
     if (d.lock === 'power') txt(ctx, `${this.cells}/${d.need}`, cx, cy + 5, 13, '#ffd27a', 700, 'center'); }
-  drawMural(ctx, mu, X, Z, k){ const x = X(mu.x), y = Z(mu.z), w = mu.w * k, h = 24 * k; ctx.fillStyle = '#3d2722'; ctx.fillRect(x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.3)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h);
+  drawMural(ctx, mu, X, Z, k){ const x = X(mu.x), y = Z(mu.z), w = mu.w * k, h = 24 * k, im = EXPART.mural;
+    if (im) { const sh = Math.min(im.height, im.width * h / w); ctx.drawImage(im, 0, (im.height - sh) * 0.55, im.width, sh, x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.25)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h); return; }
+    ctx.fillStyle = '#3d2722'; ctx.fillRect(x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.3)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h);
     ctx.strokeStyle = 'rgba(160,230,240,.55)'; ctx.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const px = x - w / 2 + (i + 0.5) * w / 6; ctx.beginPath(); ctx.arc(px, y + h * 0.35, 3 * k, 0, TAU); ctx.moveTo(px, y + h * 0.5); ctx.lineTo(px, y + h * 0.9); ctx.stroke(); } }
   drawInscription(ctx, X, Z, k){ const r = this.room('I'), y = Z(r.z - r.h / 2 + 18), keys = ['himmel', 'ta', 'ljus', 'hem', 'port', 'vaktare', 'himmel', 'ljus', 'ta'];
     ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < keys.length; i++) glow(ctx, [127, 232, 255], X(r.x - 280 + i * 70), y, 30 * k, 0.3 + 0.12 * Math.sin(this.t * 2 + i)); ctx.globalCompositeOperation = 'source-over';
@@ -3464,6 +3468,8 @@ class Expedition {
   drawItem(ctx, it, x, y, k){ if (it.got) return;
     if (it.hidden) { if (it.rev > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], x, y, 30 * k, it.rev * 0.6); ctx.globalCompositeOperation = 'source-over'; } return; }
     const c = it.kind === 'glyph' ? [127, 232, 255] : it.kind === 'cell' ? [255, 181, 71] : it.kind === 'med' ? [120, 255, 170] : [255, 210, 120]; ctx.globalCompositeOperation = 'lighter'; glow(ctx, c, x, y, 26 * k, 0.75); ctx.globalCompositeOperation = 'source-over';
+    const art = EXPART['item_' + (it.kind === 'weapon' ? it.key : it.kind)];
+    if (art) { const L = (it.kind === 'weapon' ? 44 : it.kind === 'relic' ? 30 : 26) * k, sc = L / Math.max(art.width, art.height); ctx.save(); ctx.translate(x, y); if (it.kind === 'weapon') ctx.rotate(-0.6); ctx.drawImage(art, -art.width * sc / 2, -art.height * sc / 2, art.width * sc, art.height * sc); ctx.restore(); return; }
     if (it.kind === 'glyph') { ctx.fillStyle = '#3a2a26'; ctx.fillRect(x - 11 * k, y - 11 * k, 22 * k, 22 * k); this.glyph(ctx, it.key, x, y, 9 * k, '#dffaff'); }
     else if (it.kind === 'cell') { ctx.fillStyle = '#2a2a33'; ctx.fillRect(x - 6 * k, y - 10 * k, 12 * k, 20 * k); ctx.fillStyle = '#ffb547'; ctx.fillRect(x - 4 * k, y - 7 * k, 8 * k, 14 * k); }
     else if (it.kind === 'med') { ctx.fillStyle = '#eef2f6'; ctx.fillRect(x - 9 * k, y - 7 * k, 18 * k, 14 * k); ctx.fillStyle = '#2bd27a'; ctx.fillRect(x - 2 * k, y - 5 * k, 4 * k, 10 * k); ctx.fillRect(x - 5 * k, y - 2 * k, 10 * k, 4 * k); }
