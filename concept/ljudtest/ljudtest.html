@@ -12,6 +12,8 @@
 body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 40px; }
 main { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+#groups { display: grid; gap: 12px; }
+#groups > .eyebrow { margin-top: 10px; }
 .eyebrow { font-family: var(--display); letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; color: var(--gold); margin: 0; }
 h1 { font-family: var(--display); font-size: 1.9rem; margin: 2px 0 6px; text-wrap: balance; }
 .lede { color: var(--muted); margin: 0; max-width: 62ch; }
@@ -34,31 +36,30 @@ button:active { transform: translateY(1px); }
 </style>
 <main>
   <header>
-    <p class="eyebrow">Lightreapers · ljud</p>
-    <h1>Välj upplockningsljud</h1>
-    <p class="lede">Skott B ligger nu i spelet. Här är fem nya upplockningsljud, alla dämpade och djupare än förra omgången. Spela dem en gång, och fem i snabb följd för att höra hur de känns när du plockar upp många kristaller. Den streckade rutan är ljudet som ligger i spelet nu.</p>
+    <p class="eyebrow">Lightreapers · expeditionens ljud</p>
+    <h1>Välj ljud för expeditionen</h1>
+    <p class="lede">Två varianter av varje, skapade med ElevenLabs. Vapnen och larverna hörs ofta, så prova "5 i rad" för att höra hur de känns i en strid. Idag har expeditionen inga egna ljud, vapnen låter som rymdens träffljud.</p>
   </header>
-  <section>
-    <h2>Upplockning <code>pickup</code></h2>
-    <p>Spelas för varje kristall du plockar upp, ofta många i rad.</p>
-    <div class="vars" id="pickup"></div>
-  </section>
-  <p class="how">Skriv i chatten vilken bokstav du vill ha, eller "ingen" och vad som är fel.</p>
+  <div id="groups"></div>
+  <p class="how">Skriv i chatten vad du väljer, till exempel "karbin A, hagel B ..." eller bara "A på alla". Skriv "ingen" och vad som är fel om ett ljud inte passar.</p>
 </main>
 <script>
-const SETS = {
-  pickup: [['now', 'Nu i spelet', 'den du inte gillade'], ['d', 'D', 'mjukt, dovt träknack'], ['e', 'E', 'lågt, mjukt kristallsurr'], ['f', 'F', 'djupt, runt bubbelplopp'], ['g', 'G', 'förra A, bubblan, fem halvtoner djupare'], ['h', 'H', 'förra B, glaset, fem halvtoner djupare']]
-};
+const GROUPS = [
+  ['Vapen', [['carbine', 'Rasks karbin', 'huvudvapnet, skjuter ofta'], ['shotgun', 'Hagelgevär', 'tungt, långsamt'], ['mg', 'Oseis kulspruta', 'snabb eld'], ['smg', 'Satos kulsprutepistol', 'snabb och lätt'], ['pistol', 'Hales pistol', 'enstaka skott'], ['sniper', 'Volkovas prickskyttegevär', 'sällan men kraftigt']]],
+  ['Monster', [['larva_warn', 'Larvens varning', 'precis innan den hoppar'], ['larva_die', 'Larven dör', 'hörs ofta'], ['spit', 'Spottarens syra', 'när den spottar'], ['guardian_shot', 'Väktarens skott', 'de stora statyerna']]],
+  ['Övrigt', [['flare', 'Nödbloss', 'när du kastar ett bloss']]]
+];
 const play = src => { const a = new Audio(src); a.volume = 0.8; a.play().catch(() => {}); };
-for (const [name, vars] of Object.entries(SETS)) {
-  const box = document.getElementById(name);
-  for (const [id, label, note] of vars) {
-    const src = `${name}_${id}.mp3`, el = document.createElement('div');
-    el.className = 'var' + (id === 'now' ? ' now' : '');
-    el.innerHTML = `<b>${label}</b><small>${note}</small><div class="row"><button type="button" id="p-${name}-${id}">Spela</button><button type="button" class="alt" id="r-${name}-${id}">5 i rad</button></div>`;
-    box.appendChild(el);
-    el.querySelector(`#p-${name}-${id}`).addEventListener('click', () => play(src));
-    el.querySelector(`#r-${name}-${id}`).addEventListener('click', () => { for (let i = 0; i < 5; i++) setTimeout(() => play(src), i * (name === 'shot' ? 140 : 90)); });
+const root = document.getElementById('groups');
+for (const [title, sounds] of GROUPS) {
+  const h = document.createElement('p'); h.className = 'eyebrow'; h.textContent = title; root.appendChild(h);
+  for (const [id, name, note] of sounds) {
+    const sec = document.createElement('section'); sec.innerHTML = `<h2>${name} <code>${id}</code></h2><p>${note}</p><div class="vars"></div>`; root.appendChild(sec);
+    const box = sec.querySelector('.vars');
+    for (const v of ['a', 'b']) { const src = `${id}_${v}.mp3`, el = document.createElement('div'); el.className = 'var';
+      el.innerHTML = `<b>${v.toUpperCase()}</b><div class="row"><button type="button" id="p-${id}-${v}">Spela</button><button type="button" class="alt" id="r-${id}-${v}">5 i rad</button></div>`; box.appendChild(el);
+      el.querySelector(`#p-${id}-${v}`).addEventListener('click', () => play(src));
+      el.querySelector(`#r-${id}-${v}`).addEventListener('click', () => { for (let i = 0; i < 5; i++) setTimeout(() => play(src), i * 160); }); }
   }
 }
 </script>
