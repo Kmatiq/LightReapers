@@ -1624,7 +1624,8 @@ function drawFace(ctx, who, s, t, talk){
 
 /* ---------- synthesized sound (Web Audio, starts on the first click) ---------- */
 /* recorded sounds in ljud/<name>.mp3; v = volume, gap = shortest time between two plays, pr = random pitch spread. Sounds without a file use the synth below. */
-const SFX_FILES = { mother:{ v:0.5, gap:2 }, nova:{ v:0.4, gap:0.3 }, dash:{ v:0.28, gap:0.2, pr:0.06 }, shield:{ v:0.2, gap:0.12, pr:0.08 }, zap:{ v:0.17, gap:0.09, pr:0.12 }, hurt:{ v:0.32, gap:0.45 } };
+const SFX_FILES = { mother:{ v:0.5, gap:2 }, nova:{ v:0.4, gap:0.3 }, dash:{ v:0.28, gap:0.2, pr:0.06 }, shield:{ v:0.2, gap:0.12, pr:0.08 }, zap:{ v:0.17, gap:0.09, pr:0.12 }, hurt:{ v:0.32, gap:0.45 },
+  shot:{ v:0.1, gap:0.05, pr:0.08 }, hit:{ v:0.09, gap:0.04, pr:0.12 }, boom:{ v:0.2, gap:0.07, pr:0.12 }, pickup:{ v:0.1, gap:0.04, pr:0.1 }, level:{ v:0.3, gap:0.3 } };
 /* permanent progress between runs (saved on this device) */
 const META_KEY = 'lr-meta', RUN_KEY = 'lr-run';
 const Meta = { d:{ cores:0, up:{}, wpn:'pulse', best:0, runs:0 },
