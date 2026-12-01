@@ -2155,7 +2155,7 @@ class Sim {
   rateMul(){ return 1 + 0.12 * this.W.rate; }
   dmgMul(){ return (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (this.kind === 'game' ? (this.charge >= 100 ? 1.25 : 1) : 1 + this.solar()); }
   critP(){ return 0.12 + 0.08 * this.W.crit; }
-  qCost(){ return 45 * (1 - 0.15 * this.W.cool); } eCost(){ return 60 * (1 - 0.15 * this.W.cool); }
+  qCost(){ return 60 * (1 - 0.15 * this.W.cool); } eCost(){ return 70 * (1 - 0.15 * this.W.cool); }
   abQ(){ const h = this.hero; return this.kind === 'game' ? [Math.max(h.qCd, this.qCost() - this.charge), this.qCost()] : [h.qCd, h.qMax]; }
   abE(){ const h = this.hero; return this.kind === 'game' ? [Math.max(h.eCd, this.eCost() - this.charge), this.eCost()] : [h.eCd, h.eMax]; }
   releaseQ(){ const h = this.hero; if (h.qHold == null) return; const p = clamp(h.qHold / 1.5, 0.25, 1), ang = h.qAim != null ? h.qAim : this.aimAngle(); h.qHold = null; this.useQ(ang, p); }
@@ -2186,7 +2186,7 @@ class Sim {
     if (h.vx * h.vx + h.vz * h.vz > 100) h.ang = angLerp(h.ang, Math.atan2(h.vz, h.vx), Math.min(1, dt * 9));
     h.inv -= dt; h.hurtT -= dt; h.regenT -= dt; if (h.regenT <= 0 && this.kind !== 'game') h.hp = Math.min(h.max, h.hp + 2 * dt);
     h.qCd -= dt; h.eCd -= dt; h.dashCd -= dt; h.muzzle -= dt;
-    if (this.kind === 'game') { const c = clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1), was = this.charge; this.charge = Math.min(100, this.charge + (1.6 + 13 * c) * (1 + 0.25 * this.W.sail + 0.2 * this.turretLvl('mirror')) * dt);
+    if (this.kind === 'game') { const c = clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1), was = this.charge; this.charge = Math.min(100, this.charge + (0.8 + 5 * c) * (1 + 0.25 * this.W.sail + 0.2 * this.turretLvl('mirror')) * dt);
       if (was < 100 && this.charge >= 100 && this.qUnlocked && !this.flags.chargeTip) { this.flags.chargeTip = 1; this.say('lind', ST.chargeFull); }
       if (this.W.nano && !h.dead) h.hp = Math.min(h.max, h.hp + this.W.nano * dt);
       if (h.qHold != null) { h.qHold += dt; h.qAim = this.qTouch && this.qTouch.ang != null ? this.qTouch.ang : this.aimAngle(); if (h.qHold > 3) this.releaseQ(); } }
@@ -2211,9 +2211,9 @@ class Sim {
     if (h.dashCd <= 0 && rx * rx + rz * rz > 1.5) this.useDash(rx, rz);
     return { x:ax + rx, z:az + rz };
   }
-  useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 0.4; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
+  useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 7; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
     h.beam = { t:0.9 + 0.8 * p, ang, p, w:12 + 18 * p, L:420 + 220 * p }; this.lastUse.q = this.rt; this.sfx('beam'); if (this.obj && this.obj.id === 'useQ') this.obj = null; }
-  useE(){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.eCost() || h.eCd > 0) return; this.charge -= this.eCost(); h.eCd = 0.4; } else { if (h.eCd > 0) return; h.eCd = h.eMax; } h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
+  useE(){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.eCost() || h.eCd > 0) return; this.charge -= this.eCost(); h.eCd = 8; } else { if (h.eCd > 0) return; h.eCd = h.eMax; } h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
   useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
   aimAngle(){
     const h = this.hero;
@@ -2443,7 +2443,7 @@ class Sim {
     if (e.hp <= 0) this.kill(e, src);
   }
   kill(e, src){
-    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 1.2 * (1 + 0.25 * this.W.sail)); const d = ET[e.type];
+    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
     this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
@@ -2973,7 +2973,7 @@ class Sim {
     ctx.lineWidth = ready ? 2 : 1.2; ctx.strokeStyle = ready ? '#ffb547' : 'rgba(150,160,220,0.35)'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.stroke();
     if (used) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.gold, x, y, r * 2, 0.6); ctx.globalCompositeOperation = 'source-over'; }
     if (locked) { ctx.globalAlpha = 0.35; icon(ctx, ic, x, y - 4, r * 0.45); ctx.globalAlpha = 1; icon2(ctx, 'lock', x, y + r * 0.1, r * 0.3); txt(ctx, lockTxt, x, y + r * 0.62, Math.max(8, r * 0.3), '#c9cdee', 700, 'center'); }
-    else { ctx.globalAlpha = ready ? 1 : 0.45; icon(ctx, ic, x, y - (ready ? 0 : 3), r * 0.5); ctx.globalAlpha = 1; if (!ready) txt(ctx, this.kind === 'game' && (act === 'q' || act === 'e') ? Math.floor(this.charge) + '%' : Math.ceil(cd) + 's', x, y + r * 0.55, Math.max(9, r * 0.38), '#ffffff', 700, 'center'); }
+    else { ctx.globalAlpha = ready ? 1 : 0.45; icon(ctx, ic, x, y - (ready ? 0 : 3), r * 0.5); ctx.globalAlpha = 1; if (!ready) txt(ctx, this.kind === 'game' && (act === 'q' || act === 'e') ? (this.charge < (act === 'q' ? this.qCost() : this.eCost()) ? Math.floor(this.charge) + '%' : Math.ceil(act === 'q' ? this.hero.qCd : this.hero.eCd) + 's') : Math.ceil(cd) + 's', x, y + r * 0.55, Math.max(9, r * 0.38), '#ffffff', 700, 'center'); }
     if (key) { key = tr(key); ctx.font = `700 9.5px ${FD}`; const w = Math.max(16, ctx.measureText(key).width + 8); rr(ctx, x - w / 2, y + r - 7, w, 14, 4); ctx.fillStyle = locked ? '#5a5f80' : '#ffb547'; ctx.fill(); txt(ctx, key, x, y + r + 3.5, 9.5, '#1b1206', 700, 'center'); }
     if (o.main) this.hud.buttons.push({ x, y, r:r + 4, act });
   }
