@@ -450,6 +450,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <span><kbd>R</kbd> byt kort</span>
       <span><kbd>P</kbd> paus</span>
       <span><kbd>M</kbd> ljud</span>
+      <span><kbd>+</kbd><kbd>−</kbd> zooma</span>
     </p>
     <details class="dev">
       <summary>Testläge</summary>
@@ -458,7 +459,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <button class="btn" id="tEnd" type="button">Avsluta rundan</button>
         <button class="btn" id="tRes" type="button">+500 resurser</button>
         <button class="btn" id="tLvl" type="button">+1 nivå</button>
-        <button class="btn" id="tR10" type="button">Hoppa till runda 10 (Modern)</button>
+        <button class="btn" id="tR10" type="button">Hoppa till runda 12 (Modern)</button>
         <button class="btn" id="tExp" type="button">Direkt till expeditionen</button>
       </div>
       <div class="knobs">
@@ -475,19 +476,21 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
     <div class="sec-head">
       <p class="eyebrow">Så växer du</p>
       <h2>Från ett ensamt skepp till en hel försvarslinje</h2>
-      <p class="lead">En omgång är 12 rundor och en expedition till ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Förlorar du börjar du om från runda 1.</p>
+      <p class="lead">En omgång är 12 rundor och en expedition till ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Spelet sparas i varje byggfas.</p>
     </div>
     <div class="grid g2">
       <div class="card"><div class="in">
         <h3>Under en omgång</h3>
         <ul class="steps">
           <li><span class="n">1</span><span><b>Du börjar svag.</b> Ett skepp, en pulskanon och inget försvar runt Jorden. Svärmar av skärvor jagar dig från första sekunden.</span></li>
-          <li><span class="n">2</span><span><b>Kristaller ger nivåer.</b> Varje ny nivå ger tre förstärkningar att välja mellan, men högst ett av korten är ett nytt vapen.</span></li>
+          <li><span class="n">2</span><span><b>Kristaller ger nivåer.</b> Varje ny nivå ger tre kort att välja mellan, bland åtta vapen och tolv uppgraderingar.</span></li>
           <li><span class="n">3</span><span><b>Vapenplatser öppnas efter hand.</b> Plats två på nivå 4, tre på nivå 8 och fyra på nivå 13. Nya vapen är svaga först och växer med nivåerna.</span></li>
-          <li><span class="n">4</span><span><b>Nya krafter.</b> Solstrålen låses upp på nivå 5 och Solflamman på nivå 10.</span></li>
-          <li><span class="n">5</span><span><b>Byggfas efter varje runda.</b> Försvarsstationer, gruvor och solfarmar, byggnader på Jorden, en rymdstation och ett reservskepp.</span></li>
-          <li><span class="n">6</span><span><b>Tre resurser.</b> Metall bygger, energi driver stationerna varje runda och xeno förbättrar Solsmeden. Med xeno kan du också byta korten när du går upp en nivå.</span></li>
-          <li><span class="n">7</span><span><b>Du kan förlora.</b> Skeppet lagar sig inte självt. Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp.</span></li>
+          <li><span class="n">4</span><span><b>Evolutioner.</b> Ett vapen på nivå 5 tillsammans med rätt uppgradering kan utvecklas i en xenokista från en elitfiende. Två evolutioner kan smälta ihop till en fusion.</span></li>
+          <li><span class="n">5</span><span><b>Solladdning.</b> Mätaren fylls snabbast nära solen och driver Solstrålen från nivå 5 och Solflamman från nivå 10. Full mätare ger 25 % mer skada.</span></li>
+          <li><span class="n">6</span><span><b>Byggfas efter varje runda.</b> Stationer runt Jorden, byggnader på Jorden, rymdstationens moduler och utposter och plattformar på planeterna ända ut till Saturnus.</span></li>
+          <li><span class="n">7</span><span><b>Tre resurser.</b> Metall bygger, energi driver stationerna varje runda och xeno förbättrar Solsmeden. Med xeno kan du också byta, bannlysa eller spara kort.</span></li>
+          <li><span class="n">8</span><span><b>Du kan förlora.</b> Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp. Du kan börja om, eller försöka igen från rundan där du föll mot färre solkärnor.</span></li>
+          <li><span class="n">9</span><span><b>Solkärnor.</b> Varje omgång ger solkärnor, även när du förlorar. I Solsmedjan köper du uppgraderingar som gäller i alla kommande omgångar.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in">
@@ -531,8 +534,8 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <p>Kameran tittar snett ner på planeternas bana runt solen. Planeterna är riktiga klot som snurrar, och på Jordens nattsida lyser städerna.</p>
       </div>
       <div>
-        <h3>Ritat med kod</h3>
-        <p>Som i SpaceTrotter finns inga bild- eller ljudfiler. Allt ritas och spelas av programmet, så spelet blir litet att ladda ner och lätt att ändra.</p>
+        <h3>Målat för hand, ritat med kod</h3>
+        <p>Rymden, planeterna och effekterna ritas av programmet. Porträtten, skeppen och allt i ruinerna på Mars är målade bilder, och många av ljuden är inspelade.</p>
       </div>
     </div>
   </section>
@@ -541,15 +544,35 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
     <div class="sec-head">
       <p class="eyebrow">Vapen</p>
       <h2>Vapen och effekter</h2>
-      <p class="lead">Du börjar med pulskanonen. De andra vapnen får du från förstärkningarna när du går upp i nivå. Stationerna bygger du i byggfasen.</p>
+      <p class="lead">Du börjar med pulskanonen och väljer nya vapen när du går upp i nivå. Det finns åtta vapen, och med rätt uppgradering kan varje vapen utvecklas.</p>
     </div>
     <div class="grid g3">
       <article class="card"><canvas data-arena="pulse"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Startvapen</span><h3>Pulskanon</h3><p>Skjuter mot närmaste fiende. Fler skott och mer skada för varje nivå.</p></div></article>
       <article class="card"><canvas data-arena="missile"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Målsökande robotar</h3><p>Robotar som svänger ut och jagar var sitt mål. Bra mot fiender som sprider ut sig.</p></div></article>
       <article class="card"><canvas data-arena="chain"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Kedjeblixt</h3><p>En blixt som hoppar mellan fiender som flyger nära varandra.</p></div></article>
       <article class="card"><canvas data-arena="blades"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Solbladen</h3><p>Glödande blad som kretsar runt skeppet och skär sönder allt som kommer för nära.</p></div></article>
+      <article class="card"><canvas data-arena="rail"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Rälsgevär</h3><p>Ett tungt skott som går igenom alla fiender i en linje. Bäst mot stora skepp.</p></div></article>
+      <article class="card"><canvas data-arena="mine"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Gravitationsminor</h3><p>Minor som drar in fiender innan de exploderar. Kan utvecklas till svarta hål.</p></div></article>
+      <article class="card"><canvas data-arena="drone"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Eskortdrönare</h3><p>Små drönare som flyger med dig och skjuter själva.</p></div></article>
       <article class="card"><canvas data-arena="laser"></canvas><div class="in"><span class="tag" style="color:var(--teal)">Station</span><h3>Laserstation</h3><p>En försvarsstation du bygger. Strålen håller fast sitt mål och biter igenom sköldar.</p></div></article>
-      <article class="card"><canvas data-arena="beam"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Specialkraft · Q</span><h3>Solstråle</h3><p>Solsmedens kraft från nivå 5. En bred stråle som sveper rent en hel anfallsväg.</p></div></article>
+      <article class="card"><canvas data-arena="beam"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Specialkraft · Q</span><h3>Solstråle</h3><p>Solsmedens kraft från nivå 5. Håll Q för att ladda och sikta, släpp för att skjuta. Strålen går igenom allt och spräcker sköldar.</p></div></article>
+      <article class="card full"><div class="in"><span class="tag" style="color:var(--energy)">Utveckling</span><h3>Evolutioner och fusioner</h3><p>Varje vapen på nivå 5 kan utvecklas med rätt uppgradering, till exempel Plasmastorm, Svart hål eller Jaktflock. Två utvecklade vapen kan smälta ihop till en fusion som frigör en vapenplats. Korten visar vad de leder till.</p></div></article>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Bygg</p>
+      <h2>Ett försvar som växer ut i solsystemet</h2>
+      <p class="lead">I byggfasen står tiden still. Du väljer en planet och bygger på dess platser. Allt kostar energi i drift varje runda.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Omloppsbana</span><h3>Runt Jorden</h3><p>Laserstation, flakstation, robotbatteri, sköldgenerator, teslatorn, gravitationsankare, rälskanon och reparationsdocka.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--gold)">Ytan</span><h3>På Jorden</h3><p>Varv, forskningscenter, försvarsindustri, verkstad, reservskepp, förvarningsradar, orbitalkanon, flygakademi och råvarubörs.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--blue)">Rymdstationen</span><h3>Jaktplan och moduler</h3><p>Jaktplan som försvarar Jorden, med moduler för fler jaktplan, bombplan, reparationsdrönare och en ledningscentral.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--energy)">Resurser</span><h3>Utposter</h3><p>Gruvor och solfarmar på Månen, Merkurius, Venus och Ceres, en gasskördare på Jupiter och en ringgruva på Saturnus. Fraktdrönarna från de yttre planeterna kan skjutas ner.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Försvar</span><h3>Plattformar på planeterna</h3><p>Varje planet har en egen försvarsplattform, från Månens batteri till observatoriet på Saturnus som varnar för hål och ger ett gratis kortbyte.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--energy)">Drift</span><h3>Energi varje runda</h3><p>Stationer och moduler drar energi när en runda startar. Räcker inte energin går stationerna svagare.</p></div></article>
     </div>
   </section>
 
@@ -557,7 +580,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
     <div class="sec-head">
       <p class="eyebrow">Hjältar</p>
       <h2>Du styr alltid en hjälte</h2>
-      <p class="lead">Du väljer hjälte före varje omgång. Hjälten bestämmer vilka krafter du har, ungefär som doktrinerna i Company of Heroes.</p>
+      <p class="lead">I kapitel 1 flyger du Solsmeden. De andra hjältarna är planerade till senare kapitel, och då väljer du hjälte före varje omgång.</p>
     </div>
     <div class="grid g4">
       <article class="card"><canvas data-ship="solsmeden"></canvas><div class="in">
@@ -596,14 +619,30 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <article class="card"><canvas data-ship="crusher"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 4</span><h3>Krossare</h3><p>Tunga. Laddar upp, visar vart de ska och rammar sedan i full fart.</p></div></article>
       <article class="card"><canvas data-ship="cruiser"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 5</span><h3>Sköldbärare</h3><p>Stannar utom räckhåll för stationerna och skjuter på Jorden genom skölden. Du måste flyga dit själv.</p></div></article>
       <article class="card"><canvas data-ship="bomber"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 6</span><h3>Bombare</h3><p>Bryr sig inte om Jorden. Går efter dina stationer och utposter.</p></div></article>
-      <article class="card wide"><canvas data-ship="devourer"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 7, 11, 14, 17 och 19</span><h3>Slukaren</h3><p>Ett jätteskepp som är långsamt men tåligt och släpper ut skärvor. Kommer det fram till Jorden börjar det äta sig igenom skorpan, rakt genom skölden.</p></div></article>
-      <article class="card full"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 10 och 20</span><h3>Modern</h3><p>Skördarnas fabriksskepp. Skjuter mönster av energiklot och bygger nya drönare.</p></div></article>
+      <article class="card wide"><canvas data-ship="devourer"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 7</span><h3>Slukaren</h3><p>Ett jätteskepp som är långsamt men tåligt och släpper ut skärvor. Kommer det fram till Jorden börjar det äta sig igenom skorpan, rakt genom skölden.</p></div></article>
+      <article class="card full"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 6 och 12</span><h3>Modern</h3><p>Skördarnas fabriksskepp. Skjuter mönster av energiklot och bygger nya drönare.</p></div></article>
     </div>
     <h3 style="margin-top:12px">Senare kapitel</h3>
     <div class="grid g3 sil">
       <article class="card"><canvas data-sil="vakt"></canvas><div class="in"><span class="tag" style="color:#ff7a4a">Kapitel 2</span><h3>Vaktfolket</h3><p>De vaktar portnätverket och tror att vi stal porten.</p></div></article>
       <article class="card"><canvas data-sil="koren"></canvas><div class="in"><span class="tag" style="color:#c4ff7a">Kapitel 3</span><h3>Kören</h3><p>Ett kristallint kollektiv som blir tåligare mot den skada du använder mest.</p></div></article>
       <article class="card"><canvas data-sil="byggarna"></canvas><div class="in"><span class="tag" style="color:#ffe9b8">Kapitel 4</span><h3>Byggarna</h3><p>De som byggde portarna. Ingen vet varför de försvann.</p></div></article>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <p class="eyebrow">Expeditionen</p>
+      <h2>Ner i ruinerna under Tharsis</h2>
+      <p class="lead">Efter runda 3 landar Kapten Rask och två du väljer på Mars för att hitta Saarinens team. Det är mörkt där nere, och ljuset är ert viktigaste vapen.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card"><div class="in"><span class="tag" style="color:var(--gold)">Ljus</span><h3>Ljus och mörker</h3><p>Lampan visar vägen. Larverna smyger i mörkret och viker undan för ljuset. Ett nödbloss lyser upp ett område och bränner allt i närheten.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Laget</span><h3>Fyra rekryter</h3><p>Osei, Sato, Hale och Volkova har egna vapen och förmågor. Den som faller blir skadad, och den som faller igen dör.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Taktik</span><h3>Håll position</h3><p>Låt laget hålla en plats och bevaka medan du lockar monstren in i korselden. Larverna lyser rött innan de hoppar, så rusa undan.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--pink)">Varelser</span><h3>Det som bor i mörkret</h3><p>Larver, spottare som skjuter syra, bon som föder nya larver och marsianska väktare som vaknar när ljuset träffar dem.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--violet)">Fynd</span><h3>Tecken och reliker</h3><p>Tecken, kraftceller, medkit, nya vapen och en uråldrig relik. Tecknen behövs för att tolka inskriften i ristningarnas sal.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--pink)">Tidspress</span><h3>Jorden väntar</h3><p>Medan ni är på Mars anfalls Jorden. Ju längre ni stannar, desto mer skada tar den.</p></div></article>
     </div>
   </section>
 
@@ -617,18 +656,20 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <h3>Dator</h3>
         <ul class="klist">
           <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Flyga hjälten. Vapnen skjuter själva.</span></li>
-          <li><span><kbd>Musen</kbd></span><span>Sikta Solstrålen.</span></li>
-          <li><span><kbd>Q</kbd><kbd>E</kbd></span><span>Specialkrafter, när de är upplåsta.</span></li>
+          <li><span><kbd>Musen</kbd></span><span>Sikta Solstrålen, och lampan i expeditionen.</span></li>
+          <li><span><kbd>Q</kbd><kbd>E</kbd></span><span>Håll Q för att ladda Solstrålen. E är Solflamman.</span></li>
           <li><span><kbd>Mellanslag</kbd></span><span>Rusning, en snabb undanmanöver.</span></li>
           <li><span><kbd>Enter</kbd></span><span>Fortsätt i dialoger och starta nästa runda.</span></li>
           <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>Välj förstärkning.</span></li>
           <li><span><kbd>Klick</kbd></span><span>Välj planet, plats och byggnad i byggfasen.</span></li>
+          <li><span><kbd>+</kbd><kbd>−</kbd></span><span>Zooma in och ut, även med mushjulet.</span></li>
+          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>I expeditionen: håll position och använd medkit. E kastar nödbloss och Q byter vapen.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in" style="gap:14px">
         <h3>Mobil</h3>
         <div class="phone"><canvas id="phone"></canvas></div>
-        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.</p>
+        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.</p>
       </div></div>
     </div>
   </section>
@@ -995,6 +1036,92 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "En omgång är 12 rundor och en expedition till ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Spelet sparas i varje byggfas.":"A run is 12 rounds and an expedition to the ruins on Mars. Each round is short and intense, and after each round time stands still while you build. The game saves in every build phase.",
+  "Du börjar svag.":"You start weak.",
+  "Ett skepp, en pulskanon och inget försvar runt Jorden. Svärmar av skärvor jagar dig från första sekunden.":"One ship, a pulse cannon and no defences around Earth. Swarms of shards hunt you from the first second.",
+  "Kristaller ger nivåer.":"Crystals give levels.",
+  "Varje ny nivå ger tre kort att välja mellan, bland åtta vapen och tolv uppgraderingar.":"Every new level gives three cards to choose from, out of eight weapons and twelve upgrades.",
+  "Vapenplatser öppnas efter hand.":"Weapon slots open over time.",
+  "Plats två på nivå 4, tre på nivå 8 och fyra på nivå 13. Nya vapen är svaga först och växer med nivåerna.":"Slot two at level 4, three at level 8 and four at level 13. New weapons start weak and grow with the levels.",
+  "Evolutioner.":"Evolutions.",
+  "Ett vapen på nivå 5 tillsammans med rätt uppgradering kan utvecklas i en xenokista från en elitfiende. Två evolutioner kan smälta ihop till en fusion.":"A weapon at level 5 together with the right upgrade can evolve in a xeno chest from an elite. Two evolutions can merge into a fusion.",
+  "Solladdning.":"Solar charge.",
+  "Mätaren fylls snabbast nära solen och driver Solstrålen från nivå 5 och Solflamman från nivå 10. Full mätare ger 25 % mer skada.":"The meter fills fastest near the Sun and powers the Sunbeam from level 5 and the Solar Flame from level 10. A full meter gives 25% more damage.",
+  "Byggfas efter varje runda.":"A build phase after every round.",
+  "Stationer runt Jorden, byggnader på Jorden, rymdstationens moduler och utposter och plattformar på planeterna ända ut till Saturnus.":"Stations around Earth, buildings on Earth, space station modules, and outposts and platforms on the planets all the way out to Saturn.",
+  "Tre resurser.":"Three resources.",
+  "Metall bygger, energi driver stationerna varje runda och xeno förbättrar Solsmeden. Med xeno kan du också byta, bannlysa eller spara kort.":"Metal builds, energy powers the stations every round and xeno improves the Sunsmith. With xeno you can also reroll, banish or save cards.",
+  "Du kan förlora.":"You can lose.",
+  "Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp. Du kan börja om, eller försöka igen från rundan där du föll mot färre solkärnor.":"If the Sunsmith or Earth is destroyed the run is over, unless you have a reserve ship. You can start over, or try again from the round where you fell for fewer Sun cores.",
+  "Solkärnor.":"Sun cores.",
+  "Varje omgång ger solkärnor, även när du förlorar. I Solsmedjan köper du uppgraderingar som gäller i alla kommande omgångar.":"Every run gives Sun cores, even when you lose. In the Sunforge you buy upgrades that last for every future run.",
+  "Målat för hand, ritat med kod":"Painted by hand, drawn with code",
+  "Rymden, planeterna och effekterna ritas av programmet. Porträtten, skeppen och allt i ruinerna på Mars är målade bilder, och många av ljuden är inspelade.":"Space, the planets and the effects are drawn by the program. The portraits, the ships and everything in the ruins on Mars are painted images, and many of the sounds are recorded.",
+  "Du börjar med pulskanonen och väljer nya vapen när du går upp i nivå. Det finns åtta vapen, och med rätt uppgradering kan varje vapen utvecklas.":"You start with the pulse cannon and pick new weapons as you level up. There are eight weapons, and with the right upgrade every weapon can evolve.",
+  "Rälsgevär":"Railgun",
+  "Ett tungt skott som går igenom alla fiender i en linje. Bäst mot stora skepp.":"A heavy shot that goes through every enemy in a line. Best against large ships.",
+  "Gravitationsminor":"Gravity mines",
+  "Minor som drar in fiender innan de exploderar. Kan utvecklas till svarta hål.":"Mines that pull enemies in before they explode. Can evolve into black holes.",
+  "Eskortdrönare":"Escort drones",
+  "Små drönare som flyger med dig och skjuter själva.":"Small drones that fly with you and fire on their own.",
+  "Solsmedens kraft från nivå 5. Håll Q för att ladda och sikta, släpp för att skjuta. Strålen går igenom allt och spräcker sköldar.":"The Sunsmith's power from level 5. Hold Q to charge and aim, release to fire. The beam goes through everything and cracks shields.",
+  "Utveckling":"Evolution",
+  "Evolutioner och fusioner":"Evolutions and fusions",
+  "Varje vapen på nivå 5 kan utvecklas med rätt uppgradering, till exempel Plasmastorm, Svart hål eller Jaktflock. Två utvecklade vapen kan smälta ihop till en fusion som frigör en vapenplats. Korten visar vad de leder till.":"Every weapon at level 5 can evolve with the right upgrade, for example Plasma storm, Black hole or Hunting flock. Two evolved weapons can merge into a fusion that frees a weapon slot. The cards show what they lead to.",
+  "I kapitel 1 flyger du Solsmeden. De andra hjältarna är planerade till senare kapitel, och då väljer du hjälte före varje omgång.":"In chapter 1 you fly the Sunsmith. The other heroes are planned for later chapters, where you pick a hero before each run.",
+  "Från runda 7":"From round 7",
+  "Runda 6 och 12":"Rounds 6 and 12",
+  "Bygg":"Build",
+  "Ett försvar som växer ut i solsystemet":"A defence that spreads across the solar system",
+  "I byggfasen står tiden still. Du väljer en planet och bygger på dess platser. Allt kostar energi i drift varje runda.":"In the build phase time stands still. You pick a planet and build on its slots. Everything costs energy to run every round.",
+  "Omloppsbana":"Orbit",
+  "Runt Jorden":"Around Earth",
+  "Laserstation, flakstation, robotbatteri, sköldgenerator, teslatorn, gravitationsankare, rälskanon och reparationsdocka.":"Laser station, flak station, missile battery, shield generator, Tesla tower, gravity anchor, rail cannon and repair dock.",
+  "Ytan":"Surface",
+  "På Jorden":"On Earth",
+  "Varv, forskningscenter, försvarsindustri, verkstad, reservskepp, förvarningsradar, orbitalkanon, flygakademi och råvarubörs.":"Shipyard, research center, defence industry, workshop, reserve ship, early-warning radar, orbital cannon, flight academy and commodity exchange.",
+  "Rymdstationen":"Space station",
+  "Jaktplan och moduler":"Fighters and modules",
+  "Jaktplan som försvarar Jorden, med moduler för fler jaktplan, bombplan, reparationsdrönare och en ledningscentral.":"Fighters that defend Earth, with modules for more fighters, bombers, repair drones and a command center.",
+  "Resurser":"Resources",
+  "Utposter":"Outposts",
+  "Gruvor och solfarmar på Månen, Merkurius, Venus och Ceres, en gasskördare på Jupiter och en ringgruva på Saturnus. Fraktdrönarna från de yttre planeterna kan skjutas ner.":"Mines and solar farms on the Moon, Mercury, Venus and Ceres, a gas harvester on Jupiter and a ring mine on Saturn. Cargo drones from the outer planets can be shot down.",
+  "Försvar":"Defence",
+  "Plattformar på planeterna":"Platforms on the planets",
+  "Varje planet har en egen försvarsplattform, från Månens batteri till observatoriet på Saturnus som varnar för hål och ger ett gratis kortbyte.":"Every planet has its own defence platform, from the Moon's battery to the observatory on Saturn that warns of rifts and gives a free reroll.",
+  "Drift":"Upkeep",
+  "Energi varje runda":"Energy every round",
+  "Stationer och moduler drar energi när en runda startar. Räcker inte energin går stationerna svagare.":"Stations and modules use energy when a round starts. If the energy runs short, the stations run weaker.",
+  "Expeditionen":"The expedition",
+  "Ner i ruinerna under Tharsis":"Down into the ruins beneath Tharsis",
+  "Efter runda 3 landar Kapten Rask och två du väljer på Mars för att hitta Saarinens team. Det är mörkt där nere, och ljuset är ert viktigaste vapen.":"After round 3, Captain Rask and two people you choose land on Mars to find Saarinen's team. It is dark down there, and light is your most important weapon.",
+  "Ljus":"Light",
+  "Ljus och mörker":"Light and dark",
+  "Lampan visar vägen. Larverna smyger i mörkret och viker undan för ljuset. Ett nödbloss lyser upp ett område och bränner allt i närheten.":"The lamp shows the way. The larvae creep in the dark and shy away from the light. A flare lights up an area and burns everything nearby.",
+  "Laget":"The squad",
+  "Fyra rekryter":"Four recruits",
+  "Osei, Sato, Hale och Volkova har egna vapen och förmågor. Den som faller blir skadad, och den som faller igen dör.":"Osei, Sato, Hale and Volkova have their own weapons and abilities. Anyone who falls gets injured, and anyone who falls again dies.",
+  "Taktik":"Tactics",
+  "Håll position":"Hold position",
+  "Låt laget hålla en plats och bevaka medan du lockar monstren in i korselden. Larverna lyser rött innan de hoppar, så rusa undan.":"Let the squad hold a spot and keep watch while you lure the monsters into the crossfire. Larvae glow red before they pounce, so dash away.",
+  "Varelser":"Creatures",
+  "Det som bor i mörkret":"What lives in the dark",
+  "Larver, spottare som skjuter syra, bon som föder nya larver och marsianska väktare som vaknar när ljuset träffar dem.":"Larvae, spitters that shoot acid, nests that spawn new larvae and Martian guardians that wake when the light hits them.",
+  "Fynd":"Finds",
+  "Tecken och reliker":"Signs and relics",
+  "Tecken, kraftceller, medkit, nya vapen och en uråldrig relik. Tecknen behövs för att tolka inskriften i ristningarnas sal.":"Signs, power cells, medkits, new weapons and an ancient relic. The signs are needed to decode the inscription in the hall of carvings.",
+  "Tidspress":"Time pressure",
+  "Jorden väntar":"Earth is waiting",
+  "Medan ni är på Mars anfalls Jorden. Ju längre ni stannar, desto mer skada tar den.":"While you are on Mars, Earth is under attack. The longer you stay, the more damage it takes.",
+  "Sikta Solstrålen, och lampan i expeditionen.":"Aim the Sunbeam, and the lamp in the expedition.",
+  "Håll Q för att ladda Solstrålen. E är Solflamman.":"Hold Q to charge the Sunbeam. E is the Solar Flame.",
+  "Zooma in och ut, även med mushjulet.":"Zoom in and out, also with the mouse wheel.",
+  "I expeditionen: håll position och använd medkit. E kastar nödbloss och Q byter vapen.":"In the expedition: hold position and use a medkit. E throws a flare and Q switches weapon.",
+  "Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.":"Your left thumb is a joystick that appears where you put your finger. Your right thumb presses the powers: hold the beam button and drag to aim the Sunbeam. The weapons fire on their own, and dialogues and build phases pause the game, so everything works with two thumbs.",
+  "zooma":"zoom",
+  "Hoppa till runda 12 (Modern)":"Jump to round 12 (the Mother)",
+  "Nästa runda blir runda 12":"The next round is round 12",
+  "Hjältevapen":"Hero weapon",
   "Fortsätt":"Continue",
   "Solsmedjan":"The Sunforge",
   "Ny omgång":"New run",
@@ -3923,7 +4050,7 @@ $('tExp').addEventListener('click', () => { Sound.init(); if (game && game.exp) 
   const g = game; g.noSave = true; g.skipTutorial(); g.obj = null; g.dlgQ = []; g.dlg = null; dlgWrap.hidden = true; for (const e of g.enemies) e.dead = true; g.enemies.length = 0; g.plan = []; g.introView = false;
   g.round = 3; g.flags.exp1 = false; g.flags.build1 = 1; g.phase = 'build'; g.overlay = null; $('boost').hidden = true; $('forge').hidden = true; showBuild(null); showSquad(); stage.scrollIntoView({ block:'nearest' }); });
 $('tLvl').addEventListener('click', () => { if (!needGame()) return; game.gainXP(game.hero.xpNext - game.hero.xp); });
-$('tR10').addEventListener('click', () => { if (!needGame()) return; if (game.phase === 'intro') { game.obj = null; game.dlgQ = []; game.startRound(1); } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.round = 9; game.phase = 'clear'; game.plan = []; game.bossRound = false; toast('Nästa runda blir runda 10'); });
+$('tR10').addEventListener('click', () => { if (!needGame()) return; if (game.phase === 'intro') { game.obj = null; game.dlgQ = []; game.startRound(1); } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.round = 11; game.phase = 'clear'; game.plan = []; game.bossRound = false; toast('Nästa runda blir runda 12'); });
 
 /* balance knobs */
 const KN = [['kCount', 'oCount', 'count'], ['kHp', 'oHp', 'hp'], ['kXp', 'oXp', 'xp'], ['kDmg', 'oDmg', 'dmg']];
@@ -3938,7 +4065,7 @@ new ResizeObserver(() => { phoneSize = sizeCanvas(phoneCv, phoneCv, 2); }).obser
 
 /* weapon arenas */
 const ARENAS = { pulse:{ w:{ pulse:4, rate:1 }, count:13 }, missile:{ w:{ missile:3, rate:1 }, count:13 }, chain:{ w:{ chain:3, rate:3 }, count:15, cluster:true },
-  blades:{ w:{ blades:4 }, count:12, approach:true }, laser:{ turret:'laser', count:8, cruiser:true }, beam:{ beam:true, count:16, cluster:true } };
+  blades:{ w:{ blades:4 }, count:12, approach:true }, rail:{ w:{ rail:4, rate:1 }, count:13 }, mine:{ w:{ mine:4 }, count:12, approach:true }, drone:{ w:{ drone:4 }, count:13 }, laser:{ turret:'laser', count:8, cruiser:true }, beam:{ beam:true, count:16, cluster:true } };
 const arenas = [];
 document.querySelectorAll('canvas[data-arena]').forEach(c => { const def = Object.assign({ id:c.dataset.arena }, ARENAS[c.dataset.arena]), s = new Sim({ kind:'arena', arena:def });
   for (let i = 0; i < 200; i++) s.update(1 / 30); const a = { c, ctx:c.getContext('2d'), sim:s, view:new View(), vis:false, size:sizeCanvas(c, c, 1.5) }; arenas.push(a);
