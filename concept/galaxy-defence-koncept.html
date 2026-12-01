@@ -3179,7 +3179,7 @@ class Expedition {
   constructor(game, squad){
     this.g = game; this.t = 0; this.done = false; this.lex = []; this.clues = []; this.relic = false; this.rescued = []; this.decoded = null; this.med = 1; this.cells = 0;
     this.parts = []; this.shots = []; this.enemies = []; this.items = []; this.puddles = []; this.actors = []; this.cineQ = []; this.cineOn = false; this.lb = 0; this.hold = false; this.decodeOpen = false;
-    this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.toastT = 0; this.phase = 'explore'; this.v = { ox:0, oz:0, k:1 }; this.wpn = 'carbine'; this.wpns = ['carbine']; this.heat = 0; this.overheat = 0; this.flares = []; this.flareCd = 0; this.zaps = []; this.beamFx = null; this.ambT = 18;
+    this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.toastT = 0; this.phase = 'explore'; this.v = { ox:0, oz:0, k:1 }; this.zoom = (() => { try { return clamp(+localStorage.getItem('lr-expzoom') || 0.8, 0.55, 1.3); } catch (_) { return 0.8; } })(); this.wpn = 'carbine'; this.wpns = ['carbine']; this.heat = 0; this.overheat = 0; this.flares = []; this.flareCd = 0; this.zaps = []; this.beamFx = null; this.ambT = 18;
     const mk = (id, b) => ({ id, name:b.name, role:b.role, hp:b.hp, max:b.hp, rate:b.rate, dmg:b.dmg, range:b.range, x:0, z:0, ang:0, aim:0, vx:0, vz:0, cd:rnd(0.3), down:false, injured:false, hurtT:0, col:b.col, hair:b.hair, armor:b.armor, healCd:3, he:!!b.he, step:0 });
     this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:160, rate:0.2, dmg:12, range:340, col:'#ffb547', hair:'#121018', armor:'#3a3f4c' }), ...squad.map(id => mk(id, RECRUITS[id]))];
     this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
@@ -3400,7 +3400,7 @@ class Expedition {
 
   /* ---- drawing ---- */
   render(ctx, cw, ch, dpr){
-    const compact = compactView(cw, ch), k = 2.1 * Math.sqrt(cw * ch / 921600) * (compact ? 1.1 : 1), sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake, ox = cw / 2 - this.camX * k + sx, oz = ch / 2 - this.camZ * k + sy;
+    const compact = compactView(cw, ch), k = 2.1 * this.zoom * Math.sqrt(cw * ch / 921600) * (compact ? 1.1 : 1), sx = (Math.random() - 0.5) * this.shake, sy = (Math.random() - 0.5) * this.shake, ox = cw / 2 - this.camX * k + sx, oz = ch / 2 - this.camZ * k + sy;
     this.v = { ox, oz, k }; const X = x => ox + x * k, Z = z => oz + z * k; this._R = this.rects(); const t = this.t;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#050203'; ctx.fillRect(0, 0, cw, ch);
     const floors = [...this.rooms.map(r => ({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h })), ...this.doors];
@@ -3762,7 +3762,7 @@ let toastT = null;
 function toast(s){ const t = $('toast'); t.textContent = tr(s); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
 
 /* input */
-const keys = new Set(), GAME = new Set(['w','a','s','d','q','e','r','f',' ','1','2','3','p','m','h','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const keys = new Set(), GAME = new Set(['+','-','=','w','a','s','d','q','e','r','f',' ','1','2','3','p','m','h','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 function updInput(){ if (!game) return; let x = 0, z = 0; if (keys.has('a') || keys.has('ArrowLeft')) x--; if (keys.has('d') || keys.has('ArrowRight')) x++; if (keys.has('w') || keys.has('ArrowUp')) z--; if (keys.has('s') || keys.has('ArrowDown')) z++; game.input.x = x; game.input.z = z; }
 function onKey(e){
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!GAME.has(k)) return false;
@@ -3770,6 +3770,7 @@ function onKey(e){
   e.preventDefault();
   if (k === 'Escape' && stage.classList.contains('fs') && !(game && game.phase === 'build' && game.buildFocus)) { exitFs(); return true; }
   if (!game) { if (k === 'Enter' || k === ' ') { Sound.init(); newGame(false); } return true; }
+  if (k === '+' || k === '=' || k === '-') { zoom(k === '-' ? 0.87 : 1.15); return true; }
   if (k === 'm') { toggleSound(); return true; } if (k === 'p') { togglePause(); return true; }
   if (k === 'h') { if (game.exp && !game.overlay) game.exp.trigger('med'); return true; }
   if (k === 'f') { if (game.exp && !game.overlay) game.exp.trigger('hold'); return true; }
@@ -3802,7 +3803,7 @@ cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel',
 cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch') game.mouse.in = false; });
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
 stage.addEventListener('wheel', e => { if (document.activeElement !== stage || !game) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
-function zoom(f){ const g = cur(); if (g.phase === 'build') g.buildZoom = clamp(g.buildZoom * f, 0.2, 2); else g.userZoom = clamp(g.userZoom * f, 0.4, 2.8); }
+function zoom(f){ const g = cur(); if (g.exp) { g.exp.zoom = clamp(g.exp.zoom * f, 0.55, 1.3); try { localStorage.setItem('lr-expzoom', g.exp.zoom.toFixed(2)); } catch (_) {} return; } if (g.phase === 'build') g.buildZoom = clamp(g.buildZoom * f, 0.2, 2); else g.userZoom = clamp(g.userZoom * f, 0.4, 2.8); }
 function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = $('pmSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av');
   $('bFull').textContent = $('pmFull').textContent = tr(isFs() ? 'Lämna helskärm' : 'Helskärm'); $('pmenu').hidden = !paused; }
 function togglePause(){ paused = !paused; updBarLabels(); if (paused) $('pmResume').focus({ preventScroll:true }); else stage.focus({ preventScroll:true }); }
