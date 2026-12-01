@@ -4,6 +4,12 @@ Prompts for every sound in the game, ready to paste into a sound generator. When
 
 ---
 
+## Status (December 2026)
+- **In the game:** `mother`, `nova`, `dash`, `shield`, `zap`, `hurt`.
+- **Make again:** `boom` and `bigboom`. The first version sounded wrong. Aim for something short and punchy, for example: *short punchy sci-fi explosion, quick bright blast, small debris crackle, under one second, no long rumble*.
+- **Everything else** below still uses the built-in synth sound.
+- **New sounds** for the weapons, buildings and expedition features added since this file was written are in section 9 at the end.
+
 ## Tools
 - **Sound effects:** an AI sound-effect generator, for example ElevenLabs Sound Effects, where you describe the sound in text. Free packs also work, for example Kenney.nl (CC0) or freesound.org (filter on CC0).
 - **Music:** an AI music generator, for example Suno or Udio. Choose **instrumental** (no vocals).
@@ -169,3 +175,29 @@ If you want to start small, these make the biggest difference:
 2. `music_battle`, `music_build`, `music_expedition`
 3. The expedition weapons and creatures
 4. Everything else
+
+---
+
+## 9. New sounds for features added later
+
+| File | Length | Prompt |
+|---|---|---|
+| `rail` | 0.6 s | heavy railgun shot from a spaceship, sharp electric crack with a deep metallic thump and a short whine |
+| `mine_drop` | 0.3 s | small gravity mine dropped into space, soft metallic clunk with a low hum starting |
+| `blackhole` | 2.5 s, loop | small black hole swirling in space, deep sucking low-frequency drone with warped distortion, seamless loop |
+| `drone_shot` **×2** | 0.1 s | tiny escort drone laser shot, light high-pitched pew |
+| `trail` | 2 s, loop | burning plasma trail behind a spaceship, soft roaring fire hiss, seamless loop |
+| `beam_charge` | 1.5 s | solar weapon charging up, rising bright hum that gets higher and stronger |
+| `charge_full` | 0.8 s | energy meter fully charged, warm bright chime with a soft shimmer |
+| `evolve` | 1.5 s | weapon evolving into a stronger form, powerful rising magical burst with a deep impact at the end |
+| `tesla` | 0.5 s | tesla tower discharging lightning, loud electric zap with crackling arcs |
+| `cannon` | 1.5 s | giant orbital cannon firing from a planet, massive deep boom with a long rolling echo |
+| `bomber` | 1 s | small bomber spacecraft diving and dropping a bomb, quick engine whoosh then a thud |
+| `rock` | 0.8 s | huge boulder thrown through space, heavy whooshing rumble |
+| `cargo_lost` | 0.8 s | small cargo drone destroyed, short crunchy explosion with a falling electronic beep |
+| `forge_buy` | 0.8 s | buying a permanent upgrade, satisfying heavy forge hammer strike with a bright magical shimmer |
+| `banish` | 0.6 s | card being banished, quick dark whoosh fading away |
+| `lunge_warn` | 0.5 s | alien insect larva about to pounce, sharp rising hiss and clicking |
+| `spit_charge` | 0.6 s | alien creature inhaling before spitting acid, wet gurgling build-up |
+| `squad_hold` | 0.4 s | soldier giving a short radio order, quick static click and beep, no words |
+
