@@ -1,0 +1,70 @@
+<title>Lightreapers ljudprov</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Rubik:wght@400;500&display=swap">
+<style>
+/* layout: one narrow column, one panel per sound with its variants side by side; a single dark look like the game */
+:root {
+  --bg: #0b0d22; --panel: #151935; --line: #2a2f5c; --fg: #eef0ff; --muted: #9ba2d0; --gold: #ffb547; --teal: #46e3c8;
+  --display: 'Chakra Petch', 'Bahnschrift', 'Segoe UI', system-ui, sans-serif; --body: 'Rubik', system-ui, sans-serif;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 40px; }
+main { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+.eyebrow { font-family: var(--display); letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; color: var(--gold); margin: 0; }
+h1 { font-family: var(--display); font-size: 1.9rem; margin: 2px 0 6px; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; max-width: 62ch; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+section h2 { font-family: var(--display); font-size: 1.15rem; margin: 0; }
+section h2 code { font-family: var(--display); color: var(--teal); font-size: .95rem; }
+section p { margin: 0; color: var(--muted); font-size: .92rem; }
+.vars { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.var { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; min-width: 0; }
+.var.now { border-style: dashed; }
+.var b { font-family: var(--display); font-size: 1rem; }
+.var small { color: var(--muted); font-size: .82rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: 600 .9rem var(--display); color: var(--bg); background: var(--gold); border: 0; border-radius: 9px; padding: 8px 12px; cursor: pointer; }
+button.alt { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+button:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+button:active { transform: translateY(1px); }
+.how { color: var(--muted); font-size: .9rem; margin: 0; }
+@media (prefers-reduced-motion: reduce) { button:active { transform: none; } }
+</style>
+<main>
+  <header>
+    <p class="eyebrow">Lightreapers · ljud</p>
+    <h1>Välj skott och upplockning</h1>
+    <p class="lede">Tre nya varianter av varje, skapade med ElevenLabs. Spela dem en gång, och fem i snabb följd för att höra hur de känns när de upprepas i strid. Den streckade rutan är ljudet som ligger i spelet nu.</p>
+  </header>
+  <section>
+    <h2>Skott <code>shot</code></h2>
+    <p>Spelas varje gång Solsmeden skjuter, flera gånger i sekunden.</p>
+    <div class="vars" id="shot"></div>
+  </section>
+  <section>
+    <h2>Upplockning <code>pickup</code></h2>
+    <p>Spelas för varje kristall du plockar upp, ofta många i rad.</p>
+    <div class="vars" id="pickup"></div>
+  </section>
+  <p class="how">Skriv i chatten vilken bokstav du vill ha för varje ljud, till exempel "skott B, upplockning A", eller "ingen" om alla är fel.</p>
+</main>
+<script>
+const SETS = {
+  shot: [['now', 'Nu i spelet', 'den du inte gillade'], ['a', 'A', 'mjuk, dov och varm'], ['b', 'B', 'kraftig och basig, arkadkänsla'], ['c', 'C', 'klar laser i mellanregistret']],
+  pickup: [['now', 'Nu i spelet', 'den du inte gillade'], ['a', 'A', 'mjukt bubbligt plopp'], ['b', 'B', 'klart glasklingande'], ['c', 'C', 'varmt mynt-blipp, retrostil']]
+};
+const play = src => { const a = new Audio(src); a.volume = 0.8; a.play().catch(() => {}); };
+for (const [name, vars] of Object.entries(SETS)) {
+  const box = document.getElementById(name);
+  for (const [id, label, note] of vars) {
+    const src = `${name}_${id}.mp3`, el = document.createElement('div');
+    el.className = 'var' + (id === 'now' ? ' now' : '');
+    el.innerHTML = `<b>${label}</b><small>${note}</small><div class="row"><button type="button" id="p-${name}-${id}">Spela</button><button type="button" class="alt" id="r-${name}-${id}">5 i rad</button></div>`;
+    box.appendChild(el);
+    el.querySelector(`#p-${name}-${id}`).addEventListener('click', () => play(src));
+    el.querySelector(`#r-${name}-${id}`).addEventListener('click', () => { for (let i = 0; i < 5; i++) setTimeout(() => play(src), i * (name === 'shot' ? 140 : 90)); });
+  }
+}
+</script>
