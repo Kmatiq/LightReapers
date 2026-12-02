@@ -36,23 +36,23 @@ button:active { transform: translateY(1px); }
 </style>
 <main>
   <header>
-    <p class="eyebrow">Lightreapers · upplockning</p>
-    <h1>Ett mjukare ljud för kristaller</h1>
-    <p class="lede">Sex varianter utan pling. Fyra är nya från ElevenLabs, och två är det nuvarande ljudet gjort djupare och dämpat. Prova "10 i rad", eftersom du ofta plockar upp många kristaller på en gång. Den streckade rutan är ljudet som ligger i spelet nu.</p>
+    <p class="eyebrow">Lightreapers · träff på skeppet</p>
+    <h1>Ett djupare ljud när Solsmeden träffas</h1>
+    <p class="lede">Sex varianter, alla djupare och utan högt pip. Fyra är nya från ElevenLabs, och två är det nuvarande ljudet gjort djupare och dämpat, utan larmpipet. Prova "5 i rad", eftersom skeppet ofta träffas flera gånger i följd. Den streckade rutan är ljudet som ligger i spelet nu.</p>
   </header>
   <section>
-    <h2>Upplockning <code>pickup</code></h2>
-    <p>Spelas för varje kristall du plockar upp.</p>
+    <h2>Träff på skeppet <code>hurt</code></h2>
+    <p>Spelas när Solsmeden tar skada, och när Rask träffas i expeditionen.</p>
     <div class="vars" id="vars"></div>
   </section>
   <p class="how">Skriv i chatten vilken siffra du vill ha, eller "ingen" och vad som är fel.</p>
 </main>
 <script>
-const VARS = [['now', 'Nu i spelet', 'för plingigt'], ['1', '1', 'mjuk, dov duns'], ['2', '2', 'lågt, runt plopp'], ['3', '3', 'mjukt sus, som energi som sugs upp'], ['4', '4', 'dovt träklick'], ['5', '5', 'nuvarande ljudet, djupare och mjukare'], ['6', '6', 'nuvarande ljudet, kort och mycket dämpat']];
+const VARS = [['now', 'Nu i spelet', 'för ljust och för långt'], ['1', '1', 'djup, dämpad metallduns'], ['2', '2', 'låg smäll i pansaret med kort muller'], ['3', '3', 'djupt krasch med lite elektriskt knaster'], ['4', '4', 'mjukt, tungt sköldslag'], ['5', '5', 'nuvarande ljudet, mycket djupare'], ['6', '6', 'nuvarande ljudet, kort och dämpat']];
 const play = src => { const a = new Audio(src); a.volume = 0.8; a.play().catch(() => {}); };
 const box = document.getElementById('vars');
-for (const [id, label, note] of VARS) { const src = `pickup_${id}.mp3`, el = document.createElement('div'); el.className = 'var' + (id === 'now' ? ' now' : '');
-  el.innerHTML = `<b>${label}</b><small>${note}</small><div class="row"><button type="button" id="p-${id}">Spela</button><button type="button" class="alt" id="r-${id}">10 i rad</button></div>`; box.appendChild(el);
+for (const [id, label, note] of VARS) { const src = `hurt_${id}.mp3`, el = document.createElement('div'); el.className = 'var' + (id === 'now' ? ' now' : '');
+  el.innerHTML = `<b>${label}</b><small>${note}</small><div class="row"><button type="button" id="p-${id}">Spela</button><button type="button" class="alt" id="r-${id}">5 i rad</button></div>`; box.appendChild(el);
   el.querySelector(`#p-${id}`).addEventListener('click', () => play(src));
-  el.querySelector(`#r-${id}`).addEventListener('click', () => { for (let i = 0; i < 10; i++) setTimeout(() => play(src), i * 70); }); }
+  el.querySelector(`#r-${id}`).addEventListener('click', () => { for (let i = 0; i < 5; i++) setTimeout(() => play(src), i * 450); }); }
 </script>
