@@ -2150,13 +2150,13 @@ class Sim {
     if ([9, 12, 16, 19].includes(r)) ev.push({ t:D * 0.52, type:'encircle' });
     if (r >= 3) { const n = r >= 8 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:rnd(D * 0.2, D * 0.8), type:'elite' }); }
     if (r === 5) ev.push({ t:D * 0.4, type:'carrier', banner:true });
-    if (r >= 7 && r !== 10 && r !== 20) for (let t = 28; t < D - 15; t += 42) ev.push({ t, type:'carrier' });
+    if (r >= 7 && r !== 10 && r !== 20) for (let t = 28; t < D - 15; t += r >= 13 ? 42 : 60) ev.push({ t, type:'carrier' });
     if (r === 15) ev.push({ t:D * 0.35, type:'carrier', n:2, elite:true, banner:true });
     if (r === 10 || r === 20) ev.push({ t:6, type:'boss' });
     if ([7, 11, 14, 17, 19].includes(r)) ev.push({ t:D * 0.3, type:'devourer', n:r === 19 ? 2 : 1 });
     if ([8, 12, 16, 18].includes(r)) ev.push({ t:D * 0.5, type:'storm' });
-    if ([9, 13, 16, 18].includes(r)) ev.push({ t:D * 0.68, type:'heavy' });
-    if (r >= 6 && r !== 10 && r !== 20 && Math.random() < 0.4) ev.push({ t:rnd(D * 0.3, D * 0.8), type:['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], n:1 });
+    if ([13, 16, 18].includes(r)) ev.push({ t:D * 0.68, type:'heavy' });
+    if (r >= 11 && r !== 20 && Math.random() < 0.4) ev.push({ t:rnd(D * 0.3, D * 0.8), type:['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], n:1 });
     return ev.sort((a, b) => a.t - b.t);
   }
   director(dt){
@@ -2602,8 +2602,8 @@ class Sim {
             else if (e.state === 'wind') { e.wt -= dt; e.ang = angLerp(e.ang, e.dashA, Math.min(1, dt * 8)); e.tele = 1 - e.wt / 0.9; if (e.wt <= 0) { e.state = 'dash'; e.wt = 0.75; } }
             else { direct = true; wx = Math.cos(e.dashA) * 430; wz = Math.sin(e.dashA) * 430; e.wt -= dt; if (Math.random() < 0.7) this.part(e.x, e.z, 0, 0, 0.35, COL.pink, 8, 'glow'); if (e.wt <= 0) { e.state = 'move'; e.cd = rnd(4, 6); } }
             break; }
-          case 'carrier': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
-            if (d > 330) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((8 + this.round * 0.4) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
+          case 'carrier': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1, G = this.gatePos(), nearGate = this.kind === 'game' && dist2(e.x, e.z, G.x, G.z) < 200 * 200 && d > E.r + 70;
+            if (d > 330 || nearGate) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((8 + this.round * 0.4) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
             e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 9; for (let i = 0; i < 3; i++) this.spawnEnemy('drone', e.x + rnd(-15, 15), e.z + rnd(-15, 15)); } break; }
           case 'devourer': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
             if (d > E.r + 95) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((24 + this.round) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 2)); if (this.kind === 'game') this.shake = Math.max(this.shake, 2.5); }
