@@ -429,6 +429,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <h3>Spelet är pausat</h3>
           <button class="btn primary big" id="pmResume" type="button">Fortsätt</button>
           <button class="btn" id="pmSound" type="button">Ljud: på</button>
+          <button class="btn" id="pmVoice" type="button">Röster: på</button>
           <button class="btn" id="pmFull" type="button">Helskärm</button>
         </div>
       </div>
@@ -1037,6 +1038,8 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Röster: på":"Voices: on",
+  "Röster: av":"Voices: off",
   "Dra med höger tumme för att sikta. Rask skjuter av sig själv på det lampan lyser på.":"Drag with your right thumb to aim. Rask fires on her own at whatever the lamp lights up.",
   "Sikta med musen. Rask skjuter av sig själv på det lampan lyser på, och vänster musknapp skjuter ut i mörkret.":"Aim with the mouse. Rask fires on her own at whatever the lamp lights up, and the left mouse button fires into the dark.",
   "Runda":"Round",
@@ -3823,8 +3826,16 @@ let dlgFull = '', dlgShown = 0, dlgWho = null;
 const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp' }, RADIO = { saarinen:1, signal:1, modern:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
+/* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
+const VO_KEYS = new Set(["0279b669", "04f97b4b", "063a6660", "0ffafbfc", "10062c0a", "143e15a5", "148844ae", "14a7c788", "168bdf30", "1afa866a", "1c1bec16", "1d5f0e3e", "1e2b4a1d", "23863ea4", "23aa124c", "25ed2c44", "266da62b", "26818e8a", "299e82a8", "2a6ecb22", "2ae025f2", "2b9d99c6", "2cb4752d", "2dc894aa", "2e282c34", "2f2daae4", "2f3b9330", "31524745", "32711fb9", "33579717", "360963b8", "39900030", "3cc8e040", "407896bc", "40bc9465", "43262a60", "44dcffee", "456137b7", "4a0242b4", "4a589e9b", "4a60225d", "4d4e51d7", "508f5a62", "5249d853", "53f453c2", "54a326b9", "590b2226", "5b935162", "5cfbc560", "5ec695ae", "5f2e976b", "5ffb4240", "60a42b34", "615026ba", "61a0152d", "61a71060", "622870d2", "64e91360", "68f2a9f7", "6ad4d29c", "6b444013", "6f39c5f6", "6f588dab", "700086c1", "703bfbc6", "7112df8b", "7156d93a", "75a9a960", "791cca95", "79303127", "7b331410", "7b4974be", "7c3bc323", "7d37b6e2", "7f12ac3a", "7f429a79", "7f70f2f6", "807be8ec", "82e04022", "877505a7", "88560738", "8a9bbd43", "8af40c08", "8b10c119", "8bb1fb8d", "8c38512e", "8ca84c3d", "8ffe5af6", "917d7327", "918e74fa", "93c0e660", "952fc493", "95537d17", "95f1d8c5", "970ad7e9", "9a48daae", "9a4b4d76", "a110ae23", "a1ab7569", "a2b352b4", "a78709b7", "a9d6096e", "a9dd9b84", "aa79645e", "ad5b2958", "ae1d2b32", "ae21432d", "afefa16c", "b3a9d4e4", "b423f75f", "b4a86e01", "b6654811", "b8efc459", "bcd7173c", "bdc6c562", "bf204f7a", "c0e41b6c", "c2f68078", "c3e54a89", "c557266e", "c65e9d47", "c6a2da19", "c715a1ce", "c7675c78", "c78d802c", "cd6cb52c", "ce6eaeb7", "cfbe6be5", "d13e5f74", "d4de382a", "dcab146c", "de71f963", "e2b30c14", "e72fb6f2", "e79caeb9", "e84021fe", "ec2a90da", "ed696b33", "f1b360cf", "f4117fcf", "f6ed389d", "fe0076e4", "fe0baa6a", "ff12820e"]);
+const voHash = t => { let h = 5381; for (const b of new TextEncoder().encode(t)) h = (Math.imul(h, 33) ^ b) >>> 0; return h.toString(16).padStart(8, '0'); };
+const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } })(), a:null,
+  play(text){ this.stop(); if (!this.on || !Sound.on || !text) return; const k = voHash(LANG + '|' + text); if (!VO_KEYS.has(k)) return; const a = new Audio(`vo/${k}.mp3`); a.volume = 0.95; a.play().catch(() => {}); this.a = a; },
+  stop(){ if (this.a) { this.a.pause(); this.a = null; } }, talking(){ return !!(this.a && !this.a.paused && !this.a.ended); },
+  toggle(){ this.on = !this.on; try { localStorage.setItem('lr-voice', this.on ? '1' : '0'); } catch (_) {} if (!this.on) this.stop(); } };
 function showDialog(d){
-  if (!d) { dlgWrap.hidden = true; stage.classList.remove('talking'); dlgWho = null; return; }
+  if (!d) { Voice.stop(); dlgWrap.hidden = true; stage.classList.remove('talking'); dlgWho = null; return; }
+  if (!showDialog.last || showDialog.last.d !== d || showDialog.last.lang !== LANG) { Voice.play(d.text); showDialog.last = { d, lang:LANG }; }
   dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who];
   const pic = pfReady[d.who] ? PORTRAIT[d.who] : null; dlgPf.hidden = !pic; faceCv.hidden = !!pic; if (pic) { if (dlgImg.getAttribute('src') !== pic) dlgImg.src = pic; dlgImg.alt = tr(c.name); dlgPf.style.setProperty('--pc', c.col); dlgPf.classList.toggle('radio', !!RADIO[d.who]); } $('dlgWho').textContent = `${tr(c.name)} · ${tr(c.role)}`; $('dlgWho').style.color = c.col;
   dlgFull = tr(d.text); dlgShown = 0; dlgText.textContent = ''; dlgText.classList.toggle('glitch', d.who === 'signal');
@@ -3983,9 +3994,9 @@ cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch'
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
 stage.addEventListener('wheel', e => { if (document.activeElement !== stage || !game) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
 function zoom(f){ const g = cur(); if (g.exp) { g.exp.zoom = clamp(g.exp.zoom * f, 0.55, 1.3); try { localStorage.setItem('lr-expzoom', g.exp.zoom.toFixed(2)); } catch (_) {} return; } if (g.phase === 'build') g.buildZoom = clamp(g.buildZoom * f, 0.2, 2); else g.userZoom = clamp(g.userZoom * f, 0.4, 2.8); }
-function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = $('pmSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av');
+function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = $('pmSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av'); $('pmVoice').textContent = tr(Voice.on ? 'Röster: på' : 'Röster: av');
   $('bFull').textContent = $('pmFull').textContent = tr(isFs() ? 'Lämna helskärm' : 'Helskärm'); $('pmenu').hidden = !paused; }
-function togglePause(){ paused = !paused; updBarLabels(); if (paused) $('pmResume').focus({ preventScroll:true }); else stage.focus({ preventScroll:true }); }
+function togglePause(){ paused = !paused; if (Voice.a) { if (paused) Voice.a.pause(); else Voice.a.play().catch(() => {}); } updBarLabels(); if (paused) $('pmResume').focus({ preventScroll:true }); else stage.focus({ preventScroll:true }); }
 /* fullscreen: the real thing where allowed, otherwise the stage fills the window */
 function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
 function isFs(){ return !!fsEl() || stage.classList.contains('fs'); }
@@ -3998,14 +4009,14 @@ function enterFs(){ const req = stage.requestFullscreen || stage.webkitRequestFu
 function exitFs(){ if (fsEl()) { const ex = document.exitFullscreen || document.webkitExitFullscreen; try { const pr = ex.call(document); if (pr && pr.catch) pr.catch(() => {}); } catch (_) {} } else if (stage.classList.contains('fs')) setPseudoFs(false); }
 function toggleFs(){ if (isFs()) exitFs(); else enterFs(); }
 document.addEventListener('fullscreenchange', afterFs); document.addEventListener('webkitfullscreenchange', afterFs);
-function toggleSound(){ Sound.init(); Sound.setOn(!Sound.on); updBarLabels(); }
+function toggleSound(){ Sound.init(); Sound.setOn(!Sound.on); if (!Sound.on) Voice.stop(); updBarLabels(); }
 $('bPause').addEventListener('click', togglePause);
 $('bSound').addEventListener('click', toggleSound);
 $('bIn').addEventListener('click', () => zoom(1.15)); $('bOut').addEventListener('click', () => zoom(0.87));
 $('bFull').addEventListener('click', toggleFs);
 $('menuBtn').addEventListener('click', () => { if (!paused) togglePause(); });
 $('pmResume').addEventListener('click', () => { if (paused) togglePause(); });
-$('pmSound').addEventListener('click', toggleSound);
+$('pmSound').addEventListener('click', toggleSound); $('pmVoice').addEventListener('click', () => { Voice.toggle(); updBarLabels(); });
 $('pmFull').addEventListener('click', toggleFs);
 
 /* ---------- expedition flow ---------- */
@@ -4138,7 +4149,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,output,.langsw';
+const DYN = '#pmVoice,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
@@ -4171,7 +4182,7 @@ function loop(now){
   if (visPhone && frame % 2 === 0) attract.render(phoneCtx, phoneSize.w, phoneSize.h, phoneSize.dpr, { view:phoneView, compact:true, phone:true });
   for (const a of arenas) if (a.vis) { if (!REDUCED) a.sim.update(dt); a.sim.render(a.ctx, a.size.w, a.size.h, a.size.dpr, { view:a.view }); }
   if (frame % 2 === 0) for (const g of gallery) if (g.vis) drawGallery(g, REDUCED ? 0 : now / 1000);
-  if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { dlgShown = Math.min(dlgFull.length, dlgShown + dt * 55); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
+  if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { const vt = Voice.talking(); dlgShown = Math.min(dlgFull.length, dlgShown + dt * (vt ? 17 : 55)); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (!vt && Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
     if (faceCv.hidden) dlgPf.classList.toggle('speaking', dlgShown < dlgFull.length); else drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
   requestAnimationFrame(loop);
 }
