@@ -199,6 +199,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .upkline.warn{color:#ffb08a;background:rgba(255,120,80,.1);border-color:rgba(255,120,80,.4)}
 #reroll:disabled,#banish:disabled,#lockc:disabled{opacity:.45;cursor:not-allowed}
 .bacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tjump{display:inline-flex;align-items:center;gap:6px}.tjump select{font:inherit;padding:6px 8px;border-radius:8px;background:var(--panel-2);color:var(--fg);border:1px solid var(--line)}
 .bacts .btn.on{box-shadow:0 0 0 2px var(--pink);color:#fff}
 .bcard .saved{font-family:var(--display);font-size:.68rem;letter-spacing:.1em;color:var(--teal);border:1px solid var(--teal);border-radius:6px;padding:1px 6px}
 .cards.mode .bcard{outline:2px dashed var(--pink);outline-offset:3px}
@@ -459,7 +460,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <button class="btn" id="tEnd" type="button">Avsluta rundan</button>
         <button class="btn" id="tRes" type="button">+500 resurser</button>
         <button class="btn" id="tLvl" type="button">+1 nivå</button>
-        <button class="btn" id="tR10" type="button">Hoppa till runda 12 (Modern)</button>
+        <span class="tjump"><label for="tRound">Runda</label> <select id="tRound"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select> <button class="btn" id="tJump" type="button">Hoppa dit</button></span>
         <button class="btn" id="tExp" type="button">Direkt till expeditionen</button>
       </div>
       <div class="knobs">
@@ -1036,6 +1037,9 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Runda":"Round",
+  "Hoppa dit":"Go",
+  "Avsluta expeditionen först":"Finish the expedition first",
   "Dra med höger tumme för att sikta och skjuta.":"Drag with your right thumb to aim and fire.",
   "Sikta med musen och håll vänster musknapp för att skjuta.":"Aim with the mouse and hold the left mouse button to fire.",
   "En omgång är 12 rundor och en expedition till ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Spelet sparas i varje byggfas.":"A run is 12 rounds and an expedition to the ruins on Mars. Each round is short and intense, and after each round time stands still while you build. The game saves in every build phase.",
@@ -1634,7 +1638,7 @@ const ENP = [
   [/^(.+) uppgraderad till nivå (\d+)$/, (m, a, b) => `${PL(a)} upgraded to level ${b}`], [/^(.+) byggd på (.+)$/, (m, a, b) => `${PL(a)} built on ${PL(b)}`], [/^(.+) byggd$/, (m, a) => `${PL(a)} built`],
   [/^Klart: (.+)$/, (m, a) => `Built: ${PL(a)}`], [/^(.+): låst$/, (m, a) => `${CAP(PL(a))}: locked`], [/^(.+): (Gruva|Solfarm|Kristallgruva|Gasskördare|Ringgruva)$/, (m, a, b) => `${CAP(PL(a))}: ${PL(b)}`],
   [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Skrov (\d+)$/, 'Shield $1 · Hull $2'], [/^Skrov (\d+) av (\d+)$/, 'Hull $1 of $2'],
-  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^ingenjörerna lagade (\d+) av Jordens skrov$/, 'the engineers repaired $1 of Earth\'s hull'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
+  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^Byggfas före runda (\d+)$/, 'Build phase before round $1'], [/^ingenjörerna lagade (\d+) av Jordens skrov$/, 'the engineers repaired $1 of Earth\'s hull'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
   [/^Solsmedjan · (\d+) solkärnor$/, 'The Sunforge · $1 Sun cores'], [/^Du har (\d+) solkärnor$/, 'You have $1 Sun cores'], [/^Köp · (\d+)$/, 'Buy · $1'], [/^\+(\d+) solkärnor den här omgången · totalt (\d+)$/, '+$1 Sun cores this run · $2 in total'],
   [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^Nivå (\d+) · Sol (\d+) %$/, 'Level $1 · Sun $2%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
   [/^(\d+) kvar$/, '$1 left'], [/^Rensa de sista: (\d+) kvar$/, 'Clear the last: $1 left'], [/^MÅL · (.+)$/, (m, a) => `GOAL · ${tr(a)}`], [/^(\d+) lediga platser$/, '$1 free slots'],
@@ -4065,7 +4069,16 @@ $('tExp').addEventListener('click', () => { Sound.init(); if (game && game.exp) 
   const g = game; g.noSave = true; g.skipTutorial(); g.obj = null; g.dlgQ = []; g.dlg = null; dlgWrap.hidden = true; for (const e of g.enemies) e.dead = true; g.enemies.length = 0; g.plan = []; g.introView = false;
   g.round = 3; g.flags.exp1 = false; g.flags.build1 = 1; g.phase = 'build'; g.overlay = null; $('boost').hidden = true; $('forge').hidden = true; showBuild(null); showSquad(); stage.scrollIntoView({ block:'nearest' }); });
 $('tLvl').addEventListener('click', () => { if (!needGame()) return; game.gainXP(game.hero.xpNext - game.hero.xp); });
-$('tR10').addEventListener('click', () => { if (!needGame()) return; if (game.phase === 'intro') { game.obj = null; game.dlgQ = []; game.startRound(1); } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.round = 11; game.phase = 'clear'; game.plan = []; game.bossRound = false; toast('Nästa runda blir runda 12'); });
+$('tJump').addEventListener('click', () => { jumpToRound(+$('tRound').value); });
+function jumpToRound(n){ Sound.init(); if (game && game.exp) { toast('Avsluta expeditionen först'); return; }
+  if (!game || game.phase === 'over' || game.phase === 'won') { wireGame(); game.skipTut = true; game.applyMeta(); }
+  const g = game, h = g.hero; g.noSave = true; g.skipTutorial(); g.obj = null; g.dlgQ = []; g.dlg = null; dlgWrap.hidden = true; for (const e of g.enemies) e.dead = true; g.enemies.length = 0; g.plan = []; g.introView = false; g.bossRound = false; g.boss = null; g.horror = null;
+  const lv = [1, 1, 4, 6, 8, 10, 12, 13, 15, 16, 18, 19, 21][n]; while (h.level < lv) { h.level++; h.xpNext = Math.round(h.xpNext * 1.2 + 8); const ch = g.pickChoices('level'); const pick = ch.find(b => b.kind === 'weapon' && g.W[b.id] > 0) || ch.find(b => b.kind === 'weapon') || ch[0]; g.applyBoost(pick); } h.xp = 0;
+  g.qUnlocked = h.level >= 5; g.eUnlocked = h.level >= 10; h.hp = h.max; g.es.hp = g.es.max; g.charge = 60;
+  g.res.metal = Math.max(g.res.metal, 150 + 140 * (n - 1)); g.res.energy = Math.max(g.res.energy, 60 + 50 * (n - 1)); g.res.xeno = Math.max(g.res.xeno, 10 * (n - 1));
+  g.round = n - 1; g.flags.exp1 = n > 3; g.flags.build1 = 1; g.overlay = null; $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; $('forge').hidden = true;
+  if (n === 1) { g.phase = 'build'; } g.phase = 'build'; showBuild(null); toast(`Byggfas före runda ${n}`); stage.scrollIntoView({ block:'nearest' }); }
+$('tR10__old') && $('tR10__old').addEventListener('click', () => { if (!needGame()) return; if (game.phase === 'intro') { game.obj = null; game.dlgQ = []; game.startRound(1); } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.round = 11; game.phase = 'clear'; game.plan = []; game.bossRound = false; toast('Nästa runda blir runda 12'); });
 
 /* balance knobs */
 const KN = [['kCount', 'oCount', 'count'], ['kHp', 'oHp', 'hp'], ['kXp', 'oXp', 'xp'], ['kDmg', 'oDmg', 'dmg']];
