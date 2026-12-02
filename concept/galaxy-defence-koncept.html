@@ -414,7 +414,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       </div></div>
       <div class="ov" id="expWarn" hidden><div class="ov-card small">
         <p class="eyebrow" style="color:var(--pink)">Larm från Jorden</p><h3>Jorden är nära att falla</h3>
-        <p class="ov-sub" id="ewText">Jordens skrov är under 25 %. Ni kan avbryta expeditionen och flyga hem, eller fortsätta.</p>
+        <p class="ov-sub" id="ewText">Jordskorpan är under 25 %. Ni kan avbryta expeditionen och flyga hem, eller fortsätta.</p>
         <div class="ov-row"><button class="btn" id="ewRelic" type="button">Använd reliken</button><button class="btn" id="ewAbort" type="button">Avbryt expeditionen</button><button class="btn primary" id="ewGo" type="button">Fortsätt</button></div>
       </div></div>
       <div class="ov" id="expEnd" hidden><div class="ov-card">
@@ -1150,7 +1150,7 @@ const EN = {
   "Reservhangar":"Reserve hangar",
   "Börja varje omgång med ett reservskepp.":"Start every run with a reserve ship.",
   "Planetsköld":"Planetary shield",
-  "Jorden får 10 % mer skrov per nivå.":"Earth gets 10% more hull per level.",
+  "Jordskorpan blir 10 % starkare per nivå.":"Earth's crust gets 10% stronger per level.",
   "Använd solkärnorna i Solsmedjan för att bli starkare till nästa försök.":"Spend your Sun cores in the Sunforge to get stronger for the next attempt.",
   "(färre eftersom du försökte igen)":"(fewer because you tried again)",
   "Aino säger att de kom hit för att ta vårt ljus. Då slår vi tillbaka med ljus. Solsmeden, expeditionen, alla som bär en lampa där ute: från i dag är ni Lightreapers.":"Aino says they came here to take our light. Then we strike back with light. The Sunsmith, the expedition, everyone out there carrying a lamp: from today, you are the Lightreapers.",
@@ -1402,7 +1402,7 @@ const EN = {
   "Tolka":"Decode",
   "Larm från Jorden":"Alarm from Earth",
   "Jorden är nära att falla":"Earth is close to falling",
-  "Jordens skrov är under 25 %. Ni kan avbryta expeditionen och flyga hem, eller fortsätta.":"Earth's hull is below 25%. You can abort the expedition and fly home, or carry on.",
+  "Jordskorpan är under 25 %. Ni kan avbryta expeditionen och flyga hem, eller fortsätta.":"Earth's crust is below 25%. You can abort the expedition and fly home, or carry on.",
   "Använd reliken":"Use the relic",
   "Avbryt expeditionen":"Abort the expedition",
   "Expedition 1":"Expedition 1",
@@ -1420,7 +1420,7 @@ const EN = {
   "Jonas Berg är räddad och kan följa med på nästa expedition.":"Jonas Berg is rescued and can join the next expedition.",
   "Tolkningen lyckades: Skördarnas sköldar spricker av solljus. Solsmeden gör 50 % mer skada mot sköldar.":"The decoding worked: the Harvesters' shields crack under sunlight. The Sunsmith deals 50% more damage to shields.",
   "Tolkningen misslyckades. Saarinen tolkar fotografierna hemma.":"The decoding failed. Saarinen will study the photographs at home.",
-  "Den oanvända reliken stärker Jorden: +30 % skrov.":"The unused relic strengthens Earth: +30% hull.",
+  "Den oanvända reliken stärker Jorden: +30 % jordskorpa.":"The unused relic strengthens Earth: +30% crust.",
   "Fynd från ruinerna: +150 metall och +25 xeno.":"Finds from the ruins: +150 metal and +25 xeno.",
   "Till expeditionen":"To the expedition",
   "Expedition ▸":"Expedition ▸",
@@ -1530,7 +1530,7 @@ const EN = {
   'Porten har öppnats igen. Vi börjar om från början, men nu vet vi vad som väntar.':'The gate has opened again. We start over from the beginning, but now we know what is coming.',
   '▚▞ SKÖRD ▚ PÅBÖRJAD ▞▚':'▚▞ HARVEST ▚ BEGUN ▞▚',
   'Träff! Plocka upp de violetta kristallerna. När mätaren längst ner är full går Solsmeden upp en nivå och blir starkare.':'Hit! Pick up the violet crystals. When the bar at the bottom is full, the Sunsmith levels up and gets stronger.',
-  'Jorden tar skada! Om skrovet når noll har vi förlorat. Du kan reparera Jorden i byggfasen.':'Earth is taking damage! If its hull reaches zero, we have lost. You can repair Earth in the build phase.',
+  'Jorden tar skada! Om jordskorpan når noll har vi förlorat. Du kan reparera Jorden i byggfasen.':'Earth is taking damage! If its crust reaches zero, we have lost. You can repair Earth in the build phase.',
   'Solstrålen är redo. Håll Q för att ladda och sikta med musen, släpp för att skjuta. Den går igenom allt och spräcker sköldar. Den drar solladdning, som fylls snabbast nära solen.':'The Sunbeam is ready. Hold Q to charge and aim with the mouse, release to fire. It goes through everything and cracks shields. It uses solar charge, which fills fastest near the Sun.',
   'Solstrålen är redo. Håll strålknappen och dra åt det håll du vill skjuta, släpp för att skjuta. Den drar solladdning, som fylls snabbast nära solen.':'The Sunbeam is ready. Hold the beam button and drag the way you want to fire, release to shoot. It uses solar charge, which fills fastest near the Sun.',
   'Solflamman är redo. Tryck E för en eldring som slår undan allt runt dig.':'The Solar Flare is ready. Press E for a ring of fire that knocks back everything around you.',
@@ -1624,7 +1624,7 @@ const EN = {
 };
 const PL = s => EN[s] || s, CAP = x => x ? x[0].toUpperCase() + x.slice(1) : x;
 const ENP = [
-  [/^(.+): rensa rummet\.$/, "$1: clear the room."], [/^Tecken: (\d+) · Relik$/, "Signs: $1 · Relic"], [/^Tecken: (\d+)$/, "Signs: $1"], [/^Nytt tecken: (.+)$/, "New sign: $1"], [/^Nej! (.+) är borta\. Fortsätt framåt, vi sörjer sen\.$/, "No! $1 is gone. Keep moving, we grieve later."], [/^(.+) är nere! Rensa rummet så tar vi hand om (henne|honom)\.$/, "$1 is down! Clear the room and we'll take care of them."], [/^(.+) stupade i ruinerna\.$/, "$1 fell in the ruins."], [/^(.+) är skadad och missar nästa expedition\.$/, "$1 is injured and misses the next expedition."], [/^(.+) kom hem oskadd\.$/, "$1 came home unharmed."], [/^Jordens skrov: (\d+) %\.$/, "Earth's hull: $1%."], [/^RUNDA (\d+)\/12$/, "ROUND $1/12"], [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
+  [/^(.+): rensa rummet\.$/, "$1: clear the room."], [/^Tecken: (\d+) · Relik$/, "Signs: $1 · Relic"], [/^Tecken: (\d+)$/, "Signs: $1"], [/^Nytt tecken: (.+)$/, "New sign: $1"], [/^Nej! (.+) är borta\. Fortsätt framåt, vi sörjer sen\.$/, "No! $1 is gone. Keep moving, we grieve later."], [/^(.+) är nere! Rensa rummet så tar vi hand om (henne|honom)\.$/, "$1 is down! Clear the room and we'll take care of them."], [/^(.+) stupade i ruinerna\.$/, "$1 fell in the ruins."], [/^(.+) är skadad och missar nästa expedition\.$/, "$1 is injured and misses the next expedition."], [/^(.+) kom hem oskadd\.$/, "$1 came home unharmed."], [/^Jordskorpan: (\d+) %\.$/, "Earth's crust: $1%."], [/^RUNDA (\d+)\/12$/, "ROUND $1/12"], [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
   [/^Drift \+(\d+) energi per runda$/, 'Upkeep +$1 energy per round'], [/^Drift nästa runda: (\d+) energi\. Du har (.+)\.$/, 'Upkeep next round: $1 energy. You have $2.'],
   [/^Drift nästa runda: (\d+) energi, men du har bara (.+)\. Stationerna går på (\d+) %\.$/, 'Upkeep next round: $1 energy, but you only have $2. Stations will run at $3%.'], [/^RUNDA (\d+)\/20$/, 'ROUND $1/20'], [/^Runda (\d+) klar$/, 'Round $1 complete'], [/^Starta runda (\d+)$/, 'Start round $1'], [/^Runda (\d+) ▸$/, 'Round $1 ▸'],
   [/^(\d+) hål öppnas samtidigt$/, '$1 rifts open at once'], [/^Nära (.+)\. Fiender om (\d+) sekunder\.$/, (m, a, b) => `Near ${PL(a)}. Enemies in ${b} seconds.`],
@@ -1637,13 +1637,13 @@ const ENP = [
   [/^50 % mer per leverans\.$/, '50% more per delivery.'], [/^(.+), nivå (\d+)$/, (m, a, b) => `${PL(a)}, level ${b}`], [/^(.+) på plats$/, (m, a) => `${PL(a)} built`],
   [/^(.+) uppgraderad till nivå (\d+)$/, (m, a, b) => `${PL(a)} upgraded to level ${b}`], [/^(.+) byggd på (.+)$/, (m, a, b) => `${PL(a)} built on ${PL(b)}`], [/^(.+) byggd$/, (m, a) => `${PL(a)} built`],
   [/^Klart: (.+)$/, (m, a) => `Built: ${PL(a)}`], [/^(.+): låst$/, (m, a) => `${CAP(PL(a))}: locked`], [/^(.+): (Gruva|Solfarm|Kristallgruva|Gasskördare|Ringgruva)$/, (m, a, b) => `${CAP(PL(a))}: ${PL(b)}`],
-  [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Skrov (\d+)$/, 'Shield $1 · Hull $2'], [/^Skrov (\d+) av (\d+)$/, 'Hull $1 of $2'],
-  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^Byggfas före runda (\d+)$/, 'Build phase before round $1'], [/^ingenjörerna lagade (\d+) av Jordens skrov$/, 'the engineers repaired $1 of Earth\'s hull'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
+  [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Jordskorpa (\d+)$/, 'Shield $1 · Crust $2'], [/^Jordskorpa (\d+) av (\d+)$/, 'Crust $1 of $2'],
+  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^Byggfas före runda (\d+)$/, 'Build phase before round $1'], [/^ingenjörerna lagade (\d+) av jordskorpan$/, 'the engineers repaired $1 of Earth\'s crust'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
   [/^Solsmedjan · (\d+) solkärnor$/, 'The Sunforge · $1 Sun cores'], [/^Du har (\d+) solkärnor$/, 'You have $1 Sun cores'], [/^Köp · (\d+)$/, 'Buy · $1'], [/^\+(\d+) solkärnor den här omgången · totalt (\d+)$/, '+$1 Sun cores this run · $2 in total'],
   [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^Nivå (\d+) · Sol (\d+) %$/, 'Level $1 · Sun $2%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
   [/^(\d+) kvar$/, '$1 left'], [/^Rensa de sista: (\d+) kvar$/, 'Clear the last: $1 left'], [/^MÅL · (.+)$/, (m, a) => `GOAL · ${tr(a)}`], [/^(\d+) lediga platser$/, '$1 free slots'],
   [/^Blixten träffar (\d+) fiender och gör mer skada\.$/, 'The lightning hits $1 enemies and deals more damage.'], [/^\+1 blad och mer skada \((\d+) blad\)\.$/, '+1 blade and more damage ($1 blades).'],
-  [/^\+150 skrov\. Nu (\d+) av (\d+)\.$/, '+150 hull. Now $1 of $2.'], [/^Välj en plats vid (.+)$/, (m, a) => `Choose a slot at ${PL(a)}`],
+  [/^\+200 jordskorpa\. Nu (\d+) av (\d+)\.$/, '+200 crust. Now $1 of $2.'], [/^Välj en plats vid (.+)$/, (m, a) => `Choose a slot at ${PL(a)}`],
   [/^Jorden skickade (\d+) metall och (\d+) energi$/, 'Earth sent $1 metal and $2 energy'], [/^utposterna levererade (.+)$/, (m, a) => 'the outposts delivered ' + a.replace(/metall/g, 'metal').replace(/energi/g, 'energy')],
   [/^du samlade (\d+) metall i skrot$/, 'you collected $1 metal in scrap'], [/^(.+) \+(\d+) %$/, (m, a, b) => `${PL(a)} +${b}%`],
 ];
@@ -1770,7 +1770,7 @@ Meta.load();
 const UPG = [ ['hull', 'Förstärkt skrov', '+10 skrov per nivå.', [20, 35, 55, 80, 110]], ['battery', 'Solbatteri', 'Börja med 15 % mer solladdning per nivå.', [25, 45, 70]],
   ['weapon', 'Vapenfabrik', 'Låser upp ett nytt startvapen per nivå.', [30, 45, 60, 75, 90, 105, 120]], ['supply', 'Förrådslinjer', '+50 metall vid start per nivå.', [20, 35, 55, 80]],
   ['luck', 'Lyckostjärnor', 'En gratis kortbyte per omgång per nivå.', [30, 55, 85]], ['veteran', 'Veteranpilot', '+5 % erfarenhet per nivå.', [25, 45, 70, 100]],
-  ['reserveU', 'Reservhangar', 'Börja varje omgång med ett reservskepp.', [120]], ['planet', 'Planetsköld', 'Jorden får 10 % mer skrov per nivå.', [25, 45, 70, 100]] ];
+  ['reserveU', 'Reservhangar', 'Börja varje omgång med ett reservskepp.', [120]], ['planet', 'Planetsköld', 'Jordskorpan blir 10 % starkare per nivå.', [25, 45, 70, 100]] ];
 const START_WPN = ['pulse', 'missile', 'chain', 'blades', 'rail', 'mine', 'drone', 'trail'];
 const readRun = () => { try { const v = JSON.parse(localStorage.getItem(RUN_KEY) || 'null'); return v && v.v === 1 ? v : null; } catch (_) { return null; } };
 const clearRun = () => { try { localStorage.removeItem(RUN_KEY); } catch (_) {} };
@@ -1894,7 +1894,7 @@ const ST = {
   retry:'Porten har öppnats igen. Vi börjar om från början, men nu vet vi vad som väntar.',
   signal1:'▚▞ SKÖRD ▚ PÅBÖRJAD ▞▚',
   firstKill:'Träff! Plocka upp de violetta kristallerna. När mätaren längst ner är full går Solsmeden upp en nivå och blir starkare.',
-  earthHit:'Jorden tar skada! Om skrovet når noll har vi förlorat. Du kan reparera Jorden i byggfasen.',
+  earthHit:'Jorden tar skada! Om jordskorpan når noll har vi förlorat. Du kan reparera Jorden i byggfasen.',
   chargeFull:'Solladdningen är full! Solsmeden gör 25 % mer skada tills du använder Solstrålen eller Solflamman. Flyg nära solen för att ladda snabbare.',
   cargoLost:'En fraktdrönare från de yttre planeterna blev nedskjuten. Vägen från Jupiter och Saturnus är lång. Eskortera dem med Solsmeden, eller bygg försvar längs vägen.',
   qK:'Solstrålen är redo. Håll Q för att ladda och sikta med musen, släpp för att skjuta. Den går igenom allt och spräcker sköldar. Den drar solladdning, som fylls snabbast nära solen.',
@@ -2024,7 +2024,7 @@ class Sim {
       mk('moon', 'Månen', 100, 46, 1.2, 9, 'earth'), mk('mars', 'Mars', 560, 480, att ? 0.75 : 0.5, 17), mk('ceres', 'Ceres', 730, 900, 0.5, 8), mk('jupiter', 'Jupiter', 980, 2400, 2.3, 58), mk('saturn', 'Saturnus', 1190, 3600, 3.35, 44) ];
     this.P = {}; for (const p of this.planets) this.P[p.id] = p;
     this.sun = { x:0, z:0, r:62 }; this.earth = this.P.earth;
-    this.es = { hp:1000, max:1000, sh:0, shMax:0, hitT:0, flashT:0 };
+    this.es = { hp:1500, max:1500, sh:0, shMax:0, hitT:0, flashT:0 };
     this.asteroids = []; for (let i = 0; i < 300; i++) this.asteroids.push({ r:rnd(690, 770), ph:rnd(TAU), per:rnd(800, 1000), sz:rnd(1, 3.2), sh:(Math.random() * 3) | 0 });
     this.slots = [];
     for (let i = 0; i < 6; i++) this.slots.push({ id:'eo' + i, kind:'orbit', anchor:'earth', ang:i * TAU / 6, rad:72, label:'Plats runt Jorden', lock:i >= 4 ? 'lab' : null });
@@ -2165,7 +2165,7 @@ class Sim {
   }
   director(dt){
     if (this.phase === 'intro' || this.phase === 'dying' || this.phase === 'over') return;
-    const r = this.dr || this.round, D = this.roundDur(r), tm = this.tm;
+    const r0 = this.dr || this.round, r = this.kind === 'game' && r0 > 9 ? 9 + (r0 - 9) * 0.6 : r0, D = this.roundDur(r0), tm = this.tm;
     if (this.phase === 'play') {
       if (this.horror) { this.updateHorror(dt); return; }
       this.roundT += dt;
@@ -2267,7 +2267,7 @@ class Sim {
     if (this.kind === 'game' && !this.flags.swarm && !this.silent) { this.flags.swarm = 1; this.say('lind', ST.swarm, { tut:true }); }
   }
   spawnEnemy(type, x, z, opts = {}){
-    const d = ET[type], R = this.dr || this.round, sc = this.arena ? 3 : (type === 'mite' ? 1 + 0.1 * (R - 1) : 1 + 0.17 * (R - 1) + 0.01 * (R - 1) ** 2) * (type === 'boss' ? 1 : this.hpMul || 1), em = opts.elite ? (type === 'carrier' ? 2 : 5) : 1, hp = d.hp * sc * em * this.bal.hp;
+    const d = ET[type], R0 = this.dr || this.round, R = this.kind === 'game' && R0 > 9 ? 9 + (R0 - 9) * 0.6 : R0, sc = this.arena ? 3 : (type === 'mite' ? 1 + 0.1 * (R - 1) : 1 + 0.17 * (R - 1) + 0.01 * (R - 1) ** 2) * (type === 'boss' ? 1 : this.hpMul || 1), em = opts.elite ? (type === 'carrier' ? 2 : 5) : 1, hp = d.hp * sc * em * this.bal.hp;
     const e = { type, x, z, vx:0, vz:0, ang:Math.PI, hp, max:hp, sh:(d.sh || 0) * sc, shMax:(d.sh || 0) * sc, r:d.r * (opts.elite ? 1.35 : 1), spd:rnd(d.spd[0], d.spd[1]) * (this.kind === 'game' ? 0.85 : 1),
       t:rnd(10), seed:rnd(TAU), flash:0, shT:0, shRegen:0, cd:rnd(1, 2), cd2:rnd(2, 4), cd3:5, dead:false, goal:opts.goal || 'earth', bladeCd:0, beamOn:false, numT:0, halo:0, wx:0, wz:0,
       elite:!!opts.elite, wob:0.5, huntT:0, state:'move', wt:0, dashA:0, tele:0, tgS:null, spawnT:opts.spawnT !== undefined ? opts.spawnT : (this.arena ? 0 : 0.9), touchCd:0 };
@@ -2828,7 +2828,7 @@ class Sim {
         for (const [mid, nm, d, c] of MODS) if (!this.built[mid]) out.push({ upkeep:UPKEEP[mid], id:mid, name:nm, desc:d, cost:c, ok:can(c) });
         if (!out.length) out.push({ id:'max', name:'Fullt utbyggd', desc:'Rymdstationen har alla moduler.', cost:{}, ok:false, done:true }); } }
     else if (s.kind === 'surface') {
-      const S = this.es, c = { metal:80 }; out.push({ id:'repair', name:'Reparera Jorden', desc:`+150 skrov. Nu ${Math.round(S.hp)} av ${S.max}.`, cost:c, ok:S.hp < S.max && can(c) });
+      const S = this.es, c = { metal:80 }; out.push({ id:'repair', name:'Reparera Jorden', desc:`+200 jordskorpa. Nu ${Math.round(S.hp)} av ${S.max}.`, cost:c, ok:S.hp < S.max && can(c) });
       for (const b of BUILD.surface) { if (b.repeat) { const n = this.built[b.id] || 0, lock = b.req && !this.built[b.req], c = {}; for (const k in b.rc) { const [base, gr] = b.rc[k]; c[k] = gr ? Math.round(base * Math.pow(gr, n) / 10) * 10 : base * (n + 1); } out.push({ id:b.id, name:`${b.name} nivå ${n + 1}`, desc:lock ? `${b.desc} Kräver ${BNAME[b.req]}.` : b.desc, cost:c, ok:!lock && can(c) }); continue; }
         const done = b.reserve ? this.reserves >= 1 : !!this.built[b.id], lock = b.req && !this.built[b.req]; out.push({ id:b.id, name:b.name, desc:lock ? `${b.desc} Kräver ${BNAME[b.req]}.` : b.desc, cost:b.cost, ok:!done && !lock && can(b.cost), done }); }
       if (this.built.exchange) for (const [tid, nm, give, get] of TRADES) out.push({ id:tid, name:nm, desc:'Råvarubörsen. Byt så många gånger du vill.', cost:give, ok:can(give) }); }
@@ -2841,7 +2841,7 @@ class Sim {
     if (s.kind === 'orbit') { if (opt === 'up') { const tu = this.turrets.find(t => t.slot === id); tu.lvl++; return `${TNAME[tu.type]}, nivå ${tu.lvl}`; } this.addTurret(opt, id); return `${TNAME[opt]} på plats`; }
     if (s.kind === 'outpost') { if (opt === 'up') { const op = this.outposts.find(x => x.slot === id); op.lvl++; return `${odef(s).name} uppgraderad till nivå ${op.lvl}`; } this.addOutpost(id); return `${odef(s).name} byggd på ${s.label}`; }
     if (s.kind === 'station') { if (opt === 'station') { this.station = this.mkStation(); for (let i = 0; i < 4; i++) this.spawnFighter(); return 'Rymdstationen är byggd'; } const md = MODS.find(x => x[0] === opt); if (md) { this.built[opt] = 1; return `${md[1]} byggd`; } this.built.hangar = (this.built.hangar || 0) + 1; return 'Hangarmodul byggd'; }
-    if (opt === 'repair') { this.es.hp = Math.min(this.es.max, this.es.hp + 150); return 'Jorden reparerad'; }
+    if (opt === 'repair') { this.es.hp = Math.min(this.es.max, this.es.hp + 200); return 'Jorden reparerad'; }
     const rb = BUILD.surface.find(x => x.id === opt); if (rb && rb.repeat) { this.built[opt] = (this.built[opt] || 0) + 1; if (opt === 'workshop') { this.hero.max += 10; this.hero.hp += 10; } return `${rb.name} nivå ${this.built[opt]}`; }
     if (opt === 'reserve') { this.reserves++; return 'Reservskepp klart'; }
     this.built[opt] = 1; if (opt === 'varv') this.say('lind', ST.varv); if (opt === 'lab') this.say('lind', ST.lab);
@@ -3206,7 +3206,7 @@ class Sim {
     txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB);
     const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48);
     if (S.flashT > 0) { rr(ctx, ex - 12, pad, ew + 24, 48, 10); ctx.strokeStyle = `rgba(255,80,80,${S.flashT * 3})`; ctx.lineWidth = 2; ctx.stroke(); }
-    txt(ctx, this.power < 0.99 && this.kind === 'game' ? `JORDEN · STRÖM ${Math.round(this.power * 100)} %` : 'JORDEN', ex, pad + 18, 10.5, this.power < 0.99 && this.kind === 'game' ? '#ff9a3c' : '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Skrov ${Math.round(S.hp)}` : `Skrov ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
+    txt(ctx, this.power < 0.99 && this.kind === 'game' ? `JORDEN · STRÖM ${Math.round(this.power * 100)} %` : 'JORDEN', ex, pad + 18, 10.5, this.power < 0.99 && this.kind === 'game' ? '#ff9a3c' : '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Jordskorpa ${Math.round(S.hp)}` : `Jordskorpa ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
     if (S.shMax > 0) { bar(ctx, ex, pad + 25, ew, 5, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, pad + 33, ew, 7, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8'); }
     else bar(ctx, ex, pad + 27, ew, 10, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8');
     let cy = pad + 58;
@@ -3897,11 +3897,11 @@ function renderPanel(id){
   if (!id) {
     const f = game.buildFocus ? game.P[game.buildFocus].name : null; let head = '';
     if (!f && lastSum) { const s = lastSum, r = s.reward, d = s.deliv; const parts = [`<span class="metal">+${r.metal + d.metal + s.scrap} ${RW.metal}</span>`, `<span class="energy">+${r.energy + d.energy} ${RW.energy}</span>`]; if (r.xeno + d.xeno) parts.push(`<span class="xeno">+${r.xeno + d.xeno} xeno</span>`);
-      const det = [tr(`Jorden skickade ${r.metal} metall och ${r.energy} energi`)]; if (d.metal || d.energy || d.xeno) det.push(tr(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`)); if (s.scrap) det.push(tr(`du samlade ${s.scrap} metall i skrot`)); if (s.earthFix) det.push(tr(`ingenjörerna lagade ${s.earthFix} av Jordens skrov`));
+      const det = [tr(`Jorden skickade ${r.metal} metall och ${r.energy} energi`)]; if (d.metal || d.energy || d.xeno) det.push(tr(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`)); if (s.scrap) det.push(tr(`du samlade ${s.scrap} metall i skrot`)); if (s.earthFix) det.push(tr(`ingenjörerna lagade ${s.earthFix} av jordskorpan`));
       head = `<div class="sumhead"><h4>${tr(`Runda ${s.round} klar`)}</h4><div class="sum">${parts.join('')}</div><p class="sub">${det.join(', ')}.</p></div>`; }
     const up = game.upkeep(), ecoTxt = !up ? '' : game.res.energy >= up ? tr(`Drift nästa runda: ${up} energi. Du har ${fmtNum(game.res.energy)}.`) : tr(`Drift nästa runda: ${up} energi, men du har bara ${fmtNum(game.res.energy)}. Stationerna går på ${Math.round(game.res.energy / up * 100)} %.`);
     const eco = !f && up ? `<p class="upkline${game.res.energy < up ? ' warn' : ''}">${ecoTxt}</p>` : '';
-    const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>${tr('Reparera Jorden')}</b><span>${tr(`+150 skrov. Nu ${Math.round(game.es.hp)} av ${game.es.max}.`)}</span>${costHTML({ metal:80 })}</button></div>` : '';
+    const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>${tr('Reparera Jorden')}</b><span>${tr(`+200 jordskorpa. Nu ${Math.round(game.es.hp)} av ${game.es.max}.`)}</span>${costHTML({ metal:80 })}</button></div>` : '';
     const h4 = f ? tr('Välj en plats vid ' + f) : tr('Välj en planet att bygga på'), sub = tr(f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet.' : 'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.'));
     panelEl.innerHTML = `${head}${eco}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${repair}
       <div class="legend"><span style="color:var(--teal)"><i></i>${tr('Försvar')}</span><span style="color:var(--metal)"><i></i>${tr('Metall')}</span><span style="color:var(--energy)"><i></i>${tr('Energi')}</span><span style="color:var(--violet)"><i></i>Xeno</span><span style="color:var(--blue)"><i></i>${tr('Rymdstationen')}</span><span style="color:var(--gold)"><i></i>${tr('Jorden')}</span></div>`;
@@ -4052,9 +4052,9 @@ function endExpedition(ex){ cv.style.cursor = ''; const li = [], g = game, ok = 
   for (const m of ex.squad.slice(1)) { if (m.dead) { g.fallen.push({ name:m.name, role:m.role, exp:1 }); g.fallenIds[m.id] = true; li.push(['bad', `${m.name} stupade i ruinerna.`]); } else if (m.injured) { g.injured[m.id] = true; li.push(['bad', `${m.name} är skadad och missar nästa expedition.`]); } else li.push(['good', `${m.name} kom hem oskadd.`]); }
   if (ex.rescued.includes('saarinen')) li.unshift(['good', 'Dr. Saarinen är räddad.']); else li.unshift(['bad', 'Saarinen är kvar på Mars.']); if (ex.rescued.includes('berg')) li.splice(1, 0, ['good', 'Jonas Berg är räddad och kan följa med på nästa expedition.']);
   if (ex.decoded) { g.know = g.know || {}; g.know.sun = true; li.push(['good', 'Tolkningen lyckades: Skördarnas sköldar spricker av solljus. Solsmeden gör 50 % mer skada mot sköldar.']); } else if (ex.decoded === false) li.push(['bad', 'Tolkningen misslyckades. Saarinen tolkar fotografierna hemma.']);
-  if (ex.relic) { g.es.hp = Math.min(g.es.max, g.es.hp + g.es.max * 0.3); li.push(['good', 'Den oanvända reliken stärker Jorden: +30 % skrov.']); }
+  if (ex.relic) { g.es.hp = Math.min(g.es.max, g.es.hp + g.es.max * 0.3); li.push(['good', 'Den oanvända reliken stärker Jorden: +30 % jordskorpa.']); }
   if (ok) { g.res.metal += 150; g.res.xeno += 25; li.push(['good', 'Fynd från ruinerna: +150 metall och +25 xeno.']); }
-  li.push(['', `Jordens skrov: ${Math.round(g.es.hp / g.es.max * 100)} %.`]);
+  li.push(['', `Jordskorpan: ${Math.round(g.es.hp / g.es.max * 100)} %.`]);
   g.addCores((ok ? 8 : 0) + 3 * ex.rescued.length + (ex.decoded ? 4 : 0));
   g.flags.exp1 = true; g.exp = null; g.phase = 'build'; g.recruitsBerg = ex.rescued.includes('berg');
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
