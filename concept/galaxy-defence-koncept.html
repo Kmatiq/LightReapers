@@ -663,13 +663,13 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>Välj förstärkning.</span></li>
           <li><span><kbd>Klick</kbd></span><span>Välj planet, plats och byggnad i byggfasen.</span></li>
           <li><span><kbd>+</kbd><kbd>−</kbd></span><span>Zooma in och ut, även med mushjulet.</span></li>
-          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>I expeditionen: håll position och använd medkit. E kastar nödbloss och Q byter vapen.</span></li>
+          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>I expeditionen: sikta med musen och håll vänster musknapp för att skjuta. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in" style="gap:14px">
         <h3>Mobil</h3>
         <div class="phone"><canvas id="phone"></canvas></div>
-        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.</p>
+        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar och skjuter du genom att dra med höger tumme.</p>
       </div></div>
     </div>
   </section>
@@ -1036,6 +1036,8 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Dra med höger tumme för att sikta och skjuta.":"Drag with your right thumb to aim and fire.",
+  "Sikta med musen och håll vänster musknapp för att skjuta.":"Aim with the mouse and hold the left mouse button to fire.",
   "En omgång är 12 rundor och en expedition till ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Spelet sparas i varje byggfas.":"A run is 12 rounds and an expedition to the ruins on Mars. Each round is short and intense, and after each round time stands still while you build. The game saves in every build phase.",
   "Du börjar svag.":"You start weak.",
   "Ett skepp, en pulskanon och inget försvar runt Jorden. Svärmar av skärvor jagar dig från första sekunden.":"One ship, a pulse cannon and no defences around Earth. Swarms of shards hunt you from the first second.",
@@ -1116,8 +1118,8 @@ const EN = {
   "Sikta Solstrålen, och lampan i expeditionen.":"Aim the Sunbeam, and the lamp in the expedition.",
   "Håll Q för att ladda Solstrålen. E är Solflamman.":"Hold Q to charge the Sunbeam. E is the Solar Flame.",
   "Zooma in och ut, även med mushjulet.":"Zoom in and out, also with the mouse wheel.",
-  "I expeditionen: håll position och använd medkit. E kastar nödbloss och Q byter vapen.":"In the expedition: hold position and use a medkit. E throws a flare and Q switches weapon.",
-  "Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar.":"Your left thumb is a joystick that appears where you put your finger. Your right thumb presses the powers: hold the beam button and drag to aim the Sunbeam. The weapons fire on their own, and dialogues and build phases pause the game, so everything works with two thumbs.",
+  "I expeditionen: sikta med musen och håll vänster musknapp för att skjuta. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.":"In the expedition: aim with the mouse and hold the left mouse button to fire. F holds position, H uses a medkit, E throws a flare and Q switches weapon.",
+  "Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar och skjuter du genom att dra med höger tumme.":"Your left thumb is a joystick that appears where you put your finger. Your right thumb presses the powers: hold the beam button and drag to aim the Sunbeam. The weapons fire on their own, and dialogues and build phases pause the game, so everything works with two thumbs. In the expedition you aim and fire by dragging with your right thumb.",
   "zooma":"zoom",
   "Hoppa till runda 12 (Modern)":"Jump to round 12 (the Mother)",
   "Nästa runda blir runda 12":"The next round is round 12",
@@ -2145,7 +2147,7 @@ class Sim {
   makePlan(r){
     const D = this.roundDur(r), ev = [];
     if (r >= 4 && r !== 10 && r !== 20) { const n = r >= 14 ? 3 : r >= 8 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:D * (0.22 + 0.55 * i / n) + rnd(-4, 4), type:'rift' }); }
-    if ([6, 9, 12, 16, 19].includes(r)) ev.push({ t:D * 0.52, type:'encircle' });
+    if ([9, 12, 16, 19].includes(r)) ev.push({ t:D * 0.52, type:'encircle' });
     if (r >= 3) { const n = r >= 8 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:rnd(D * 0.2, D * 0.8), type:'elite' }); }
     if (r === 5) ev.push({ t:D * 0.4, type:'carrier', banner:true });
     if (r >= 7 && r !== 10 && r !== 20) for (let t = 28; t < D - 15; t += 42) ev.push({ t, type:'carrier' });
@@ -2171,7 +2173,7 @@ class Sim {
       const rate = this.bal.count * (0.6 + 0.14 * (r - 1)) * (0.75 + 0.6 * p) * fin * lull * crowd * (this.bossRound ? 0.35 : 1), g = 2 + Math.floor(r / 2);
       this.spawnAcc += rate * dt;
       if (this.spawnAcc >= g) { this.spawnAcc -= g; if (this.enemies.length < 260) this.spawnGroup('drone', g); }
-      if (!this.hero.dead) { const mr = this.bal.count * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * crowd * (this.bossRound ? 0.5 : 1), mg = 3 + Math.floor(r / 3); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
+      if (!this.hero.dead) { const mr = this.bal.count * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * (this.kind === 'game' ? 0.33 : crowd) * (this.bossRound ? 0.5 : 1), mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
       if (!this.bossRound) {
         if (r >= 3) { tm.hunter -= dt * this.bal.count; if (tm.hunter <= 0) { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } }
         if (r >= 4) { tm.crusher -= dt * this.bal.count; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 12 ? 3 : r >= 9 ? 2 : 1); } }
@@ -2231,7 +2233,7 @@ class Sim {
     keep(this.rifts, f => f.closeT < 1.2);
   }
   encircle(){
-    const h = this.hero; if (h.dead) return; const n = Math.round(18 + (this.dr || this.round) * 1.5), R = 300;
+    const h = this.hero; if (h.dead) return; const n = Math.round(10 + (this.dr || this.round) * 0.8), R = 320;
     for (let i = 0; i < n; i++) { const a = i * TAU / n, e = this.spawnEnemy('drone', h.x + Math.cos(a) * R, h.z + Math.sin(a) * R); e.goal = 'hero'; e.huntT = 9; e.wob = 0.1; e.spd *= 0.85; this.part(e.x, e.z, 0, 0, 0.4, COL.pink, 16, 'flash'); }
     if (!this.silent) { this.banner = { text:'OMRINGAD', sub:'Svärmen stänger in dig. Rusa ut eller använd Solflamman.', t:0, dur:2.6 }; this.sfx('warn'); }
   }
@@ -3317,7 +3319,7 @@ class Expedition {
     this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:160, rate:0.2, dmg:12, range:340, col:'#ffb547', hair:'#121018', armor:'#3a3f4c' }), ...squad.map(id => mk(id, RECRUITS[id]))];
     this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
     let pw = 0; for (const t of game.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (game.station) pw += 1.5;
-    this.siegeRate = game.es.max * 0.0014 / (1 + 0.5 * pw); this.trickle = []; this.holdPos = false; this.crumbs = []; this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
+    this.siegeRate = game.es.max * 0.0014 / (1 + 0.5 * pw); this.trickle = []; this.holdPos = false; this.crumbs = []; this.fireHeld = false; this.ctrlTip = false; this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
     this.cine([{ cam:[-60, 0], dur:1 }, { say:['rask', LG('Vi är nere. Det är beckmörkt här inne, så håll lamporna framåt. Det som lever här hatar ljus, hoppas jag.', "We're down. It's pitch black in here, so keep your lamps forward. Whatever lives here hates light, I hope.")] },
       ...(this.has('sato') ? [{ say:['sato', LG('Mina sensorer visar ett förråd med marsiansk låsteknik någonstans söderut. Ge mig tio sekunder med den dörren.', 'My sensors show a storeroom with Martian lock tech somewhere to the south. Give me ten seconds with that door.')] }] : []),
       { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The door to the east needs two power cells. We will have to search. And commander: every minute down here is a minute Earth stands without the Sunsmith.')] },
@@ -3406,13 +3408,14 @@ class Expedition {
     this.lb += ((this.cineOn ? 1 : 0) - this.lb) * Math.min(1, dt * 5);
     if (this.cineOn) { this.updateCine(dt); this.tickFx(dt); this.camX += ((this.camTX ?? L.x) - this.camX) * Math.min(1, dt * 2.5); this.camZ += ((this.camTZ ?? L.z) - this.camZ) * Math.min(1, dt * 2.5); return; }
     this.camTX = this.camTZ = undefined;
+    if (!this.ctrlTip) { this.ctrlTip = true; this.toastMsg(g.touch ? LG('Dra med höger tumme för att sikta och skjuta.', 'Drag with your right thumb to aim and fire.') : LG('Sikta med musen och håll vänster musknapp för att skjuta.', 'Aim with the mouse and hold the left mouse button to fire.'), 5); }
     // leader: weighty movement, aim follows the mouse (or the nearest threat on touch)
     let ix = g.input.x, iz = g.input.z; if (g.stick) { ix = g.stick.dx; iz = g.stick.dz; } const im = Math.hypot(ix, iz); if (im > 1) { ix /= im; iz /= im; }
     this.dashCd -= dt;
     if (!L.down) { const sp = 104; if (this.dashT > 0) { this.dashT -= dt; this.move(L, this.dashV[0] * dt, this.dashV[1] * dt, 10); } else { L.vx += (ix * sp - L.vx) * Math.min(1, dt * 7); L.vz += (iz * sp - L.vz) * Math.min(1, dt * 7); this.move(L, L.vx * dt, L.vz * dt, 10); }
       L.step += Math.hypot(L.vx, L.vz) * dt * 0.06; const lc = this.crumbs[this.crumbs.length - 1]; if (!lc || Math.hypot(L.x - lc.x, L.z - lc.z) > 14) { this.crumbs.push({ x:L.x, z:L.z }); if (this.crumbs.length > 120) this.crumbs.shift(); }
       if (g.mouse && g.mouse.in && !g.touch) { const wx = (g.mouse.x - this.v.ox) / this.v.k, wz = (g.mouse.y - this.v.oz) / this.v.k; L.aim = Math.atan2(wz - L.z, wx - L.x); }
-      else { let best = null, bd = 330 * 330; for (const e of this.enemies) { if (e.dead || e.dormant) continue; const d = (e.x - L.x) ** 2 + (e.z - L.z) ** 2; if (d < bd) { bd = d; best = e; } } const ta = best ? Math.atan2(best.z - L.z, best.x - L.x) : im > 0.2 ? Math.atan2(iz, ix) : L.aim; L.aim += ((ta - L.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 8); }
+      else { const as = g.aimStick, ta = as && as.ang != null ? as.ang : im > 0.2 ? Math.atan2(iz, ix) : L.aim; L.aim += ((ta - L.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * (as && as.ang != null ? 16 : 8)); }
       L.ang = L.aim; }
     // followers: formation behind the leader, lamps toward what they shoot at
     const fa = Math.atan2(L.vz, L.vx) || L.aim, mv = Math.hypot(L.vx, L.vz) > 20 ? fa : L.aim, slots = [[-44, -30], [-44, 30], [-80, 0], [-80, -40]];
@@ -3462,18 +3465,18 @@ class Expedition {
       for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d >= td) continue;
         if (m === L ? !this.inCone(e.x, e.z, m.range) : !this.lit(e.x, e.z)) continue; td = d; tg = e; }
       m.tg = tg; if (m !== L && tg) { const ta = Math.atan2(tg.z - m.z, tg.x - m.x); m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 10); } else if (m !== L) { const ta = Math.hypot(m.vx, m.vz) > 10 ? Math.atan2(m.vz, m.vx) : L.aim; m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 4); }
-      if (m === L && this.wpn === 'lance') { if (this.overheat > 0 || !tg) continue; this.firing = true; this.heat += dt * 0.42;
+      if (m === L && this.wpn === 'lance') { if (this.overheat > 0 || !this.fireHeld) continue; this.firing = true; this.heat += dt * 0.42;
         if (this.heat >= 1) { this.heat = 1; this.overheat = 1.8; this.toastMsg(LG('Solspjutet är överhettat.', 'The sun lance has overheated.'), 1.6); continue; }
         const ca = Math.cos(m.aim), sa = Math.sin(m.aim); let len = 300; for (let q = 10; q <= 300; q += 10) if (!this.walk(m.x + ca * q, m.z + sa * q, 2)) { len = q; break; }
         this.beamFx = { x1:m.x + ca * 14, z1:m.z + sa * 14, x2:m.x + ca * len, z2:m.z + sa * len, t:0.1 }; this.beamTick = (this.beamTick || 0) - dt;
         if (this.beamTick <= 0) { this.beamTick = 0.07; for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const ex = e.x - m.x, ez = e.z - m.z, along = ex * ca + ez * sa;
             if (along > 0 && along < len && Math.abs(-ex * sa + ez * ca) < e.r + 5) { e.hp -= e.type === 'larva' ? 6.5 : 3.4; e.flash = 0.06; if (Math.random() < 0.3) this.fx(e.x, e.z, [255, 230, 160], 2); if (e.hp <= 0) this.kill(e); } } this.g.sfx('zap', 0.12); }
         continue; }
-      if (!tg || m.cd > 0) continue; const w = m === L ? WPN[this.wpn] : (FW[m.id] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
+      if (m === L ? (!this.fireHeld || m.cd > 0) : (!tg || m.cd > 0)) continue; const w = m === L ? WPN[this.wpn] : (FW[m.id] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
       for (let q = 0; q < (w.n || 1); q++) { const a = base + rnd(-w.spread, w.spread), sp = w.sp * (w.n > 1 ? rnd(0.85, 1.1) : 1);
         this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:w.range / sp + 0.05, dmg:w.dmg, col:w.col, own:'s', w:w.w || 1.6, pierce:w.pierce || 0, knock:w.knock || 0, guard:w.guard || 0 }); }
       this.parts.push({ x:m.x + Math.cos(base) * 18, z:m.z + Math.sin(base) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:w.n > 1 ? 16 : 9 }); this.snd(m === L ? (this.wpn === 'shotgun' ? 'shotgun' : 'carbine') : ({ osei:'mg', sato:'smg', hale:'pistol', volkova:'sniper' })[m.id] || 'carbine', 1, w.n > 1 ? 'boom' : 'hit', w.n > 1 ? 0.2 : 0.12);
-      if (w.zap && (m.zapN = (m.zapN || 0) + 1) % w.zap === 0) this.zap(m, tg); }
+      if (w.zap && tg && (m.zapN = (m.zapN || 0) + 1) % w.zap === 0) this.zap(m, tg); }
     for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; } e.wob += dt;
       let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.id === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
       if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1;
@@ -3715,6 +3718,7 @@ class Expedition {
       else if (act === 'hold') { if (this.holdPos) { ctx.fillStyle = 'rgba(127,232,255,.18)'; ctx.beginPath(); ctx.arc(bx, byy, R, 0, TAU); ctx.fill(); } txt(ctx, this.holdPos ? LG('HÅLL', 'HOLD') : LG('FÖLJ', 'FOLLOW'), bx, byy + 4, compact ? 8.5 : 9.5, ok ? col : '#6a6f90', 700, 'center'); }
       else txt(ctx, `${this.wpns.indexOf(this.wpn) + 1}/${this.wpns.length}`, bx, byy + 4, 11, ok ? '#ffd27a' : '#6a6f90', 700, 'center');
       if (!compact) txt(ctx, key, bx, byy + R + 12, 9, '#9ba2d0', 600, 'center'); g.hud.buttons.push({ x:bx, y:byy, r:R + 4, act }); });
+    if (g.touch && g.aimStick) { const s = g.aimStick, ox = s.ang != null ? Math.cos(s.ang) * 40 : 0, oy = s.ang != null ? Math.sin(s.ang) * 40 : 0; ctx.strokeStyle = 'rgba(255,200,140,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.bx, s.by, 46, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(255,190,120,.35)'; ctx.beginPath(); ctx.arc(s.bx + ox, s.by + oy, 18, 0, TAU); ctx.fill(); }
     if (g.touch && g.stick) { const s = g.stick; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.bx, s.by, 46, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(s.bx + s.dx * 40, s.by + s.dz * 40, 18, 0, TAU); ctx.fill(); }
     if (this.toastT > 0) { ctx.globalAlpha = Math.min(1, this.toastT * 2); chip(ctx, cw / 2, ch * (compact ? 0.16 : 0.13), this.toast, '#7fe8ff', compact ? 11 : 13); ctx.globalAlpha = 1; }
     if (!g.touch && g.mouse && g.mouse.in) { const mx = g.mouse.x, my = g.mouse.y; ctx.strokeStyle = 'rgba(255,230,190,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(mx, my, 8, 0, TAU); ctx.moveTo(mx - 13, my); ctx.lineTo(mx - 5, my); ctx.moveTo(mx + 5, my); ctx.lineTo(mx + 13, my); ctx.moveTo(mx, my - 13); ctx.lineTo(mx, my - 5); ctx.moveTo(mx, my + 5); ctx.lineTo(mx, my + 13); ctx.stroke(); } }
@@ -3754,7 +3758,7 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 
 /* new game */
 let lastSum = null, triedOnce = false;
-function wireGame(){ game = new Sim({ kind:'game', bal:BAL }); game.mainView = mainView; game.touch = isTouch;
+function wireGame(){ stage.classList.add('playing'); game = new Sim({ kind:'game', bal:BAL }); game.mainView = mainView; game.touch = isTouch;
   game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; }
 function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave) return; const g = game;
   const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
@@ -3950,12 +3954,15 @@ cv.addEventListener('pointerdown', e => {
   if (game.phase === 'build') { const hit = game.pickSlot(p.x, p.y); if (hit) { if (hit.group) focusGroup(hit.group); else { game.selSlot = hit.s.id; renderPanel(hit.s.id); Sound.play('ui'); } } return; }
   if (game.overlay) return;
   for (const b of game.hud.buttons) if (Math.hypot(p.x - b.x, p.y - b.y) < b.r) { game.trigger(b.act); if (b.act === 'q' && !game.exp && game.hero.qHold != null) { game.qTouch = { id:e.pointerId, bx:b.x, by:b.y, ang:null }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} } return; }
-  if (e.pointerType === 'touch' && !game.stick && p.x < p.w * 0.6) { game.stick = { id:e.pointerId, bx:p.x, by:p.y, dx:0, dz:0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
+  if (e.pointerType === 'touch' && !game.stick && p.x < p.w * 0.6) { game.stick = { id:e.pointerId, bx:p.x, by:p.y, dx:0, dz:0 }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} return; }
+  if (game.exp) { if (e.pointerType === 'touch') { if (!game.aimStick) { game.aimStick = { id:e.pointerId, bx:p.x, by:p.y, ang:null }; game.exp.fireHeld = true; try { cv.setPointerCapture(e.pointerId); } catch (_) {} } } else if (e.button === 0) game.exp.fireHeld = true; }
 });
 cv.addEventListener('pointermove', e => { if (!game) return; const p = local(e); const qt = game.qTouch; if (qt && e.pointerId === qt.id) { const dx = p.x - qt.bx, dy = p.y - qt.by; if (Math.hypot(dx, dy) > 18) qt.ang = Math.atan2(dy / SP, dx); } if (e.pointerType !== 'touch') { game.mouse.x = p.x; game.mouse.y = p.y; game.mouse.in = true; if (game.phase === 'build') { game.hovSlot = game.hoverKey(game.pickSlot(p.x, p.y)); cv.style.cursor = game.hovSlot ? 'pointer' : ''; } }
+  const as = game.aimStick; if (as && e.pointerId === as.id) { const dx = p.x - as.bx, dy = p.y - as.by; if (Math.hypot(dx, dy) > 14) as.ang = Math.atan2(dy, dx); }
   const s = game.stick; if (s && e.pointerId === s.id) { let dx = (p.x - s.bx) / 50, dz = (p.y - s.by) / 50; const m = Math.hypot(dx, dz); if (m > 1) { dx /= m; dz /= m; } s.dx = dx; s.dz = dz; } });
-const endStick = e => { if (game && game.stick && e.pointerId === game.stick.id) game.stick = null; if (game && game.qTouch && e.pointerId === game.qTouch.id) { game.releaseQ(); game.qTouch = null; } };
+const endStick = e => { if (game && game.aimStick && e.pointerId === game.aimStick.id) { game.aimStick = null; if (game.exp) game.exp.fireHeld = false; } if (game && game.exp && e.pointerType !== 'touch') game.exp.fireHeld = false; if (game && game.stick && e.pointerId === game.stick.id) game.stick = null; if (game && game.qTouch && e.pointerId === game.qTouch.id) { game.releaseQ(); game.qTouch = null; } };
 cv.addEventListener('pointerup', endStick); cv.addEventListener('pointercancel', endStick);
+window.addEventListener('pointerup', e => { if (game && game.exp && e.pointerType !== 'touch') game.exp.fireHeld = false; }); window.addEventListener('blur', () => { if (game && game.exp) game.exp.fireHeld = false; });
 cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch') game.mouse.in = false; });
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
 stage.addEventListener('wheel', e => { if (document.activeElement !== stage || !game) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
