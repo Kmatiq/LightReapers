@@ -2165,19 +2165,26 @@ class Sim {
     if (this.phase === 'play') {
       if (this.horror) { this.updateHorror(dt); return; }
       this.roundT += dt;
-      while (this.plan.length && this.plan[0].t <= this.roundT) this.fireEvent(this.plan.shift());
+      // a big ship on the field: everything else eases off so the player can focus on it
+      let big = false, carriers = 0; if (this.kind === 'game') for (const e of this.enemies) { if (e.dead) continue; if (e.type === 'devourer') big = true; else if (e.type === 'carrier') carriers++; }
+      const focus = big ? 0.3 : carriers >= 2 ? 0.7 : 1;
+      if (this.wasBig && !big) this.relT = Math.max(this.relT || 0, this.roundT + 6); this.wasBig = big;
+      while (this.plan.length && this.plan[0].t <= this.roundT) { const ev = this.plan.shift();
+        if (big && ['carrier', 'rift', 'heavy', 'storm', 'elite', 'devourer'].includes(ev.type)) { ev.held = 1; ev.t = this.roundT + 3; this.plan.push(ev); this.plan.sort((a, b) => a.t - b.t); break; }
+        if (ev.held) { if (this.roundT < (this.relT || 0)) { ev.t = this.relT; this.plan.push(ev); this.plan.sort((a, b) => a.t - b.t); break; } this.relT = this.roundT + 8; }
+        this.fireEvent(ev); }
       if (this.kind === 'attract' && this.roundT >= D) { this.roundT = 0; this.plan = this.makePlan(r).filter(e => e.type !== 'encircle'); }
       else if (!this.bossRound && this.roundT >= D) { this.phase = 'clear'; if (!this.silent && this.enemies.length) this.banner = { text:'RENSA DE SISTA', sub:'Rundan är klar när alla fiender är borta', t:0, dur:2.4 }; return; }
       const p = clamp(this.roundT / D, 0, 1), fin = (!this.bossRound && this.roundT > D - 12) ? 1.6 : 1, lull = 0.78 + 0.22 * Math.sin(this.roundT * 0.33);
       const tgt = 14 + r * 3.2, crowd = this.kind === 'game' ? clamp(1 + (tgt - this.enemies.length) / tgt * 1.6, 1, 2.6) : 1;
-      const rate = this.bal.count * (0.6 + 0.14 * (r - 1)) * (0.75 + 0.6 * p) * fin * lull * crowd * (this.bossRound ? 0.35 : 1), g = 2 + Math.floor(r / 2);
+      const rate = this.bal.count * (0.6 + 0.14 * (r - 1)) * (0.75 + 0.6 * p) * fin * lull * crowd * focus * (this.bossRound ? 0.35 : 1), g = 2 + Math.floor(r / 2);
       this.spawnAcc += rate * dt;
       if (this.spawnAcc >= g) { this.spawnAcc -= g; if (this.enemies.length < 260) this.spawnGroup('drone', g); }
-      if (!this.hero.dead) { const mr = this.bal.count * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * (this.kind === 'game' ? 0.33 : crowd) * (this.bossRound ? 0.5 : 1), mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
+      if (!this.hero.dead) { const mr = this.bal.count * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * (this.kind === 'game' ? 0.33 : crowd) * focus * (this.bossRound ? 0.5 : 1), mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
       if (!this.bossRound) {
-        if (r >= 3) { tm.hunter -= dt * this.bal.count; if (tm.hunter <= 0) { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } }
-        if (r >= 4) { tm.crusher -= dt * this.bal.count; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
-        if (r >= 6) { tm.bomber -= dt * this.bal.count; if (tm.bomber <= 0) { tm.bomber = Math.max(12, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } }
+        if (r >= 3) { tm.hunter -= dt * this.bal.count * focus; if (tm.hunter <= 0) { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } }
+        if (r >= 4) { tm.crusher -= dt * this.bal.count * focus; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
+        if (r >= 6) { tm.bomber -= dt * this.bal.count * focus; if (tm.bomber <= 0) { tm.bomber = Math.max(12, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } }
       }
     } else if (this.phase === 'clear') { if (!this.enemies.length && !this.bossBoom) this.roundComplete(); }
   }
@@ -2608,7 +2615,7 @@ class Sim {
             e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 9; for (let i = 0; i < 3; i++) this.spawnEnemy('drone', e.x + rnd(-15, 15), e.z + rnd(-15, 15)); } break; }
           case 'devourer': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
             if (d > E.r + 95) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((24 + this.round) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 2)); if (this.kind === 'game') this.shake = Math.max(this.shake, 2.5); }
-            e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 6; for (let i = 0; i < 4; i++) { const m = this.spawnEnemy('mite', e.x + rnd(-30, 30), e.z + rnd(-30, 30), { goal:'hero', spawnT:0.4 }); m.wob = 0.35; } } break; }
+            e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = this.kind === 'game' ? 8 : 6; for (let i = 0; i < (this.kind === 'game' ? 3 : 4); i++) { const m = this.spawnEnemy('mite', e.x + rnd(-30, 30), e.z + rnd(-30, 30), { goal:'hero', spawnT:0.4 }); m.wob = 0.35; } } break; }
           case 'bomber': { let tg = e.tgS; if (!tg || tg.off) tg = e.tgS = this.nearestStructure(e.x, e.z);
             if (tg) { const p = this.structPos(tg), dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || 1;
               if (d > 120) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { wx = -dz / d * e.spd * 0.8 + dx / d * (d - 100) * 0.5; wz = dx / d * e.spd * 0.8 + dz / d * (d - 100) * 0.5;
