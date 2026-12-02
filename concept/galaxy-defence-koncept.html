@@ -375,7 +375,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <div class="dlg-body">
             <div class="dlg-who" id="dlgWho"></div>
             <p id="dlgText"></p>
-            <div class="dlg-act"><button class="btn ghost" id="dlgSkip" type="button">Hoppa över introt och tipsen</button><button class="btn primary" id="dlgNext" type="button">Fortsätt</button></div>
+            <div class="dlg-act"><button class="btn ghost" id="dlgOff" type="button">Stäng av dialog</button><button class="btn ghost" id="dlgSkip" type="button">Hoppa över</button><button class="btn primary" id="dlgNext" type="button">Fortsätt</button></div>
           </div>
         </div>
       </div>
@@ -438,6 +438,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <h3>Spelet är pausat</h3>
           <button class="btn primary big" id="pmResume" type="button">Fortsätt</button>
           <button class="btn" id="pmSound" type="button">Ljud: på</button>
+          <button class="btn" id="pmDlg" type="button">Dialog: på</button>
           <button class="btn" id="pmVoice" type="button">Röster: på</button>
           <button class="btn" id="pmFull" type="button">Helskärm</button>
         </div>
@@ -1048,6 +1049,11 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Stäng av dialog":"Turn off dialogue",
+  "Hoppa över":"Skip",
+  "Dialog: på":"Dialogue: on",
+  "Dialog: av":"Dialogue: off",
+  "All dialog är avstängd. Slå på den igen i pausmenyn.":"All dialogue is off. Turn it back on in the pause menu.",
   "En omgång är 12 rundor och två expeditioner ner i ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Spelet sparas i varje byggfas.":"A run is 12 rounds and two expeditions down into the ruins on Mars. Each round is short and intense, and after each round time stands still while you build. The game saves in every build phase.",
   "Slukaren. Sato hittar Saarinens raderade loggar. Sedan expedition 2, ner i valvet.":"The Devourer. Sato finds Saarinen's deleted logs. Then expedition 2, down into the vault.",
   "Modern kommer tillbaka, större. Om ni har Tharsis-sigillet vaknar det mot henne. Hur det slutar beror på valet i valvet.":"The Mother returns, bigger. If you have the Tharsis seal, it wakes against her. How it ends depends on the choice in the vault.",
@@ -1947,6 +1953,7 @@ const TRADES = [ ['tradeME', 'Byt 100 metall mot 45 energi', { metal:100 }, { en
 const MODS = [ ['bomber', 'Bombplansflygel', 'Två bombplan som dyker mot de största skeppen nära Jorden.', { metal:220, energy:60, xeno:15 }], ['repdr', 'Reparationsdrönare', 'Drönare som lagar stationer och utposter under rundan, och startar om utslagna.', { metal:160, energy:60 }], ['command', 'Ledningscentral', 'Jaktplanen gör 30 % mer skada och följer med dig när du är nära Jorden.', { metal:200, energy:80, xeno:10 }] ];
 const SLOTCOL = { orbit:COL.teal, station:COL.blue, surface:COL.gold };
 const RESCOL = { metal:COL.metal, energy:COL.energy, xeno:COL.violet };
+const DLG = { on:(() => { try { return localStorage.getItem('lr-dlg') !== '0'; } catch (_) { return true; } })(), set(v){ this.on = v; try { localStorage.setItem('lr-dlg', v ? '1' : '0'); } catch (_) {} } };
 const CHAR = { lind:{ name:'Kommendör Lind', role:'Jordens försvar', col:'#46e3c8' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
 const ST = {
   intro1:'Logg 214. Förseglingen under Tharsis svarar. Den sjunger. Jag tror att den har väntat på oss.',
@@ -2167,13 +2174,14 @@ class Sim {
   prewarm(sec){ this.silent = true; const dt = 1 / 30; for (let t = 0; t < sec; t += dt) this.update(dt); this.silent = false; this.rt = 0; this.banner = null; }
 
   /* ----- dialogs and tutorial ----- */
-  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
+  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
   nextDialog(){
     const prev = this.dlg; this.dlg = null; if (prev && prev.then) prev.then();
     this.dlg = this.dlgQ.length ? this.dlgQ.shift() : null;
     if (this.dlg) this.overlay = 'dialog'; else if (this.overlay === 'dialog') this.overlay = null;
     this.onDialog && this.onDialog(this.dlg);
   }
+  skipAll(){ let n = 0; while ((this.dlg || this.dlgQ.length) && n++ < 300) { const d = this.dlg || this.dlgQ.shift(); this.dlg = null; if (d.then) d.then(); } if (this.overlay === 'dialog') this.overlay = null; this.onDialog && this.onDialog(null); if (this.exp && this.exp.cineOn) this.exp.cineFast = true; }
   skipTutorial(){
     this.skipTut = true; this.dlgQ = this.dlgQ.filter(d => { if (d.tut || d.intro) { if (d.then) d.then(); return false; } return true; });
     if (this.obj && this.obj.tut) this.obj = null;
@@ -3760,11 +3768,11 @@ class Expedition {
       if (r.id === 'E') this.obj = LG('Valvet ligger österut.', 'The vault lies to the east.'); else if (r.id === 'B' && left) this.obj = LG(`Starta ljusbrunnarna: ${2 - left} av 2 lyser.`, `Start the light wells: ${2 - left} of 2 are shining.`);
       else if (r.id !== 'F' && r.id !== 'E') this.obj = left && !this.room('B').visited ? LG('Ta er vidare österut.', 'Keep heading east.') : left ? LG(`Starta ljusbrunnarna: ${2 - left} av 2 lyser.`, `Start the light wells: ${2 - left} of 2 are shining.`) : LG('Fortsätt österut mot Väktarens sal. Leta efter tecken på vägen.', "Keep heading east to the guardian's hall. Look for signs on the way."); return; }
     if (r.id === 'H') this.obj = LG('Salen med ristningarna ligger österut.', 'The hall of carvings lies to the east.'); else if (r.id !== 'I') this.obj = LG(this.cells < 2 ? `Leta efter kraftceller (${this.cells} av 2) och tecken.` : 'Ni har två kraftceller. Öppna dörren österut från den rasade hallen.', this.cells < 2 ? `Look for power cells (${this.cells} of 2) and signs.` : 'You have two power cells. Open the east door from the collapsed hall.'); }
-  updateCine(dt){ const st = this.cineQ[0]; if (!st) { this.cineOn = false; return; } this.cineT += dt; const next = () => { this.cineQ.shift(); this.cineT = 0; };
-    if (st.cam) { this.camTX = st.cam[0]; this.camTZ = st.cam[1]; if (this.cineT >= (st.dur || 1.2)) next(); }
-    else if (st.say) { if (!st.sent) { st.sent = true; this.g.say(st.say[0], st.say[1]); } else if (!this.g.dlg && !this.g.dlgQ.length) next(); }
-    else if (st.walk) { const a = this.actors.find(x => x.id === st.walk[0]); if (!a) { next(); return; } const dx = st.walk[1] - a.x, dz = st.walk[2] - a.z, d = Math.hypot(dx, dz); if (d < 4) next(); else { a.x += dx / d * 70 * dt; a.z += dz / d * 70 * dt; a.ang = Math.atan2(dz, dx); a.step += dt * 5; } }
-    else if (st.wait !== undefined) { if (this.cineT >= st.wait) next(); }
+  updateCine(dt){ const st = this.cineQ[0]; if (!st) { this.cineOn = false; this.cineFast = false; return; } this.cineT += dt; const next = () => { this.cineQ.shift(); this.cineT = 0; }, fast = this.cineFast || !DLG.on;
+    if (st.cam) { this.camTX = st.cam[0]; this.camTZ = st.cam[1]; if (this.cineT >= (fast ? 0.25 : st.dur || 1.2)) next(); }
+    else if (st.say) { if (fast) { next(); return; } if (!st.sent) { st.sent = true; this.g.say(st.say[0], st.say[1]); } else if (!this.g.dlg && !this.g.dlgQ.length) next(); }
+    else if (st.walk) { const a = this.actors.find(x => x.id === st.walk[0]); if (!a) { next(); return; } if (fast) { a.x = st.walk[1]; a.z = st.walk[2]; next(); return; } const dx = st.walk[1] - a.x, dz = st.walk[2] - a.z, d = Math.hypot(dx, dz); if (d < 4) next(); else { a.x += dx / d * 70 * dt; a.z += dz / d * 70 * dt; a.ang = Math.atan2(dz, dx); a.step += dt * 5; } }
+    else if (st.wait !== undefined) { if (fast || this.cineT >= st.wait) next(); }
     else if (st.fn) { next(); st.fn(); } }
   tickFx(dt){ for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vx *= Math.pow(0.03, dt); p.vz *= Math.pow(0.03, dt); } this.parts = this.parts.filter(p => p.life > 0); }
   decodeDone(ok){ if (this.n === 2) { this.decodeDone2(ok); return; } this.decodeOpen = false; this.decoded = ok; const g = this.g, I = this.room('I');
@@ -4095,11 +4103,12 @@ function showDialog(d){
   dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who];
   const pic = pfReady[d.who] ? PORTRAIT[d.who] : null; dlgPf.hidden = !pic; faceCv.hidden = !!pic; if (pic) { if (dlgImg.getAttribute('src') !== pic) dlgImg.src = pic; dlgImg.alt = tr(c.name); dlgPf.style.setProperty('--pc', c.col); dlgPf.classList.toggle('radio', !!RADIO[d.who]); } $('dlgWho').textContent = `${tr(c.name)} · ${tr(c.role)}`; $('dlgWho').style.color = c.col;
   dlgFull = tr(d.text); dlgShown = 0; dlgText.textContent = ''; dlgText.classList.toggle('glitch', d.who === 'signal');
-  $('dlgSkip').hidden = !(d.tut || d.intro) || game.skipTut; $('dlgSkip').textContent = tr(mainSize.w < 640 ? 'Hoppa över' : 'Hoppa över introt och tipsen'); $('dlgNext').textContent = game.dlgQ.length ? tr('Fortsätt') : 'OK';
+  $('dlgSkip').hidden = false; $('dlgSkip').textContent = tr((d.tut || d.intro) && !game.skipTut && mainSize.w >= 640 ? 'Hoppa över introt och tipsen' : 'Hoppa över'); $('dlgOff').hidden = mainSize.w < 420; $('dlgNext').textContent = game.dlgQ.length ? tr('Fortsätt') : 'OK';
 }
 function advanceDialog(){ if (!game || !game.dlg) return; if (dlgShown < dlgFull.length) { dlgShown = dlgFull.length; dlgText.textContent = dlgFull; return; } Sound.play('ui'); game.nextDialog(); }
 $('dlgNext').addEventListener('click', () => { advanceDialog(); stage.focus({ preventScroll:true }); });
-$('dlgSkip').addEventListener('click', () => { if (game) { game.skipTutorial(); toast('Introt och tipsen är avstängda'); } stage.focus({ preventScroll:true }); });
+$('dlgSkip').addEventListener('click', () => { if (game) { const d = game.dlg; if (d && (d.tut || d.intro) && !game.skipTut) { game.skipTutorial(); toast('Introt och tipsen är avstängda'); } game.skipAll(); Voice.stop(); } stage.focus({ preventScroll:true }); });
+$('dlgOff').addEventListener('click', () => { DLG.set(false); if (game) { game.skipTut = true; game.skipAll(); } Voice.stop(); updBarLabels(); toast('All dialog är avstängd. Slå på den igen i pausmenyn.'); stage.focus({ preventScroll:true }); });
 
 /* boost cards */
 const ICONS = {
@@ -4251,7 +4260,7 @@ cv.addEventListener('pointerleave', e => { if (game && e.pointerType !== 'touch'
 document.addEventListener('pointerdown', e => { if (!stage.contains(e.target)) stage.classList.remove('playing'); });
 stage.addEventListener('wheel', e => { if (document.activeElement !== stage || !game) return; e.preventDefault(); zoom(e.deltaY > 0 ? 0.9 : 1.1); }, { passive:false });
 function zoom(f){ const g = cur(); if (g.exp) { g.exp.zoom = clamp(g.exp.zoom * f, 0.55, 1.3); try { localStorage.setItem('lr-expzoom', g.exp.zoom.toFixed(2)); } catch (_) {} return; } if (g.phase === 'build') g.buildZoom = clamp(g.buildZoom * f, 0.2, 2); else g.userZoom = clamp(g.userZoom * f, 0.4, 2.8); }
-function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = $('pmSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av'); $('pmVoice').textContent = tr(Voice.on ? 'Röster: på' : 'Röster: av');
+function updBarLabels(){ $('bPause').textContent = tr(paused ? 'Fortsätt' : 'Pausa'); $('bSound').textContent = $('pmSound').textContent = tr(Sound.on ? 'Ljud: på' : 'Ljud: av'); $('pmVoice').textContent = tr(Voice.on ? 'Röster: på' : 'Röster: av'); $('pmDlg').textContent = tr(DLG.on ? 'Dialog: på' : 'Dialog: av');
   $('bFull').textContent = $('pmFull').textContent = tr(isFs() ? 'Lämna helskärm' : 'Helskärm'); $('pmenu').hidden = !paused; }
 function togglePause(){ paused = !paused; if (Voice.a) { if (paused) Voice.a.pause(); else Voice.a.play().catch(() => {}); } updBarLabels(); if (paused) $('pmResume').focus({ preventScroll:true }); else stage.focus({ preventScroll:true }); }
 /* fullscreen: the real thing where allowed, otherwise the stage fills the window */
@@ -4273,7 +4282,7 @@ $('bIn').addEventListener('click', () => zoom(1.15)); $('bOut').addEventListener
 $('bFull').addEventListener('click', toggleFs);
 $('menuBtn').addEventListener('click', () => { if (!paused) togglePause(); });
 $('pmResume').addEventListener('click', () => { if (paused) togglePause(); });
-$('pmSound').addEventListener('click', toggleSound); $('pmVoice').addEventListener('click', () => { Voice.toggle(); updBarLabels(); });
+$('pmSound').addEventListener('click', toggleSound); $('pmVoice').addEventListener('click', () => { Voice.toggle(); updBarLabels(); }); $('pmDlg').addEventListener('click', () => { DLG.set(!DLG.on); updBarLabels(); });
 $('pmFull').addEventListener('click', toggleFs);
 
 /* ---------- expedition flow ---------- */
@@ -4436,7 +4445,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#pmVoice,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
+const DYN = '#pmVoice,#pmDlg,#dlgOff,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
