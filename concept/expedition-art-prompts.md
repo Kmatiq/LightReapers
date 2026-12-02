@@ -44,6 +44,29 @@ an empty ancient launch cradle for a long spaceship, seen from directly above, t
 a long ancient carved stone relief seen straight from the front, red-brown stone, long slender ships lifting from cradles while a city burns behind them, the ships fly toward a small blue planet, small figures held in large hands, faint cyan glow in the carvings, flat lighting
 ```
 
+## New recruits who replace the fallen (portraits, 5:6)
+They show up in the squad picker when someone dies. Until there is a portrait they show initials. Use the shared portrait style at the bottom of this file. Save as `portratt/<name>.png`.
+
+**Tomas Novak** (`novak.png`), soldier, replaces Osei
+```
+a young Czech man in his early 20s, fresh army recruit, short buzzed light brown hair, nervous determined expression, olive green armor that looks brand new and slightly too big, a bandage on one hand
+```
+
+**Ana Mendez** (`mendez.png`), technician, replaces Sato
+```
+a young Mexican woman in her early 20s, engineering recruit, dark hair in a messy bun with a pencil stuck in it, bright curious eyes, purple and grey tech vest full of tools, small scanner goggles on her forehead
+```
+
+**Daniel Okafor** (`okafor.png`), medic, replaces Hale
+```
+a young Nigerian man in his mid 20s, newly trained field medic, short black hair, gentle worried eyes, white and grey medical armor with a cyan cross, a stethoscope around his neck
+```
+
+**Elsa Lund** (`lund.png`), sniper, replaces Volkova
+```
+a young Swedish woman in her early 20s, sniper recruit, blond hair in a tight braid, calm pale blue eyes, dark grey camouflage armor, a scope hanging from a strap at her shoulder
+```
+
 ## Delivered earlier (kept for reference)
 The prompts for the statue, console, body, floor, wall and mural are further down in this file. The new ones are here. Use the shared top-down style and the green background as for all props.
 

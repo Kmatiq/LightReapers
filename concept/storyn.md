@@ -320,6 +320,8 @@ Modern kommer tillbaka, större och reparerad. När den har tagit tillräckligt 
 
 ## De stupade: Minnesväggen
 
+> **Byggt (december 2026):** den som faller blöder ut på 15 sekunder om ingen står bredvid och lyfter upp personen (2,5 sekunder, snabbare med en läkare), eller använder ett medkit. Den som lyfts upp är skadad, och faller den igen dör den direkt. Minnesväggen öppnas från byggfasen och visar namn, roll, expedition, rum och antal fällda fiender. Ett ljus brinner vid stationen (eller Jorden) för varje namn. Lind nämner de stupade i nästa runda, och Rask i expedition 2. En ny, grön rekryt med samma roll ersätter den som dog: Novak, Mendez, Okafor och Lund. Slutskärmen visar de stupade.
+
 Rekryter som dör på en expedition är borta för resten av omgången, och de ska inte glömmas.
 
 - **Minnesväggen** finns i rymdstationen runt Jorden. I byggfasen kan man öppna den och se en plakett för varje stupad: namn, roll, vilken expedition, vad de gjorde (till exempel *"Höll gången så att resten kunde ta sig ut"*) och hur många fiender de fällde.

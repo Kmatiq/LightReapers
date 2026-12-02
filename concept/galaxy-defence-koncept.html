@@ -58,6 +58,7 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .stage.building .menubtn{top:16px}
 .stage.compact .menubtn{left:auto;right:6px;top:64px;width:34px;height:34px}
 .stage.compact.wide.building .menubtn{left:8px;right:auto;top:8px}
+.mem-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:52vh;overflow:auto}.mem-list li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(60,40,26,.55),rgba(14,14,30,.7));border:1px solid rgba(255,200,120,.25)}.mem-list img,.mem-list .av{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(.85) sepia(.3);display:grid;place-items:center;background:#2a2234;color:#e8dcc8;font-weight:700}.mem-list b{display:block;color:#ffe2b0}.mem-list small{display:block;color:#b8b0c8;line-height:1.35}.mem-list .cn{width:10px;height:10px;border-radius:50%;background:#ffd08a;box-shadow:0 0 10px 4px rgba(255,190,110,.6);animation:cnf 2.2s ease-in-out infinite}@keyframes cnf{50%{opacity:.6;transform:scale(.85)}}@media (prefers-reduced-motion:reduce){.mem-list .cn{animation:none}}
 .mcard{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:5;width:min(620px,88%);background:rgba(8,10,24,.92);border:1px solid rgba(127,232,255,.4);border-radius:12px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:pointer;animation:mcIn .5s ease-out}.mcard img{display:block;width:100%;height:auto;border-radius:8px}.mcard p{margin:8px 4px 2px;color:#dffaff;font-size:.9rem;line-height:1.4}@keyframes mcIn{from{opacity:0;transform:translate(-50%,-10px)}}@media (prefers-reduced-motion:reduce){.mcard{animation:none}}
 .ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,5,16,.8)}
 .ov-card{width:min(760px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;animation:popIn .3s ease-out backwards}
@@ -81,6 +82,7 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .lx svg{width:26px;height:26px}.lx.guess{opacity:.7;font-style:italic}
 .dec-msg{text-align:center;min-height:1.4em;margin:0;color:#7fe8ff}
 .ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.ch{display:grid;gap:6px;text-align:left;background:rgba(6,10,24,.7);border:1.5px solid rgba(255,181,71,.35);border-radius:12px;padding:14px;color:var(--fg);font:inherit;cursor:pointer}.ch b{font-family:var(--fd,inherit);font-size:1.05rem;color:#ffd27a}.ch span{color:#b8bee6;font-size:.9rem;line-height:1.4}.ch:hover,.ch:focus-visible{border-color:#ffb547;background:rgba(40,28,12,.7);outline:none}
+.end-fallen{color:#ffd9a8;margin:4px 0 0;font-size:.95rem}
 .ee-list{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--fg)}.ee-list .bad{color:#ffb08a}.ee-list .good{color:#7dffb0}
 .pmenu{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,5,16,.72)}
 .pcard{width:min(320px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:10px;text-align:center}
@@ -364,7 +366,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <div class="bhead">
             <div class="t"><span class="eyebrow">Byggfas</span><strong>Tiden står still medan du bygger.</strong></div>
             <div class="bres" id="bres"></div>
-            <div class="bbtns"><button class="btn" id="buildBack" type="button" hidden>Hela solsystemet</button><button class="btn primary" id="startRound" type="button">Starta runda 2</button></div>
+            <div class="bbtns"><button class="btn" id="memBtn" type="button" hidden>Minnesväggen</button><button class="btn" id="buildBack" type="button" hidden>Hela solsystemet</button><button class="btn primary" id="startRound" type="button">Starta runda 2</button></div>
           </div>
           <div class="build-panel" id="buildPanel"></div>
         </div>
@@ -384,6 +386,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <p class="eyebrow" id="endEyebrow">Omgången är slut</p>
           <h3 id="endTitle">Jorden har fallit</h3>
           <dl class="stats" id="endStats"></dl>
+          <p class="end-fallen" id="endFallen" hidden></p>
           <p id="endText"></p>
           <p class="cores" id="endCores"></p>
           <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">Ny omgång</button><button class="btn" id="endCheck" type="button" hidden>Försök igen</button><button class="btn" id="endForge" type="button">Solsmedjan</button></div>
@@ -401,7 +404,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <div class="toast" id="toast" hidden></div>
       <div class="ov" id="squad" hidden><div class="ov-card">
         <p class="eyebrow" id="sqEye">Expedition 1 · Landningen</p><h3>Välj ditt lag</h3>
-        <p class="ov-sub">Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller i ruinerna blir skadad, och den som faller igen dör.</p>
+        <p class="ov-sub">Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller blöder ut på 15 sekunder om ingen lyfter upp personen. Den som har lyfts upp är skadad, och faller den igen dör den.</p>
         <div class="sq-grid" id="sqGrid"></div>
         <div class="ov-row"><button class="btn ghost" id="sqSkip" type="button">Skicka ingen</button><button class="btn primary" id="sqGo" type="button" disabled>Landa på Mars</button></div>
       </div></div>
@@ -420,6 +423,12 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <div class="ov-row"><button class="btn" id="ewRelic" type="button">Använd reliken</button><button class="btn" id="ewAbort" type="button">Avbryt expeditionen</button><button class="btn primary" id="ewGo" type="button">Fortsätt</button></div>
       </div></div>
       <div class="mcard" id="mCard" hidden role="status"><img src="exp/mural2.webp" alt="" width="1400" height="692"><p id="mCardTxt"></p></div>
+      <div class="ov" id="memorial" hidden><div class="ov-card">
+        <p class="eyebrow">Rymdstationen</p><h3>Minnesväggen</h3>
+        <p class="ov-sub">Ett ljus brinner vid stationen för varje namn. De kom inte hem, men de är inte glömda.</p>
+        <ul class="mem-list" id="memList"></ul>
+        <div class="ov-row"><button class="btn primary" id="memClose" type="button">Stäng</button></div>
+      </div></div>
       <div class="ov" id="choice" hidden><div class="ov-card small">
         <p class="eyebrow">Valvet · Tharsis-sigillet</p><h3>Vem stannar i valvet?</h3>
         <p class="ov-sub">Sigillet kan stänga porten för gott, men någon måste stämma in det härifrån medan porten är öppen. Saarinen vill stanna. Valet följer med resten av kapitlet.</p>
@@ -1049,6 +1058,15 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller blöder ut på 15 sekunder om ingen lyfter upp personen. Den som har lyfts upp är skadad, och faller den igen dör den.":"Captain Rask always leads the squad, and she is the one you control. Pick two more to make three. Anyone who falls bleeds out in 15 seconds unless someone lifts them up. Anyone who has been lifted up is wounded, and if they fall again, they die.",
+  "Minnesväggen":"The memorial wall",
+  "Rymdstationen":"The space station",
+  "Ett ljus brinner vid stationen för varje namn. De kom inte hem, men de är inte glömda.":"A light burns by the station for every name. They did not come home, but they are not forgotten.",
+  "Stäng":"Close",
+  "Ny rekryt. Kulspruta, men ovan och tål mindre än Osei.":"New recruit. Machine gun, but inexperienced and less tough than Osei.",
+  "Ny rekryt. Kulsprutepistol, och kan öppna marsianska lås.":"New recruit. Submachine gun, and can open Martian locks.",
+  "Ny rekryt. Pistol, och lagar gruppen lite långsammare än Hale.":"New recruit. Pistol, and patches up the squad a little slower than Hale.",
+  "Ny rekryt. Prickskyttegevär, men träffar sämre än Volkova.":"New recruit. Sniper rifle, but a worse shot than Volkova.",
   "Stäng av dialog":"Turn off dialogue",
   "Hoppa över":"Skip",
   "Dialog: på":"Dialogue: on",
@@ -1468,7 +1486,6 @@ const EN = {
   "Skadad, vilar den här gången":"Injured, resting this time",
   "Expedition 1 · Landningen":"Expedition 1 · The landing",
   "Välj ditt lag":"Pick your team",
-  "Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller i ruinerna blir skadad, och den som faller igen dör.":"Captain Rask always leads the squad, and she is the one you control. Pick two more to make three. Whoever falls in the ruins is injured, and whoever falls again dies.",
   "Skicka ingen":"Send no one",
   "Landa på Mars":"Land on Mars",
   "Ristningarnas sal":"The hall of carvings",
@@ -1699,7 +1716,7 @@ const EN = {
 };
 const PL = s => EN[s] || s, CAP = x => x ? x[0].toUpperCase() + x.slice(1) : x;
 const ENP = [
-  [/^(.+): rensa rummet\.$/, "$1: clear the room."], [/^Tecken: (\d+) · Relik$/, "Signs: $1 · Relic"], [/^Tecken: (\d+)$/, "Signs: $1"], [/^Nytt tecken: (.+)$/, "New sign: $1"], [/^Nej! (.+) är borta\. Fortsätt framåt, vi sörjer sen\.$/, "No! $1 is gone. Keep moving, we grieve later."], [/^(.+) är nere! Rensa rummet så tar vi hand om (henne|honom)\.$/, "$1 is down! Clear the room and we'll take care of them."], [/^(.+) stupade i ruinerna\.$/, "$1 fell in the ruins."], [/^(.+) är skadad och missar nästa expedition\.$/, "$1 is injured and misses the next expedition."], [/^(.+) kom hem oskadd\.$/, "$1 came home unharmed."], [/^Jordskorpan: (\d+) %\.$/, "Earth's crust: $1%."], [/^RUNDA (\d+)\/12$/, "ROUND $1/12"], [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
+  [/^(.+): rensa rummet\.$/, "$1: clear the room."], [/^Tecken: (\d+) · Relik$/, "Signs: $1 · Relic"], [/^Tecken: (\d+)$/, "Signs: $1"], [/^Nytt tecken: (.+)$/, "New sign: $1"], [/^(.+) och (.+) kom inte hem från Mars\. Namnen sitter på minnesväggen nu\. Vi slåss för dem också\.$/, "$1 and $2 did not come home from Mars. Their names are on the memorial wall now. We fight for them too."], [/^(.+) kom inte hem från Mars\. Namnet sitter på minnesväggen nu\. Vi slåss för dem också\.$/, "$1 did not come home from Mars. The name is on the memorial wall now. We fight for them too."], [/^Nej! (.+) är borta\. Fortsätt framåt, vi sörjer sen\.$/, "No! $1 is gone. Keep moving, we grieve later."], [/^(.+) är nere! Rensa rummet så tar vi hand om (henne|honom)\.$/, "$1 is down! Clear the room and we'll take care of them."], [/^(.+) stupade i ruinerna\.$/, "$1 fell in the ruins."], [/^(.+) är skadad och missar nästa expedition\.$/, "$1 is injured and misses the next expedition."], [/^(.+) kom hem oskadd\.$/, "$1 came home unharmed."], [/^Jordskorpan: (\d+) %\.$/, "Earth's crust: $1%."], [/^RUNDA (\d+)\/12$/, "ROUND $1/12"], [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
   [/^Drift \+(\d+) energi per runda$/, 'Upkeep +$1 energy per round'], [/^Drift nästa runda: (\d+) energi\. Du har (.+)\.$/, 'Upkeep next round: $1 energy. You have $2.'],
   [/^Drift nästa runda: (\d+) energi, men du har bara (.+)\. Stationerna går på (\d+) %\.$/, 'Upkeep next round: $1 energy, but you only have $2. Stations will run at $3%.'], [/^RUNDA (\d+)\/20$/, 'ROUND $1/20'], [/^Runda (\d+) klar$/, 'Round $1 complete'], [/^Starta runda (\d+)$/, 'Start round $1'], [/^Runda (\d+) ▸$/, 'Round $1 ▸'],
   [/^(\d+) hål öppnas samtidigt$/, '$1 rifts open at once'], [/^Nära (.+)\. Fiender om (\d+) sekunder\.$/, (m, a, b) => `Near ${PL(a)}. Enemies in ${b} seconds.`],
@@ -2236,6 +2253,7 @@ class Sim {
     if (this.silent) return;
     if (this.kind === 'game') this.payUpkeep();
     this.banner = this.power < 0.99 ? { text:'STRÖMBRIST', sub:`Stationerna går på ${Math.round(this.power * 100)} %`, t:0, dur:3 } : { text:`RUNDA ${n}`, sub:this.bossRound ? 'Besegra Modern' : 'Överlev och skydda Jorden', t:0, dur:2.6 };
+    if (this.mourn) { this.say('lind', this.mourn.length > 1 ? `${this.mourn.slice(0, -1).join(', ')} och ${this.mourn[this.mourn.length - 1]} kom inte hem från Mars. Namnen sitter på minnesväggen nu. Vi slåss för dem också.` : `${this.mourn[0]} kom inte hem från Mars. Namnet sitter på minnesväggen nu. Vi slåss för dem också.`); this.mourn = null; }
     const st = n === 10 && this.flags.sigil && this.flags.saarinenStays ? [['lind', ST.r10a], ['saarinen', ST.r10b]] : STORY[n]; if (st) for (const [w, tx] of st) this.say(w, tx);
   }
   makePlan(r){
@@ -3053,6 +3071,8 @@ class Sim {
     if (this.station) { const st = this.stationPos(); this.spr(ctx, SPR.station, st.x, st.z, 3, this.station.spin, 1, this.station.off ? 0.55 : 1, dpr, this.station.hitT > 0 ? 0.6 : 0); v.proj(st.x, st.z, 3, P);
       if (!this.station.off) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.gold, P.x, P.y, 9 * P.s, 0.7); if ((this.rt * 2) % 1 < 0.5) glow(ctx, COL.teal, P.x + 10 * P.s, P.y, 5 * P.s, 0.9); ctx.globalCompositeOperation = 'source-over'; }
       if (this.station.hp < this.station.max) bar(ctx, P.x - 14, P.y + 14 * P.s, 28, 3, this.station.hp / this.station.max, '#46e3c8', 'rgba(0,0,0,0.5)'); }
+    if (this.kind === 'game' && this.fallen && this.fallen.length) { const c = this.station ? this.stationPos() : this.earth, R0 = this.station ? 16 : 30, nf = this.fallen.length; ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < nf; i++) { const a = i * TAU / Math.max(5, nf) + this.rt * 0.12; v.proj(c.x + Math.cos(a) * R0, c.z + Math.sin(a) * R0, 5, P); glow(ctx, [255, 200, 120], P.x, P.y, (3 + Math.sin(this.rt * 2.3 + i * 1.7) * 0.6) * P.s, 0.9); } ctx.globalCompositeOperation = 'source-over'; }
     for (const tu of this.turrets) {
       v.proj(tu.x, tu.z, 2, P); const s = P.s; if (P.x < -50 || P.x > v.cw + 50 || P.y < -50 || P.y > v.ch + 50) continue;
       const col = tu.off ? [110, 110, 125] : TX[tu.type] ? TX[tu.type].col : tu.type === 'laser' ? COL.teal : tu.type === 'missile' ? COL.gold : tu.type === 'flak' ? COL.energy : COL.blue, R = 7 * s;
@@ -3385,6 +3405,10 @@ const RECRUITS = {
   sato:{ name:'Kira Sato', role:'Tekniker', trait:'Kulsprutepistol med elstötar. Öppnar låsta dörrar.', hp:120, range:280, img:'portratt/sato.webp', col:'#ff7ac6', hair:'#eee8ff', armor:'#4a3366' },
   hale:{ name:'Lena Hale', role:'Läkare', trait:'Pistol. Lagar gruppen under strid.', hp:120, range:270, img:'portratt/hale.webp', col:'#7fe8ff', hair:'#e8d08a', armor:'#c9ced8' },
   volkova:{ name:'Nadia Volkova', role:'Prickskytt', trait:'Prickskyttegevär som går igenom flera fiender.', hp:110, range:460, img:'portratt/volkova.webp', col:'#c4a8ff', hair:'#2a2020', armor:'#3a3448' },
+  novak:{ name:'Tomas Novak', role:'Soldat', trait:'Ny rekryt. Kulspruta, men ovan och tål mindre än Osei.', hp:160, range:270, col:'#a8d08a', hair:'#3a2a1a', armor:'#4e5a3a', he:true, green:0, fw:'osei' },
+  mendez:{ name:'Ana Mendez', role:'Tekniker', trait:'Ny rekryt. Kulsprutepistol, och kan öppna marsianska lås.', hp:100, range:260, col:'#ff9ad0', hair:'#2a1a14', armor:'#4a3a5a', green:1, fw:'sato' },
+  okafor:{ name:'Daniel Okafor', role:'Läkare', trait:'Ny rekryt. Pistol, och lagar gruppen lite långsammare än Hale.', hp:100, range:250, col:'#9af0ff', hair:'#1a1210', armor:'#b8bec8', he:true, green:2, fw:'hale' },
+  lund:{ name:'Elsa Lund', role:'Prickskytt', trait:'Ny rekryt. Prickskyttegevär, men träffar sämre än Volkova.', hp:95, range:420, col:'#d4bcff', hair:'#d8c090', armor:'#3a3448', green:3, fw:'volkova' },
   berg:{ name:'Jonas Berg', role:'Arkeolog', trait:'Revolver. Läser marsianska tecken, så ett tecken är säkert i tolkningen.', hp:110, range:260, img:'portratt/berg.webp', col:'#ffd27a', hair:'#5a3a22', armor:'#9a8a6a', he:true, need:'berg' },
 };
 /* Rask's weapons (more are found in the ruins) and each recruit's own gun */
@@ -3430,7 +3454,7 @@ class Expedition {
     this.n = n; this.finalId = n === 2 ? 'F' : 'I'; this.g = game; this.t = 0; this.done = false; this.lex = []; this.clues = []; this.relic = false; this.rescued = []; this.decoded = null; this.med = 1; this.cells = 0;
     this.parts = []; this.shots = []; this.enemies = []; this.items = []; this.puddles = []; this.actors = []; this.cineQ = []; this.cineOn = false; this.lb = 0; this.hold = false; this.decodeOpen = false;
     this.camX = 0; this.camZ = 0; this.shake = 0; this.dashCd = 0; this.dashT = 0; this.warned = false; this.earthFlash = 0; this.siegeT = 0; this.fogCv = null; this.toastT = 0; this.phase = 'explore'; this.v = { ox:0, oz:0, k:1 }; this.zoom = (() => { try { return clamp(+localStorage.getItem('lr-expzoom') || 0.8, 0.55, 1.3); } catch (_) { return 0.8; } })(); this.wpn = 'carbine'; this.wpns = ['carbine']; this.heat = 0; this.overheat = 0; this.flares = []; this.flareCd = 0; this.zaps = []; this.beamFx = null; this.ambT = 18;
-    const mk = (id, b) => ({ id, name:b.name, role:b.role, hp:b.hp, max:b.hp, rate:b.rate, dmg:b.dmg, range:b.range, x:0, z:0, ang:0, aim:0, vx:0, vz:0, cd:rnd(0.3), down:false, injured:false, hurtT:0, col:b.col, hair:b.hair, armor:b.armor, healCd:3, he:!!b.he, step:0 });
+    const mk = (id, b) => ({ id, name:b.name, role:b.role, hp:b.hp, max:b.hp, rate:b.rate, dmg:b.dmg, range:b.range, x:0, z:0, ang:0, aim:0, vx:0, vz:0, cd:rnd(0.3), down:false, injured:false, hurtT:0, col:b.col, hair:b.hair, armor:b.armor, healCd:3, he:!!b.he, step:0, fw:b.fw || id, green:b.green != null, kills:0, bleed:0, rev:0 });
     this.squad = [mk('rask', { name:'Vega Rask', role:'Expeditionsledare', hp:160, rate:0.2, dmg:12, range:340, col:'#ffb547', hair:'#121018', armor:'#3a3f4c' }), ...squad.map(id => mk(id, RECRUITS[id]))];
     if (n === 2) this.buildMap2(); else this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
     let pw = 0; for (const t of game.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (game.station) pw += 1.5;
@@ -3441,6 +3465,7 @@ class Expedition {
       { fn:() => this.toastMsg(LG('E: kasta nödbloss · Q: byt vapen · H: medkit', 'E: throw a flare · Q: switch weapon · H: medkit'), 6) }]);
   }
   has(id){ return this.squad.some(m => m.id === id && !m.down); }
+  hasRole(role){ return this.squad.some(m => m.role === role && !m.down); }
   buildMap(){
     const R = (id, x, z, w, h, name) => ({ id, x, z, w, h, name, visited:false, clear:false, ambush:null });
     this.rooms = [R('L', 0, 0, 540, 400, LG('Landningsplatsen', 'The landing site')), R('J', 700, 0, 400, 400, LG('Korsningen', 'The crossing')), R('G', 700, -580, 660, 340, LG('Galleriet', 'The gallery')),
@@ -3473,12 +3498,13 @@ class Expedition {
     const amb = { L:{ larva:4 }, J:{ spitter:1, larva:5 }, G:{ larva:6, spitter:1 }, K:{ larva:6, spitter:2 }, C:{ spitter:2, larva:5 }, N:{ larva:6 }, H:{ larva:6 } }; for (const id in amb) byId(id).ambush = amb[id];
     const amb2 = { K:{ larva:4, spitter:1 }, C:{ larva:4 }, N:{ larva:4 }, H:{ larva:4, spitter:1 } }; for (const id in amb2) byId(id).wave2 = amb2[id];
   }
-  intro2(){ const g = this.g, withA = !!(g.flags && g.flags.saarinenSaved); this.wpns = ['carbine', 'shotgun']; this.med = 2;
+  intro2(){ const g = this.g, withA = !!(g.flags && g.flags.saarinenSaved); this.wpns = ['carbine', 'shotgun']; this.med = 1;
     this.obj = LG('Ta er ner till valvet under Ristningarnas sal.', 'Get down to the vault beneath the hall of carvings.');
     if (withA) this.actors.push({ id:'saarinen', x:-210, z:70, ang:0, col:'#ff9a3c', hair:'#9a3d22', armor:'#b8a27a', step:0, follow:true });
     this.cine([{ cam:[-40, 0], dur:1 }, { say:['rask', LG('Andra gången gillt. Den här gången går vi hela vägen ner.', 'Second time lucky. This time we go all the way down.')] },
       withA ? { say:['saarinen', LG('Valvet ligger rakt under salen, och schaktet är enda vägen ner. Håll lamporna uppe. Här har ingen varit på tusentals år.', 'The vault lies right under the hall, and the shaft is the only way down. Keep your lamps up. Nobody has been down here for thousands of years.')] }
         : { say:['rask', LG('Saarinens nödsändare piper någonstans längre ner. Hon gick ner själv, förstås.', "Saarinen's distress beacon is beeping somewhere further down. She went down on her own, of course.")] },
+      ...((g.fallen || []).length ? [{ say:['rask', LG(`${g.fallen[g.fallen.length - 1].name.split(' ')[0]} borde ha varit med oss nu.`, `${g.fallen[g.fallen.length - 1].name.split(' ')[0]} should have been here with us.`)] }] : []),
       { say:['rask', LG('Det skrapar redan i väggarna. Ställ upp er!', 'Something is already scraping in the walls. Get in position!')] },
       { fn:() => this.toastMsg(LG('E: nödbloss · Q: byt vapen · H: medkit · F: håll positionen', 'E: flare · Q: switch weapon · H: medkit · F: hold position'), 5) }]); }
   buildMap2(){
@@ -3522,8 +3548,8 @@ class Expedition {
     const amb2 = { A:{ larva:3, spitter:1 }, B:{ larva:5 }, C:{ reaper:2 }, D:{ larva:4, reaper:1 }, E:{ larva:5, spitter:1 } }; for (const id in amb2) byId(id).wave2 = amb2[id];
   }
   updWells(dt){ for (const w of this.wells) { if (w.on) continue; const near = this.squad.some(m => !m.down && (m.x - w.x) ** 2 + (m.z - w.z) ** 2 < 72 * 72);
-      if (near) { w.p += dt / (this.has('sato') ? 1.2 : 3.5);
-        if (!w.said) { w.said = 1; this.toastMsg(this.has('sato') ? LG('Sato startar brunnen. Håll larverna borta från henne!', 'Sato is starting the well. Keep the larvae away from her!') : LG('Ni vevar igång den gamla maskinen. Det går långsamt utan en tekniker, så håll ut.', 'You crank the old machine into life. It is slow without a technician, so hold on.'), 2.6); }
+      if (near) { w.p += dt / (this.hasRole('Tekniker') ? 1.2 : 3.5);
+        if (!w.said) { w.said = 1; this.toastMsg(this.hasRole('Tekniker') ? LG('Teknikern startar brunnen. Håll larverna borta!', 'The technician is starting the well. Keep the larvae away!') : LG('Ni vevar igång den gamla maskinen. Det går långsamt utan en tekniker, så håll ut.', 'You crank the old machine into life. It is slow without a technician, so hold on.'), 2.6); }
         if (Math.random() < dt * 10) this.parts.push({ x:w.x + rnd(-16, 16), z:w.z + rnd(-16, 16), vx:rnd(-20, 20), vz:rnd(-50, -10), life:0.5, max:0.5, col:[255, 220, 150], t:'spark' });
         if (w.p >= 1) { w.on = true; this.g.sfx('build'); this.fx(w.x, w.z, [255, 220, 150], 18); this.shake = Math.max(this.shake, 3); const n = this.wells.filter(q => q.on).length;
           this.toastMsg(LG(`Ljusbrunn ${n} av ${this.wells.length} lyser. Larverna står inte ut med ljuset.`, `Light well ${n} of ${this.wells.length} is shining. The larvae cannot stand the light.`), 3); } }
@@ -3612,7 +3638,7 @@ class Expedition {
     if (act === 'hold') { this.holdPos = !this.holdPos; for (const m of this.squad) { m.hx = m.x; m.hz = m.z; m.haim = L.aim; } this.g.sfx('ui');
       this.toastMsg(this.holdPos ? LG('Gruppen håller positionen och bevakar dit du lyser. Tryck F för att de ska följa igen.', 'The squad holds this position and watches where you are pointing. Press F to have them follow again.') : LG('Gruppen följer dig igen.', 'The squad follows you again.'), 3); return; }
     if (act === 'dash' && this.dashCd <= 0) { const m = Math.hypot(L.vx, L.vz) || 1; this.dashT = 0.22; this.dashCd = 2.6; this.dashV = [L.vx / m * 380, L.vz / m * 380]; this.g.sfx('dash'); }
-    if (act === 'med') { if (this.med <= 0) { this.toastMsg(LG('Inga medkit kvar.', 'No medkits left.')); return; } this.med--; for (const m of this.squad) { if (m.dead) continue; if (m.down) { m.down = false; m.injured = true; m.hp = Math.round(m.max * 0.4); } else m.hp = Math.min(m.max, m.hp + m.max * 0.45); this.parts.push({ x:m.x, z:m.z, vx:0, vz:0, life:0.7, max:0.7, col:[120, 255, 170], t:'ring', s:30 }); } this.g.sfx('level', 0.5); } }
+    if (act === 'med') { if (this.med <= 0) { this.toastMsg(LG('Inga medkit kvar.', 'No medkits left.')); return; } this.med--; for (const m of this.squad) { if (m.dead) continue; if (m.down) { m.down = false; m.injured = true; m.bleed = 0; m.rev = 0; m.hp = Math.round(m.max * 0.4); } else m.hp = Math.min(m.max, m.hp + m.max * 0.45); this.parts.push({ x:m.x, z:m.z, vx:0, vz:0, life:0.7, max:0.7, col:[120, 255, 170], t:'ring', s:30 }); } this.g.sfx('level', 0.5); } }
 
   update(dt){
     if (this.done || this.decodeOpen || this.hold) return; this.t += dt; this._R = this.rects(); const g = this.g, L = this.squad[0];
@@ -3649,8 +3675,8 @@ class Expedition {
         else if (near && !d.hint) { d.hint = 1; this.toastMsg(LG('Dörren får ström från brunnarna. Starta båda.', 'The door draws power from the wells. Start both of them.'), 3.5); } continue; }
       if (!near) continue;
       if (d.lock === 'power') { if (this.cells >= d.need) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Kraftcellerna sitter. Dörren öppnas.', 'The power cells are in. The door opens.')); this.obj = LG('Ta er igenom väktarhallen.', 'Get through the guardian hall.'); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG(`Dörren behöver ${d.need} kraftceller. Ni har ${this.cells}.`, `The door needs ${d.need} power cells. You have ${this.cells}.`), 3.5); } }
-      if (d.lock === 'tech') { if (this.has('sato')) { d.open = true; this.g.sfx('build'); this.g.say('sato', LG('Dörren är öppen. Jag sa ju tio sekunder.', 'The door is open. I told you, ten seconds.')); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Marsianskt lås. Bara en tekniker kan öppna det.', 'A Martian lock. Only a technician can open it.'), 3.5); } } }
-    if (this.wells) this.updWells(dt); this.combat(dt); this.tickFx(dt);
+      if (d.lock === 'tech') { if (this.hasRole('Tekniker') && !this.has('sato')) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Teknikern får upp låset.', 'The technician gets the lock open.')); } else if (this.has('sato')) { d.open = true; this.g.sfx('build'); this.g.say('sato', LG('Dörren är öppen. Jag sa ju tio sekunder.', 'The door is open. I told you, ten seconds.')); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Marsianskt lås. Bara en tekniker kan öppna det.', 'A Martian lock. Only a technician can open it.'), 3.5); } } }
+    if (this.wells) this.updWells(dt); this.combat(dt); this.downs(dt); this.tickFx(dt);
     if (this.overheat > 0) this.overheat -= dt; if (!this.firing) this.heat = Math.max(0, this.heat - dt * 0.45); this.firing = false;
     this.flareCd = Math.max(0, this.flareCd - dt); for (const f of this.flares) { if (f.fly > 0) f.fly -= dt; else { f.t -= dt; if (Math.random() < dt * 25) this.parts.push({ x:f.x, z:f.z, vx:rnd(-50, 50), vz:rnd(-50, 50), life:0.4, max:0.4, col:[255, 140, 80], t:'spark' }); } } this.flares = this.flares.filter(f => f.t > 0);
     for (const z of this.zaps) z.t -= dt; this.zaps = this.zaps.filter(z => z.t > 0); if (this.beamFx) { this.beamFx.t -= dt; if (this.beamFx.t <= 0) this.beamFx = null; }
@@ -3675,7 +3701,7 @@ class Expedition {
       if (!this.lit(x, z) && this.walk(x, z, 10)) return [x, z]; } return [r.x + rnd(-r.w / 3, r.w / 3), r.z - r.h / 2 + 30]; }
   combat(dt){ const L = this.squad[0];
     for (const m of this.squad) { if (m.down) continue; m.cd -= dt; if (m.hurtT > 0) m.hurtT -= dt;
-      if (m.id === 'hale') { m.healCd -= dt; if (m.healCd <= 0) { m.healCd = 5; let lo = null; if (this.healPool > 0) for (const o of this.squad) if (!o.down && o.hp < o.max * 0.7 && (!lo || o.hp / o.max < lo.hp / lo.max)) lo = o; if (lo) { const amt = Math.min(12, this.healPool); this.healPool -= amt; lo.hp = Math.min(lo.max, lo.hp + amt); if (this.healPool <= 0) this.toastMsg(LG('Hale: Jag har slut på förband! Hitta medkit.', 'Hale: I am out of bandages! Find medkits.'), 3); this.parts.push({ x:lo.x, z:lo.z, vx:0, vz:0, life:0.6, max:0.6, col:[120, 255, 170], t:'ring', s:26 }); } } }
+      if (m.role === 'Läkare') { m.healCd -= dt; if (m.healCd <= 0) { m.healCd = 5; let lo = null; if (this.healPool > 0) for (const o of this.squad) if (!o.down && o.hp < o.max * 0.7 && (!lo || o.hp / o.max < lo.hp / lo.max)) lo = o; if (lo) { const amt = Math.min(m.green ? 9 : 12, this.healPool); this.healPool -= amt; lo.hp = Math.min(lo.max, lo.hp + amt); if (this.healPool <= 0) this.toastMsg(LG('Hale: Jag har slut på förband! Hitta medkit.', 'Hale: I am out of bandages! Find medkits.'), 3); this.parts.push({ x:lo.x, z:lo.z, vx:0, vz:0, life:0.6, max:0.6, col:[120, 255, 170], t:'ring', s:26 }); } } }
       let tg = null, td = m.range * m.range;
       for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0 || (e.type === 'colossus' && m !== L)) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d >= td) continue;
         if (m === L ? !this.inCone(e.x, e.z, m.range) : !this.lit(e.x, e.z)) continue; td = d; tg = e; }
@@ -3685,65 +3711,71 @@ class Expedition {
         const ca = Math.cos(m.aim), sa = Math.sin(m.aim); let len = 300; for (let q = 10; q <= 300; q += 10) if (!this.walk(m.x + ca * q, m.z + sa * q, 2)) { len = q; break; }
         this.beamFx = { x1:m.x + ca * 14, z1:m.z + sa * 14, x2:m.x + ca * len, z2:m.z + sa * len, t:0.1 }; this.beamTick = (this.beamTick || 0) - dt;
         if (this.beamTick <= 0) { this.beamTick = 0.07; for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const ex = e.x - m.x, ez = e.z - m.z, along = ex * ca + ez * sa;
-            if (along > 0 && along < len && Math.abs(-ex * sa + ez * ca) < e.r + 5) { if (e.type !== 'colossus') e.hp -= e.type === 'larva' ? 6.5 : 3.4; e.flash = 0.06; if (Math.random() < 0.3) this.fx(e.x, e.z, [255, 230, 160], 2); if (e.hp <= 0) this.kill(e); } } this.g.sfx('zap', 0.12); }
+            if (along > 0 && along < len && Math.abs(-ex * sa + ez * ca) < e.r + 5) { if (e.type !== 'colossus') e.hp -= e.type === 'larva' ? 6.5 : 3.4; e.flash = 0.06; if (Math.random() < 0.3) this.fx(e.x, e.z, [255, 230, 160], 2); if (e.hp <= 0) this.kill(e, m); } } this.g.sfx('zap', 0.12); }
         continue; }
-      if (m === L ? (!(tg || this.fireHeld) || m.cd > 0) : (!tg || m.cd > 0)) continue; const w = m === L ? WPN[this.wpn] : (FW[m.id] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
+      if (m === L ? (!(tg || this.fireHeld) || m.cd > 0) : (!tg || m.cd > 0)) continue; const w = m === L ? WPN[this.wpn] : (FW[m.fw] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
       for (let q = 0; q < (w.n || 1); q++) { const a = base + rnd(-w.spread, w.spread), sp = w.sp * (w.n > 1 ? rnd(0.85, 1.1) : 1);
-        this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:w.range / sp + 0.05, dmg:w.dmg, col:w.col, own:'s', w:w.w || 1.6, pierce:w.pierce || 0, knock:w.knock || 0, guard:w.guard || 0 }); }
-      this.parts.push({ x:m.x + Math.cos(base) * 18, z:m.z + Math.sin(base) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:w.n > 1 ? 16 : 9 }); this.snd(m === L ? (this.wpn === 'shotgun' ? 'shotgun' : 'carbine') : ({ osei:'mg', sato:'smg', hale:'pistol', volkova:'sniper', berg:'pistol' })[m.id] || 'carbine', 1, w.n > 1 ? 'boom' : 'hit', w.n > 1 ? 0.2 : 0.12);
+        this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:w.range / sp + 0.05, dmg:w.dmg * (m.green ? 0.8 : 1), col:w.col, own:'s', by:m, w:w.w || 1.6, pierce:w.pierce || 0, knock:w.knock || 0, guard:w.guard || 0 }); }
+      this.parts.push({ x:m.x + Math.cos(base) * 18, z:m.z + Math.sin(base) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:w.n > 1 ? 16 : 9 }); this.snd(m === L ? (this.wpn === 'shotgun' ? 'shotgun' : 'carbine') : ({ osei:'mg', sato:'smg', hale:'pistol', volkova:'sniper', berg:'pistol' })[m.fw] || 'carbine', 1, w.n > 1 ? 'boom' : 'hit', w.n > 1 ? 0.2 : 0.12);
       if (w.zap && tg && (m.zapN = (m.zapN || 0) + 1) % w.zap === 0) this.zap(m, tg); }
     for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; } e.wob += dt;
-      let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.id === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
+      let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.fw === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
       if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1;
       if (e.type === 'hive') { if (d < 460 && e.kids < 6) { e.cd -= dt; if (e.cd <= 0) { e.cd = 4; e.kids++; const k = this.spawn('larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
       if (e.type === 'guardian') {
         if (e.dormant) { if (d < 170 || (this.inCone(e.x, e.z, 260) && (e.lit = (e.lit || 0) + dt) > 1.2)) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', LG('Vänta. Statyerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.', "Wait. The statues aren't hunting us. They're scanning us, and they get confused. As if they recognise something.")); } } continue; }
         e.ang = Math.atan2(dz, dx); if (e.scan > 0) { e.scan -= dt; continue; } e.pause -= dt; if (e.pause <= 0) { e.pause = rnd(5, 7); e.scan = 1; continue; }
         if (d > 110) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt;
-        if (e.cd <= 0) { e.cd = 3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, life:3.6, dmg:15, col:[127, 232, 255], own:'e', w:5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); } continue; }
+        if (e.cd <= 0) { e.cd = 3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, life:3.6, dmg:18, col:[127, 232, 255], own:'e', w:5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); } continue; }
       if (e.type === 'reaper') { if (e.room && !e.room.visited) continue; e.ang = Math.atan2(dz, dx);
-        if (e.burst > 0) { e.bt -= dt; if (e.bt <= 0) { e.burst--; e.bt = 0.15; const a = e.ang + rnd(-0.07, 0.07); this.shots.push({ x:e.x + Math.cos(a) * 14, z:e.z + Math.sin(a) * 14, vx:Math.cos(a) * 175, vz:Math.sin(a) * 175, life:2.4, dmg:7, col:[255, 120, 210], own:'e', w:3 }); this.snd('guardian_shot', 0.45, 'eshot', 0.15); } continue; }
+        if (e.burst > 0) { e.bt -= dt; if (e.bt <= 0) { e.burst--; e.bt = 0.15; const a = e.ang + rnd(-0.07, 0.07); this.shots.push({ x:e.x + Math.cos(a) * 14, z:e.z + Math.sin(a) * 14, vx:Math.cos(a) * 175, vz:Math.sin(a) * 175, life:2.4, dmg:9, col:[255, 120, 210], own:'e', w:3 }); this.snd('guardian_shot', 0.45, 'eshot', 0.15); } continue; }
         if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { e.burst = 3; e.bt = 0; } continue; }
         const want = d > 270 ? 1 : d < 180 ? -1 : 0, side = Math.sin(e.wob * 0.7) > 0 ? 1 : -1; this.move(e, (dx / d * want - dz / d * side * 0.6) * e.spd * dt, (dz / d * want + dx / d * side * 0.6) * e.spd * dt, e.r);
         e.cd -= dt; if (e.cd <= 0 && d < 380) { e.wind = 0.8; e.cd = rnd(3, 4); } continue; }
       if (e.type === 'colossus') { if (e.dormant) continue; const L0 = this.squad[0]; e.ang += ((Math.atan2(dz, dx) - e.ang + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * (e.scan > 0 ? 0.5 : 1.5));
-        if (e.stomp > 0) { e.stomp -= dt; if (e.stomp <= 0) { this.shake = Math.max(this.shake, 9); this.g.sfx('boom', 0.5); this.parts.push({ x:e.x, z:e.z, vx:0, vz:0, life:0.5, max:0.5, col:[127, 232, 255], t:'ring', s:110 }); for (const m of this.squad) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < 140 && !(m === L0 && this.dashT > 0)) this.hurtM(m, 18); } continue; }
+        if (e.stomp > 0) { e.stomp -= dt; if (e.stomp <= 0) { this.shake = Math.max(this.shake, 9); this.g.sfx('boom', 0.5); this.parts.push({ x:e.x, z:e.z, vx:0, vz:0, life:0.5, max:0.5, col:[127, 232, 255], t:'ring', s:110 }); for (const m of this.squad) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < 140 && !(m === L0 && this.dashT > 0)) this.hurtM(m, 26); } continue; }
         if (e.scan > 0) { e.scan -= dt; if (this.inCone(e.x, e.z, 360)) { e.read += dt; if (Math.random() < dt * 12) this.fx(e.x, e.z, [127, 232, 255], 1); if (e.read >= e.need) { this.kneel(e); continue; } } if (e.scan <= 0) e.pause = rnd(4.5, 6); continue; }
         e.pause -= dt; if (e.pause <= 0) { e.scan = 2.6; this.g.sfx('warn', 0.25); if (!this.saidChest) { this.saidChest = 1; this.toastMsg(LG('Bröstet öppnas! Lys på det nu!', 'The chest is opening! Shine your light on it now!'), 2.2); } continue; }
         e.stCd -= dt; if (d > 150) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); else if (e.stCd <= 0) { e.stomp = 1; e.stCd = 2.4; continue; }
         e.cd -= dt; if (e.cd <= 0 && d > 150) { e.cd = 2.8; for (const o of [-0.3, -0.15, 0, 0.15, 0.3]) { const a = e.ang + o; this.shots.push({ x:e.x + Math.cos(a) * 30, z:e.z + Math.sin(a) * 30, vx:Math.cos(a) * 125, vz:Math.sin(a) * 125, life:3.8, dmg:12, col:[127, 232, 255], own:'e', w:5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); } continue; }
       if (e.type === 'spitter') { e.ang = Math.atan2(dz, dx); const want = e.wind > 0 ? 0 : d > 220 ? 1 : d < 160 ? -1 : 0; this.move(e, (dx / d * want + Math.cos(e.wob * 1.3) * 0.4) * e.spd * dt, (dz / d * want + Math.sin(e.wob * 1.1) * 0.4) * e.spd * dt, e.r); e.cd -= dt;
-        if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { e.cd = rnd(2.8, 3.6); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 125, vz:dz / d * 125, life:Math.min(3, d / 125), dmg:10, col:[214, 90, 255], own:'e', w:4, acid:true }); this.g.sfx('eshot', 0.2); } }
+        if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { e.cd = rnd(2.8, 3.6); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 125, vz:dz / d * 125, life:Math.min(3, d / 125), dmg:13, col:[214, 90, 255], own:'e', w:4, acid:true }); this.g.sfx('eshot', 0.2); } }
         else if (e.cd <= 0 && d < 360) e.wind = 0.6; continue; }
       // larva: swarms toward the squad; the lamp slows it, a flare burns it and drives it off
       const fl = this.inFlare(e.x, e.z); if (fl) { e.hp -= 9 * dt; e.flee = 0.4; e.ffx = fl.x; e.ffz = fl.z; if (e.hp <= 0) { this.kill(e); continue; } }
       else if (this.wells) for (const w of this.wells) if (w.on && (e.x - w.x) ** 2 + (e.z - w.z) ** 2 < 210 * 210) { e.flee = 0.3; e.ffx = w.x; e.ffz = w.z; }
       const inL = this.inCone(e.x, e.z, 300), slow = inL ? 0.45 : 1; if (inL) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > 1.4 && d > 90 && !e.lunge && !(e.wind > 0)) { e.flee = 0.7; e.ffx = this.squad[0].x; e.ffz = this.squad[0].z; e.burnT = 0; } } else e.burnT = 0;
       if (e.wind > 0) { e.wind -= dt; e.ang = Math.atan2(e.lz - e.z, e.lx - e.x); if (e.wind <= 0) { e.lunge = 0.24; const ld = Math.hypot(e.lx - e.x, e.lz - e.z) || 1; e.lvx = (e.lx - e.x) / ld * 340; e.lvz = (e.lz - e.z) / ld * 340; } continue; }
-      if (e.lunge > 0) { e.lunge -= dt; this.move(e, e.lvx * dt, e.lvz * dt, e.r); if (d < e.r + 14 && !e.bit) { e.bit = 1; if (!(tg === this.squad[0] && this.dashT > 0)) this.hurtM(tg, 9); } if (e.lunge <= 0) { e.bit = 0; e.cd = rnd(1.2, 1.8); e.rest = 0.8; } continue; }
+      if (e.lunge > 0) { e.lunge -= dt; this.move(e, e.lvx * dt, e.lvz * dt, e.r); if (d < e.r + 14 && !e.bit) { e.bit = 1; if (!(tg === this.squad[0] && this.dashT > 0)) this.hurtM(tg, 12); } if (e.lunge <= 0) { e.bit = 0; e.cd = rnd(1.2, 1.8); e.rest = 0.8; } continue; }
       if (e.rest > 0) { e.rest -= dt; continue; }
       if (e.flee > 0) { e.flee -= dt; const a = Math.atan2(e.z - e.ffz, e.x - e.ffx) + Math.sin(e.wob * 3) * 0.6; this.move(e, Math.cos(a) * e.spd * 0.8 * dt, Math.sin(a) * e.spd * 0.8 * dt, e.r); e.ang = a; }
       else { const a = Math.atan2(dz, dx) + Math.sin(e.wob * 4) * 0.35; this.move(e, Math.cos(a) * e.spd * slow * dt, Math.sin(a) * e.spd * slow * dt, e.r); e.ang = a; e.cd -= dt; if (d < 85 && e.cd <= 0) { e.wind = 0.55; e.lx = tg.x; e.lz = tg.z; this.snd('larva_warn', 1, 'charge', 0.12); } } }
     for (const s of this.shots) { s.life -= dt; s.x += s.vx * dt; s.z += s.vz * dt; if (!this.walk(s.x, s.z, 1)) { s.life = 0; this.fx(s.x, s.z, s.col, 3); if (s.acid) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); continue; }
       if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant || (s.hit && s.hit.has(e))) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { if (e.type === 'colossus') { this.fx(s.x, s.z, [200, 240, 255], 2); s.life = 0; if (!this.saidInv) { this.saidInv = 1; this.toastMsg(LG('Kulorna studsar på kolossen. Lys på bröstet i stället.', 'The bullets bounce off the colossus. Light up its chest instead.'), 3); } break; } e.hp -= s.dmg * (s.guard && e.type === 'guardian' ? s.guard : 1); e.flash = 0.08; this.fx(s.x, s.z, s.col, 3);
           if (s.knock && e.type !== 'guardian' && e.type !== 'hive' && e.type !== 'reaper') { const mv = Math.hypot(s.vx, s.vz) || 1; this.move(e, s.vx / mv * s.knock, s.vz / mv * s.knock, e.r); }
-          if (e.hp <= 0) this.kill(e); if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = new Set())).add(e); } else { s.life = 0; break; } } } }
+          if (e.hp <= 0) this.kill(e, s.by); if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = new Set())).add(e); } else { s.life = 0; break; } } } }
       else { for (const m of this.squad) { if (m.down) continue; if (m === L && this.dashT > 0) continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < 140) { this.hurtM(m, s.dmg); s.life = 0; this.fx(s.x, s.z, s.col, 4); break; } } if (s.acid && s.life <= 0) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); } }
-    for (const p of this.puddles) { p.t -= dt; for (const m of this.squad) if (!m.down && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 < 26 * 26) { m.hp -= 6 * dt; m.hurtT = 0.1; if (m.hp <= 0) this.hurtM(m, 0); } }
+    for (const p of this.puddles) { p.t -= dt; for (const m of this.squad) if (!m.down && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 < 26 * 26) { m.hp -= 8 * dt; m.hurtT = 0.1; if (m.hp <= 0) this.hurtM(m, 0); } }
     this.puddles = this.puddles.filter(p => p.t > 0); this.shots = this.shots.filter(s => s.life > 0); this.enemies = this.enemies.filter(e => !e.dead); }
-  zap(m, tg){ const pts = [[m.x, m.z], [tg.x, tg.z]], hit = new Set([tg]); let cur = tg; tg.hp -= 12; tg.flash = 0.1; if (tg.hp <= 0) this.kill(tg);
-    for (let j = 0; j < 2; j++) { let nb = null, nd = 150 * 150; for (const e of this.enemies) { if (e.dead || e.dormant || hit.has(e)) continue; const q = (e.x - cur.x) ** 2 + (e.z - cur.z) ** 2; if (q < nd) { nd = q; nb = e; } } if (!nb) break; hit.add(nb); pts.push([nb.x, nb.z]); nb.hp -= 12; nb.flash = 0.1; if (nb.hp <= 0) this.kill(nb); cur = nb; }
+  zap(m, tg){ const pts = [[m.x, m.z], [tg.x, tg.z]], hit = new Set([tg]); let cur = tg; tg.hp -= 12; tg.flash = 0.1; if (tg.hp <= 0) this.kill(tg, m);
+    for (let j = 0; j < 2; j++) { let nb = null, nd = 150 * 150; for (const e of this.enemies) { if (e.dead || e.dormant || hit.has(e)) continue; const q = (e.x - cur.x) ** 2 + (e.z - cur.z) ** 2; if (q < nd) { nd = q; nb = e; } } if (!nb) break; hit.add(nb); pts.push([nb.x, nb.z]); nb.hp -= 12; nb.flash = 0.1; if (nb.hp <= 0) this.kill(nb, m); cur = nb; }
     this.zaps.push({ pts, t:0.18 }); this.g.sfx('zap', 0.3); }
-  kill(e){ if (e.dead) return; if (e.type === 'colossus') { e.hp = e.max; return; } e.dead = true; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : e.type === 'reaper' ? [255, 200, 240] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); if (e.type === 'larva') this.snd('larva_die', 1, 'boom', 0.25); else this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
+  kill(e, by){ if (e.dead) return; if (e.type === 'colossus') { e.hp = e.max; return; } e.dead = true; if (by) by.kills = (by.kills || 0) + 1; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : e.type === 'reaper' ? [255, 200, 240] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); if (e.type === 'larva') this.snd('larva_die', 1, 'boom', 0.25); else this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
     if (e.type === 'hive') this.toastMsg(LG('Boet är förstört.', 'The nest is destroyed.')); }
   hurtM(m, d){ m.hp -= d; m.hurtT = 0.2; if (d > 0 && m === this.squad[0]) this.g.sfx('hurt', 0.7); if (m === this.squad[0]) this.shake = Math.max(this.shake, 3);
     if (m.hp <= 0 && !m.down) { m.hp = 0; m.down = true; this.fx(m.x, m.z, [255, 90, 90], 10); if (m !== this.squad[0]) { const n = m.name.split(' ')[0];
+        const rm = this.roomAt(m.x, m.z); m.diedIn = rm ? rm.name : '';
         if (m.injured) { m.dead = true; this.g.say('rask', LG(`Nej! ${n} är borta. Fortsätt framåt, vi sörjer sen.`, `No! ${n} is gone. Keep moving, we grieve later.`)); }
-        else this.toastMsg(LG(`${n} är nere! Använd ett medkit (H) eller rensa rummet.`, `${n} is down! Use a medkit (H) or clear the room.`), 3.5); } } }
+        else { m.bleed = 15; m.rev = 0; this.g.sfx('warn', 0.4); this.toastMsg(LG(`${n} är nere och blöder! Gå fram och lyft upp, eller tryck H för medkit. 15 sekunder.`, `${n} is down and bleeding! Go over and lift them up, or press H for a medkit. 15 seconds.`), 4); } } } }
+  downs(dt){ for (const m of this.squad.slice(1)) { if (!m.down || m.dead) continue; const n = m.name.split(' ')[0];
+      const helpers = this.squad.filter(o => o !== m && !o.down && (o.x - m.x) ** 2 + (o.z - m.z) ** 2 < 42 * 42);
+      if (helpers.length) { m.rev += dt * (helpers.some(o => o.role === 'Läkare') ? 2.2 : 1); if (m.rev >= 2.5) { m.down = false; m.injured = true; m.hp = Math.round(m.max * 0.35); m.bleed = 0; m.rev = 0; this.g.sfx('level', 0.4); this.parts.push({ x:m.x, z:m.z, vx:0, vz:0, life:0.7, max:0.7, col:[120, 255, 170], t:'ring', s:30 }); this.toastMsg(LG(`${n} är uppe igen, men skadad. Faller ${n} en gång till är det slut.`, `${n} is back up, but wounded. If ${n} falls again, it is over.`), 3.5); continue; } }
+      else m.rev = Math.max(0, m.rev - dt);
+      m.bleed -= dt * (helpers.length ? 0.35 : 1); if (m.bleed <= 0) { m.dead = true; this.fx(m.x, m.z, [255, 60, 60], 8); this.g.say('rask', LG(`${n} blödde ut. Vi hann inte fram.`, `${n} bled out. We did not get there in time.`)); } } }
   pickup(it){ it.got = true; this.g.sfx('level', 0.5); const g = this.g;
     if (it.kind === 'glyph') { this.lex.push(it.key); this.toastMsg(LG(`Nytt tecken: ${GLYPH_SV[it.key]}`, `New sign: ${GLYPH_EN[it.key]}`)); }
     else if (it.kind === 'cell') { this.cells++; this.toastMsg(LG(`Kraftcell ${this.cells} av 2`, `Power cell ${this.cells} of 2`)); }
-    else if (it.kind === 'med') { this.med++; if (this.has('hale')) { this.healPool += 60; this.toastMsg(LG('Medkit. Tryck H för att använda. Hale fyller på sitt förråd.', 'Medkit. Press H to use it. Hale restocks her supplies.')); } else this.toastMsg(LG('Medkit. Tryck H för att använda.', 'Medkit. Press H to use it.')); }
+    else if (it.kind === 'med') { this.med++; if (this.hasRole('Läkare')) { this.healPool += 60; this.toastMsg(LG('Medkit. Tryck H för att använda. Hale fyller på sitt förråd.', 'Medkit. Press H to use it. Hale restocks her supplies.')); } else this.toastMsg(LG('Medkit. Tryck H för att använda.', 'Medkit. Press H to use it.')); }
     else if (it.kind === 'weapon') { if (this.wpns.includes(it.key)) return; this.wpns.push(it.key); this.selWeapon(this.wpns.length - 1);
       if (it.key === 'shotgun') g.say('rask', LG('Ett hagelgevär från lägret. Det här tar hand om svärmarna på nära håll. Byt med Q.', 'A shotgun from the camp. This will deal with the swarms up close. Switch with Q.'));
       else g.say(this.has('sato') ? 'sato' : 'rask', LG('Marsiansk teknik. Den skjuter rent solljus, och larverna hatar det. Den blir varm fort, så släpp avtryckaren ibland.', 'Martian tech. It fires pure sunlight, and the larvae hate it. It heats up fast, so ease off now and then.')); }
@@ -3899,7 +3931,10 @@ class Expedition {
     ctx.restore(); }
   drawPerson(ctx, m, x, y, k, dpr){ const art = EXPART['top_' + m.id], r = 10 * k, a = m.ang, bob = Math.sin(m.step) * 0.06;
     if (m.down) { ctx.save(); ctx.translate(x, y); ctx.rotate(a + 1.2); ctx.globalAlpha = 0.85; ctx.fillStyle = m.armor || '#555'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.4, r * 0.75, 0, 0, TAU); ctx.fill(); ctx.fillStyle = m.hair || '#222'; ctx.beginPath(); ctx.arc(r * 1.2, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 70, 70], x, y, (16 + Math.sin(this.t * 6) * 3) * k, 0.7); ctx.globalCompositeOperation = 'source-over'; return; }
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 70, 70], x, y, (16 + Math.sin(this.t * 6) * 3) * k, 0.7); ctx.globalCompositeOperation = 'source-over';
+      if (!m.dead && m.bleed > 0) { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,90,90,.9)'; ctx.beginPath(); ctx.arc(x, y, 20 * k, -Math.PI / 2, -Math.PI / 2 + TAU * m.bleed / 15); ctx.stroke();
+        if (m.rev > 0) { ctx.strokeStyle = 'rgba(125,255,176,.95)'; ctx.beginPath(); ctx.arc(x, y, 25 * k, -Math.PI / 2, -Math.PI / 2 + TAU * m.rev / 2.5); ctx.stroke(); } txt(ctx, `${Math.ceil(m.bleed)}`, x, y - 26 * k, 12, '#ffb0b0', 700, 'center'); }
+      return; }
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 3 * k, y + 5 * k, r * 1.15, r * 0.95, 0, 0, TAU); ctx.fill();
     if (art) { const s = art.width / 7.4 * k; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2); ctx.scale(1 + bob, 1 - bob * 0.5); ctx.drawImage(art, -s / 2, -s / 2, s, s); ctx.restore(); }
     else { ctx.save(); ctx.translate(x, y); ctx.rotate(a); const sw = Math.sin(m.step) * 3 * k;
@@ -3984,7 +4019,7 @@ class Expedition {
     if (es.shMax > 0) bar(ctx, ex, ey + (compact ? 17 : 26), ew, 3, es.sh / es.shMax, '#5aa0ff'); bar(ctx, ex, ey + (compact ? 22 : 32), ew, compact ? 5 : 7, es.hp / es.max, es.hp / es.max < 0.3 ? '#ff5d6c' : '#46e3c8');
     const bw = compact ? Math.max(54, Math.min(86, (cw - pad - 132) / this.squad.length - 8)) : 132, by = ch - pad - (compact ? 34 : 44); const role = { 'Expeditionsledare':'Expedition leader', 'Soldat':'Soldier', 'Tekniker':'Technician', 'Läkare':'Medic', 'Prickskytt':'Sniper', 'Arkeolog':'Archaeologist' };
     this.squad.forEach((m, i) => { const x = pad + i * (bw + 8); if (!compact) panel(ctx, x, by, bw, 44); txt(ctx, m.name.split(' ')[0].toUpperCase(), x + 10, by + (compact ? 10 : 17), compact ? 9 : 10.5, m.col, 700);
-      if (m.down || !compact) txt(ctx, m.down ? (m.dead ? LG('STUPAD', 'FALLEN') : LG('NERE', 'DOWN')) : (m.id === 'hale' ? LG(`Förband ${Math.round(this.healPool)}`, `Supplies ${Math.round(this.healPool)}`) : LG(m.role, role[m.role] || m.role)), x + bw - 8, by + (compact ? 10 : 17), compact ? 8 : 9.5, m.down ? '#ff5d6c' : '#9ba2d0', 500, 'right', FB);
+      if (m.down || !compact) txt(ctx, m.down ? (m.dead ? LG('STUPAD', 'FALLEN') : LG(`NERE ${Math.ceil(m.bleed)} s`, `DOWN ${Math.ceil(m.bleed)} s`)) : (m.role === 'Läkare' ? LG(`Förband ${Math.round(this.healPool)}`, `Supplies ${Math.round(this.healPool)}`) : LG(m.role, role[m.role] || m.role)), x + bw - 8, by + (compact ? 10 : 17), compact ? 8 : 9.5, m.down ? '#ff5d6c' : '#9ba2d0', 500, 'right', FB);
       bar(ctx, x + 10, by + (compact ? 17 : 27), bw - 20, 5, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0'); if (m.injured && !m.dead) txt(ctx, LG('skadad', 'injured'), x + 10, by + (compact ? 31 : 40), compact ? 8 : 9, '#ffb08a', 500, 'left', FB); });
     if (!compact) { let wx = pad; const wy = by - 30; ctx.font = `600 11px ${FD}`; for (let i = 0; i < this.wpns.length; i++) { const w = WPN[this.wpns[i]], on = this.wpns[i] === this.wpn, label = `${i + 1}  ${LG(w.sv, w.en)}`, tw = ctx.measureText(label).width + 22;
         rr(ctx, wx, wy, tw, 22, 11); ctx.fillStyle = on ? 'rgba(255,181,71,.22)' : 'rgba(9,11,30,.72)'; ctx.fill(); ctx.strokeStyle = on ? '#ffb547' : 'rgba(130,150,255,.25)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, label, wx + 11, wy + 15, 11, on ? '#ffd27a' : '#9ba2d0', 600); wx += tw + 6; }
@@ -4167,7 +4202,7 @@ function pickCard(i){ if (!game || game.overlay !== 'boost') return;
 
 /* build phase */
 const buildEl = $('build'), panelEl = $('buildPanel');
-function setBuildLabels(){ if (!game) return; $('buildBack').textContent = tr(isWide() ? 'Hela solsystemet' : 'Översikt'); $('startRound').textContent = expPending() ? tr(isWide() ? 'Till expeditionen' : 'Expedition ▸') : tr(isWide() ? `Starta runda ${game.round + 1}` : `Runda ${game.round + 1} ▸`); }
+function setBuildLabels(){ if (!game) return; const nf = (game.fallen || []).length, mb = $('memBtn'); mb.hidden = !nf; mb.textContent = `${tr('Minnesväggen')} (${nf})`; $('buildBack').textContent = tr(isWide() ? 'Hela solsystemet' : 'Översikt'); $('startRound').textContent = expPending() ? tr(isWide() ? 'Till expeditionen' : 'Expedition ▸') : tr(isWide() ? `Starta runda ${game.round + 1}` : `Runda ${game.round + 1} ▸`); }
 function showBuild(sum){ lastSum = sum; saveRun(false); game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); setBuildLabels(); renderPanel(null); }
 function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${tr(n[k])} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
 const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
@@ -4202,7 +4237,8 @@ $('buildBack').addEventListener('click', () => { unfocus(); stage.focus({ preven
 /* end screen */
 function showEnd(won, st){
   lastEnd = [won, st]; $('end').hidden = false; $('endEyebrow').textContent = tr(won ? 'Kapitel 1 klart' : 'Omgången är slut');
-  const fl = (game && game.flags) || {}, ajar = won && fl.sigil && !fl.saarinenStays;
+  const fl = (game && game.flags) || {}, ajar = won && fl.sigil && !fl.saarinenStays, fallen = (game && game.fallen) || [];
+  $('endFallen').hidden = !fallen.length; $('endFallen').textContent = fallen.length ? LG('De stupade: ', 'The fallen: ') + fallen.map(f => f.name).join(', ') : '';
   $('endTitle').textContent = tr(won ? (ajar ? 'Porten står på glänt' : 'Porten är stängd') : st.hero ? 'Solsmeden förstördes' : 'Jorden har fallit');
   $('endStats').innerHTML = `<div><dt>${tr('Runda')}</dt><dd>${st.round}</dd></div><div><dt>${tr('Nivå')}</dt><dd>${st.level}</dd></div><div><dt>${tr('Nedskjutna')}</dt><dd>${fmtNum(st.kills)}</dd></div>`;
   $('endText').textContent = won ? tr(fl.sigil ? (fl.saarinenStays ? 'Saarinen stannade i valvet och stängde porten för alltid.' : 'Saarinen kom hem, men porten står på glänt.') : 'Modern är besegrad, men porten kan öppnas igen.') + ' ' + tr('Nästa kapitel: Domarna.') : tr('Använd solkärnorna i Solsmedjan för att bli starkare till nästa försök.');
@@ -4293,7 +4329,7 @@ function initials(n){ return n.split(' ').map(w => w[0]).join(''); }
 function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''; const lead = document.createElement('div'); lead.className = 'sq lead'; lead.style.setProperty('--c', '#ffb547');
   lead.innerHTML = `<img src="portratt/rask.webp" alt=""><span class="rl">${tr('Ledare')}</span><b>Vega Rask</b><small>${tr('Följer alltid med. Karbin, nödbloss och de vapen ni hittar.')}</small>`; grid.appendChild(lead); const inj = game.injured || {}, dead = game.fallenIds || {};
   const n = expNum(); $('sqEye').textContent = tr(n === 2 ? 'Expedition 2 · Valvet' : 'Expedition 1 · Landningen');
-  for (const id in RECRUITS) { const r = RECRUITS[id]; if (r.need && !game.recruitsBerg) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'sq'; b.style.setProperty('--c', r.col); b.setAttribute('aria-pressed', 'false'); b.disabled = !!(inj[id] || dead[id]);
+  for (const id in RECRUITS) { const r = RECRUITS[id]; if (r.need && !game.recruitsBerg) continue; if (r.green != null && !(game.fallenIds || {})[r.fw]) continue; const b = document.createElement('button'); b.type = 'button'; b.className = 'sq'; b.style.setProperty('--c', r.col); b.setAttribute('aria-pressed', 'false'); b.disabled = !!(inj[id] || dead[id]);
     b.innerHTML = `${r.img ? `<img src="${r.img}" alt="">` : `<div class="av">${initials(r.name)}</div>`}<span class="rl">${tr(r.role)}</span><b>${r.name}</b><small>${tr(dead[id] ? 'Stupad' : inj[id] ? 'Skadad, vilar den här gången' : r.trait)}</small>`;
     b.addEventListener('click', () => { const i = sqPick.indexOf(id); if (i >= 0) sqPick.splice(i, 1); else { if (sqPick.length >= 2) sqPick.shift(); sqPick.push(id); }
       grid.querySelectorAll('.sq[data-id]').forEach(x => x.setAttribute('aria-pressed', String(sqPick.includes(x.dataset.id)))); $('sqGo').disabled = sqPick.length < 1; Sound.play('ui'); });
@@ -4329,6 +4365,13 @@ function closeDecode(ok){ if (!dec || dec.done) return; dec.done = true; clearIn
 $('decGo').addEventListener('click', () => { if (!dec || dec.done) return; if (dec.fill.some(f => !f)) { $('decMsg').textContent = tr('Alla tecken behöver en betydelse.'); return; }
   if (dec.fill.every((f, i) => f === dec.ans[i])) { Sound.play('level'); closeDecode(true); }
   else { dec.time -= 12; const w = $('decWall'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); $('decMsg').textContent = tr('Inte riktigt. Väktarna rör sig.'); Sound.play('warn'); } });
+function showMemorial(){ const L = $('memList'), fl = (game && game.fallen) || [];
+  L.innerHTML = fl.map(f => { const r = RECRUITS[f.id] || {}, pic = r.img ? `<img src="${r.img}" alt="">` : `<div class="av">${initials(f.name)}</div>`, k = f.kills || 0;
+    const deed = k >= 15 ? LG(`Fällde ${k} fiender innan det tog slut.`, `Brought down ${k} enemies before the end.`) : k > 0 ? LG(`Fällde ${k} fiender.`, `Brought down ${k} enemies.`) : LG('Gav allt för att resten skulle komma hem.', 'Gave everything so the others could come home.');
+    const where = LG(`Expedition ${f.exp || 1}`, `Expedition ${f.exp || 1}`) + (f.room ? ` · ${f.room}` : '');
+    return `<li>${pic}<div><b>${f.name}</b><small>${tr(f.role)} · ${where}</small><small>${deed}</small></div><span class="cn" aria-hidden="true"></span></li>`; }).join('');
+  $('memorial').hidden = false; }
+$('memBtn').addEventListener('click', () => { Sound.play('ui'); showMemorial(); }); $('memClose').addEventListener('click', () => { $('memorial').hidden = true; });
 let mCardT = null;
 function showMural(mu){ $('mCardTxt').textContent = mu.text; $('mCard').hidden = false; clearTimeout(mCardT); mCardT = setTimeout(() => { $('mCard').hidden = true; }, 7000); }
 $('mCard').addEventListener('click', () => { $('mCard').hidden = true; clearTimeout(mCardT); });
@@ -4341,9 +4384,12 @@ $('ewRelic').addEventListener('click', () => { const ex = game.exp; ex.relic = f
 $('ewAbort').addEventListener('click', () => { $('expWarn').hidden = true; game.exp.hold = false; game.exp.finish('abort'); });
 function endExpedition(ex){ cv.style.cursor = ''; $('mCard').hidden = true; const li = [], g = game, ok = ex.kind === 'done';
   if (ex.kind === 'earth') { g.exp = null; g.phase = 'dying'; g.dieKind = 'earth'; g.dieT = 0; g.slowT = 0; g.dlgQ = []; return; }
-  if (ex.kind === 'leader') for (const m of ex.squad) if (m.down && m !== ex.squad[0]) m.dead = true;
+  if (ex.kind === 'leader') for (const m of ex.squad) if (m.down && m !== ex.squad[0]) { m.dead = true; if (!m.diedIn) { const r = ex.roomAt(m.x, m.z); m.diedIn = r ? r.name : ''; } }
+  for (const m of ex.squad.slice(1)) if (m.down && !m.dead) m.injured = true;
+  const newly = [];
   g.injured = {}; g.fallen = g.fallen || []; g.fallenIds = g.fallenIds || {};
-  for (const m of ex.squad.slice(1)) { if (m.dead) { g.fallen.push({ name:m.name, role:m.role, exp:ex.n }); g.fallenIds[m.id] = true; li.push(['bad', `${m.name} stupade i ruinerna.`]); } else if (m.injured) { g.injured[m.id] = true; li.push(['bad', `${m.name} är skadad och missar nästa expedition.`]); } else li.push(['good', `${m.name} kom hem oskadd.`]); }
+  for (const m of ex.squad.slice(1)) { if (m.dead) { g.fallen.push({ id:m.id, name:m.name, role:m.role, exp:ex.n, room:m.diedIn || '', kills:m.kills || 0, round:g.round }); g.fallenIds[m.id] = true; newly.push(m.name.split(' ')[0]); li.push(['bad', `${m.name} stupade i ruinerna.`]); } else if (m.injured) { g.injured[m.id] = true; li.push(['bad', `${m.name} är skadad och missar nästa expedition.`]); } else li.push(['good', `${m.name} kom hem oskadd.`]); }
+  if (newly.length) g.mourn = newly;
   if (ex.n === 2) { endExpedition2(ex, li, ok); return; }
   if (ex.rescued.includes('saarinen')) li.unshift(['good', 'Dr. Saarinen är räddad.']); else li.unshift(['bad', 'Saarinen är kvar på Mars.']); if (ex.rescued.includes('berg')) li.splice(1, 0, ['good', 'Jonas Berg är räddad och kan följa med på nästa expedition.']);
   if (ex.decoded) { g.know = g.know || {}; g.know.sun = true; li.push(['good', 'Tolkningen lyckades: Skördarnas sköldar spricker av solljus. Solsmeden gör 50 % mer skada mot sköldar.']); } else if (ex.decoded === false) li.push(['bad', 'Tolkningen misslyckades. Saarinen tolkar fotografierna hemma.']);
@@ -4445,7 +4491,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#pmVoice,#pmDlg,#dlgOff,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
+const DYN = '#memBtn,#memList,#endFallen,#pmVoice,#pmDlg,#dlgOff,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
