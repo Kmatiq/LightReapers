@@ -664,13 +664,13 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>Välj förstärkning.</span></li>
           <li><span><kbd>Klick</kbd></span><span>Välj planet, plats och byggnad i byggfasen.</span></li>
           <li><span><kbd>+</kbd><kbd>−</kbd></span><span>Zooma in och ut, även med mushjulet.</span></li>
-          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>I expeditionen: sikta med musen och håll vänster musknapp för att skjuta. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.</span></li>
+          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>I expeditionen: sikta med musen, så skjuter Rask på det lampan lyser på. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in" style="gap:14px">
         <h3>Mobil</h3>
         <div class="phone"><canvas id="phone"></canvas></div>
-        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar och skjuter du genom att dra med höger tumme.</p>
+        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar du med höger tumme, och Rask skjuter av sig själv.</p>
       </div></div>
     </div>
   </section>
@@ -1037,6 +1037,8 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Dra med höger tumme för att sikta. Rask skjuter av sig själv på det lampan lyser på.":"Drag with your right thumb to aim. Rask fires on her own at whatever the lamp lights up.",
+  "Sikta med musen. Rask skjuter av sig själv på det lampan lyser på, och vänster musknapp skjuter ut i mörkret.":"Aim with the mouse. Rask fires on her own at whatever the lamp lights up, and the left mouse button fires into the dark.",
   "Runda":"Round",
   "Hoppa dit":"Go",
   "Avsluta expeditionen först":"Finish the expedition first",
@@ -1122,8 +1124,8 @@ const EN = {
   "Sikta Solstrålen, och lampan i expeditionen.":"Aim the Sunbeam, and the lamp in the expedition.",
   "Håll Q för att ladda Solstrålen. E är Solflamman.":"Hold Q to charge the Sunbeam. E is the Solar Flame.",
   "Zooma in och ut, även med mushjulet.":"Zoom in and out, also with the mouse wheel.",
-  "I expeditionen: sikta med musen och håll vänster musknapp för att skjuta. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.":"In the expedition: aim with the mouse and hold the left mouse button to fire. F holds position, H uses a medkit, E throws a flare and Q switches weapon.",
-  "Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar och skjuter du genom att dra med höger tumme.":"Your left thumb is a joystick that appears where you put your finger. Your right thumb presses the powers: hold the beam button and drag to aim the Sunbeam. The weapons fire on their own, and dialogues and build phases pause the game, so everything works with two thumbs. In the expedition you aim and fire by dragging with your right thumb.",
+  "I expeditionen: sikta med musen, så skjuter Rask på det lampan lyser på. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.":"In the expedition: aim with the mouse and Rask fires at whatever the lamp lights up. F holds position, H uses a medkit, E throws a flare and Q switches weapon.",
+  "Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar du med höger tumme, och Rask skjuter av sig själv.":"Your left thumb is a joystick that appears where you put your finger. Your right thumb presses the powers: hold the beam button and drag to aim the Sunbeam. The weapons fire on their own, and dialogues and build phases pause the game, so everything works with two thumbs. In the expedition you aim with your right thumb, and Rask fires on her own.",
   "zooma":"zoom",
   "Hoppa till runda 12 (Modern)":"Jump to round 12 (the Mother)",
   "Nästa runda blir runda 12":"The next round is round 12",
@@ -3420,7 +3422,7 @@ class Expedition {
     this.lb += ((this.cineOn ? 1 : 0) - this.lb) * Math.min(1, dt * 5);
     if (this.cineOn) { this.updateCine(dt); this.tickFx(dt); this.camX += ((this.camTX ?? L.x) - this.camX) * Math.min(1, dt * 2.5); this.camZ += ((this.camTZ ?? L.z) - this.camZ) * Math.min(1, dt * 2.5); return; }
     this.camTX = this.camTZ = undefined;
-    if (!this.ctrlTip) { this.ctrlTip = true; this.toastMsg(g.touch ? LG('Dra med höger tumme för att sikta och skjuta.', 'Drag with your right thumb to aim and fire.') : LG('Sikta med musen och håll vänster musknapp för att skjuta.', 'Aim with the mouse and hold the left mouse button to fire.'), 5); }
+    if (!this.ctrlTip) { this.ctrlTip = true; this.toastMsg(g.touch ? LG('Dra med höger tumme för att sikta. Rask skjuter av sig själv på det lampan lyser på.', 'Drag with your right thumb to aim. Rask fires on her own at whatever the lamp lights up.') : LG('Sikta med musen. Rask skjuter av sig själv på det lampan lyser på, och vänster musknapp skjuter ut i mörkret.', 'Aim with the mouse. Rask fires on her own at whatever the lamp lights up, and the left mouse button fires into the dark.'), 5); }
     // leader: weighty movement, aim follows the mouse (or the nearest threat on touch)
     let ix = g.input.x, iz = g.input.z; if (g.stick) { ix = g.stick.dx; iz = g.stick.dz; } const im = Math.hypot(ix, iz); if (im > 1) { ix /= im; iz /= im; }
     this.dashCd -= dt;
@@ -3477,14 +3479,14 @@ class Expedition {
       for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d >= td) continue;
         if (m === L ? !this.inCone(e.x, e.z, m.range) : !this.lit(e.x, e.z)) continue; td = d; tg = e; }
       m.tg = tg; if (m !== L && tg) { const ta = Math.atan2(tg.z - m.z, tg.x - m.x); m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 10); } else if (m !== L) { const ta = Math.hypot(m.vx, m.vz) > 10 ? Math.atan2(m.vz, m.vx) : L.aim; m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 4); }
-      if (m === L && this.wpn === 'lance') { if (this.overheat > 0 || !this.fireHeld) continue; this.firing = true; this.heat += dt * 0.42;
+      if (m === L && this.wpn === 'lance') { if (this.overheat > 0 || !(tg || this.fireHeld)) continue; this.firing = true; this.heat += dt * 0.42;
         if (this.heat >= 1) { this.heat = 1; this.overheat = 1.8; this.toastMsg(LG('Solspjutet är överhettat.', 'The sun lance has overheated.'), 1.6); continue; }
         const ca = Math.cos(m.aim), sa = Math.sin(m.aim); let len = 300; for (let q = 10; q <= 300; q += 10) if (!this.walk(m.x + ca * q, m.z + sa * q, 2)) { len = q; break; }
         this.beamFx = { x1:m.x + ca * 14, z1:m.z + sa * 14, x2:m.x + ca * len, z2:m.z + sa * len, t:0.1 }; this.beamTick = (this.beamTick || 0) - dt;
         if (this.beamTick <= 0) { this.beamTick = 0.07; for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const ex = e.x - m.x, ez = e.z - m.z, along = ex * ca + ez * sa;
             if (along > 0 && along < len && Math.abs(-ex * sa + ez * ca) < e.r + 5) { e.hp -= e.type === 'larva' ? 6.5 : 3.4; e.flash = 0.06; if (Math.random() < 0.3) this.fx(e.x, e.z, [255, 230, 160], 2); if (e.hp <= 0) this.kill(e); } } this.g.sfx('zap', 0.12); }
         continue; }
-      if (m === L ? (!this.fireHeld || m.cd > 0) : (!tg || m.cd > 0)) continue; const w = m === L ? WPN[this.wpn] : (FW[m.id] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
+      if (m === L ? (!(tg || this.fireHeld) || m.cd > 0) : (!tg || m.cd > 0)) continue; const w = m === L ? WPN[this.wpn] : (FW[m.id] || WPN.carbine); m.cd = w.rate; const base = m === L ? m.aim : Math.atan2(tg.z - m.z, tg.x - m.x);
       for (let q = 0; q < (w.n || 1); q++) { const a = base + rnd(-w.spread, w.spread), sp = w.sp * (w.n > 1 ? rnd(0.85, 1.1) : 1);
         this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:w.range / sp + 0.05, dmg:w.dmg, col:w.col, own:'s', w:w.w || 1.6, pierce:w.pierce || 0, knock:w.knock || 0, guard:w.guard || 0 }); }
       this.parts.push({ x:m.x + Math.cos(base) * 18, z:m.z + Math.sin(base) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:w.n > 1 ? 16 : 9 }); this.snd(m === L ? (this.wpn === 'shotgun' ? 'shotgun' : 'carbine') : ({ osei:'mg', sato:'smg', hale:'pistol', volkova:'sniper' })[m.id] || 'carbine', 1, w.n > 1 ? 'boom' : 'hit', w.n > 1 ? 0.2 : 0.12);
