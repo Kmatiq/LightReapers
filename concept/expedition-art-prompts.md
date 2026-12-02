@@ -2,25 +2,49 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## Still missing (December 2026)
-These are still drawn as simple shapes in the game. Everything else in the expedition already has painted art.
+## New for Expedition 2: the Vault (December 2026)
+Expedition 2 is playable now with drawn placeholders. These images replace them. Use the shared top-down style and the green background further down, as for all props. Send them as PNG with the file names below, and I wire them in.
 
 | Priority | File | What it is | Where it is seen |
 |---|---|---|---|
-| 1 | `prop_statue.png` | kneeling Martian statue | 4 in the guardian hall and the vault |
-| 1 | `prop_console.png` | Martian console | 3 in the ruins |
-| 1 | `prop_body.png` | fallen team member | 2 in the ruins |
-| 2 | `tile_floor.png` | stone floor, repeats | every room |
-| 2 | `tile_wall.png` | top of the walls, repeats | around every room |
-| 2 | `door.png` | closed Martian stone door | locked doors |
-| 3 | `item_glyph.png` | carved sign tablet | the signs you collect |
-| 3 | `item_cell.png` | power cell | the 2 power cells |
-| 3 | `item_med.png` | medkit | medkits |
-| 3 | `item_shotgun.png` | shotgun on the floor | weapon pickup |
-| 3 | `item_lance.png` | sun lance on the floor | weapon pickup |
-| 3 | `item_relic.png` | Martian shield generator | the relic |
-| 4 | `mural.png` | long carved relief on a wall | the murals you light up |
+| 1 | `colossus.png` | the big Martian guardian, the boss of the vault | the guardian's hall |
+| 1 | `reaper.png` | Harvester ground soldier | the tunnels, the hangar, the last holdout |
+| 2 | `prop_well.png` | Martian light well, seen from above | 2 in the light wells room |
+| 2 | `prop_echo.png` | pedestal of the Echo, the hologram that speaks | the vault |
+| 3 | `prop_cradle.png` | empty ship cradle, long frame | 3 in the ark hangar |
+| 3 | `mural2.png` | relief: ships fleeing toward a blue planet | the murals in the ark hangar |
 
+**Colossus** (`colossus.png`)
+```
+a huge ancient Martian guardian robot seen from directly above, broad heavy body of red-brown carved stone plates joined by bronze, massive shoulders and two thick arms reaching forward, small head toward the top of the image, a round chest plate in the middle with a carved geometric symbol of a small figure beside a large figure, faint cyan glow in the seams, very heavy and old
+```
+
+**Harvester soldier** (`reaper.png`)
+```
+an alien insectoid soldier seen from directly above, sleek pearly white chitin shell with a soft iridescent sheen, long narrow body, four thin jointed legs, a long organic gun arm reaching forward toward the top of the image, a glowing magenta core in the middle of its back, elegant and menacing
+```
+
+**Light well** (`prop_well.png`)
+```
+an ancient round Martian machine set into a stone floor, seen from directly above, a thick ring of red-brown carved stone with bronze vents around the edge, a deep dark shaft in the middle with a dormant amber crystal at the bottom, circular and symmetrical
+```
+
+**Pedestal of the Echo** (`prop_echo.png`)
+```
+an ancient hexagonal Martian pedestal seen from directly above, dark red-brown stone with bronze inlays, a round lens of pale cyan crystal in the centre, carved concentric rings and small glowing cyan runes around the edge, symmetrical
+```
+
+**Ship cradle** (`prop_cradle.png`) – tall image, about 1:2.5, long side up and down
+```
+an empty ancient launch cradle for a long spaceship, seen from directly above, two long parallel rails of red-brown stone and bronze with curved ribs between them like a ribcage, thin cyan light strips along the rails, empty in the middle, very long and narrow
+```
+
+**Relief of the flight** (`mural2.png`) – wide format 2:1, seen from the front, no green background
+```
+a long ancient carved stone relief seen straight from the front, red-brown stone, long slender ships lifting from cradles while a city burns behind them, the ships fly toward a small blue planet, small figures held in large hands, faint cyan glow in the carvings, flat lighting
+```
+
+## Delivered earlier (kept for reference)
 The prompts for the statue, console, body, floor, wall and mural are further down in this file. The new ones are here. Use the shared top-down style and the green background as for all props.
 
 **Door** (`door.png`)

@@ -226,6 +226,15 @@ Sato har återställt raderade delar av utgrävningens loggar.
 
 ## Expedition 2 · Valvet
 
+> **Så är det byggt i spelet (december 2026):** Valvet startar efter runda 7. Sju rum: Schaktet, Ljusbrunnarna, Skördarnas spår, Arkhangaren, Gravkammaren (sidorum), Väktarens sal och Valvet.
+> - **Ljusbrunnarna:** stå vid en brunn tills den tänds (snabbt med Sato, långsamt utan). En tänd brunn lyser upp rummet och skrämmer bort larverna. Båda måste lysa för att dörren österut ska öppnas.
+> - **Skördarna:** en ny fiende. Vita markenheter som håller avstånd, lyser upp och skjuter salvor om tre skott. De är inte rädda för ljuset.
+> - **Kolossen:** kulor biter inte. När den stannar och skannar öppnas bröstet, och den som lyser på bröstet i sammanlagt tre sekunder får den att knäböja. Den stampar om man kommer för nära.
+> - **Berg** kan väljas till laget om han räddades i expedition 1 (Arkeolog, revolver, ett tecken är säkert i tolkningen). Saarinen följer med från start om hon räddades, annars hittas hon i arkhangaren.
+> - **Tolkning 2:** sex tecken i ordningen sådd, skörd, glömma, hem, fly, barn. Saarinen kan alltid *hem*, och Berg kan *sådd*. 65 sekunder.
+> - **Valet** är en egen ruta med två knappar. Efter valet kommer uttåget, och skördarna är med i sista vågen.
+> - **Finalen:** när Modern har under 40 % kvar vaknar sigillet. Saarinen stannade: skölden försvinner för gott och Modern tappar 12 %. Saarinen följde med hem: skölden försvinner och Modern tappar 6 %. Båda tolkningarna rätt: Modern tar 25 % mer skada i hela finalen.
+
 **Mål:** ta dig ner i valvet under Ristningarnas sal och hitta det som marsianerna lämnade.
 
 **Rummen:**
