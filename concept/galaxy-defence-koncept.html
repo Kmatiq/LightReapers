@@ -58,6 +58,7 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .stage.building .menubtn{top:16px}
 .stage.compact .menubtn{left:auto;right:6px;top:64px;width:34px;height:34px}
 .stage.compact.wide.building .menubtn{left:8px;right:auto;top:8px}
+.mcard{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:5;width:min(620px,88%);background:rgba(8,10,24,.92);border:1px solid rgba(127,232,255,.4);border-radius:12px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:pointer;animation:mcIn .5s ease-out}.mcard img{display:block;width:100%;height:auto;border-radius:8px}.mcard p{margin:8px 4px 2px;color:#dffaff;font-size:.9rem;line-height:1.4}@keyframes mcIn{from{opacity:0;transform:translate(-50%,-10px)}}@media (prefers-reduced-motion:reduce){.mcard{animation:none}}
 .ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,5,16,.8)}
 .ov-card{width:min(760px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;animation:popIn .3s ease-out backwards}
 .ov-card.small{width:min(520px,100%)}.ov-card h3{font-size:1.4rem;margin:0}.ov-sub{color:var(--muted);margin:0;font-size:.92rem}
@@ -418,6 +419,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <p class="ov-sub" id="ewText">Jordskorpan är under 25 %. Ni kan avbryta expeditionen och flyga hem, eller fortsätta.</p>
         <div class="ov-row"><button class="btn" id="ewRelic" type="button">Använd reliken</button><button class="btn" id="ewAbort" type="button">Avbryt expeditionen</button><button class="btn primary" id="ewGo" type="button">Fortsätt</button></div>
       </div></div>
+      <div class="mcard" id="mCard" hidden role="status"><img src="exp/mural2.webp" alt="" width="1400" height="692"><p id="mCardTxt"></p></div>
       <div class="ov" id="choice" hidden><div class="ov-card small">
         <p class="eyebrow">Valvet · Tharsis-sigillet</p><h3>Vem stannar i valvet?</h3>
         <p class="ov-sub">Sigillet kan stänga porten för gott, men någon måste stämma in det härifrån medan porten är öppen. Saarinen vill stanna. Valet följer med resten av kapitlet.</p>
@@ -3401,8 +3403,8 @@ const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'v�
 const GLYPH_EN = { himmel:'sky', ljus:'light', ta:'take', hem:'home', vaktare:'guardian', port:'gate', sadd:'sowing', skord:'harvest', glomma:'forget', fly:'flee', barn:'children' };
 const EXT = { larva:{ hp:34, r:8, spd:64 }, spitter:{ hp:80, r:11, spd:42 }, hive:{ hp:420, r:24, spd:0 }, guardian:{ hp:800, r:20, spd:32 }, reaper:{ hp:110, r:12, spd:46 }, colossus:{ hp:3000, r:34, spd:26 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
-const EXP_ART_FILES = ['prop_statue', 'prop_console', 'prop_body', 'tile_floor', 'tile_wall', 'door', 'mural', 'item_glyph', 'item_cell', 'item_med', 'item_shotgun', 'item_lance', 'item_relic', 'prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask', 'colossus', 'reaper', 'prop_well', 'prop_echo', 'prop_cradle'];
-const EXPART = {}, ART_CAP = { prop_cradle:320, mural:640, door:420, tile_floor:512, tile_wall:512 };
+const EXP_ART_FILES = ['prop_statue', 'prop_console', 'prop_body', 'tile_floor', 'tile_wall', 'door', 'mural', 'item_glyph', 'item_cell', 'item_med', 'item_shotgun', 'item_lance', 'item_relic', 'prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask', 'colossus', 'reaper', 'prop_well', 'prop_echo', 'prop_cradle', 'mural2'];
+const EXPART = {}, ART_CAP = { prop_cradle:320, mural2:1024, mural:640, door:420, tile_floor:512, tile_wall:512 };
 for (const k of EXP_ART_FILES) { const im = new Image(); im.onload = () => { const cap = ART_CAP[k] || (k.startsWith('item_') ? 160 : 256), sc = Math.min(1, cap / Math.max(im.width, im.height));
     if (sc >= 1) { EXPART[k] = im; return; } const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * sc)); c.height = Math.max(1, Math.round(im.height * sc)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); EXPART[k] = c; }; im.src = `exp/${k}.webp`; }
 let FLOOR = null;
@@ -3503,8 +3505,8 @@ class Expedition {
     I('glyph', 1720, -200, { key:'fly' }); I('glyph', 1610, 700, { key:'glomma', hidden:true }); I('med', 1260, 720); I('glyph', 1500, 560, { key:'port' }); I('glyph', 1960, 250, { key:'vaktare' }); I('med', 2440, -240);
     this.murals = [{ x:880, z:-230, w:170, clue:'sadd', got:false, text:LG('Väggmålning: händer strör frön över en tom planet. Tecknet bredvid är frön som faller.', 'Mural: hands scatter seeds over an empty planet. The sign beside it is falling seeds.') },
       { x:680, z:-820, w:200, clue:'skord', got:false, text:LG('Väggmålning: långa gestalter klipper ljus från en sol. Tecknet ser ut som en skära.', 'Mural: tall figures cut light from a sun. The sign looks like a sickle.') },
-      { x:1290, z:-270, w:200, clue:'fly', got:false, text:LG('Väggmålning: långa skepp lyfter från vaggorna medan staden brinner bakom dem. Tecknet under är en pil som pekar bort.', 'Mural: long ships lift from the cradles while the city burns behind them. The sign below is an arrow pointing away.') },
-      { x:1570, z:-270, w:200, clue:'barn', got:false, text:LG('Väggmålning: en blå planet, och små gestalter som hålls i stora händer. Tecknet är en liten figur bredvid en stor.', 'Mural: a blue planet, and small figures held in large hands. The sign is a small figure beside a large one.') }];
+      { x:1290, z:-270, w:200, clue:'fly', art:'mural2', crop:[0.05, 0.47, 0.45], got:false, text:LG('Väggmålning: långa skepp lyfter från vaggorna medan staden brinner bakom dem. Tecknet under är en pil som pekar bort.', 'Mural: long ships lift from the cradles while the city burns behind them. The sign below is an arrow pointing away.') },
+      { x:1570, z:-270, w:200, clue:'barn', art:'mural2', crop:[0.53, 0.97, 0.66], got:false, text:LG('Väggmålning: en blå planet, och små gestalter som hålls i stora händer. Tecknet är en liten figur bredvid en stor.', 'Mural: a blue planet, and small figures held in large hands. The sign is a small figure beside a large one.') }];
     const E = (type, x, z, room, o = {}) => this.spawn(type, x, z, Object.assign({ room:byId(room), quiet:true }, o));
     E('reaper', 560, -640, 'C'); E('reaper', 820, -700, 'C'); E('hive', 900, -500, 'C'); E('hive', 1300, 760, 'H');
     const col = E('colossus', 2330, 0, 'E', { dormant:true }); Object.assign(col, { read:0, need:3, stCd:0, stomp:0, ang:Math.PI }); this.colossus = col;
@@ -3650,7 +3652,7 @@ class Expedition {
     // finds: hidden signs show up only after the lamp has rested on them
     for (const it of this.items) { if (it.got) continue; if (it.hidden) { if (this.inCone(it.x, it.z, 280) || this.inFlare(it.x, it.z)) { it.rev += dt; if (it.rev > 0.9) { it.hidden = false; this.g.sfx('level', 0.4); this.toastMsg(LG('Lampan avslöjade något i mörkret.', 'The lamp revealed something in the dark.')); this.fx(it.x, it.z, [127, 232, 255], 10); } } else it.rev = Math.max(0, it.rev - dt * 0.5); continue; }
       if (this.squad.some(m => !m.down && (m.x - it.x) ** 2 + (m.z - it.z) ** 2 < 30 * 30)) this.pickup(it); }
-    for (const mu of this.murals) if (!mu.got && this.inCone(mu.x, mu.z + 20, 300) && Math.abs(L.x - mu.x) < 260) { mu.got = true; this.clues.push(mu.clue); this.toastMsg(mu.text, 6); this.g.sfx('level', 0.4); }
+    for (const mu of this.murals) if (!mu.got && this.inCone(mu.x, mu.z + 20, 300) && Math.abs(L.x - mu.x) < 260) { mu.got = true; this.clues.push(mu.clue); if (mu.art && this.onMural) this.onMural(mu); else this.toastMsg(mu.text, 6); this.g.sfx('level', 0.4); }
     if (this.toastT > 0) this.toastT -= dt; this.shake = Math.max(0, this.shake - dt * 30); this.earthFlash = Math.max(0, this.earthFlash - dt * 2);
     this.camX += (L.x + Math.cos(L.aim) * 60 - this.camX) * Math.min(1, dt * 3.5); this.camZ += (L.z + Math.sin(L.aim) * 40 - this.camZ) * Math.min(1, dt * 3.5);
     if (this.phase === 'holdout') { this.holdT -= dt; this.waveT -= dt; const q = clamp(1 - this.holdT / (this.holdMax || 30), 0, 1), r = this.room(this.finalId);
@@ -3839,6 +3841,8 @@ class Expedition {
     ctx.globalCompositeOperation = 'lighter'; if (EXPART.door) glow(ctx, col, 0, 0, 26 * k, 0.22 + 0.1 * Math.sin(this.t * 4)); else { ctx.strokeStyle = rgba(col, 0.6 + 0.25 * Math.sin(this.t * 4)); ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(0, -(d.hor ? d.h : d.w) / 2 * k); ctx.lineTo(0, (d.hor ? d.h : d.w) / 2 * k); ctx.stroke(); glow(ctx, col, 0, 0, 30 * k, 0.5); } ctx.restore();
     if (d.lock === 'power') txt(ctx, `${this.cells}/${d.need}`, cx, cy + 5, 13, '#ffd27a', 700, 'center'); else if (d.lock === 'wells') txt(ctx, `${this.wells.filter(w => w.on).length}/${this.wells.length}`, cx, cy + 5, 13, '#ffe2a8', 700, 'center'); }
   drawMural(ctx, mu, X, Z, k){ const x = X(mu.x), y = Z(mu.z), w = mu.w * k, h = 24 * k, im = EXPART.mural;
+    if (mu.art && EXPART[mu.art]) { const a = EXPART[mu.art], sx = a.width * mu.crop[0], sw = a.width * (mu.crop[1] - mu.crop[0]), sh = sw * h / w, sy = Math.max(0, Math.min(a.height - sh, a.height * mu.crop[2] - sh / 2));
+      ctx.drawImage(a, sx, sy, sw, sh, x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.25)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h); return; }
     if (im) { const sh = Math.min(im.height, im.width * h / w); ctx.drawImage(im, 0, (im.height - sh) * 0.55, im.width, sh, x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.25)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h); return; }
     ctx.fillStyle = '#3d2722'; ctx.fillRect(x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.3)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h);
     ctx.strokeStyle = 'rgba(160,230,240,.55)'; ctx.lineWidth = 1.2; for (let i = 0; i < 6; i++) { const px = x - w / 2 + (i + 0.5) * w / 6; ctx.beginPath(); ctx.arc(px, y + h * 0.35, 3 * k, 0, TAU); ctx.moveTo(px, y + h * 0.5); ctx.lineTo(px, y + h * 0.9); ctx.stroke(); } }
@@ -4289,7 +4293,7 @@ function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''
 $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExpedition(sqPick.slice()); });
 $('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (expNum() === 2) { game.flags.exp2 = true; game.say('lind', 'Då får valvet vänta. Vi slåss med det vi har.'); } else { game.flags.exp1 = true; game.say('lind', 'Då får Saarinen klara sig själv ett tag till. Vi behöver alla händer här.'); } showBuild(lastSum); });
 function startExpedition(squad){ cv.style.cursor = 'none'; const ex = new Expedition(game, squad, expNum()); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
-  ex.onDecode = showDecode; ex.onWarn = showExpWarn; ex.onEnd = endExpedition; ex.onChoice = showChoice; Sound.play('build'); stage.focus({ preventScroll:true }); }
+  ex.onDecode = showDecode; ex.onWarn = showExpWarn; ex.onEnd = endExpedition; ex.onChoice = showChoice; ex.onMural = showMural; Sound.play('build'); stage.focus({ preventScroll:true }); }
 /* the inscription: match the wall's glyphs to the ones found on the way */
 const ANSWER = ['himmel', 'ta', 'ljus'], ANSWER2 = ['sadd', 'skord', 'glomma', 'hem', 'fly', 'barn'];
 let dec = null;
@@ -4316,6 +4320,9 @@ function closeDecode(ok){ if (!dec || dec.done) return; dec.done = true; clearIn
 $('decGo').addEventListener('click', () => { if (!dec || dec.done) return; if (dec.fill.some(f => !f)) { $('decMsg').textContent = tr('Alla tecken behöver en betydelse.'); return; }
   if (dec.fill.every((f, i) => f === dec.ans[i])) { Sound.play('level'); closeDecode(true); }
   else { dec.time -= 12; const w = $('decWall'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); $('decMsg').textContent = tr('Inte riktigt. Väktarna rör sig.'); Sound.play('warn'); } });
+let mCardT = null;
+function showMural(mu){ $('mCardTxt').textContent = mu.text; $('mCard').hidden = false; clearTimeout(mCardT); mCardT = setTimeout(() => { $('mCard').hidden = true; }, 7000); }
+$('mCard').addEventListener('click', () => { $('mCard').hidden = true; clearTimeout(mCardT); });
 function showChoice(ex){ $('choice').hidden = false; setTimeout(() => $('chStay').focus({ preventScroll:true }), 50); }
 function pickChoice(stay){ if ($('choice').hidden) return; $('choice').hidden = true; Sound.play('ui'); const ex = game && game.exp; if (ex) ex.choose(stay); stage.focus({ preventScroll:true }); }
 $('chStay').addEventListener('click', () => pickChoice(true)); $('chHome').addEventListener('click', () => pickChoice(false));
@@ -4323,7 +4330,7 @@ function showExpWarn(ex){ ex.hold = true; $('ewRelic').hidden = !ex.relic; $('ex
 $('ewGo').addEventListener('click', () => { $('expWarn').hidden = true; game.exp.hold = false; stage.focus({ preventScroll:true }); });
 $('ewRelic').addEventListener('click', () => { const ex = game.exp; ex.relic = false; ex.relicUsed = true; game.es.hp = Math.min(game.es.max, game.es.hp + game.es.max * 0.3); ex.warned = false; $('expWarn').hidden = true; ex.hold = false; game.say('lind', 'Skölden från Mars håller! Jorden andas igen.'); });
 $('ewAbort').addEventListener('click', () => { $('expWarn').hidden = true; game.exp.hold = false; game.exp.finish('abort'); });
-function endExpedition(ex){ cv.style.cursor = ''; const li = [], g = game, ok = ex.kind === 'done';
+function endExpedition(ex){ cv.style.cursor = ''; $('mCard').hidden = true; const li = [], g = game, ok = ex.kind === 'done';
   if (ex.kind === 'earth') { g.exp = null; g.phase = 'dying'; g.dieKind = 'earth'; g.dieT = 0; g.slowT = 0; g.dlgQ = []; return; }
   if (ex.kind === 'leader') for (const m of ex.squad) if (m.down && m !== ex.squad[0]) m.dead = true;
   g.injured = {}; g.fallen = g.fallen || []; g.fallenIds = g.fallenIds || {};
@@ -4429,7 +4436,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#pmVoice,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,output,.langsw';
+const DYN = '#pmVoice,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
