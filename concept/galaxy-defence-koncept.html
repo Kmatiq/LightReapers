@@ -1634,7 +1634,7 @@ const ENP = [
   [/^(.+) uppgraderad till nivå (\d+)$/, (m, a, b) => `${PL(a)} upgraded to level ${b}`], [/^(.+) byggd på (.+)$/, (m, a, b) => `${PL(a)} built on ${PL(b)}`], [/^(.+) byggd$/, (m, a) => `${PL(a)} built`],
   [/^Klart: (.+)$/, (m, a) => `Built: ${PL(a)}`], [/^(.+): låst$/, (m, a) => `${CAP(PL(a))}: locked`], [/^(.+): (Gruva|Solfarm|Kristallgruva|Gasskördare|Ringgruva)$/, (m, a, b) => `${CAP(PL(a))}: ${PL(b)}`],
   [/^(.+) nivå (\d+)$/, (m, a, b) => `${PL(a)} level ${b}`], [/^HÅL (\d+)$/, 'RIFT $1'], [/^Sköld (\d+) · Skrov (\d+)$/, 'Shield $1 · Hull $2'], [/^Skrov (\d+) av (\d+)$/, 'Hull $1 of $2'],
-  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
+  [/^Nedskjutna (.+)$/, 'Destroyed $1'], [/^RESERV (\d+)$/, 'RESERVE $1'], [/^NV (\d+)$/, 'LV $1'], [/^NIVÅ (\d+)$/, 'LEVEL $1'], [/^Nivå (\d+)$/, 'Level $1'], [/^ingenjörerna lagade (\d+) av Jordens skrov$/, 'the engineers repaired $1 of Earth\'s hull'], [/^Fortsätt · runda (\d+)$/, 'Continue · round $1'], [/^Försök igen från runda (\d+)$/, 'Try again from round $1'], [/^Försök igen från runda (\d+) · färre solkärnor$/, 'Try again from round $1 · fewer Sun cores'],
   [/^Solsmedjan · (\d+) solkärnor$/, 'The Sunforge · $1 Sun cores'], [/^Du har (\d+) solkärnor$/, 'You have $1 Sun cores'], [/^Köp · (\d+)$/, 'Buy · $1'], [/^\+(\d+) solkärnor den här omgången · totalt (\d+)$/, '+$1 Sun cores this run · $2 in total'],
   [/^Solkraft \+(\d+) %$/, 'Solar power +$1%'], [/^Nivå (\d+) · Sol (\d+) %$/, 'Level $1 · Sun $2%'], [/^(\d+) \/ (\d+) kristaller$/, '$1 / $2 crystals'], [/^Nivå (\d+) · Solkraft \+(\d+) %$/, 'Level $1 · Solar power +$2%'],
   [/^(\d+) kvar$/, '$1 left'], [/^Rensa de sista: (\d+) kvar$/, 'Clear the last: $1 left'], [/^MÅL · (.+)$/, (m, a) => `GOAL · ${tr(a)}`], [/^(\d+) lediga platser$/, '$1 free slots'],
@@ -2146,7 +2146,7 @@ class Sim {
   }
   makePlan(r){
     const D = this.roundDur(r), ev = [];
-    if (r >= 4 && r !== 10 && r !== 20) { const n = r >= 14 ? 3 : r >= 8 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:D * (0.22 + 0.55 * i / n) + rnd(-4, 4), type:'rift' }); }
+    if (r >= 4 && r !== 10 && r !== 20) { const n = r >= 17 ? 3 : r >= 13 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:D * (0.22 + 0.55 * i / n) + rnd(-4, 4), type:'rift' }); }
     if ([9, 12, 16, 19].includes(r)) ev.push({ t:D * 0.52, type:'encircle' });
     if (r >= 3) { const n = r >= 8 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:rnd(D * 0.2, D * 0.8), type:'elite' }); }
     if (r === 5) ev.push({ t:D * 0.4, type:'carrier', banner:true });
@@ -2156,7 +2156,7 @@ class Sim {
     if ([7, 11, 14, 17, 19].includes(r)) ev.push({ t:D * 0.3, type:'devourer', n:r === 19 ? 2 : 1 });
     if ([8, 12, 16, 18].includes(r)) ev.push({ t:D * 0.5, type:'storm' });
     if ([13, 16, 18].includes(r)) ev.push({ t:D * 0.68, type:'heavy' });
-    if (r >= 11 && r !== 20 && Math.random() < 0.4) ev.push({ t:rnd(D * 0.3, D * 0.8), type:['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], n:1 });
+    if (r >= 13 && r !== 20 && Math.random() < 0.4) ev.push({ t:rnd(D * 0.3, D * 0.8), type:['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], n:1 });
     return ev.sort((a, b) => a.t - b.t);
   }
   director(dt){
@@ -2176,7 +2176,7 @@ class Sim {
       if (!this.hero.dead) { const mr = this.bal.count * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * (this.kind === 'game' ? 0.33 : crowd) * (this.bossRound ? 0.5 : 1), mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
       if (!this.bossRound) {
         if (r >= 3) { tm.hunter -= dt * this.bal.count; if (tm.hunter <= 0) { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } }
-        if (r >= 4) { tm.crusher -= dt * this.bal.count; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 12 ? 3 : r >= 9 ? 2 : 1); } }
+        if (r >= 4) { tm.crusher -= dt * this.bal.count; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
         if (r >= 6) { tm.bomber -= dt * this.bal.count; if (tm.bomber <= 0) { tm.bomber = Math.max(12, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } }
       }
     } else if (this.phase === 'clear') { if (!this.enemies.length && !this.bossBoom) this.roundComplete(); }
@@ -2281,6 +2281,7 @@ class Sim {
     const sum = { round:r, reward:rew, deliv:Object.assign({}, this.deliv), scrap:this.scrapGot }; this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0;
     const h = this.hero; h.hp = h.max; h.dead = false; h.beam = null; h.nova = null;
     for (const t of this.turrets) { t.hp = t.max; t.off = false; } for (const o of this.outposts) { o.hp = o.max; o.off = false; } if (this.station) { this.station.hp = this.station.max; this.station.off = false; }
+    if (this.kind === 'game' && r < LAST_ROUND) { const fix = Math.min(this.es.max - this.es.hp, Math.round(this.es.max * 0.08)); if (fix > 0) { this.es.hp += fix; sum.earthFix = fix; } }
     this.recalcShield(); this.es.sh = this.es.shMax; if (this.horrorDone) { this.horrorDone = false; this.es.hp = Math.max(this.es.hp, this.es.max * 0.35); }
     this.bullets.length = 0; this.missiles.length = 0; this.shells.length = 0; this.rifts.length = 0; this.bossRound = false; this.mines.length = 0; this.trail.length = 0; this.rails.length = 0;
     if (r >= LAST_ROUND) { this.phase = 'won'; this.say('lind', ST.win1); this.say('signal', ST.win2); this.say('lind', ST.win3, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
@@ -2598,9 +2599,9 @@ class Sim {
             else { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * e.spd; wz = dz / d * e.spd; } break; }
           case 'crusher': {
             const useHero = heroOk && dh2 < 230 * 230, tx = useHero ? h.x : E.x, tz = useHero ? h.z : E.z, dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1;
-            if (e.state === 'move') { wx = dx / d * e.spd; wz = dz / d * e.spd; e.cd -= dt; if (e.cd <= 0 && d < 480) { e.state = 'wind'; e.wt = 0.9; e.dashA = Math.atan2(dz, dx); this.sfx('charge', 0.5); } }
-            else if (e.state === 'wind') { e.wt -= dt; e.ang = angLerp(e.ang, e.dashA, Math.min(1, dt * 8)); e.tele = 1 - e.wt / 0.9; if (e.wt <= 0) { e.state = 'dash'; e.wt = 0.75; } }
-            else { direct = true; wx = Math.cos(e.dashA) * 430; wz = Math.sin(e.dashA) * 430; e.wt -= dt; if (Math.random() < 0.7) this.part(e.x, e.z, 0, 0, 0.35, COL.pink, 8, 'glow'); if (e.wt <= 0) { e.state = 'move'; e.cd = rnd(4, 6); } }
+            if (e.state === 'move') { wx = dx / d * e.spd; wz = dz / d * e.spd; e.cd -= dt; const Gp = this.gatePos(); if (e.cd <= 0 && d < 480 && (this.kind !== 'game' || dist2(e.x, e.z, Gp.x, Gp.z) > 220 * 220)) { e.state = 'wind'; e.wt = this.kind === 'game' ? 1.4 : 0.9; e.dashA = Math.atan2(dz, dx); this.sfx('charge', 0.5); } }
+            else if (e.state === 'wind') { e.wt -= dt; e.ang = angLerp(e.ang, e.dashA, Math.min(1, dt * 8)); e.tele = 1 - e.wt / (this.kind === 'game' ? 1.4 : 0.9); if (e.wt <= 0) { e.state = 'dash'; e.wt = 0.75; } }
+            else { direct = true; const dsp = this.kind === 'game' ? 360 : 430; wx = Math.cos(e.dashA) * dsp; wz = Math.sin(e.dashA) * dsp; e.wt -= dt; if (Math.random() < 0.7) this.part(e.x, e.z, 0, 0, 0.35, COL.pink, 8, 'glow'); if (e.wt <= 0) { e.state = 'move'; e.cd = rnd(4, 6); } }
             break; }
           case 'carrier': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1, G = this.gatePos(), nearGate = this.kind === 'game' && dist2(e.x, e.z, G.x, G.z) < 200 * 200 && d > E.r + 70;
             if (d > 330 || nearGate) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((8 + this.round * 0.4) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
@@ -2654,7 +2655,7 @@ class Sim {
       for (let i = 0; i < n; i++) L.push({ t:0.09 + i * rnd(0.08, 0.16), x:e.x + rnd(-e.r, e.r), z:e.z + rnd(-e.r, e.r), r:e.r * rnd(0.35, 0.6), col:i % 2 ? COL.orange : (e.elite ? COL.gold : COL.pink), s:0.7 }); }
     if (this.arena) return;
     const [n, v0] = d.xp, v = v0 * this.bal.xp; for (let i = 0; i < n; i++) { if (d.xpC && Math.random() > d.xpC) continue; this.shards.push({ type:'xp', x:e.x + rnd(-5, 5), z:e.z + rnd(-5, 5), vx:rnd(-50, 50), vz:rnd(-50, 50), v, t:0, mag:false, done:false }); }
-    if (this.kind === 'game' && (e.elite || Math.random() < (d.heal || 0))) this.shards.push({ type:'heal', x:e.x, z:e.z, vx:rnd(-30, 30), vz:rnd(-30, 30), v:25, t:0, mag:false, done:false });
+    if (this.kind === 'game' && (e.elite || Math.random() < (d.heal || 0) * (this.hero.hp < this.hero.max * 0.5 ? 3 : 2))) this.shards.push({ type:'heal', x:e.x, z:e.z, vx:rnd(-30, 30), vz:rnd(-30, 30), v:30, t:0, mag:false, done:false });
     if (d.scrap && Math.random() < d.scrap[0]) this.shards.push({ type:'scrap', x:e.x, z:e.z, vx:rnd(-40, 40), vz:rnd(-40, 40), v:d.scrap[1], t:0, mag:false, done:false });
     else if (e.type === 'drone' && Math.random() < 0.03) this.shards.push({ type:'scrap', x:e.x, z:e.z, vx:rnd(-40, 40), vz:rnd(-40, 40), v:2, t:0, mag:false, done:false });
     if (d.core) this.shards.push({ type:'core', x:e.x, z:e.z, vx:rnd(-30, 30), vz:rnd(-30, 30), v:d.core, t:0, mag:false, done:false });
@@ -3885,7 +3886,7 @@ function renderPanel(id){
   if (!id) {
     const f = game.buildFocus ? game.P[game.buildFocus].name : null; let head = '';
     if (!f && lastSum) { const s = lastSum, r = s.reward, d = s.deliv; const parts = [`<span class="metal">+${r.metal + d.metal + s.scrap} ${RW.metal}</span>`, `<span class="energy">+${r.energy + d.energy} ${RW.energy}</span>`]; if (r.xeno + d.xeno) parts.push(`<span class="xeno">+${r.xeno + d.xeno} xeno</span>`);
-      const det = [tr(`Jorden skickade ${r.metal} metall och ${r.energy} energi`)]; if (d.metal || d.energy || d.xeno) det.push(tr(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`)); if (s.scrap) det.push(tr(`du samlade ${s.scrap} metall i skrot`));
+      const det = [tr(`Jorden skickade ${r.metal} metall och ${r.energy} energi`)]; if (d.metal || d.energy || d.xeno) det.push(tr(`utposterna levererade ${[d.metal && d.metal + ' metall', d.energy && d.energy + ' energi', d.xeno && d.xeno + ' xeno'].filter(Boolean).join(', ')}`)); if (s.scrap) det.push(tr(`du samlade ${s.scrap} metall i skrot`)); if (s.earthFix) det.push(tr(`ingenjörerna lagade ${s.earthFix} av Jordens skrov`));
       head = `<div class="sumhead"><h4>${tr(`Runda ${s.round} klar`)}</h4><div class="sum">${parts.join('')}</div><p class="sub">${det.join(', ')}.</p></div>`; }
     const up = game.upkeep(), ecoTxt = !up ? '' : game.res.energy >= up ? tr(`Drift nästa runda: ${up} energi. Du har ${fmtNum(game.res.energy)}.`) : tr(`Drift nästa runda: ${up} energi, men du har bara ${fmtNum(game.res.energy)}. Stationerna går på ${Math.round(game.res.energy / up * 100)} %.`);
     const eco = !f && up ? `<p class="upkline${game.res.energy < up ? ' warn' : ''}">${ecoTxt}</p>` : '';
