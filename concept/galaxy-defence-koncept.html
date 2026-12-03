@@ -4468,58 +4468,80 @@ function endExpedition2(ex, li, ok){ const g = game, f = g.flags, saved = ok && 
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
 $('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; showBuild(lastSum); stage.focus({ preventScroll:true }); });
 
-/* ---------- intro theme: a small synth score that follows the shots (pads, bells, drone, heartbeat, a final hit) ---------- */
+/* ---------- intro theme: a synth score in D minor that changes with every shot
+   layers: choir pad (formant-filtered saws), theremin-like lead with the main motif, glass arpeggio, gongs, strings, organ ostinato, heartbeat, final hit ---------- */
 const MIDI = n => 440 * Math.pow(2, (n - 69) / 12);
-const IM_CHORDS = {
-  calm:[[50, 57, 64, 65, 69], [46, 53, 57, 62, 69], [43, 50, 57, 58, 65], [45, 52, 57, 62, 64]],
-  dark:[[38, 45, 50, 53, 57], [39, 46, 51, 55, 58]],
-  tense:[[49, 50, 56, 57, 63], [50, 51, 57, 61, 62]],
-  hope:[[41, 48, 57, 60, 64], [48, 55, 60, 64, 67], [46, 53, 58, 62, 65], [41, 48, 53, 57, 60]],
-  resolve:[[38, 50, 57, 62, 65], [46, 53, 58, 62, 69], [41, 53, 57, 60, 65], [48, 55, 60, 64, 67]] };
-const IM_LEN = { calm:7, dark:6, tense:4.5, hope:5.5, resolve:5.5 }, IM_CUT = { calm:950, dark:520, tense:1400, hope:1900, resolve:1300 };
+const IM = {
+  open:{ ch:[[50, 57, 62, 65, 69], [46, 53, 58, 62, 69], [48, 55, 60, 64, 67], [45, 52, 57, 61, 64]], len:7, cut:1300, drone:0.08, gong:9 },
+  base:{ ch:[[50, 57, 62, 65, 69], [46, 53, 58, 62, 69], [48, 55, 60, 64, 67], [45, 52, 57, 61, 64]], len:6.5, cut:1700, drone:0.07, arp:0.42, gong:12 },
+  carvings:{ ch:[[50, 57, 62, 65, 69], [46, 53, 58, 62, 69], [43, 50, 58, 62, 67], [45, 52, 57, 61, 64]], len:6.5, cut:1900, drone:0.07, arp:0.32, lead:[[69, 1], [70, 0.6], [69, 0.9], [65, 1.6], [64, 0.8], [65, 0.8], [62, 2.4]] },
+  dark:{ ch:[[38, 45, 50, 51, 57], [39, 46, 50, 53, 58]], len:5.5, cut:700, drone:0.14, gong:3.2, breath:1 },
+  tense:{ ch:[[49, 50, 56, 57, 63], [50, 51, 57, 62, 63]], len:4, cut:2200, drone:0.2, trem:1, whine:1, pound:1 },
+  hope:{ ch:[[46, 53, 58, 62, 65], [41, 53, 57, 60, 65], [48, 55, 60, 64, 67], [50, 57, 62, 66, 69]], len:4.5, cut:2600, drone:0.06, organ:0.26, lead:[[69, 0.8], [71, 0.4], [74, 1.2], [72, 0.6], [69, 0.6], [67, 0.6], [69, 2]] },
+  resolve:{ ch:[[50, 57, 62, 65, 69], [46, 53, 58, 62, 69], [41, 53, 57, 60, 65], [45, 52, 57, 61, 64]], len:5.5, cut:1500, drone:0.1, beat:1.1, lead:[[69, 1.4], [70, 0.8], [69, 1.2], [65, 2], [62, 3]] } };
 const IntroMusic = {
   N:null,
   start(){ Sound.init(); const ac = Sound.ac; if (!ac || !Sound.master || this.N) return; const t = ac.currentTime;
-    const out = ac.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(0.85, t + 3.5); out.connect(Sound.master);
-    const rv = ac.createConvolver(), L = Math.floor(ac.sampleRate * 4.5), ib = ac.createBuffer(2, L, ac.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.8); } rv.buffer = ib;
-    const wet = ac.createGain(); wet.gain.value = 0.6; rv.connect(wet); wet.connect(out); const dry = ac.createGain(); dry.gain.value = 0.45; dry.connect(out);
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = IM_CUT.calm; lp.Q.value = 0.7; lp.connect(dry); lp.connect(rv);
-    this.N = { ac, out, rv, dry, lp, mood:'calm', next:t + 0.05, ci:0, bell:t + 2.5, beat:0, oscs:[] }; this.drone(t); this.iv = setInterval(() => this.tick(), 100); },
+    const out = ac.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(0.9, t + 3); out.connect(Sound.master);
+    const rv = ac.createConvolver(), L = Math.floor(ac.sampleRate * 5), ib = ac.createBuffer(2, L, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.4); } rv.buffer = ib;
+    const wet = ac.createGain(); wet.gain.value = 0.7; rv.connect(wet); wet.connect(out); const dry = ac.createGain(); dry.gain.value = 0.42; dry.connect(out);
+    const dl = ac.createDelay(2), fb = ac.createGain(), dlp = ac.createBiquadFilter(), dw = ac.createGain(); dl.delayTime.value = 0.43; fb.gain.value = 0.42; dlp.type = 'lowpass'; dlp.frequency.value = 2600; dw.gain.value = 0.5;
+    dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(dw); dw.connect(out); dw.connect(rv);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = IM.open.cut; lp.Q.value = 0.5; lp.connect(dry); lp.connect(rv);
+    this.N = { ac, out, rv, dry, dl, lp, mood:'open', next:t + 0.05, ci:0, arp:0, arpI:0, gong:t + 1.5, lead:0, leadI:0, beat:0, pound:0, poundGap:1, breath:0, oscs:[], cur:null, lastLead:0 };
+    this.drone(t); this.iv = setInterval(() => this.tick(), 50); },
   osc(type, f, t0, t1){ const o = this.N.ac.createOscillator(); o.type = type; o.frequency.value = f; o.start(t0); o.stop(t1); return o; },
-  drone(t){ const { ac, out, rv } = this.N, g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 5); g.connect(out);
-    const o1 = this.osc('sine', MIDI(26), t, t + 600), o2 = this.osc('sine', MIDI(38), t, t + 600), g2 = ac.createGain(); g2.gain.value = 0.35; o1.connect(g); o2.connect(g2); g2.connect(g);
-    const lfo = this.osc('sine', 0.08, t, t + 600), lg = ac.createGain(); lg.gain.value = 0.05; lfo.connect(lg); lg.connect(g.gain); this.N.drone = g; this.N.oscs.push(o1, o2, lfo); },
-  chord(notes, t, len, att = 2.4, peak = 0.05){ const { ac, lp } = this.N, end = t + len + 3.5;
-    for (const n of notes) { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + len); g.gain.exponentialRampToValueAtTime(0.0001, end); g.connect(lp);
-      for (const [type, det, v] of [['sawtooth', -7, 0.55], ['sawtooth', 7, 0.55], ['triangle', 0, 0.8]]) { const o = this.osc(type, MIDI(n), t, end + 0.1); o.detune.value = det; const og = ac.createGain(); og.gain.value = v; o.connect(og); og.connect(g); } } },
-  bellAt(n, t, v = 0.045){ const { ac, rv, dry } = this.N, g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
-    const o = this.osc('sine', MIDI(n), t, t + 3.1), o2 = this.osc('triangle', MIDI(n + 12), t, t + 1.2), g2 = ac.createGain(); g2.gain.value = 0.25; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(rv); const d = ac.createGain(); d.gain.value = 0.4; g.connect(d); d.connect(dry); },
-  thump(t, v = 0.45){ const { ac, out } = this.N, g = ac.createGain(), o = this.osc('sine', 80, t, t + 0.6); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(out); },
-  noise(t, len, f0, f1, v){ const { ac, out, rv } = this.N, src = ac.createBufferSource(); src.buffer = Sound.noise; src.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
-    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + len); const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + len * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.4);
-    src.connect(bp); bp.connect(g); g.connect(out); g.connect(rv); src.start(t); src.stop(t + len + 0.5); },
-  tick(){ const N = this.N; if (!N) return; const t = N.ac.currentTime, m = N.mood;
-    if (IM_CHORDS[m] && t + 0.25 >= N.next) { const list = IM_CHORDS[m], c = list[N.ci++ % list.length], len = IM_LEN[m]; this.chord(c, Math.max(t, N.next), len, m === 'tense' ? 1.2 : 2.4, m === 'tense' ? 0.04 : m === 'hope' ? 0.062 : 0.05); N.cur = c; N.next = Math.max(t, N.next) + len; }
-    if ((m === 'calm' || m === 'hope' || m === 'resolve') && t >= N.bell && N.cur) { const c = N.cur, n = c[2 + (Math.random() * 3 | 0)] + 12; this.bellAt(n, t + 0.02); N.bell = t + (m === 'hope' ? 0.55 : 0.9) + Math.random() * 0.9; }
-    if (m === 'tense' && t >= N.bell) { this.bellAt(75 + (Math.random() < 0.5 ? 0 : 1), t + 0.02, 0.03); N.bell = t + 0.35 + Math.random() * 0.5; }
-    if (m === 'resolve' && t >= N.beat) { this.thump(t + 0.02); this.thump(t + 0.3, 0.3); N.beat = t + 1.15; } },
-  cue(mood){ const N = this.N; if (!N || N.mood === mood) return; const t = N.ac.currentTime; N.mood = mood; N.ci = 0;
-    if (IM_CUT[mood]) { N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(N.lp.frequency.value, t); N.lp.frequency.linearRampToValueAtTime(IM_CUT[mood], t + 2.5); }
-    if (mood === 'tense') { N.next = t + 0.1; this.noise(t, 4.5, 250, 3200, 0.12); N.drone.gain.linearRampToValueAtTime(0.24, t + 2); }
-    if (mood === 'hope') { N.next = t + 0.3; N.drone.gain.linearRampToValueAtTime(0.12, t + 2); }
-    if (mood === 'dark') N.next = t + 0.4;
-    if (mood === 'resolve') { N.next = t + 0.2; N.beat = t + 0.6; }
-    if (mood === 'title') { const h = t + 0.05; this.thump(h, 1); this.thump(h + 0.02, 0.6); this.noise(h, 0.8, 2400, 160, 0.16); N.drone.gain.linearRampToValueAtTime(0.26, h + 0.3); N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(3200, h);
-      this.chord([38, 45, 50, 57, 62, 65, 69, 74], h, 4.5, 0.05, 0.08); for (let i = 0; i < 6; i++) this.bellAt([74, 77, 81, 86, 81, 77][i], h + 0.25 + i * 0.32, 0.04); } },
+  env(peak, t, att, hold, rel){ const g = this.N.ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + att + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + att + hold + rel); return g; },
+  pan(node, p){ const ac = this.N.ac; if (!ac.createStereoPanner) return node; const sp = ac.createStereoPanner(); sp.pan.value = p; node.connect(sp); return sp; },
+  drone(t){ const { ac, out } = this.N, g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(IM.open.drone, t + 6); g.connect(out);
+    const o1 = this.osc('sine', MIDI(26), t, t + 900), o2 = this.osc('triangle', MIDI(38), t, t + 900), g2 = ac.createGain(); g2.gain.value = 0.25; o1.connect(g); o2.connect(g2); g2.connect(g); this.N.drone = g; this.N.oscs.push(o1, o2); },
+  choir(notes, t, len, peak = 0.05){ const { ac, lp } = this.N, rel = 3.5;
+    notes.forEach((n, i) => { const g = this.env(peak, t + i * 0.12, 2.6, len - 2.6, rel), vow = i % 2 ? [400, 1000] : [700, 1150], mix = ac.createGain(); mix.gain.value = 1;
+      for (const det of [-12, 0, 12]) { const o = this.osc('sawtooth', MIDI(n), t, t + len + rel + 0.5); o.detune.value = det; const vib = this.osc('sine', 4.6 + Math.random(), t, t + len + rel + 0.5), vg = ac.createGain(); vg.gain.value = 5; vib.connect(vg); vg.connect(o.detune); o.connect(mix); }
+      for (const [f, q, v] of [[vow[0], 7, 1], [vow[1], 9, 0.6], [2600, 10, 0.25]]) { const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const bg = ac.createGain(); bg.gain.value = v * 3; mix.connect(bp); bp.connect(bg); bg.connect(g); }
+      this.pan(g, (i / (notes.length - 1) - 0.5) * 1.2).connect(lp); }); },
+  strings(notes, t, len){ const { ac, lp } = this.N; for (const n of notes) { const g = this.env(0.03, t, 0.8, len - 0.8, 1.5), trem = this.osc('sine', 9 + Math.random() * 2, t, t + len + 2), tg = ac.createGain(); tg.gain.value = 0.015; trem.connect(tg); tg.connect(g.gain);
+      for (const det of [-9, 9]) { const o = this.osc('sawtooth', MIDI(n + 12), t, t + len + 2); o.detune.value = det; o.connect(g); } this.pan(g, Math.random() * 1.4 - 0.7).connect(lp); } },
+  leadNote(n, t, dur){ const N = this.N, ac = N.ac, g = this.env(0.085, t, 0.25, Math.max(0.1, dur - 0.35), 1.2), f = MIDI(n), from = N.lastLead || f;
+    const o = this.osc('sine', f, t, t + dur + 1.4), o2 = this.osc('triangle', f, t, t + dur + 1.4); o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.12); o2.frequency.setValueAtTime(from, t); o2.frequency.exponentialRampToValueAtTime(f, t + 0.12);
+    const vib = this.osc('sine', 5.4, t, t + dur + 1.4), vg = ac.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(0.9, dur)); vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
+    const g2 = ac.createGain(); g2.gain.value = 0.3; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(N.dry); g.connect(N.dl); g.connect(N.rv); N.lastLead = f; },
+  glass(n, t, v = 0.03){ const N = this.N, g = this.env(v, t, 0.005, 0.02, 1.6), o = this.osc('triangle', MIDI(n), t, t + 1.8), o2 = this.osc('sine', MIDI(n) * 3.01, t, t + 0.6), g2 = N.ac.createGain(); g2.gain.value = 0.18;
+    o.connect(g); o2.connect(g2); g2.connect(g); const p = this.pan(g, Math.random() * 1.6 - 0.8); p.connect(N.dl); p.connect(N.rv); const d = N.ac.createGain(); d.gain.value = 0.5; p.connect(d); d.connect(N.dry); },
+  gong(t, base = 55, v = 0.06){ const N = this.N; [1, 2.76, 5.4, 8.93, 13.3].forEach((r, i) => { const g = this.env(v / (1 + i * 0.7), t, 0.01, 0, 7 - i), o = this.osc('sine', base * r, t, t + 7.2); o.connect(g); g.connect(N.rv); const d = N.ac.createGain(); d.gain.value = 0.35; g.connect(d); d.connect(N.dry); }); },
+  thump(t, v = 0.45){ const N = this.N, g = this.env(v, t, 0.01, 0, 0.5), o = this.osc('sine', 90, t, t + 0.6); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35); o.connect(g); g.connect(N.out); const r = N.ac.createGain(); r.gain.value = 0.25; g.connect(r); r.connect(N.rv); },
+  noise(t, len, f0, f1, v, q = 1.2){ const N = this.N, ac = N.ac, src = ac.createBufferSource(); src.buffer = Sound.noise; src.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + len); const g = this.env(v, t, len * 0.8, 0, len * 0.4); src.connect(bp); bp.connect(g); g.connect(N.out); g.connect(N.rv); src.start(t); src.stop(t + len * 1.3 + 0.2); },
+  whine(t, len){ const N = this.N, g = this.env(0.012, t, 1.5, len - 1.5, 1), o = this.osc('sine', 1700, t, t + len + 1.2); o.frequency.linearRampToValueAtTime(2300, t + len); const vib = this.osc('sine', 6, t, t + len + 1.2), vg = N.ac.createGain(); vg.gain.value = 25; vib.connect(vg); vg.connect(o.frequency); o.connect(g); g.connect(N.rv); g.connect(N.dry); },
+  organ(n, t, d){ const N = this.N, g = this.env(0.032, t, 0.01, d * 0.6, 0.25); for (const [m, v] of [[1, 1], [2, 0.5], [4, 0.2]]) { const o = this.osc('sine', MIDI(n) * m, t, t + d + 0.3), og = N.ac.createGain(); og.gain.value = v; o.connect(og); og.connect(g); } g.connect(N.dl); g.connect(N.lp); },
+  tick(){ const N = this.N; if (!N) return; const t = N.ac.currentTime, M = IM[N.mood];
+    if (!M) return;
+    if (t + 0.25 >= N.next) { const c = M.ch[N.ci++ % M.ch.length], t0 = Math.max(t, N.next); if (M.trem) this.strings(c, t0, M.len); else this.choir(c, t0, M.len + 1, N.mood === 'dark' ? 0.11 : 0.09); N.cur = c; N.next = t0 + M.len;
+      if (M.whine) this.whine(t0, M.len); }
+    if (M.arp && N.cur && t + 0.15 >= N.arp) { const c = N.cur, pat = [c[0] + 12, c[2], c[3], c[4], c[3] + 12, c[4], c[2], c[3]], n = pat[N.arpI++ % pat.length] + 12; this.glass(n, Math.max(t, N.arp)); N.arp = Math.max(t, N.arp) + M.arp; }
+    if (M.organ && N.cur && t + 0.15 >= N.arp) { const c = N.cur, pat = [c[0], c[2], c[1] + 12, c[2], c[3], c[2], c[1] + 12, c[2]]; this.organ(pat[N.arpI++ % pat.length], Math.max(t, N.arp), M.organ); N.arp = Math.max(t, N.arp) + M.organ; }
+    if (M.gong && t >= N.gong) { this.gong(t + 0.02, N.mood === 'dark' ? 41 : 55, N.mood === 'dark' ? 0.08 : 0.045); N.gong = t + M.gong + Math.random() * 2; }
+    if (M.lead && t >= N.lead) { const ph = M.lead[N.leadI % M.lead.length]; this.leadNote(ph[0], t + 0.02, ph[1]); N.leadI++; N.lead = t + ph[1] + (N.leadI % M.lead.length === 0 ? 2.5 : 0); }
+    if (M.breath && t >= N.breath) { this.noise(t + 0.02, 2.2, 600, 1500, 0.035, 3); N.breath = t + 3 + Math.random() * 2; }
+    if (M.pound && t >= N.pound) { this.thump(t + 0.02, 0.55); N.poundGap = Math.max(0.28, N.poundGap * 0.88); N.pound = t + N.poundGap; }
+    if (M.beat && t >= N.beat) { this.thump(t + 0.02, 0.42); this.thump(t + 0.3, 0.28); N.beat = t + M.beat; } },
+  cue(mood){ const N = this.N; if (!N || N.mood === mood) return; const t = N.ac.currentTime, M = IM[mood]; N.mood = mood; N.ci = 0; N.leadI = 0; N.arpI = 0; N.arp = t + 0.3;
+    if (M) { N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(N.lp.frequency.value, t); N.lp.frequency.linearRampToValueAtTime(M.cut, t + 2.5); N.drone.gain.cancelScheduledValues(t); N.drone.gain.setValueAtTime(N.drone.gain.value, t); N.drone.gain.linearRampToValueAtTime(M.drone, t + 2);
+      if (mood !== 'base' && mood !== 'carvings') N.next = t + 0.25; N.lead = t + (mood === 'carvings' ? 1.5 : 1); N.gong = t + 0.4; N.breath = t + 1; N.pound = t + 0.6; N.poundGap = 1.1; N.beat = t + 0.5; }
+    if (mood === 'tense') this.noise(t, 4.2, 220, 3400, 0.11);
+    if (mood === 'hope') { this.glass(81, t + 0.05, 0.04); this.glass(86, t + 0.25, 0.035); }
+    if (mood === 'title') { const h = t + 0.05; this.thump(h, 1); this.thump(h + 0.02, 0.7); this.gong(h, 49, 0.09); this.noise(h, 0.8, 2400, 160, 0.14);
+      N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(400, h); N.lp.frequency.exponentialRampToValueAtTime(3600, h + 1.4);
+      for (const n of [38, 45, 50, 57, 62, 65, 69]) { const g = this.env(0.07, h, 0.08, 3.2, 4); for (const det of [-8, 8]) { const o = this.osc('sawtooth', MIDI(n), h, h + 8); o.detune.value = det; o.connect(g); } g.connect(N.lp); }
+      this.choir([50, 57, 62, 65, 69, 74], h + 0.1, 5, 0.1); [74, 77, 81, 86, 89, 86, 81, 77].forEach((n, i) => this.glass(n, h + 0.3 + i * 0.16, 0.035)); } },
   stop(fade = 2){ const N = this.N; if (!N) return; this.N = null; clearInterval(this.iv); const t = N.ac.currentTime;
-    N.out.gain.cancelScheduledValues(t); N.out.gain.setValueAtTime(N.out.gain.value, t); N.out.gain.linearRampToValueAtTime(0.0001, t + fade); setTimeout(() => { try { N.out.disconnect(); } catch (_) {} for (const o of N.oscs) { try { o.stop(); } catch (_) {} } }, fade * 1000 + 200); } };
+    N.out.gain.cancelScheduledValues(t); N.out.gain.setValueAtTime(N.out.gain.value, t); N.out.gain.linearRampToValueAtTime(0.0001, t + fade); setTimeout(() => { try { N.out.disconnect(); } catch (_) {} for (const o of N.oscs) { try { o.stop(); } catch (_) {} } }, fade * 1000 + 300); } };
 /* ---------- intro: a slideshow of painted shots with slow camera moves and captions ---------- */
 const INTRO = [
-  { img:'1', mus:'calm', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
-  { img:'2', mus:'calm', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
-  { img:'3', mus:'calm', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
+  { img:'1', mus:'open', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
+  { img:'2', mus:'base', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
+  { img:'3', mus:'carvings', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
   { img:'4', mus:'dark', mv:'down', text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
   { img:'5', mus:'tense', mv:'in', fx:'gate', who:'Dr. Saarinen · log 214', text:'The seal is answering. It is singing. I think it has been waiting for us.' },
   { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
