@@ -2,7 +2,7 @@
 
 Something has woken deep beneath the Tharsis volcano on Mars. Fly the Sunsmith, the only ship in the solar system that can shoot, and hold out for twelve rounds while the gate pours out the Harvesters. Between rounds, send a squad down into the dark ruins under Mars to find out what the Martians left behind.
 
-**[Play it in your browser](https://kmatiq.github.io/galaxydefence/)**. It runs on desktop and on phones, with no install.
+**[Play it in your browser](https://kmatiq.github.io/LightReapers/)**. It runs on desktop and on phones, with no install.
 
 ![The title screen](docs/screens/title.jpg)
 
