@@ -378,7 +378,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <h2>The Gate on Mars</h2>
         <p class="tsub">Something has woken deep beneath Tharsis. Hold out for twelve rounds and protect Earth.</p>
         <button class="btn primary big" id="startBtn" type="button">Start</button>
-        <div class="tbtns" id="tbtns"><button class="btn" id="contBtn" type="button" hidden>Continue</button><button class="btn" id="forgeBtn" type="button">The Sunforge</button></div>
+        <div class="tbtns" id="tbtns"><button class="btn" id="introBtn" type="button">Intro</button><button class="btn" id="contBtn" type="button" hidden>Continue</button><button class="btn" id="forgeBtn" type="button">The Sunforge</button></div>
         <p class="hint">Computer: W A S D · Mobile: thumb controls · With sound</p>
         
       </div>
@@ -1460,18 +1460,18 @@ const EN = {
   "Statyer. Jag gillar inte statyer som tittar på mig.":"Statues. I don't like statues that look at me.",
   "Statyer längs väggarna. Var försiktiga.":"Statues along the walls. Be careful.",
   "Kapten. Ni kom. Titta på väggen innan ni säger något.":"Captain. You came. Look at the wall before you say anything.",
-  "Det är ristningar. Fina. Kan vi gå nu?":"They are carvings. Pretty. Can we go now?",
+  "Det är ristningar. Fina. Kan vi gå nu?":"Carvings. Very nice. Can we go now?",
   "Titta på tecknen. Jämför dem med de ni har hittat på vägen hit. Ser du det inte? Det är inte ett främmande språk. Det är vårt.":"Look at the signs. Compare them with the ones you found on the way here. Don't you see it? It is not an alien language. It is ours.",
-  "Dörren är öppen. Jag sa ju tio sekunder.":"The door is open. I told you, ten seconds.",
+  "Dörren är öppen. Jag sa ju tio sekunder.":"Door is open. Told you. Ten seconds.",
   "Vi har en överlevande! Jonas Berg, Saarinens doktorand.":"We have a survivor! Jonas Berg, Saarinen's doctoral student.",
   "Hon är längre in, i salen med ristningarna. Hon vägrade lämna dem. Jag följer med er.":"She is further in, in the hall with the carvings. She refused to leave them. I'm coming with you.",
   "Området är säkrat. Det där tecknet i dammet, plocka upp det. Saarinen vill se allt.":"Area secured. That sign in the dust, pick it up. Saarinen will want to see everything.",
-  "En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.":"A Martian shield generator. It can protect Earth for a while if things go badly back home.",
+  "En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.":"A Martian shield generator. If things go bad back home, this could buy Earth some time.",
   "\"De kom från himlen och tog ljuset från vårt folk.\" Vårt folk, Rask. Inte folket. De skrev det som om de var oss.":"\"They came from the sky and took the light from our people.\" Our people, Rask. Not the people. They wrote it as if they were us.",
   "Alla in. Doktorn också. Du får förklara resten när vi är i luften.":"Everyone in. The doctor too. You can explain the rest when we are in the air.",
   "Väktarna vaknar! Jag har fotograferat väggen, vi tolkar resten hemma.":"The guardians are waking! I photographed the wall, we will decode the rest at home.",
   "Ut, nu!":"Out, now!",
-  "Kapten ... jag har inte berättat allt för Lind.":"Captain ... I haven't told Lind everything.",
+  "Kapten ... jag har inte berättat allt för Lind.":"Captain ... I have not told Lind everything.",
   "Då får Saarinen klara sig själv ett tag till. Vi behöver alla händer här.":"Then Saarinen will have to manage on her own a while longer. We need every hand here.",
   "Skölden från Mars håller! Jorden andas igen.":"The shield from Mars holds! Earth can breathe again.",
   "Kapten Rask":"Captain Rask",
@@ -1842,6 +1842,12 @@ function icon2(ctx, k, x, y, r){
 /* ---------- portraits for the dialog box ---------- */
 function drawFace(ctx, who, s, t, talk){
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, s, s); rr(ctx, 0, 0, s, s, s * 0.14); ctx.clip();
+  if (who === 'mimer' || who === 'okand') { const m = who === 'mimer', cx = s / 2, cy = s / 2, c = m ? [120, 220, 255] : [200, 205, 220];
+    ctx.fillStyle = m ? '#0a1424' : '#0c0c12'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = rgba(c, 0.12); ctx.lineWidth = 1; for (let y = (t * 18) % 6; y < s; y += 6) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'lighter'; const p = talk ? 0.75 + 0.25 * Math.sin(t * 22) : 0.6; glow(ctx, c, cx, cy, s * 0.42, 0.35 * p);
+    if (m) { ctx.strokeStyle = rgba(c, 0.9); ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.arc(cx, cy, s * 0.26, 0, TAU); ctx.stroke(); ctx.lineWidth = s * 0.02; ctx.beginPath(); ctx.arc(cx, cy, s * 0.34, t * 0.8, t * 0.8 + 2.2); ctx.stroke(); glow(ctx, [255, 255, 255], cx, cy, s * 0.12 * p, 0.95); }
+    else { ctx.fillStyle = rgba(c, 0.18); ctx.beginPath(); ctx.ellipse(cx, cy - s * 0.04, s * 0.17, s * 0.21, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, s * 0.98, s * 0.38, s * 0.3, 0, 0, TAU); ctx.fill(); }
+    ctx.restore(); return; }
   if (who === 'signal') {
     ctx.fillStyle = '#12051c'; ctx.fillRect(0, 0, s, s);
     for (let i = 0; i < 46; i++) { ctx.fillStyle = rgba(Math.random() < 0.5 ? COL.pink : COL.violet, Math.random() * 0.5); ctx.fillRect(Math.random() * s, Math.random() * s, Math.random() * s * 0.4, 2 + Math.random() * 5); }
@@ -2004,85 +2010,86 @@ const MODS = [ ['bomber', 'Bombplansflygel', 'Två bombplan som dyker mot de st�
 const SLOTCOL = { orbit:COL.teal, station:COL.blue, surface:COL.gold };
 const RESCOL = { metal:COL.metal, energy:COL.energy, xeno:COL.violet };
 const DLG = { on:(() => { try { return localStorage.getItem('lr-dlg') !== '0'; } catch (_) { return true; } })(), set(v){ this.on = v; try { localStorage.setItem('lr-dlg', v ? '1' : '0'); } catch (_) {} } };
-const CHAR = { lind:{ name:'Kommendör Lind', role:'Jordens försvar', col:'#46e3c8' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
+const CHAR = { lind:{ name:'Admiral Lind', role:'Earth Space Defence', col:'#46e3c8' }, mimer:{ name:'MIMER', role:'Sunsmith ship computer', col:'#9ba2d0' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
 const ST = {
-  intro1:'Logg 214. Förseglingen under Tharsis svarar. Den sjunger. Jag tror att den har väntat på oss.',
-  intro2:'Mars, kom in! Saarinen? Vi har en energitopp under Tharsis, större än något vi har mätt. Något kommer genom porten.',
-  intro3:'Kommendör, du flyger Solsmeden, det enda stridsskepp vi har i omloppsbana. Jorden har inget försvar ännu. Om Solsmeden eller Jorden förstörs har vi förlorat.',
-  introSig:'▚ GRÖDAN ▞ ÄR ▚ MOGEN ▞',
-  swarm:'Små skärvor tar sig igenom överallt, och de jagar dig. Håll dig i rörelse och låt inte svärmen fånga dig.',
-  field:'Kom inte för nära porten! Fältet runt den bränner skrovet.',
-  lowHp:'Skrovet ger vika! Om Solsmeden förstörs är allt förlorat. Fly undan och plocka upp gröna reparationssatser.',
-  devourer:'Det där är det största vi har sett. En slukare. Når den Jorden börjar den äta sig igenom skorpan. Stoppa den innan dess!',
-  overHero:'Solsmeden är förstörd. Utan den kan vi inte stoppa dem. Men vi vet mer nu, och nästa gång är vi bättre förberedda.',
-  moveK:'Styr med W A S D. Vapnet skjuter av sig självt mot närmaste fiende.',
-  moveT:'Styr med vänster tumme. Vapnet skjuter av sig självt mot närmaste fiende.',
-  retry:'Porten har öppnats igen. Vi börjar om från början, men nu vet vi vad som väntar.',
-  signal1:'▚▞ SKÖRD ▚ PÅBÖRJAD ▞▚',
-  firstKill:'Träff! Plocka upp de violetta kristallerna. När mätaren längst ner är full går Solsmeden upp en nivå och blir starkare.',
-  earthHit:'Jorden tar skada! Om jordskorpan når noll har vi förlorat. Du kan reparera Jorden i byggfasen.',
-  chargeFull:'Solladdningen är full! Solsmeden gör 25 % mer skada tills du använder Solstrålen eller Solflamman. Flyg nära solen för att ladda snabbare.',
-  cargoLost:'En fraktdrönare från de yttre planeterna blev nedskjuten. Vägen från Jupiter och Saturnus är lång. Eskortera dem med Solsmeden, eller bygg försvar längs vägen.',
-  qK:'Solstrålen är redo. Håll Q för att ladda och sikta med musen, släpp för att skjuta. Den går igenom allt och spräcker sköldar. Den drar solladdning, som fylls snabbast nära solen.',
-  qT:'Solstrålen är redo. Håll strålknappen och dra åt det håll du vill skjuta, släpp för att skjuta. Den drar solladdning, som fylls snabbast nära solen.',
-  eK:'Solflamman är redo. Tryck E för en eldring som slår undan allt runt dig.',
-  eT:'Solflamman är redo. Tryck på ringknappen för en eldring som slår undan allt runt dig.',
-  dashK:'Jägarna skjuter tillbaka. Tryck mellanslag för att rusa undan.',
-  dashT:'Jägarna skjuter tillbaka. Tryck på pilknappen för att rusa undan.',
-  elite:'Den guldglänsande är en elit. Skjut ner den, så tappar den en xeno-kista.',
-  chest:'En xeno-kista! Du får välja en extra förstärkning direkt.',
-  build1:'Rundan är klar, och nu står tiden still. Fienden lämnade skrot efter sig, och Jorden har skickat resurser.',
-  build2:'Klicka på Jorden för att bygga försvar, eller på Månen för en gruva som ger metall varje runda. Starta nästa runda när du är klar.',
-  build2T:'Tryck på Jorden för att bygga försvar, eller på Månen för en gruva som ger metall varje runda. Starta nästa runda när du är klar.',
-  rift:'Porten öppnar hål på andra ställen i solsystemet! Följ varningen på skärmen.',
-  structHit:'De anfaller våra byggnader! Utslagna byggnader lagas efter rundan, men de gör ingen nytta så länge.',
-  varv:'Varvet är klart. Nu kan du bygga Rymdstationen runt Jorden och ett reservskepp åt Solsmeden.',
-  lab:'Forskningscentret är igång. Två nya platser runt Jorden, robotbatterier och sköldgeneratorer är upplåsta.',
-  bossDead:'Modern är nere! Bra jobbat, kommendör.',
-  over:'Jorden har fallit. Men vi vet mer om dem nu. Nästa gång är vi bättre förberedda.',
-  win1:'Modern är nere. Porten kollapsar, och Mars blir tyst.',
-  exp2a:'Saarinens valv, kapten. Om det finns ett sätt att stänga porten ligger det där nere. Välj ditt lag.',
-  exp2b:'Tre in, tre ut. Igen.',
-  r10a:'Aino. Hur går det därnere?',
-  r10b:'Det sjunger igen. Men nu är det jag som sjunger.',
-  sig1:'Sigillet är instämt! Modern har ingen sköld kvar. Nu, Rask!',
-  sig2:'Sigillet svarar, men det är inte helt instämt! Skölden är nere, men inte för länge.',
-  sig3:'Uppfattat. Alla vapen mot Modern!',
-  endA1:'Lind. Sigillet håller. Valvet gör det inte. Säg till dem att jag inte öppnade porten för att skada någon. Och ... tack för att du till slut lyssnade.',
-  endA2:'Porten kollapsar, och Mars blir tyst. Porten är stängd. Det kostade för mycket.',
-  endB0:'Porten krymper ... men den slocknar inte. Det ligger ett svagt sken kvar under Tharsis.',
-  endB1:'Den är nästan stängd. Nästan.',
-  endB2:'Nästan räcker inte, men det är vad vi har. Och vi har dig.',
-  epi:'Signalen från Sådd 7 är bekräftad. Grödan har gjort motstånd. Enligt Förbundets lag är den fortfarande egendom. Skicka domarna.',
-  win2:'▚ SIGNALEN ▞ ÄR SÄND ▚ DOMARNA ▞ KOMMER ▚',
-  win3:'Porten är stängd. Men något där ute har hört oss, kommendör. Det här var bara början.',
-  lind1:'Åtta år sedan stod du i samma kontrollrum som jag och sa att stormen skulle hålla sig undan.',
-  lind2:'Jag trodde det.',
-  lind3:'Maria trodde på dig. Hon landade Ares-2 för att du sa att det var säkert. Nu säger du att du öppnade porten för att du trodde att det var ett arkiv.',
-  lind4:'Jag har burit Ares-2 varje dag sedan dess. Varje fynd, varje grävning. Jag ville att det skulle betyda något. Att hon dog för något.',
-  lind5:'Hon dog för att du hade bråttom.',
-  lind6:'Ja.',
-  lind7:'Gör dig själv en tjänst. Ha inte bråttom den här gången.',
-  hor1:'▚ EN DEL AV GRÖDAN ▞ VÄXTE TAGGAR ▚ BRA ▞ TAGGAR GER STARKARE LJUS ▚',
-  hor2:'▚ VÄX ▞ VI KOMMER TILLBAKA ▚ NÄR NI ÄR MOGNA ▞',
-  hor3:'Den kunde ha tagit oss. Varför gjorde den inte det?',
-  hor4:'För att vi inte är färdiga än. Den vill att vi ska bli starkare. Det är så man odlar.',
+  intro1:"Log 214. The seal is answering. It is singing. I think it has been waiting for us.",
+  intro2:"Smith, this is Lind. Something big is coming through the gate on Mars, and it is heading for Earth.",
+  intro3:"Every station we have is a mining relay or a radar dish. You are the only thing out there that can shoot. Keep them off Earth.",
+  introSig:"▚ THE CROP ▞ IS ▚ RIPE ▞",
+  swarm:"Swarm alert. Shards are slipping through everywhere, and they will chase you. Keep moving.",
+  field:"Warning: the field around the gate is burning the hull. Pull back.",
+  lowHp:"Hull integrity critical. If the Sunsmith goes, it is over. Break off and grab the green repair kits.",
+  devourer:"That is the biggest thing we have seen yet. A Devourer. If it reaches Earth, it starts eating through the crust. Stop it before it gets there.",
+  overHero:"We lost the Sunsmith. Nothing stands between them and Earth now. But we know more than we did. Next time we will be ready.",
+  moveK:"Flight controls are yours. Steer with W A S D. The weapons pick their own targets.",
+  moveT:"Flight controls are yours. Steer with your left thumb. The weapons pick their own targets.",
+  retry:"The gate has opened again. We start over, but this time we know what is coming.",
+  signal1:"▚▞ HARVEST ▚ BEGUN ▞▚",
+  firstKill:"Kill confirmed. Collect the violet crystals. When the bar at the bottom fills, the Sunsmith levels up.",
+  earthHit:"Earth is taking damage. If the crust reaches zero, we lose. You can repair it between rounds.",
+  chargeFull:"Solar charge full. Damage is up 25% until you use the Sunbeam or the Solar Flare. Fly close to the Sun to recharge faster.",
+  cargoLost:"A cargo drone from the outer planets was shot down. It is a long way in from Jupiter and Saturn. Escort them, or build defences along the route.",
+  qK:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold Q to charge, aim with the mouse, release to fire. It goes through everything and cracks shields.",
+  qT:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold the beam button and drag to aim, release to fire.",
+  eK:"Solar Flare online. Press E for a ring of fire that throws back everything around you.",
+  eT:"Solar Flare online. Tap the ring button for a ring of fire that throws back everything around you.",
+  dashK:"They are shooting back. Press Space to boost out of the way.",
+  dashT:"They are shooting back. Tap the arrow button to boost out of the way.",
+  elite:"The gold one is an elite. Bring it down and it drops a xeno chest.",
+  chest:"Xeno chest recovered. Pick an extra upgrade.",
+  build1:"Round over. Time is frozen while you build. The enemy left scrap behind, and Earth has sent supplies.",
+  build2:"Click Earth to build defences, or the Moon for a mine that sends metal every round. Start the next round when you are ready.",
+  build2T:"Tap Earth to build defences, or the Moon for a mine that sends metal every round. Start the next round when you are ready.",
+  rift:"Rift detected. The gate is tearing holes elsewhere in the solar system. Follow the marker.",
+  structHit:"They are hitting our structures. Anything knocked out is repaired after the round, but it does nothing until then.",
+  varv:"Shipyard complete. You can now build the space station around Earth, and a spare hull for the Sunsmith.",
+  lab:"Research centre online. Two new slots around Earth, plus missile batteries and shield generators.",
+  bossDead:"The Mother is down. Good work, Smith.",
+  over:"Earth has fallen. But we know more about them now. Next time we will be ready.",
+  win1:"The Mother is down. The gate collapses, and Mars goes quiet.",
+  exp2a:"Saarinen's vault, Captain. If there is a way to close the gate, it is down there. Take her with you.",
+  exp2b:"Three in, three out. Again. Smith, keep the sky clear for us.",
+  r10a:"Aino. How are things down there?",
+  r10b:"It is singing again. Only now I am the one singing.",
+  sig1:"The seal is tuned! Her shield is gone for good. Now, Smith!",
+  sig2:"The seal is answering, but it is not fully tuned! Her shield is down, but not for long.",
+  sig3:"You heard her, Smith. Everything you have!",
+  endA1:"Erik. The seal is holding. The vault is not. Tell them I never opened the gate to hurt anyone. And ... thank you for listening, in the end.",
+  endA2:"The gate is collapsing. Mars has gone quiet. It is closed. It cost too much.",
+  endB0:"The gate is shrinking ... but it is not going out. There is a faint glow left under Tharsis.",
+  endB1:"It is almost closed. Almost.",
+  endB2:"Almost is not enough. But it is what we have. And we have you.",
+  epi:"The signal from Sowing Seven is confirmed. The crop has resisted. Under the law of the Compact it remains property. Send the Judges.",
+  win2:"▚ THE SIGNAL ▞ IS SENT ▚ THE JUDGES ▞ ARE COMING ▚",
+  win3:"The gate is closed. But something out there heard us, Smith. This was only the beginning.",
+  lind1:"Eight years ago you stood in the same control room as me and said the storm would hold off.",
+  lind2:"I believed it.",
+  lind3:"Maria believed you. She took Ares-2 down because you said it was safe. Now you tell me you opened the gate because you believed it was an archive.",
+  lind4:"I have carried Ares-2 every day since. Every dig, every find. I wanted it to mean something. I wanted her to have died for something.",
+  lind5:"She died because you were in a hurry.",
+  lind6:"Yes.",
+  lind7:"Do yourself a favour, Aino. Do not be in a hurry this time.",
+  hor1:"▚ PART OF THE CROP ▞ GREW THORNS ▚ GOOD ▞ THORNS GIVE A STRONGER LIGHT ▚",
+  hor2:"▚ GROW ▞ WE WILL RETURN ▚ WHEN YOU ARE RIPE ▞",
+  hor3:"It could have taken us. Why didn't it?",
+  hor4:"Because we are not finished. It wants us stronger. That is how you farm.",
+  hor5:"Then we grow thorns.",
 };
 /* 12 rounds; each real round plays on a difficulty round of the old 20-round curve */
 const LAST_ROUND = 12, DMAP = [0, 1, 2, 3, 5, 6, 8, 9, 11, 13, 15, 17, 20];
 const STORY = {
-  1:[['lind', 'Små drönare. Många. De letar efter något.']],
-  2:[['lind', 'Mars har flyttat sig i sin bana, och porten följer med. De kommer från nya håll varje gång.'], ['saarinen', 'Lind? Det är Aino. Vi lever, sex av oss. Vi har gömt oss i ruinerna. De rör inte ruinerna. Varför rör de inte ruinerna?']],
-  3:[['lind', 'Jägare. De skjuter tillbaka nu.'], ['saarinen', 'Lind, du måste skicka någon hit. Det som står på väggarna här nere förklarar allt.'], ['lind', 'Det enda du borde förklara är varför porten öppnades i din utgrävning.']],
-  4:[['lind', 'Välkommen tillbaka. Jorden höll. Knappt.'], ['saarinen', 'Ruinerna är marsianska, Lind. Och marsianerna skrev som vi. Samma tidiga tecken, samma rötter.'], ['lind', 'Säger du att vi har varit där förut?'], ['saarinen', 'Jag säger att vi kanske kommer därifrån.'], ['lind', 'Aino säger att de kom hit för att ta vårt ljus. Då slår vi tillbaka med ljus. Solsmeden, expeditionen, alla som bär en lampa där ute: från i dag är ni Lightreapers.']],
-  5:[['signal', '▚ NI ÄR SÅDDEN ▞ VI ÄR SKÖRDEN ▚'], ['lind', 'Vad betyder det?'], ['saarinen', 'Det betyder att de tycker att vi tillhör dem.']],
-  6:[['lind', 'Det är tyst vid porten. För tyst.']],
-  7:[['sato', 'Kommendör, de här filerna raderades från Mars för tre veckor sedan. Inloggad användare: A. Saarinen.'], ['lind', 'Spela upp.'], ['saarinen', 'Logg 198. Förseglingen är ett lås, inte en vägg. Om jag öppnar den får vi svaret på varifrån vi kommer. Jag ansöker inte om tillstånd. De skulle säga nej.'], ['lind', 'Du öppnade den. Du visste.'], ['saarinen', 'Jag trodde att det var ett arkiv. Det finns ett valv under salen, och inskrifterna säger att marsianerna lämnade något där. Låt mig rätta till det.']],
-  8:[['lind', 'Porten pulserar. Den sänder ut något, långt bort från solsystemet.'], ['sato', 'Det är inte bara en dörr. Det är en antenn. Den ropar på någon.']],
-  9:[['signal', '▚ FÖRBUNDET ▞ HAR HÖRT ▚ SKÖRDEN SKA SLUTFÖRAS ▞'], ['lind', 'Förbundet. Det finns fler av dem.']],
-  10:[['lind', 'Jag har läst dina loggar igen, Aino. Du ville ge oss vår historia tillbaka. Jag hatar att jag förstår det.']],
-  11:[['lind', 'Porten öppnas helt. Allt de har kommer nu. Håll ut en runda till.']],
-  12:[['signal', '▚ GRÖDA ▞ SKA INTE ▚ VÄXA VILT ▞'], ['rask', 'Den här grödan bits.'], ['lind', 'Modern är tillbaka, större än förra gången. Allt eller inget, kommendör.']],
+  1:[["lind", "Smith, they are small and there are a lot of them. They ignore the lunar base and fly straight for Earth."], ["lind", "As if they know where we live."]],
+  2:[["lind", "Mars has moved along its orbit, and the gate moves with it. Expect new angles every round."], ["saarinen", "Erik? It is Aino. We are alive, six of us. We are hiding in the ruins. They will not touch the ruins."], ["lind", "Aino. Tell me this did not start at your dig."], ["saarinen", "... I will call again when I can."]],
+  3:[["lind", "Hunters. They have learned to shoot back."], ["saarinen", "Erik, you have to send someone. What is written on the walls down here explains everything."], ["lind", "The only thing I want explained is why the gate opened right where you were digging."], ["saarinen", "Send someone. Please."]],
+  4:[["lind", "Welcome home, Rask. Earth held. Barely."], ["saarinen", "Erik, the Martians wrote like us. The same early signs, the same roots."], ["lind", "Are you saying we have been there before?"], ["saarinen", "I am saying we might come from there."], ["lind", "She says they came to take our light. Then we fight back with light. Smith, Rask, everyone out there carrying a lamp: from today, we are the Lightreapers."], ["rask", "Sounds like a band."], ["osei", "A good band."]],
+  5:[["signal", "▚ YOU ARE ▞ THE SOWING ▚ WE ARE ▞ THE HARVEST ▚"], ["sato", "That was not a radio signal. It came in through every system at once. The coffee machine too."], ["lind", "What does it mean?"], ["saarinen", "That they think we belong to them."]],
+  6:[["lind", "It is quiet at the gate. Too quiet."]],
+  7:[["sato", "Admiral, these files were deleted from the Mars servers three weeks ago. Logged in: A. Saarinen."], ["lind", "Play it."], ["saarinen", "Log 198. The seal is a lock, not a wall. If I open it, we learn where we come from. I am not asking permission. They would say no."], ["lind", "You knew."], ["saarinen", "I thought it was an archive. That I would give us our history back."], ["lind", "You gave them our address."], ["saarinen", "There is a vault beneath the hall. A way to close it. Let me make this right."]],
+  8:[["lind", "The gate is pulsing. It is sending something, far beyond the solar system."], ["sato", "It is not a door. It is an antenna. It is calling someone."], ["hale", "We have forty wounded at the lunar base. If we are going to answer, it had better be soon."]],
+  9:[["signal", "▚ THE COMPACT ▞ HAS HEARD ▚ THE HARVEST ▞ WILL BE COMPLETED ▚"], ["lind", "The Compact. There are more of them."], ["volkova", "More to shoot."], ["rask", "Volkova, that is the first time you have said three words in a row."]],
+  10:[["lind", "I read your logs again, Aino. You wanted to give us our history back. I hate that I understand."]],
+  11:[["lind", "The gate is opening all the way. Everything they have is coming now."], ["rask", "Smith. If you have been saving anything, now is the time."], ["lind", "One more round. Just one."]],
+  12:[["signal", "▚ CROPS ▞ DO NOT ▚ GROW WILD ▞"], ["rask", "This crop bites."], ["lind", "Smith ... Maria would have liked you. Go."]],
 };
 const EVOS = [ ['evoPulse', 'pulse', 'rate', 3, 'Plasmastorm', 'Utveckling! Pulskanonen blir Plasmastorm: skotten exploderar när de träffar.'],
   ['evoMissile', 'missile', 'twin', 2, 'Svärmrobotar', 'Utveckling! Varje robot delar sig i tre mindre när den träffar.'],
@@ -2239,9 +2246,9 @@ class Sim {
   }
   beginIntro(retry){
     this.introView = true;
-    if (!retry) { this.say('saarinen', ST.intro1, { intro:true }); this.say('signal', ST.introSig, { intro:true }); this.say('lind', ST.intro2, { intro:true }); this.say('lind', ST.intro3, { intro:true }); }
+    if (!retry) { this.say('signal', ST.introSig, { intro:true }); this.say('lind', ST.intro2, { intro:true }); this.say('lind', ST.intro3, { intro:true }); }
     else this.say('lind', ST.retry);
-    this.say('lind', this.touch ? ST.moveT : ST.moveK, { tut:true, then:() => { if (!this.skipTut) this.obj = { id:'move', text:this.touch ? 'Dra med vänster tumme för att flyga' : 'Flyg med W A S D', p:0, need:1.2, tut:true }; } });
+    this.say('mimer', this.touch ? ST.moveT : ST.moveK, { tut:true, then:() => { if (!this.skipTut) this.obj = { id:'move', text:this.touch ? 'Dra med vänster tumme för att flyga' : 'Flyg med W A S D', p:0, need:1.2, tut:true }; } });
     if (this.dlgQ.length) this.nextDialog();
   }
 
@@ -2339,7 +2346,7 @@ class Sim {
     if (ev.type === 'rift') this.openRift();
     else if (ev.type === 'encircle') this.encircle();
     else if (ev.type === 'elite') { this.spawnGroup(r >= 5 && Math.random() < 0.5 ? 'hunter' : 'drone', 1, { elite:true });
-      if (!this.silent) { this.banner = { text:'ELIT', sub:'Skjut ner den för en xeno-kista', t:0, dur:2 }; if (!this.flags.elite) { this.flags.elite = 1; this.say('lind', ST.elite, { tut:true }); } } }
+      if (!this.silent) { this.banner = { text:'ELIT', sub:'Skjut ner den för en xeno-kista', t:0, dur:2 }; if (!this.flags.elite) { this.flags.elite = 1; this.say('mimer', ST.elite, { tut:true }); } } }
     else if (ev.type === 'carrier') { this.spawnGroup('carrier', ev.n || 1, { elite:!!ev.elite }); if (ev.banner && !this.silent) { this.banner = { text:'SKÖLDBÄRARE', sub:'Bryt skölden först', t:0, dur:2.4 }; this.sfx('warn'); } }
     else if (ev.type === 'boss') this.callBoss(r === 20 ? 30000 : 12000);
     else if (ev.type === 'devourer') { const g = this.gatePos(); for (let i = 0; i < (ev.n || 1); i++) { const e = this.spawnEnemy('devourer', g.x + rnd(-40, 40), g.z + rnd(-40, 40), { spawnT:1.4 }); e.cd2 = 3; }
@@ -2366,7 +2373,7 @@ class Sim {
         for (const f of this.fighters) if (f.hp > 0 && Math.random() < 0.5) { f.hp = 0; this.explode(f.x, f.z, 7, COL.teal, 0.7); } }
       const k = (t - 4) / 6; this.es.sh = 0; this.es.hp = Math.min(this.es.hp, Math.max(this.es.max * 0.1, H.eh0 - (H.eh0 - this.es.max * 0.1) * k)); this.es.flashT = 0.3;
       if (!h.dead) { h.hp = Math.min(h.hp, Math.max(h.max * 0.08, H.hh0 - (H.hh0 - h.max * 0.08) * k)); if (Math.random() < dt * 3) h.hurtT = 0.2; } }
-    else if (!H.said) { H.said = true; e.beamOn = false; this.say('signal', ST.hor1); this.say('signal', ST.hor2); this.say('lind', ST.hor3); this.say('saarinen', ST.hor4); }
+    else if (!H.said) { H.said = true; e.beamOn = false; this.say('signal', ST.hor1); this.say('signal', ST.hor2); this.say('lind', ST.hor3); this.say('saarinen', ST.hor4); this.say('rask', ST.hor5); }
     else if (t < 14) { const k = (t - 10) / 4; e.x = ax + (H.gx - ax) * k * k; e.z = az + (H.gz - az) * k * k; e.ang = Math.atan2(H.gz - az, H.gx - ax); }
     else { e.dead = true; this.boss = null; this.horror = null; this.enemies.length = 0; this.bossRound = false; this.phase = 'clear'; this.horrorDone = true; }
   }
@@ -2375,7 +2382,7 @@ class Sim {
     while (!ok && tries++ < 40) { const a = rnd(TAU), R = rnd(320, 900); x = Math.cos(a) * R; z = -Math.sin(a) * R; ok = dist2(x, z, E.x, E.z) > 330 * 330 && dist2(x, z, h.x, h.z) > 260 * 260 && dist2(x, z, g.x, g.z) > 300 * 300; }
     let near = null, nd = 1e12; for (const p of this.planets) { const d = dist2(x, z, p.x, p.z); if (d < nd) { nd = d; near = p; } }
     const wn = 4 + (this.built.radar || this.hasTurret('titan') ? 3 : 0), f = { x, z, warn:wn, left:3 + Math.floor((this.dr || this.round) / 5), gt:0, t:0, closeT:0, name:near ? near.name : '' }; this.rifts.push(f);
-    if (!this.silent) { if (!quiet) { this.banner = { text:'ETT HÅL ÖPPNAS', sub:`Nära ${f.name}. Fiender om ${wn} sekunder.`, t:0, dur:2.6 }; this.sfx('alarm'); } if (!this.flags.rift) { this.flags.rift = 1; this.say('saarinen', ST.rift); } }
+    if (!this.silent) { if (!quiet) { this.banner = { text:'ETT HÅL ÖPPNAS', sub:`Nära ${f.name}. Fiender om ${wn} sekunder.`, t:0, dur:2.6 }; this.sfx('alarm'); } if (!this.flags.rift) { this.flags.rift = 1; this.say('mimer', ST.rift); } }
   }
   updateRifts(dt){
     for (const f of this.rifts) { f.t += dt;
@@ -2405,7 +2412,7 @@ class Sim {
     const h = this.hero, a = rnd(TAU), R = this.viewR + 40, cx = h.x + Math.cos(a) * R, cz = h.z + Math.sin(a) * R;
     for (let i = 0; i < n; i++) { const e = this.spawnEnemy('mite', cx + rnd(-30, 30), cz + rnd(-30, 30), { goal:'hero', spawnT:0.5 }); e.wob = 0.35; }
     this.part(cx, cz, 0, 0, 0.5, COL.pink, 22, 'flash'); this.ring(cx, cz, COL.pink, 30, 0.5);
-    if (this.kind === 'game' && !this.flags.swarm && !this.silent) { this.flags.swarm = 1; this.say('lind', ST.swarm, { tut:true }); }
+    if (this.kind === 'game' && !this.flags.swarm && !this.silent) { this.flags.swarm = 1; this.say('mimer', ST.swarm, { tut:true }); }
   }
   spawnEnemy(type, x, z, opts = {}){
     const d = ET[type], R0 = this.dr || this.round, R = this.kind === 'game' && R0 > 9 ? 9 + (R0 - 9) * 0.6 : R0, sc = this.arena ? 3 : (type === 'mite' ? 1 + 0.1 * (R - 1) : 1 + 0.17 * (R - 1) + 0.01 * (R - 1) ** 2) * (type === 'boss' ? 1 : this.hpMul || 1), em = opts.elite ? (type === 'carrier' ? 2 : 5) : 1, hp = d.hp * sc * em * this.bal.hp;
@@ -2441,10 +2448,10 @@ class Sim {
       this.say('okand', ST.epi, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
     this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level');
     this.shake = 0; this.punch = 0; this.flash = 0; this.hitStop = 0; this.slowT = 0; this.lvlFx = 0; this.parts.length = 0; this.nums.length = 0; this.bolts.length = 0; this.later = [];
-    if (this.kind === 'game' && r === 3 && !this.flags.exp1) { this.say('lind', 'Kapten Rask. Landstigningsskeppet är tankat. Hämta hem Saarinens team, och ta reda på vad hon har hittat.'); this.say('rask', 'Tre in, tre ut. Det är den enda regeln. Välj ditt lag, kommendör.'); }
+    if (this.kind === 'game' && r === 3 && !this.flags.exp1) { this.say('lind', 'Captain Rask, the dropship is fuelled. Bring them home.'); this.say('rask', 'And if the doctor wants to stay and look at walls?'); this.say('lind', 'Then you carry her.'); this.say('rask', 'Three in, three out. Smith, keep the sky clear for us.'); }
     if (this.kind === 'game' && r === 7 && !this.flags.exp2) { this.say('lind', ST.exp2a); this.say('rask', ST.exp2b); }
-    if (this.kind === 'game' && r === 4 && !this.flags.lindScene) { this.flags.lindScene = 1; const L = [['saarinen', 'Erik. De sa att du ville prata.'], ['lind', ST.lind1], ['saarinen', ST.lind2], ['lind', ST.lind3], ['saarinen', ST.lind4], ['lind', ST.lind5], ['saarinen', ST.lind6], ['lind', ST.lind7]]; for (const [w, t] of L) this.say(w, t); }
-    if (!this.flags.build1) { this.flags.build1 = 1; this.say('lind', ST.build1, { tut:true }); this.say('lind', this.touch ? ST.build2T : ST.build2, { tut:true }); }
+    if (this.kind === 'game' && r === 4 && !this.flags.lindScene) { this.flags.lindScene = 1; const L = [['saarinen', 'Erik. They said you wanted to talk.'], ['lind', ST.lind1], ['saarinen', ST.lind2], ['lind', ST.lind3], ['saarinen', ST.lind4], ['lind', ST.lind5], ['saarinen', ST.lind6], ['lind', ST.lind7]]; for (const [w, t] of L) this.say(w, t); }
+    if (!this.flags.build1) { this.flags.build1 = 1; this.say('mimer', ST.build1, { tut:true }); this.say('mimer', this.touch ? ST.build2T : ST.build2, { tut:true }); }
     this.onBuild && this.onBuild(sum);
   }
   stats(){ return { round:this.round, level:this.hero.level, kills:this.kills }; }
@@ -2455,7 +2462,7 @@ class Sim {
     if (s.sh > 0 && !pierce) { s.sh = Math.max(0, s.sh - d); this.sfx('shield', 0.6); return; }
     s.hp -= d; this.sfx('earth', 0.7);
     if (this.kind !== 'game') { s.hp = Math.max(s.max * 0.35, s.hp); return; }
-    if (!this.flags.earthHit) { this.flags.earthHit = 1; this.say('lind', ST.earthHit, { tut:true }); }
+    if (!this.flags.earthHit) { this.flags.earthHit = 1; this.say('mimer', ST.earthHit, { tut:true }); }
     if (s.hp <= 0) { s.hp = 0; this.phase = 'dying'; this.dieKind = 'earth'; this.dieT = 0; this.slowT = 2; this.flash = 0.6; this.sfx('bigboom'); this.dlgQ = []; }
   }
   updateDying(dt){
@@ -2470,7 +2477,7 @@ class Sim {
     const E = this.earth;
     for (const c of this.cargo) { const A = this.P[c.from], d = Math.hypot(E.x - A.x, E.z - A.z) || 1; c.p += dt * 110 / d; if (c.p < 0) continue;
       if ((c.from === 'jupiter' || c.from === 'saturn') && !c.done) { let hit = false; for (const e of this.enemies) if (!e.dead && dist2(e.x, e.z, c.x, c.z) < (e.r + 10) ** 2) { hit = true; break; }
-        if (hit) { c.done = true; c.lost = true; this.explode(c.x, c.z, 8, RESCOL[c.res], 0.6); this.sfx('boom', 0.25); if (!this.silent && this.kind === 'game' && !this.flags.cargoLost) { this.flags.cargoLost = 1; this.say('lind', ST.cargoLost); } continue; } }
+        if (hit) { c.done = true; c.lost = true; this.explode(c.x, c.z, 8, RESCOL[c.res], 0.6); this.sfx('boom', 0.25); if (!this.silent && this.kind === 'game' && !this.flags.cargoLost) { this.flags.cargoLost = 1; this.say('mimer', ST.cargoLost); } continue; } }
       const nx = lerp(A.x, E.x, c.p), nz = lerp(A.z, E.z, c.p); c.ang = Math.atan2(nz - c.z, nx - c.x); c.x = nx; c.z = nz;
       if (c.p >= 1) { this.res[c.res] += c.amt; this.deliv[c.res] += c.amt; this.num(E.x, E.z, '+' + c.amt, false, RESCOL[c.res], 26); c.done = true; } }
   }
@@ -2493,7 +2500,7 @@ class Sim {
     if (st.hp <= 0) { st.hp = 0; st.off = true; const p = this.structPos(st); this.explode(p.x, p.z, 16, COL.orange, 1.2); this.sfx('boom');
       if (st.sk === 'turret' && st.type === 'shieldgen') this.recalcShield();
       if (!this.silent && this.kind === 'game') { const nm = st.sk === 'turret' ? TNAME[st.type] : st.sk === 'outpost' ? `Utposten på ${this.P[st.planet].name}` : 'Rymdstationen';
-        this.banner = { text:'UTSLAGEN', sub:`${nm} fungerar inte förrän nästa byggfas`, t:0, dur:2.4 }; if (!this.flags.structHit) { this.flags.structHit = 1; this.say('lind', ST.structHit, { tut:true }); } } }
+        this.banner = { text:'UTSLAGEN', sub:`${nm} fungerar inte förrän nästa byggfas`, t:0, dur:2.4 }; if (!this.flags.structHit) { this.flags.structHit = 1; this.say('mimer', ST.structHit, { tut:true }); } } }
   }
   recalcShield(){ const n = this.turrets.filter(t => t.type === 'shieldgen' && !t.off).length; this.es.shMax = n * 300; this.es.sh = Math.min(this.es.sh, this.es.shMax); }
   updateBossBoom(dt){
@@ -2535,7 +2542,7 @@ class Sim {
     let slow = 1; this.fieldT = Math.max(0, this.fieldT - dt);
     if (this.kind === 'game' && (this.phase === 'play' || this.phase === 'clear')) { const g = this.gatePos(); let fd = dist2(h.x, h.z, g.x, g.z) < 150 * 150 ? 22 : 0;
       for (const f of this.rifts) if (f.warn <= 0 && f.left > 0 && dist2(h.x, h.z, f.x, f.z) < 90 * 90) fd = Math.max(fd, 18);
-      if (fd) { slow = 0.6; this.fieldT = 0.3; this.heroBurn(fd * dt); if (Math.random() < dt * 20) this.part(h.x, h.z, rnd(-60, 60), rnd(-60, 60), 0.3, [255, 90, 120], 4, 'glow'); if (!this.flags.field) { this.flags.field = 1; this.say('lind', ST.field, { tut:true }); } } }
+      if (fd) { slow = 0.6; this.fieldT = 0.3; this.heroBurn(fd * dt); if (Math.random() < dt * 20) this.part(h.x, h.z, rnd(-60, 60), rnd(-60, 60), 0.3, [255, 90, 120], 4, 'glow'); if (!this.flags.field) { this.flags.field = 1; this.say('mimer', ST.field, { tut:true }); } } }
     const spd = this.speed() * (h.dashT > 0 ? 2.9 : 1) * slow, f = Math.min(1, dt * (h.dashT > 0 ? 12 : 5.5));
     h.vx += (ix * spd - h.vx) * f; h.vz += (iz * spd - h.vz) * f;
     if (h.dashT > 0) { h.dashT -= dt; if (Math.random() < 0.6) this.part(h.x, h.z, 0, 0, 0.3, COL.teal, 9, 'glow'); }
@@ -2545,7 +2552,7 @@ class Sim {
     h.inv -= dt; h.hurtT -= dt; h.regenT -= dt; if (h.regenT <= 0 && this.kind !== 'game') h.hp = Math.min(h.max, h.hp + 2 * dt);
     h.qCd -= dt; h.eCd -= dt; h.dashCd -= dt; h.muzzle -= dt;
     if (this.kind === 'game') { const c = clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1), was = this.charge; this.charge = Math.min(100, this.charge + (0.8 + 5 * c) * (1 + 0.25 * this.W.sail + 0.2 * this.turretLvl('mirror')) * dt);
-      if (was < 100 && this.charge >= 100 && this.qUnlocked && !this.flags.chargeTip) { this.flags.chargeTip = 1; this.say('lind', ST.chargeFull); }
+      if (was < 100 && this.charge >= 100 && this.qUnlocked && !this.flags.chargeTip) { this.flags.chargeTip = 1; this.say('mimer', ST.chargeFull); }
       if (this.W.nano && !h.dead) h.hp = Math.min(h.max, h.hp + this.W.nano * dt);
       if (h.qHold != null) { h.qHold += dt; h.qAim = this.qTouch && this.qTouch.ang != null ? this.qTouch.ang : this.aimAngle(); if (h.qHold > 3) this.releaseQ(); } }
     h.trailT -= dt; if (h.trailT <= 0) { h.trailT = 0.018; const c = Math.cos(h.ang), s = Math.sin(h.ang);
@@ -2750,7 +2757,7 @@ class Sim {
             if (heroOk) { const d = Math.sqrt(dh2) || 1, nx = dhx / d, nz = dhz / d, rad = (d - 170) / 60; wx = (nx * rad - nz) * e.spd; wz = (nz * rad + nx) * e.spd; const m = Math.hypot(wx, wz); if (m > e.spd) { wx *= e.spd / m; wz *= e.spd / m; }
               e.cd -= dt; if (e.cd < 0.35 && d < 330) e.tele = 1 - e.cd / 0.35;
               if (e.cd <= 0) { e.cd = rnd(1.3, 1.9); if (d < 330) { const a = Math.atan2(dhz, dhx); this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 300, vz:Math.sin(a) * 300, life:1.4, dmg:e.elite ? 12 : 7, crit:false, owner:2, col:COL.pink, pierce:0, r:3.4, last:null, big:false }); this.sfx('eshot', 0.6);
-                if (this.kind === 'game' && !this.flags.dash) { this.flags.dash = 1; this.say('lind', this.touch ? ST.dashT : ST.dashK, { tut:true }); } } } }
+                if (this.kind === 'game' && !this.flags.dash) { this.flags.dash = 1; this.say('mimer', this.touch ? ST.dashT : ST.dashK, { tut:true }); } } } }
             else { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * e.spd; wz = dz / d * e.spd; } break; }
           case 'crusher': {
             const useHero = heroOk && dh2 < 230 * 230, tx = useHero ? h.x : E.x, tz = useHero ? h.z : E.z, dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1;
@@ -2819,7 +2826,7 @@ class Sim {
     if (d.core) this.shards.push({ type:'core', x:e.x, z:e.z, vx:rnd(-30, 30), vz:rnd(-30, 30), v:d.core, t:0, mag:false, done:false });
     if (e.elite) this.shards.push({ type:'chest', x:e.x, z:e.z, vx:0, vz:0, v:1, t:0, mag:false, done:false });
     if (src && src.kind === 'fighter') src.kills++;
-    if (this.kind === 'game' && !this.flags.firstKill) { this.flags.firstKill = 1; this.say('lind', ST.firstKill, { tut:true }); }
+    if (this.kind === 'game' && !this.flags.firstKill) { this.flags.firstKill = 1; this.say('mimer', ST.firstKill, { tut:true }); }
   }
   heroHurt(d){
     const h = this.hero; if (h.inv > 0 || h.dashT > 0 || h.dead || this.phase === 'intro') return; h.hp -= d * (this.kind === 'game' ? this.bal.dmg : 1); h.inv = 0.2; h.hurtT = 0.25; h.regenT = 3;
@@ -2828,7 +2835,7 @@ class Sim {
   heroBurn(d){ const h = this.hero; if (h.dead || this.phase === 'intro') return; h.hp -= d * this.bal.dmg; h.hurtT = Math.max(h.hurtT, 0.12); this.checkHero(); }
   checkHero(){
     const h = this.hero;
-    if (this.kind === 'game' && !this.flags.lowHp && h.hp > 0 && h.hp < h.max * 0.4) { this.flags.lowHp = 1; this.say('lind', ST.lowHp, { tut:true }); }
+    if (this.kind === 'game' && !this.flags.lowHp && h.hp > 0 && h.hp < h.max * 0.4) { this.flags.lowHp = 1; this.say('mimer', ST.lowHp, { tut:true }); }
     if (h.hp > 0 || h.dead) return;
     h.dead = true; h.hp = 0; h.beam = null; h.nova = null; this.explode(h.x, h.z, 24, COL.gold, 1.5); this.sfx('bigboom');
     if (this.kind !== 'game') { h.deadT = 5; return; }
@@ -2887,7 +2894,7 @@ class Sim {
     if (s.type === 'xp') { this.gainXP(s.v); if (!silent) { this.sfx('pickup'); this.part(h.x, h.z, 0, 0, 0.15, COL.violet, 10, 'flash'); } }
     else if (s.type === 'scrap') { this.res.metal += s.v; this.scrapGot += s.v; if (!silent) { this.sfx('coin'); this.num(h.x, h.z, '+' + s.v, false, COL.metal, 22); } }
     else if (s.type === 'core') { this.res.xeno += s.v; if (!silent) { this.sfx('coin'); this.num(h.x, h.z, '+' + s.v, false, COL.violet, 22); } }
-    else if (s.type === 'chest') { this.pendingChest++; this.sfx('level'); if (this.kind === 'game' && !this.flags.chest) { this.flags.chest = 1; this.say('lind', ST.chest, { tut:true }); } }
+    else if (s.type === 'chest') { this.pendingChest++; this.sfx('level'); if (this.kind === 'game' && !this.flags.chest) { this.flags.chest = 1; this.say('mimer', ST.chest, { tut:true }); } }
     else if (s.type === 'heal') { h.hp = Math.min(h.max, h.hp + s.v); if (!silent) { this.sfx('coin'); this.num(h.x, h.z, '+' + s.v, false, [125, 255, 176], 22); } }
   }
   updateShards(dt){
@@ -2901,8 +2908,8 @@ class Sim {
     const h = this.hero; if (this.built.academy) v *= 1.15; v *= this.xpMeta || 1; h.xp += v;
     while (h.xp >= h.xpNext) { h.xp -= h.xpNext; h.level++; h.xpNext = Math.round(h.xpNext * (this.kind === 'game' ? 1.2 : 1.18) + (this.kind === 'game' ? 8 : 6)); if (this.kind === 'game' && (h.level === 4 || h.level === 8 || h.level === 13)) this.newSlot = true; this.levelUps++; this.sfx('level');
       if (this.kind === 'game') {
-        if (h.level === 5) { this.qUnlocked = true; this.say('lind', this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
-        if (h.level === 10) { this.eUnlocked = true; this.say('lind', this.touch ? ST.eT : ST.eK); }
+        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
+        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.touch ? ST.eT : ST.eK); }
       } else { if (h.level >= 3) this.qUnlocked = true; if (h.level >= 6) this.eUnlocked = true; } }
   }
   updateParts(dt){
@@ -2991,7 +2998,7 @@ class Sim {
     if (opt === 'repair') { this.es.hp = Math.min(this.es.max, this.es.hp + 200); return 'Jorden reparerad'; }
     const rb = BUILD.surface.find(x => x.id === opt); if (rb && rb.repeat) { this.built[opt] = (this.built[opt] || 0) + 1; if (opt === 'workshop') { this.hero.max += 10; this.hero.hp += 10; } return `${rb.name} nivå ${this.built[opt]}`; }
     if (opt === 'reserve') { this.reserves++; return 'Reservskepp klart'; }
-    this.built[opt] = 1; if (opt === 'varv') this.say('lind', ST.varv); if (opt === 'lab') this.say('lind', ST.lab);
+    this.built[opt] = 1; if (opt === 'varv') this.say('mimer', ST.varv); if (opt === 'lab') this.say('mimer', ST.lab);
     return `Klart: ${o.name}`;
   }
 
@@ -3498,9 +3505,9 @@ class Expedition {
     if (n === 2) this.buildMap2(); else this.buildMap(); this.squad.forEach((m, i) => { m.x = -150 - i * 26; m.z = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 22; }); this.camX = this.squad[0].x; this.camZ = 0;
     let pw = 0; for (const t of game.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (game.station) pw += 1.5;
     this.siegeRate = game.es.max * 0.0014 / (1 + 0.5 * pw); this.trickle = []; this.holdPos = false; this.crumbs = []; this.healPool = 250; this.fireHeld = false; this.ctrlTip = false; this.obj = LG('Hitta Saarinens team. Lys upp mörkret med lampan.', "Find Saarinen's team. Light up the dark with your lamp.");
-    if (n === 2) this.intro2(); else this.cine([{ cam:[-60, 0], dur:1 }, { say:['rask', LG('Vi är nere. Det är beckmörkt här inne, så håll lamporna framåt. Det som lever här hatar ljus, hoppas jag.', "We're down. It's pitch black in here, so keep your lamps forward. Whatever lives here hates light, I hope.")] },
-      ...(this.has('sato') ? [{ say:['sato', LG('Mina sensorer visar ett förråd med marsiansk låsteknik någonstans söderut. Ge mig tio sekunder med den dörren.', 'My sensors show a storeroom with Martian lock tech somewhere to the south. Give me ten seconds with that door.')] }] : []),
-      { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The door to the east needs two power cells. We will have to search. And commander: every minute down here is a minute Earth stands without the Sunsmith.')] },
+    if (n === 2) this.intro2(); else this.cine([{ cam:[-60, 0], dur:1 }, { say:['rask', LG('Vi är nere. Det är beckmörkt här inne, så håll lamporna framåt. Det som lever här hatar ljus, hoppas jag.', "We're down. Pitch black. Keep your lamps forward. Whatever lives down here hates light. I hope.")] },
+      ...(this.has('sato') ? [{ say:['sato', LG('Mina sensorer visar ett förråd med marsiansk låsteknik någonstans söderut. Ge mig tio sekunder med den dörren.', 'Sensors show a storeroom to the south with a Martian lock on it. Give me ten seconds with that door.')] }] : []),
+      { say:['rask', LG('Dörren österut kräver två kraftceller. Vi får leta. Och kommendör: varje minut här nere är en minut Jorden står utan Solsmeden.', 'The east door wants two power cells, so we search. And keep it quick, people. Every minute we\'re down here, Smith is holding the sky alone.')] },
       { fn:() => this.toastMsg(LG('E: kasta nödbloss · Q: byt vapen · H: medkit', 'E: throw a flare · Q: switch weapon · H: medkit'), 6) }]);
   }
   has(id){ return this.squad.some(m => m.id === id && !m.down); }
@@ -3541,10 +3548,10 @@ class Expedition {
     this.obj = LG('Ta er ner till valvet under Ristningarnas sal.', 'Get down to the vault beneath the hall of carvings.');
     if (withA) this.actors.push({ id:'saarinen', x:-210, z:70, ang:0, col:'#ff9a3c', hair:'#9a3d22', armor:'#b8a27a', step:0, follow:true });
     this.cine([{ cam:[-40, 0], dur:1 }, { say:['rask', LG('Andra gången gillt. Den här gången går vi hela vägen ner.', 'Second time lucky. This time we go all the way down.')] },
-      withA ? { say:['saarinen', LG('Valvet ligger rakt under salen, och schaktet är enda vägen ner. Håll lamporna uppe. Här har ingen varit på tusentals år.', 'The vault lies right under the hall, and the shaft is the only way down. Keep your lamps up. Nobody has been down here for thousands of years.')] }
-        : { say:['rask', LG('Saarinens nödsändare piper någonstans längre ner. Hon gick ner själv, förstås.', "Saarinen's distress beacon is beeping somewhere further down. She went down on her own, of course.")] },
-      ...((g.fallen || []).length ? [{ say:['rask', LG(`${g.fallen[g.fallen.length - 1].name.split(' ')[0]} borde ha varit med oss nu.`, `${g.fallen[g.fallen.length - 1].name.split(' ')[0]} should have been here with us.`)] }] : []),
-      { say:['rask', LG('Det skrapar redan i väggarna. Ställ upp er!', 'Something is already scraping in the walls. Get in position!')] },
+      withA ? { say:['saarinen', LG('Valvet ligger rakt under salen, och schaktet är enda vägen ner. Håll lamporna uppe. Här har ingen varit på tusentals år.', 'The vault is right under the hall, and the shaft is the only way down. Keep your lamps up. No one has walked here in seventy thousand years.')] }
+        : { say:['rask', LG('Saarinens nödsändare piper någonstans längre ner. Hon gick ner själv, förstås.', "Saarinen's beacon is pinging from somewhere further down. She went in alone, of course.")] },
+      ...((g.fallen || []).length ? [{ say:['rask', LG(`${g.fallen[g.fallen.length - 1].name.split(' ')[0]} borde ha varit med oss nu.`, `${g.fallen[g.fallen.length - 1].name.split(' ')[0]} should have been here.`)] }] : []),
+      { say:['rask', LG('Det skrapar redan i väggarna. Ställ upp er!', 'Something is scraping in the walls already. Get set!')] },
       { fn:() => this.toastMsg(LG('E: nödbloss · Q: byt vapen · H: medkit · F: håll positionen', 'E: flare · Q: switch weapon · H: medkit · F: hold position'), 5) }]); }
   buildMap2(){
     const R = (id, x, z, w, h, name) => ({ id, x, z, w, h, name, visited:false, clear:false, ambush:null });
@@ -3596,24 +3603,24 @@ class Expedition {
   kneel(e){ e.dormant = true; e.kneel = true; e.scan = 0; e.stomp = 0; this.shake = 12; this.obj = LG('Kolossen knäböjer. Rensa salen, så öppnas valvet.', 'The colossus kneels. Clear the hall and the vault will open.'); this.g.sfx('build'); this.fx(e.x, e.z, [127, 232, 255], 30);
     this.items.push({ kind:'glyph', key:'barn', x:e.x - 70, z:e.z + 40, got:false, rev:0 }); const hasA = this.actors.some(a => a.id === 'saarinen');
     this.cine([{ cam:[e.x, e.z], dur:1.2 }, { say:[this.has('berg') ? 'berg' : 'rask', LG('Den knäböjer! Tecknet på bröstet ... det är samma som på väggmålningen. Barn.', 'It is kneeling! The sign on its chest ... it is the same as on the mural. Children.')] },
-      ...(hasA ? [{ say:['saarinen', LG('Den vaktade inte valvet mot oss. Den vaktade det åt oss.', 'It was not guarding the vault against us. It was guarding it for us.')] }] : [])]); }
+      ...(hasA ? [{ say:['saarinen', LG('Den vaktade inte valvet mot oss. Den vaktade det åt oss.', 'It was not guarding the vault from us. It was guarding it for us.')] }] : [])]); }
   enterRoom2(r){ const g = this.g, hasA = () => this.actors.some(a => a.id === 'saarinen');
     if (r.id === 'B') { this.obj = LG('Starta båda ljusbrunnarna. Stå vid dem tills de lyser.', 'Start both light wells. Stand next to them until they shine.');
-      if (this.has('sato')) g.say('sato', LG('De här brunnarna är maskiner, och de fungerar fortfarande! Ge mig en stund vid var och en så tänder jag dem.', 'These wells are machines, and they still work! Give me a moment at each one and I will light them.'));
-      else g.say('rask', LG('Två gamla maskiner, och dörren österut sitter fast. Vi får veva igång dem själva. Det tar tid.', 'Two old machines, and the door to the east is stuck. We will have to crank them up ourselves. It will take time.')); }
-    if (r.id === 'C') { g.say('rask', LG('Det här är inte larver. De bär vapen, och de är inte rädda för ljuset.', 'These are not larvae. They carry weapons, and they are not afraid of the light.')); this.toastMsg(LG('Skördarna lyser upp innan de skjuter en salva. Gå i skydd då.', 'The Harvesters light up before they fire a burst. Take cover when they do.'), 4); }
+      if (this.has('sato')) g.say('sato', LG('De här brunnarna är maskiner, och de fungerar fortfarande! Ge mig en stund vid var och en så tänder jag dem.', 'These wells are machines, and they still work! Give me a moment at each one and I will light them up.'));
+      else g.say('rask', LG('Två gamla maskiner, och dörren österut sitter fast. Vi får veva igång dem själva. Det tar tid.', 'Two old machines, and the east door is stuck. Looks like we crank them up ourselves. This will take a while.')); }
+    if (r.id === 'C') { g.say('rask', LG('Det här är inte larver. De bär vapen, och de är inte rädda för ljuset.', 'Those are not larvae. They carry guns, and they are not afraid of the light.')); this.toastMsg(LG('Skördarna lyser upp innan de skjuter en salva. Gå i skydd då.', 'The Harvesters light up before they fire a burst. Take cover when they do.'), 4); }
     if (r.id === 'H') g.say(this.has('berg') ? 'berg' : 'rask', LG('En gravkammare. De begravde sina döda med ansiktet mot himlen.', 'A burial chamber. They buried their dead facing the sky.'));
-    if (r.id === 'D') { const steps = [{ cam:[1420, -80], dur:1.6 }, { say:['rask', LG('Vaggor. Enorma. Något stort har legat här.', 'Cradles. Huge ones. Something big has been lying here.')] }];
+    if (r.id === 'D') { const steps = [{ cam:[1420, -80], dur:1.6 }, { say:['rask', LG('Vaggor. Enorma. Något stort har legat här.', 'Cradles. Huge ones. Something big used to sit here.')] }];
       const bergLine = LG('Det är skepp. De flydde härifrån. Och kolla bilden där, planeten de flyger mot. Den är blå.', 'They are ships. They fled from here. And look at that picture, the planet they are flying towards. It is blue.');
       if (this.has('berg')) steps.push({ say:['berg', bergLine] }); else if (hasA()) steps.push({ say:['saarinen', bergLine] });
       steps.push({ say:[this.has('osei') ? 'osei' : 'rask', LG('... Det är Jorden.', '... It is Earth.')] });
       if (!hasA()) { this.actors.push({ id:'saarinen', x:1660, z:220, ang:Math.PI, col:'#ff9a3c', hair:'#9a3d22', armor:'#b8a27a', step:0 });
-        steps.push({ cam:[1600, 160], dur:1.2 }, { walk:['saarinen', 1540, 150] }, { say:['saarinen', LG('Kapten. Jag visste att Lind skulle skicka er till slut. Jag har suttit vid väktaren i två dagar. Den släpper ingen förbi.', 'Captain. I knew Lind would send you in the end. I have been sitting by the guardian for two days. It lets nobody through.')] },
-          { say:['rask', LG('Du följer med oss nu. Och du går bakom mig.', 'You are coming with us now. And you walk behind me.')] }, { fn:() => { const a = this.actors.find(x => x.id === 'saarinen'); if (a) a.follow = true; this.rescued.push('saarinen'); } }); }
+        steps.push({ cam:[1600, 160], dur:1.2 }, { walk:['saarinen', 1540, 150] }, { say:['saarinen', LG('Kapten. Jag visste att Lind skulle skicka er till slut. Jag har suttit vid väktaren i två dagar. Den släpper ingen förbi.', 'Captain. I knew Lind would send you eventually. I have been stuck by the guardian for two days. It lets no one through.')] },
+          { say:['rask', LG('Du följer med oss nu. Och du går bakom mig.', 'You are coming with us. And you walk behind me.')] }, { fn:() => { const a = this.actors.find(x => x.id === 'saarinen'); if (a) a.follow = true; this.rescued.push('saarinen'); } }); }
       this.cine(steps); }
     if (r.id === 'E') { const c = this.colossus; this.obj = LG('Lys på kolossens bröst när den stannar och skannar.', "Shine your lamp on the colossus's chest when it stops to scan.");
       this.cine([{ cam:[c.x, c.z], dur:1.6 }, { say:['rask', LG('Det där är ingen staty.', 'That is no statue.')] },
-        { say:['saarinen', LG('Tecknet på bröstet! Den visar det bara när den stannar och skannar. Lys på det, så kanske den känner igen oss.', 'The sign on its chest! It only shows it when it stops to scan. Shine your light on it, and maybe it will recognise us.')] },
+        { say:['saarinen', LG('Tecknet på bröstet! Den visar det bara när den stannar och skannar. Lys på det, så kanske den känner igen oss.', 'The sign on its chest! It only shows it when it stops to scan. Light it up, and maybe it will recognise us.')] },
         { fn:() => { c.dormant = false; c.scan = 0; c.pause = 2.5; this.g.sfx('warn', 0.5); this.toastMsg(LG('Kulor biter inte på kolossen. Lys på bröstet när det öppnas.', 'Bullets do not bite on the colossus. Light up its chest when it opens.'), 4.5); } }]); }
     if (r.id === 'F') { this.cine([{ cam:[3060, -40], dur:1.8 }, { wait:0.5 }, { fn:() => { this.echoOn = 0.01; this.g.sfx('level', 0.6); } }, { wait:0.8 },
         { say:['ekot', LG('Om ni hör detta har de kommit tillbaka. Och om ni förstår mina ord är ni våra barn.', 'If you hear this, they have come back. And if you understand my words, you are our children.')] },
@@ -3632,7 +3639,7 @@ class Expedition {
   choose(stay){ this.hold = false; this.stays = !!stay; const F = this.room('F'), a = this.actors.find(x => x.id === 'saarinen'); if (a && stay) { a.follow = false; a.x = 3010; a.z = -40; a.ang = 0; }
     this.cine([stay ? { say:['saarinen', LG('Gå nu, Rask. Och säg till Lind ... nej. Det säger jag själv, när det är dags.', 'Go now, Rask. And tell Lind ... no. I will tell him myself, when the time comes.')] } : { say:['rask', LG('Du följer med. Vi hittar ett annat sätt. Det gör vi alltid.', 'You are coming with us. We will find another way. We always do.')] },
       ...(stay ? [] : [{ say:['saarinen', LG('Då blir sigillet inte helt instämt, och porten stängs inte helt. Jag hoppas att du vet vad du gör.', 'Then the seal will not be fully tuned, and the gate will not close completely. I hope you know what you are doing.')] }]),
-      { say:['rask', LG('Landstigningsskeppet är på väg. Alla mot väggarna, de kommer ur mörkret!', 'The dropship is on its way. Everyone to the walls, they are coming out of the dark!')] },
+      { say:['rask', LG('Landstigningsskeppet är på väg. Alla mot väggarna, de kommer ur mörkret!', 'Dropship is inbound. Everyone to the walls, they are coming out of the dark!')] },
       { fn:() => { this.phase = 'holdout'; this.holdT = this.holdMax = this.decoded ? 32 : 38; this.waveT = 1; this.rush = false; this.waveN = 0; F.clear = false; } }]); }
   rects(){ const R = []; for (const r of this.rooms) R.push({ l:r.x - r.w / 2, t:r.z - r.h / 2, w:r.w, h:r.h }); for (const d of this.doors) if (d.open) R.push(d); return R; }
   walk(x, z, r){ let ok = false; for (const q of this._R) if (x - r >= q.l && x + r <= q.l + q.w && z - r >= q.t && z + r <= q.t + q.h) { ok = true; break; } if (!ok) return false;
@@ -3714,7 +3721,7 @@ class Expedition {
         else if (near && !d.hint) { d.hint = 1; this.toastMsg(LG('Dörren får ström från brunnarna. Starta båda.', 'The door draws power from the wells. Start both of them.'), 3.5); } continue; }
       if (!near) continue;
       if (d.lock === 'power') { if (this.cells >= d.need) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Kraftcellerna sitter. Dörren öppnas.', 'The power cells are in. The door opens.')); this.obj = LG('Ta er igenom väktarhallen.', 'Get through the guardian hall.'); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG(`Dörren behöver ${d.need} kraftceller. Ni har ${this.cells}.`, `The door needs ${d.need} power cells. You have ${this.cells}.`), 3.5); } }
-      if (d.lock === 'tech') { if (this.hasRole('Tekniker') && !this.has('sato')) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Teknikern får upp låset.', 'The technician gets the lock open.')); } else if (this.has('sato')) { d.open = true; this.g.sfx('build'); this.g.say('sato', LG('Dörren är öppen. Jag sa ju tio sekunder.', 'The door is open. I told you, ten seconds.')); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Marsianskt lås. Bara en tekniker kan öppna det.', 'A Martian lock. Only a technician can open it.'), 3.5); } } }
+      if (d.lock === 'tech') { if (this.hasRole('Tekniker') && !this.has('sato')) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Teknikern får upp låset.', 'The technician gets the lock open.')); } else if (this.has('sato')) { d.open = true; this.g.sfx('build'); this.g.say('sato', LG('Dörren är öppen. Jag sa ju tio sekunder.', 'Door is open. Told you. Ten seconds.')); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Marsianskt lås. Bara en tekniker kan öppna det.', 'A Martian lock. Only a technician can open it.'), 3.5); } } }
     if (this.wells) this.updWells(dt); this.combat(dt); this.downs(dt); this.tickFx(dt);
     if (this.overheat > 0) this.overheat -= dt; if (!this.firing) this.heat = Math.max(0, this.heat - dt * 0.45); this.firing = false;
     this.flareCd = Math.max(0, this.flareCd - dt); for (const f of this.flares) { if (f.fly > 0) f.fly -= dt; else { f.t -= dt; if (Math.random() < dt * 25) this.parts.push({ x:f.x, z:f.z, vx:rnd(-50, 50), vz:rnd(-50, 50), life:0.4, max:0.4, col:[255, 140, 80], t:'spark' }); } } this.flares = this.flares.filter(f => f.t > 0);
@@ -3762,7 +3769,7 @@ class Expedition {
       if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1;
       if (e.type === 'hive') { if (d < 460 && e.kids < 6) { e.cd -= dt; if (e.cd <= 0) { e.cd = 4; e.kids++; const k = this.spawn('larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
       if (e.type === 'guardian') {
-        if (e.dormant) { if (d < 170 || (this.inCone(e.x, e.z, 260) && (e.lit = (e.lit || 0) + dt) > 1.2)) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', LG('Vänta. Statyerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.', "Wait. The statues aren't hunting us. They're scanning us, and they get confused. As if they recognise something.")); } } continue; }
+        if (e.dormant) { if (d < 170 || (this.inCone(e.x, e.z, 260) && (e.lit = (e.lit || 0) + dt) > 1.2)) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', LG('Vänta. Statyerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.', "Wait. The statues aren't hunting us. They're scanning us. And they're confused, like they recognise something.")); } } continue; }
         e.ang = Math.atan2(dz, dx); if (e.scan > 0) { e.scan -= dt; continue; } e.pause -= dt; if (e.pause <= 0) { e.pause = rnd(5, 7); e.scan = 1; continue; }
         if (d > 110) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt;
         if (e.cd <= 0) { e.cd = 3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, life:3.6, dmg:18, col:[127, 232, 255], own:'e', w:5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); } continue; }
@@ -3816,24 +3823,24 @@ class Expedition {
     else if (it.kind === 'cell') { this.cells++; this.toastMsg(LG(`Kraftcell ${this.cells} av 2`, `Power cell ${this.cells} of 2`)); }
     else if (it.kind === 'med') { this.med++; if (this.hasRole('Läkare')) { this.healPool += 60; this.toastMsg(LG('Medkit. Tryck H för att använda. Hale fyller på sitt förråd.', 'Medkit. Press H to use it. Hale restocks her supplies.')); } else this.toastMsg(LG('Medkit. Tryck H för att använda.', 'Medkit. Press H to use it.')); }
     else if (it.kind === 'weapon') { if (this.wpns.includes(it.key)) return; this.wpns.push(it.key); this.selWeapon(this.wpns.length - 1);
-      if (it.key === 'shotgun') g.say('rask', LG('Ett hagelgevär från lägret. Det här tar hand om svärmarna på nära håll. Byt med Q.', 'A shotgun from the camp. This will deal with the swarms up close. Switch with Q.'));
-      else g.say(this.has('sato') ? 'sato' : 'rask', LG('Marsiansk teknik. Den skjuter rent solljus, och larverna hatar det. Den blir varm fort, så släpp avtryckaren ibland.', 'Martian tech. It fires pure sunlight, and the larvae hate it. It heats up fast, so ease off now and then.')); }
-    else if (it.kind === 'relic') { this.relic = true; g.say('sato', LG('En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.', 'A Martian shield generator. It can protect Earth for a while if things go badly back home.')); } }
+      if (it.key === 'shotgun') g.say('rask', LG('Ett hagelgevär från lägret. Det här tar hand om svärmarna på nära håll. Byt med Q.', 'Shotgun from the camp. That will keep the swarms honest. Switch with Q.'));
+      else g.say(this.has('sato') ? 'sato' : 'rask', LG('Marsiansk teknik. Den skjuter rent solljus, och larverna hatar det. Den blir varm fort, så släpp avtryckaren ibland.', 'Martian tech. Pure sunlight in a barrel, and the larvae hate it. It runs hot, so let it breathe now and then.')); }
+    else if (it.kind === 'relic') { this.relic = true; g.say('sato', LG('En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.', 'A Martian shield generator. If things go bad back home, this could buy Earth some time.')); } }
   enterRoom(r){ r.visited = true; const g = this.g; this.obj = r.id === this.finalId ? this.obj : LG(`${r.name}. Sök igenom rummet.`, `${r.name}. Search the room.`);
     if (r.ambush) { r.pending = 1; r.pendT = 3.2; this.g.sfx('warn', 0.15); this.toastMsg(LG('Det skrapar i väggarna ... ställ upp gruppen.', 'Something is scraping in the walls ... position the squad.'), 2.8); }
     if (this.n === 2) { this.enterRoom2(r); return; }
     if (r.id === 'K') { this.actors.push({ id:'berg', x:840, z:560, ang:Math.PI, col:'#ff9a3c', hair:'#5a3a22', armor:'#9a8a6a', step:0 });
       this.cine([{ cam:[800, 570], dur:1.2 }, { say:['berg', LG('Hallå? Är ni riktiga? Släck inte lamporna, de kommer när det är mörkt!', 'Hello? Are you real? Don\'t turn off the lamps, they come when it\'s dark!')] },
-        { say:['rask', LG('Vi har en överlevande! Jonas Berg, Saarinens doktorand. Håll dig bakom oss.', 'We have a survivor! Jonas Berg, Saarinen\'s doctoral student. Stay behind us.')] },
-        { say:['berg', LG('Aino är längre in, i salen med ristningarna. Hon vägrade lämna dem. Tältet där borta har hennes anteckningar.', 'Aino is further in, in the hall with the carvings. She refused to leave them. That tent over there has her notes.')] }, { fn:() => { const b = this.actors.find(a => a.id === 'berg'); if (b) b.follow = true; this.rescued.push('berg'); } }]); }
-    if (r.id === 'G') this.cine([{ cam:[700, -640], dur:1.4 }, { say:['rask', LG('Väggmålningar. Lys på dem, Saarinen vill ha allt vi kan hitta.', 'Murals. Shine your light on them, Saarinen will want everything we can find.')] }]);
-    if (r.id === 'N') g.say('rask', LG('Det här är ett bo. Allt det där pulserande är levande. Förstör noderna innan de fyller rummet.', 'This is a nest. All that pulsing stuff is alive. Destroy the nodes before they fill the room.'));
-    if (r.id === 'H') g.say(this.has('osei') ? 'osei' : 'rask', LG('Statyer längs väggarna. Jag gillar inte statyer som tittar på mig.', "Statues along the walls. I don't like statues that look at me."));
+        { say:['rask', LG('Vi har en överlevande! Jonas Berg, Saarinens doktorand. Håll dig bakom oss.', 'We\'ve got a survivor. Jonas Berg, Saarinen\'s doctoral student. Stay behind us, Jonas.')] },
+        { say:['berg', LG('Aino är längre in, i salen med ristningarna. Hon vägrade lämna dem. Tältet där borta har hennes anteckningar.', 'Aino is further in, in the hall with the carvings. She would not leave them. Her notes are in that tent.')] }, { fn:() => { const b = this.actors.find(a => a.id === 'berg'); if (b) b.follow = true; this.rescued.push('berg'); } }]); }
+    if (r.id === 'G') this.cine([{ cam:[700, -640], dur:1.4 }, { say:['rask', LG('Väggmålningar. Lys på dem, Saarinen vill ha allt vi kan hitta.', 'Murals. Light them up. Saarinen will want everything we can find.')] }]);
+    if (r.id === 'N') g.say('rask', LG('Det här är ett bo. Allt det där pulserande är levande. Förstör noderna innan de fyller rummet.', 'This is a nest. All that pulsing stuff is alive. Burn the nodes before they fill the room.'));
+    if (r.id === 'H') g.say(this.has('osei') ? 'osei' : 'rask', LG('Statyer längs väggarna. Jag gillar inte statyer som tittar på mig.', "Statues along the walls. I don't like statues that watch me."));
     if (r.id === 'I') { const s = { id:'saarinen', x:2900, z:-150, ang:Math.PI / 2, col:'#ff9a3c', hair:'#9a3d22', armor:'#b8a27a', step:0 }; this.actors.push(s); this.rescued.push('saarinen');
       this.cine([{ cam:[2900, -110], dur:1.8 }, { wait:0.6 }, { walk:['saarinen', 2820, -60] },
         { say:['saarinen', LG('Kapten. Ni kom. Titta på väggen innan ni säger något.', 'Captain. You came. Look at the wall before you say anything.')] },
-        { cam:[2820, -230], dur:1.6 }, { say:['rask', LG('Det är ristningar. Fina. Kan vi gå nu?', 'They are carvings. Pretty. Can we go now?')] },
-        { say:['saarinen', LG('Jag har suttit här i tre veckor. Jämför tecknen med de ni hittade på vägen. Ser du det inte? Det är inte ett främmande språk.', "I've been sitting here for three weeks. Compare the signs with the ones you found on the way. Don't you see it? It is not an alien language.")] },
+        { cam:[2820, -230], dur:1.6 }, { say:['rask', LG('Det är ristningar. Fina. Kan vi gå nu?', 'Carvings. Very nice. Can we go now?')] },
+        { say:['saarinen', LG('Jag har suttit här i tre veckor. Jämför tecknen med de ni hittade på vägen. Ser du det inte? Det är inte ett främmande språk.', "I have been sitting here for three weeks. Compare these signs with the ones you found on the way in. Don't you see it? This is not an alien language.")] },
         { say:['saarinen', LG('Det är vårt.', 'It is ours.')] }, { wait:0.5 }, { fn:() => { this.decodeOpen = true; this.onDecode && this.onDecode(this); } }]); } }
   onClear(r){ if (this.n === 2) { const left = this.wells.filter(w => !w.on).length;
       if (r.id === 'E') this.obj = LG('Valvet ligger österut.', 'The vault lies to the east.'); else if (r.id === 'B' && left) this.obj = LG(`Starta ljusbrunnarna: ${2 - left} av 2 lyser.`, `Start the light wells: ${2 - left} of 2 are shining.`);
@@ -3848,12 +3855,12 @@ class Expedition {
   tickFx(dt){ for (const p of this.parts) { p.life -= dt; p.x += p.vx * dt; p.z += p.vz * dt; p.vx *= Math.pow(0.03, dt); p.vz *= Math.pow(0.03, dt); } this.parts = this.parts.filter(p => p.life > 0); }
   decodeDone(ok){ if (this.n === 2) { this.decodeDone2(ok); return; } this.decodeOpen = false; this.decoded = ok; const g = this.g, I = this.room('I');
     if (!ok) for (const [x, z] of [[2640, -170], [2640, 170]]) { const e = this.spawn('guardian', x, z, { room:I }); e.scan = 0.8; }
-    this.cine([{ say:['saarinen', ok ? LG('"De kom från himlen och tog ljuset från vårt folk." Vårt folk, Rask. De skrev det som om de var oss.', '"They came from the sky and took the light from our people." Our people, Rask. They wrote it as if they were us.') : LG('Väktarna vaknar! Jag har fotograferat väggen, vi tolkar resten hemma.', "The guardians are waking! I've photographed the wall, we'll decode the rest at home.")] },
-      { say:['rask', LG('Landstigningsskeppet är på väg. Alla mot väggarna, de kommer ur mörkret!', 'The dropship is on its way. Everyone to the walls, they are coming out of the dark!')] }, { fn:() => { this.phase = 'holdout'; this.holdT = this.holdMax = ok ? 30 : 36; this.waveT = 1; this.rush = false; this.waveN = 0; I.clear = false; } }]); }
+    this.cine([{ say:['saarinen', ok ? LG('"De kom från himlen och tog ljuset från vårt folk." Vårt folk, Rask. De skrev det som om de var oss.', '"They came from the sky and took the light from our people." Our people, Rask. They wrote it as if they were us.') : LG('Väktarna vaknar! Jag har fotograferat väggen, vi tolkar resten hemma.', "The guardians are waking! I have photographed the wall. We will decode the rest at home.")] },
+      { say:['rask', LG('Landstigningsskeppet är på väg. Alla mot väggarna, de kommer ur mörkret!', 'Dropship is inbound. Everyone to the walls, they are coming out of the dark!')] }, { fn:() => { this.phase = 'holdout'; this.holdT = this.holdMax = ok ? 30 : 36; this.waveT = 1; this.rush = false; this.waveN = 0; I.clear = false; } }]); }
   extract(){ if (this.phase === 'out') return; this.phase = 'out';
     if (this.n === 2) { this.cine([{ say:this.stays ? ['saarinen', LG('Sigillet sjunger, Rask. Nu är det jag som sjunger. Gå!', 'The seal is singing, Rask. Now I am the one singing. Go!')] : ['saarinen', LG('Jag tar med allt jag kan bära. Valvet får vänta.', 'I am taking everything I can carry. The vault will have to wait.')] },
       { say:['rask', LG('Alla ombord. Vi åker hem.', 'Everyone aboard. We are going home.')] }, { fn:() => this.finish('done') }]); return; }
-    this.cine([{ say:['saarinen', LG('Kapten ... jag har inte berättat allt för Lind.', "Captain ... I haven't told Lind everything.")] }, { say:['rask', LG('Det är inte mitt problem. Men det blir det, eller hur?', "That's not my problem. But it's going to be, isn't it?")] }, { fn:() => this.finish('done') }]); }
+    this.cine([{ say:['saarinen', LG('Kapten ... jag har inte berättat allt för Lind.', "Captain ... I have not told Lind everything.")] }, { say:['rask', LG('Det är inte mitt problem. Men det blir det, eller hur?', "Not my problem. But it is about to be, isn't it?")] }, { fn:() => this.finish('done') }]); }
   finish(kind){ if (this.done) return; this.done = true; this.kind = kind; this.onEnd && this.onEnd(this); }
 
   /* ---- drawing ---- */
@@ -4132,13 +4139,17 @@ function loadRun(){ const s = readRun(); if (!s) return false; Sound.init(); wir
   g.injured = s.injured; g.fallen = s.fallen; g.fallenIds = s.fallenIds; g.know = s.know; g.recruitsBerg = s.berg; g.metaRerolls = s.metaRerolls; g.xpMeta = s.xpMeta; g.runCores = s.runCores;
   g.retries = (s.retries || 0) + (s.died ? 1 : 0); g.coreMul = g.retries ? Math.max(0.05, 0.25 ** g.retries) : 1; saveRun(false);
   $('title').hidden = true; $('end').hidden = true; $('forge').hidden = true; $('boost').hidden = true; g.phase = 'build'; g.flags.build1 = 1; showBuild(null); stage.focus({ preventScroll:true }); return true; }
-function newGame(retry){
+/* a new run opens with the cutscene the first time; it can be skipped and watched again from the title screen */
+function newGame(retry){ let seen = false; try { seen = localStorage.getItem('lr-intro') === '1'; } catch (_) {}
+  if (!retry && !seen) { try { localStorage.setItem('lr-intro', '1'); } catch (_) {} playIntro(() => startNewGame(false)); return; } startNewGame(retry); }
+function startNewGame(retry){
   clearRun(); wireGame(); game.skipTut = !!retry || Meta.d.runs > 0; game.applyMeta(); Meta.d.runs++; Meta.save();
   const E = game.earth, g = game.gatePos(), d = Math.hypot(g.x - E.x, g.z - E.z) || 1; game.introZoom = clamp(Math.min(mainSize.w * 0.5, mainSize.h * 0.55) / (k0() * d), 0.45, 1.4); game.introShift = 0.16 * mainSize.h / (k0() * game.introZoom * SP);
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building');
   game.beginIntro(retry); stage.focus({ preventScroll:true });
 }
 $('startBtn').addEventListener('click', () => { Sound.init(); newGame(false); });
+$('introBtn').addEventListener('click', () => { Sound.init(); playIntro(); });
 $('endRetry').addEventListener('click', () => { Sound.init(); newGame(true); });
 $('endCheck').addEventListener('click', () => { loadRun(); });
 $('contBtn').addEventListener('click', () => { loadRun(); });
@@ -4165,7 +4176,7 @@ const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
-const VO_KEYS = new Set(["04f97b4b", "063a6660", "0ffafbfc", "10062c0a", "143e15a5", "148844ae", "14a7c788", "168bdf30", "1afa866a", "1c1bec16", "23863ea4", "26818e8a", "299e82a8", "2cb4752d", "2e282c34", "2f2daae4", "31524745", "32711fb9", "39900030", "407896bc", "43262a60", "456137b7", "508f5a62", "5249d853", "53f453c2", "54a326b9", "5b935162", "5ffb4240", "615026ba", "64e91360", "6ad4d29c", "6b444013", "6f39c5f6", "6f588dab", "75a9a960", "791cca95", "7b4974be", "7d37b6e2", "7f70f2f6", "82e04022", "877505a7", "8a9bbd43", "8af40c08", "8b10c119", "917d7327", "918e74fa", "93c0e660", "a110ae23", "a1ab7569", "a2b352b4", "aa79645e", "ae1d2b32", "ae21432d", "b423f75f", "b8efc459", "bdc6c562", "c2f68078", "c3e54a89", "c557266e", "c6a2da19", "c7675c78", "cd6cb52c", "cfbe6be5", "d13e5f74", "e2b30c14", "e79caeb9", "ed696b33", "f1b360cf", "f4117fcf", "f6ed389d", "fe0baa6a", "ff12820e"]);
+const VO_KEYS = new Set(["508f5a62", "b423f75f"]);
 const voHash = t => { let h = 5381; for (const b of new TextEncoder().encode(t)) h = (Math.imul(h, 33) ^ b) >>> 0; return h.toString(16).padStart(8, '0'); };
 const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } })(), a:null,
   play(text){ this.stop(); if (!this.on || !Sound.on || !text) return; const k = voHash(LANG + '|' + text); if (!VO_KEYS.has(k)) return; const a = new Audio(`vo/${k}.mp3`); a.volume = 0.95; a.play().catch(() => {}); this.a = a; },
