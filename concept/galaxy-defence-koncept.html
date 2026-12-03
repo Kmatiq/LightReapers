@@ -1779,7 +1779,7 @@ function useArt(key, src, rim){ const sp = SPR[key], im = new Image();
   im.src = src; }
 for (const k of ['solsmeden', 'station']) useArt(k, `skepp/${k}.webp`);
 /* painted stations and outposts: torn/<key>.webp, seen from above with the barrel toward +x; until a file is listed the drawn shapes are used */
-const TORN_FILES = [], TART = {};
+const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen'], TART = {}, TSIZE = { laser:2.6 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
 const ESPR = { devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
@@ -3081,7 +3081,7 @@ class Sim {
       const col = tu.off ? [110, 110, 125] : TX[tu.type] ? TX[tu.type].col : tu.type === 'laser' ? COL.teal : tu.type === 'missile' ? COL.gold : tu.type === 'flak' ? COL.energy : COL.blue, R = 7 * s;
       if (tu.type === 'laser' && !tu.off && tu.tg && !tu.tg.dead) { v.proj(tu.tg.x, tu.tg.z, 2, P2); this.beam(ctx, P.x, P.y, P2.x, P2.y, COL.teal, (2.6 + Math.sin(this.rt * 40) * 0.6) * Math.max(0.7, s * 0.7)); glow(ctx, COL.teal, P2.x, P2.y, 10 * s, 0.9); ctx.globalCompositeOperation = 'source-over'; v.proj(tu.x, tu.z, 2, P); }
       const art = TART[tu.type], still = tu.type === 'shieldgen' || (TX[tu.type] && TX[tu.type].dome);
-      if (art) { const L = 24 * s, sc = L / Math.max(art.width, art.height), a = still ? 0 : tu.aim, c = Math.cos(a), sn = Math.sin(a); ctx.save(); ctx.transform(c, SP * sn, -sn, SP * c, P.x, P.y); ctx.globalAlpha = tu.off ? 0.5 : 1; ctx.drawImage(art, -art.width * sc / 2, -art.height * sc / 2, art.width * sc, art.height * sc); ctx.restore();
+      if (art) { const L = 24 * s * (TSIZE[tu.type] || 1), sc = L / Math.max(art.width, art.height), a = still ? 0 : tu.aim, c = Math.cos(a), sn = Math.sin(a); ctx.save(); ctx.transform(c, SP * sn, -sn, SP * c, P.x, P.y); ctx.globalAlpha = tu.off ? 0.5 : 1; ctx.drawImage(art, -art.width * sc / 2, -art.height * sc / 2, art.width * sc, art.height * sc); ctx.restore();
         if (tu.hitT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 90, 140], P.x, P.y, 14 * s, 0.6); ctx.globalCompositeOperation = 'source-over'; } }
       else { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.5, x = P.x + Math.cos(a) * R, y = P.y + Math.sin(a) * R * SP; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.closePath();
       ctx.fillStyle = tu.hitT > 0 ? '#5a2244' : '#1c2248'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(col, 0.95); ctx.stroke(); }
