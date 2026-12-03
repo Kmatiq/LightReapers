@@ -3270,7 +3270,7 @@ class Sim {
       if (sel || hov) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 2.4, 0.4); ctx.globalCompositeOperation = 'source-over'; }
       if (!big && !filled) { ctx.fillStyle = locked ? 'rgba(20,22,40,.55)' : rgba(col, 0.13); ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * SP, 0, 0, TAU); ctx.fill(); }
       ctx.setLineDash(filled && !locked ? [] : [4, 4]); ctx.lineWidth = sel ? 2.8 : 2; ctx.strokeStyle = rgba(col, sel || hov ? 1 : 0.9);
-      ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * (big ? 1 : SP), 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      if (big || !filled || locked || sel || hov) { ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * (big ? 1 : SP), 0, 0, TAU); ctx.stroke(); } ctx.setLineDash([]);
       if (locked) icon2(ctx, 'lock', P.x, P.y, 5);
       else if (!filled) { const px = big ? P.x + rad * 0.72 : P.x, py = big ? P.y - rad * 0.72 : P.y; if (big) { ctx.fillStyle = '#0b0d22'; ctx.beginPath(); ctx.arc(px, py, 7, 0, TAU); ctx.fill(); ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 1.4; ctx.stroke(); }
         const pl = big ? 3.5 : 5.5; ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = big ? 2 : 2.6; ctx.beginPath(); ctx.moveTo(px - pl, py); ctx.lineTo(px + pl, py); ctx.moveTo(px, py - pl); ctx.lineTo(px, py + pl); ctx.stroke(); }
