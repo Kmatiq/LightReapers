@@ -61,7 +61,10 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .cutscene{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden;cursor:pointer}
 .in-layer{position:absolute;inset:-3%;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1s ease;will-change:transform,opacity}
 .in-layer.on{opacity:1}
-.in-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:56px max(6%,16px) max(22px,4%);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85));color:#f4f1ff;font:500 clamp(.85rem,2.1vw,1.35rem)/1.45 var(--body);text-align:center;text-wrap:balance;text-shadow:0 2px 8px #000;min-height:3em}
+.in-cap{position:absolute;left:50%;bottom:max(18px,5%);transform:translateX(-50%);width:min(860px,calc(100% - 32px));box-sizing:border-box;margin:0;padding:clamp(10px,1.6vw,18px) clamp(14px,2.4vw,28px);background:rgba(4,6,18,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:14px;color:#fff;font:500 clamp(.95rem,2.3vw,1.5rem)/1.5 var(--body);text-align:center;text-wrap:pretty;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.in-cap:empty{display:none}
+.in-s{opacity:0;display:inline;transition:opacity .9s ease}.in-s.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.in-s{transition:none}}
 .in-cap b{display:block;font-family:var(--display);color:#ff9a3c;font-size:.72em;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
 .in-cap b.lind{color:var(--teal)}
 .in-skip{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.45)}
@@ -4493,9 +4496,11 @@ function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInte
   if (sh.fx === 'gate') Sound.play('mother');
   $('inTitle').hidden = !sh.title; $('inSub').textContent = tr('Porten på Mars');
   [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= S.i));
-  const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${sh.who}</b>` : ''; cap.innerHTML = who + '<span></span>'; const sp = cap.querySelector('span'); let n = 0;
-  S.full = () => { clearInterval(S.typing); S.typing = null; sp.textContent = txt; };
-  if (txt) S.typing = setInterval(() => { n += 2; sp.textContent = txt.slice(0, n); if (n >= txt.length) S.full(); }, 45); else cap.innerHTML = '';
+  /* whole sentences fade in one after another, so the line is always readable */
+  const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${sh.who}</b>` : '', parts = txt ? txt.split(/(?<=[.!?]["”]?)(?<!\b(?:Dr|Mr|Mrs|Ms)\.)\s+/) : [];
+  cap.innerHTML = txt ? who + parts.map(p => `<span class="in-s">${p.trim()}</span>`).join(' ') : ''; const spans = [...cap.querySelectorAll('.in-s')]; let k = 0;
+  S.full = () => { clearInterval(S.typing); S.typing = null; spans.forEach(x => x.classList.add('on')); };
+  if (spans.length) { requestAnimationFrame(() => spans[0].classList.add('on')); k = 1; if (k < spans.length) S.typing = setInterval(() => { spans[k++].classList.add('on'); if (k >= spans.length) { clearInterval(S.typing); S.typing = null; } }, 1600); }
   S.t = setTimeout(nextShot, dur); }
 function endIntro(){ const S = inS; if (!S) return; inS = null; clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); if (L._a) L._a.cancel(); }
   $('intro').hidden = true; $('inFx').className = 'in-fx'; stage.focus({ preventScroll:true }); S.onDone && S.onDone(); }
