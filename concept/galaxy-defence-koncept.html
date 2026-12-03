@@ -58,6 +58,25 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .stage.building .menubtn{top:16px}
 .stage.compact .menubtn{left:auto;right:6px;top:64px;width:34px;height:34px}
 .stage.compact.wide.building .menubtn{left:8px;right:auto;top:8px}
+.intro{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden;cursor:pointer}
+.in-layer{position:absolute;inset:-3%;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1s ease;will-change:transform,opacity}
+.in-layer.on{opacity:1}
+.in-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:56px max(6%,16px) max(22px,4%);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85));color:#f4f1ff;font:500 clamp(.85rem,2.1vw,1.35rem)/1.45 var(--body);text-align:center;text-wrap:balance;text-shadow:0 2px 8px #000;min-height:3em}
+.in-cap b{display:block;font-family:var(--display);color:#ff9a3c;font-size:.72em;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.in-cap b.lind{color:var(--teal)}
+.in-skip{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.45)}
+.in-dots{position:absolute;top:22px;left:16px;display:flex;gap:6px}.in-dots i{width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}.in-dots i.on{background:var(--gold)}
+.in-fx{position:absolute;inset:0;pointer-events:none}
+.in-fx.gate{background:radial-gradient(circle at 50% 40%,rgba(255,79,154,.5),rgba(255,79,154,0) 55%);animation:inPulse 1.2s ease-in-out infinite}
+.in-sig{position:absolute;left:0;right:0;top:16%;margin:0;text-align:center;font:700 clamp(1rem,3vw,2rem) var(--display);letter-spacing:.2em;color:#ff4f9a;text-shadow:0 0 18px rgba(255,79,154,.9)}
+.in-fx.gate .in-sig{animation:inGlitch 2.4s steps(1) infinite}
+.in-title{position:absolute;inset:0;margin:0;display:grid;place-content:center;gap:8px;text-align:center;pointer-events:none}
+.in-logo{font:700 clamp(2rem,8vw,5.2rem)/1 var(--display);letter-spacing:.16em;padding-left:.16em;color:#fff;text-shadow:0 0 34px rgba(255,160,80,.8);animation:inTitle 2.6s ease-out both}
+.in-sub{font:600 clamp(.9rem,2.4vw,1.5rem) var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);animation:inTitle 2.6s .8s ease-out both}
+@keyframes inPulse{50%{opacity:.45}}
+@keyframes inGlitch{0%{opacity:1;transform:none}8%{opacity:.2;transform:translateX(-6px)}12%{opacity:1;transform:translateX(4px)}16%{transform:none}55%{opacity:0}62%{opacity:1}}
+@keyframes inTitle{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.in-fx.gate,.in-fx.gate .in-sig,.in-logo,.in-sub{animation:none}}
 .mem-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:52vh;overflow:auto}.mem-list li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(60,40,26,.55),rgba(14,14,30,.7));border:1px solid rgba(255,200,120,.25)}.mem-list img,.mem-list .av{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(.85) sepia(.3);display:grid;place-items:center;background:#2a2234;color:#e8dcc8;font-weight:700}.mem-list b{display:block;color:#ffe2b0}.mem-list small{display:block;color:#b8b0c8;line-height:1.35}.mem-list .cn{width:10px;height:10px;border-radius:50%;background:#ffd08a;box-shadow:0 0 10px 4px rgba(255,190,110,.6);animation:cnf 2.2s ease-in-out infinite}@keyframes cnf{50%{opacity:.6;transform:scale(.85)}}@media (prefers-reduced-motion:reduce){.mem-list .cn{animation:none}}
 .mcard{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:5;width:min(620px,88%);background:rgba(8,10,24,.92);border:1px solid rgba(127,232,255,.4);border-radius:12px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:pointer;animation:mcIn .5s ease-out}.mcard img{display:block;width:100%;height:auto;border-radius:8px}.mcard p{margin:8px 4px 2px;color:#dffaff;font-size:.9rem;line-height:1.4}@keyframes mcIn{from{opacity:0;transform:translate(-50%,-10px)}}@media (prefers-reduced-motion:reduce){.mcard{animation:none}}
 .ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,5,16,.8)}
@@ -345,6 +364,14 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
   <section aria-label="Spelbar prototyp">
     <div class="stage" id="stage" tabindex="0" aria-label="Spelvy">
       <canvas id="cv"></canvas>
+      <div class="intro" id="intro" hidden role="dialog" aria-label="Intro">
+        <div class="in-layer" id="inA"></div><div class="in-layer" id="inB"></div>
+        <div class="in-fx" id="inFx"><p class="in-sig" id="inSig"></p></div>
+        <p class="in-title" id="inTitle" hidden><span class="in-logo">LIGHTREAPERS</span><span class="in-sub" id="inSub">Porten på Mars</span></p>
+        <p class="in-cap" id="inCap"></p>
+        <div class="in-dots" id="inDots" aria-hidden="true"></div>
+        <button class="btn ghost in-skip" id="inSkip" type="button">Hoppa över</button>
+      </div>
       <div class="title" id="title">
         <p class="logo">LIGHTREAPERS</p>
         <p class="eyebrow">Kapitel 1</p>
@@ -481,6 +508,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <button class="btn" id="tRes" type="button">+500 resurser</button>
         <button class="btn" id="tLvl" type="button">+1 nivå</button>
         <span class="tjump"><label for="tRound">Runda</label> <select id="tRound"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select> <button class="btn" id="tJump" type="button">Hoppa dit</button></span>
+        <button class="btn" id="tIntro" type="button">Visa introt</button>
         <button class="btn" id="tExp" type="button">Direkt till expeditionen</button>
         <button class="btn" id="tExp2" type="button">Direkt till expedition 2</button>
       </div>
@@ -1058,6 +1086,7 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
 let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
 const EN = {
+  "Visa introt":"Show the intro",
   "Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller blöder ut på 15 sekunder om ingen lyfter upp personen. Den som har lyfts upp är skadad, och faller den igen dör den.":"Captain Rask always leads the squad, and she is the one you control. Pick two more to make three. Anyone who falls bleeds out in 15 seconds unless someone lifts them up. Anyone who has been lifted up is wounded, and if they fall again, they die.",
   "Minnesväggen":"The memorial wall",
   "Rymdstationen":"The space station",
@@ -4424,6 +4453,44 @@ function endExpedition2(ex, li, ok){ const g = game, f = g.flags, saved = ok && 
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
 $('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; showBuild(lastSum); stage.focus({ preventScroll:true }); });
 
+/* ---------- intro: a slideshow of painted shots with slow camera moves and captions ---------- */
+const INTRO = [
+  { img:'1', mv:'in', sv:'År 2149. Tio miljarder människor bor på Jorden. Bortom den bor knappt tvåtusen.', en:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
+  { img:'2', mv:'pan', sv:'På Mars, vid vulkanen Tharsis, gräver de efter vatten. Och efter svar.', en:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
+  { img:'3', mv:'in2', sv:'För tre år sedan hittade Dr. Aino Saarinen ristningar djupt under berget. De var äldre än människan. Och de liknade vår äldsta skrift.', en:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
+  { img:'4', mv:'down', sv:'Under ristningarna fanns en försegling. Hon fick order att vänta. Hon väntade inte.', en:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
+  { img:'5', mv:'in', fx:'gate', who:'Dr. Saarinen · logg 214', whoEn:'Dr. Saarinen · log 214', sv:'Förseglingen svarar. Den sjunger. Jag tror att den har väntat på oss.', en:'The seal is answering. It is singing. I think it has been waiting for us.' },
+  { img:'6', mv:'pan', sv:'Jorden har inga krigsskepp. Ingen har behövt några. Men på månvarvet ligger Solsmeden, ett skepp byggt för att skära sönder asteroider med koncentrerat solljus.', en:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
+  { img:'7', mv:'in', who:'Amiral Lind', whoEn:'Admiral Lind', lind:1, sv:'Smed, här är Lind. Något kommer genom porten. Du är det enda vi har som kan skjuta. Håll dem borta från Jorden.', en:'Smith, this is Lind. Something is coming through the gate. You are the only thing we have that can shoot. Keep them away from Earth.' },
+  { img:'8', mv:'out', title:1, sv:'', en:'' } ];
+/* shots whose painting exists in intro/<img>.webp; the rest are left out until the picture arrives */
+const INTRO_HAVE = ['1', '2', '3'];
+const INMV = { in:['scale(1.04)', 'scale(1.16)'], in2:['scale(1.08) translate(2%,0)', 'scale(1.2) translate(-3%,1%)'], pan:['scale(1.16) translateX(4%)', 'scale(1.16) translateX(-4%)'],
+  down:['scale(1.16) translateY(4%)', 'scale(1.16) translateY(-4%)'], out:['scale(1.2)', 'scale(1.04)'] };
+let inS = null;
+for (const k of INTRO_HAVE) { const im = new Image(); im.src = `intro/${k}.webp`; }
+function playIntro(onDone){ const shots = INTRO.filter(s => INTRO_HAVE.includes(s.img)); if (!shots.length) { onDone && onDone(); return; }
+  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, anim:null }; const el = $('intro'); el.hidden = false;
+  $('inDots').innerHTML = shots.map(() => '<i></i>').join(''); $('inSkip').textContent = tr('Hoppa över'); el.focus && el.focus({ preventScroll:true }); nextShot(); }
+function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.i++; if (S.i >= S.shots.length) { endIntro(); return; }
+  const sh = S.shots[S.i], L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = LANG === 'en' ? sh.en : sh.sv, dur = sh.title ? 6500 : Math.max(6500, 3500 + txt.length * 60);
+  L.style.backgroundImage = `url(intro/${sh.img}.webp)`; L.classList.add('on'); O.classList.remove('on');
+  const mv = INMV[sh.mv] || INMV.in, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (L.animate && !still) { if (L._a) L._a.cancel(); L._a = L.animate([{ transform:mv[0] }, { transform:mv[1] }], { duration:dur + 1200, easing:'ease-in-out', fill:'forwards' }); }
+  $('inFx').className = 'in-fx' + (sh.fx ? ' ' + sh.fx : ''); $('inSig').textContent = sh.fx === 'gate' ? '▚ GRÖDAN ▞ ÄR ▚ MOGEN ▞' : '';
+  if (sh.fx === 'gate') Sound.play('mother');
+  $('inTitle').hidden = !sh.title; $('inSub').textContent = tr('Porten på Mars');
+  [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= S.i));
+  const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${LANG === 'en' ? sh.whoEn : sh.who}</b>` : ''; cap.innerHTML = who + '<span></span>'; const sp = cap.querySelector('span'); let n = 0;
+  S.full = () => { clearInterval(S.typing); S.typing = null; sp.textContent = txt; };
+  if (txt) S.typing = setInterval(() => { n += 2; sp.textContent = txt.slice(0, n); if (n >= txt.length) S.full(); }, 45); else cap.innerHTML = '';
+  S.t = setTimeout(nextShot, dur); }
+function endIntro(){ const S = inS; if (!S) return; inS = null; clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); if (L._a) L._a.cancel(); }
+  $('intro').hidden = true; $('inFx').className = 'in-fx'; stage.focus({ preventScroll:true }); S.onDone && S.onDone(); }
+$('intro').addEventListener('click', e => { if (!inS || e.target.closest('#inSkip')) return; if (inS.typing) inS.full(); else nextShot(); });
+$('inSkip').addEventListener('click', e => { e.stopPropagation(); endIntro(); });
+document.addEventListener('keydown', e => { if (!inS) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endIntro(); } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (inS.typing) inS.full(); else nextShot(); } }, true);
+$('tIntro').addEventListener('click', () => { Sound.init(); playIntro(); stage.scrollIntoView({ block:'nearest' }); });
 /* test tools */
 const needGame = () => { if (!game || game.phase === 'over' || game.phase === 'won') { toast('Starta spelet först'); return false; } return true; };
 $('tEnd').addEventListener('click', () => { if (!needGame()) return; if (game.phase !== 'play' && game.phase !== 'clear') { toast('Det går bara under en runda'); return; } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.boss = null; game.bossBoom = null; game.plan = []; game.bossRound = false; game.phase = 'clear'; });
@@ -4500,7 +4567,7 @@ io.observe(stage); io.observe(phoneCv); arenas.forEach(a => io.observe(a.c)); ga
 if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 16px ${FD}`), document.fonts.load(`600 16px ${FD}`), document.fonts.load(`400 16px ${FB}`)]).catch(() => {});
 
 /* language */
-const DYN = '#memBtn,#memList,#endFallen,#pmVoice,#pmDlg,#dlgOff,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
+const DYN = '#inCap,#inSub,#inSkip,#inSig,#memBtn,#memList,#endFallen,#pmVoice,#pmDlg,#dlgOff,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
