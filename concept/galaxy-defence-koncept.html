@@ -1779,7 +1779,7 @@ function useArt(key, src, rim){ const sp = SPR[key], im = new Image();
   im.src = src; }
 for (const k of ['solsmeden', 'station']) useArt(k, `skepp/${k}.webp`);
 /* painted stations and outposts: torn/<key>.webp, seen from above with the barrel toward +x; until a file is listed the drawn shapes are used */
-const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
+const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
 const ESPR = { devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
