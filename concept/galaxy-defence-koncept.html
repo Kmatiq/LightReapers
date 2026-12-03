@@ -58,7 +58,7 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .stage.building .menubtn{top:16px}
 .stage.compact .menubtn{left:auto;right:6px;top:64px;width:34px;height:34px}
 .stage.compact.wide.building .menubtn{left:8px;right:auto;top:8px}
-.intro{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden;cursor:pointer}
+.cutscene{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden;cursor:pointer}
 .in-layer{position:absolute;inset:-3%;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1s ease;will-change:transform,opacity}
 .in-layer.on{opacity:1}
 .in-cap{position:absolute;left:0;right:0;bottom:0;margin:0;padding:56px max(6%,16px) max(22px,4%);background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.85));color:#f4f1ff;font:500 clamp(.85rem,2.1vw,1.35rem)/1.45 var(--body);text-align:center;text-wrap:balance;text-shadow:0 2px 8px #000;min-height:3em}
@@ -356,44 +356,44 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 
 <div class="wrap">
   <header class="intro">
-    <div class="introbar"><p class="eyebrow">Lightreapers · spelbar prototyp</p><div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div></div>
-    <h1>Försvara Jorden mot det som kommer genom porten</h1>
-    <p class="lead">Du börjar med ett enda skepp och ett enkelt vapen, och Jorden saknar försvar. Svärmar jagar dig från första sekunden, och om Solsmeden förstörs är det slut. Varje nivå och varje byggfas gör dig lite starkare.</p>
+    <div class="introbar"><p class="eyebrow">Lightreapers · playable prototype</p></div>
+    <h1>Defend Earth from what comes through the gate</h1>
+    <p class="lead">You start with a single ship and one simple weapon, and Earth has no defenses. Swarms hunt you from the first second, and if the Sunsmith is destroyed, it is over. Every level and every build phase makes you a little stronger.</p>
   </header>
 
-  <section aria-label="Spelbar prototyp">
-    <div class="stage" id="stage" tabindex="0" aria-label="Spelvy">
+  <section aria-label="Playable prototype">
+    <div class="stage" id="stage" tabindex="0" aria-label="Game view">
       <canvas id="cv"></canvas>
-      <div class="intro" id="intro" hidden role="dialog" aria-label="Intro">
+      <div class="cutscene" id="intro" hidden role="dialog" aria-label="Intro">
         <div class="in-layer" id="inA"></div><div class="in-layer" id="inB"></div>
         <div class="in-fx" id="inFx"><p class="in-sig" id="inSig"></p></div>
-        <p class="in-title" id="inTitle" hidden><span class="in-logo">LIGHTREAPERS</span><span class="in-sub" id="inSub">Porten på Mars</span></p>
+        <p class="in-title" id="inTitle" hidden><span class="in-logo">LIGHTREAPERS</span><span class="in-sub" id="inSub">The Gate on Mars</span></p>
         <p class="in-cap" id="inCap"></p>
         <div class="in-dots" id="inDots" aria-hidden="true"></div>
-        <button class="btn ghost in-skip" id="inSkip" type="button">Hoppa över</button>
+        <button class="btn ghost in-skip" id="inSkip" type="button">Skip</button>
       </div>
       <div class="title" id="title">
         <p class="logo">LIGHTREAPERS</p>
-        <p class="eyebrow">Kapitel 1</p>
-        <h2>Porten på Mars</h2>
-        <p class="tsub">Något har vaknat djupt under Tharsis. Håll ut i tolv rundor och skydda Jorden.</p>
-        <button class="btn primary big" id="startBtn" type="button">Starta</button>
-        <div class="tbtns" id="tbtns"><button class="btn" id="contBtn" type="button" hidden>Fortsätt</button><button class="btn" id="forgeBtn" type="button">Solsmedjan</button></div>
-        <p class="hint">Dator: W A S D · Mobil: tumstyrning · Med ljud</p>
-        <div class="langsw" role="group" aria-label="Språk / Language"><button type="button" data-lang="sv">Svenska</button><button type="button" data-lang="en">English</button></div>
+        <p class="eyebrow">Chapter 1</p>
+        <h2>The Gate on Mars</h2>
+        <p class="tsub">Something has woken deep beneath Tharsis. Hold out for twelve rounds and protect Earth.</p>
+        <button class="btn primary big" id="startBtn" type="button">Start</button>
+        <div class="tbtns" id="tbtns"><button class="btn" id="contBtn" type="button" hidden>Continue</button><button class="btn" id="forgeBtn" type="button">The Sunforge</button></div>
+        <p class="hint">Computer: W A S D · Mobile: thumb controls · With sound</p>
+        
       </div>
       <div class="boost" id="boost" hidden>
-        <div class="boost-head"><span class="eyebrow" id="boostLvl">Nivå 2</span><h3 id="boostTitle">Välj en förstärkning</h3></div>
+        <div class="boost-head"><span class="eyebrow" id="boostLvl">Level 2</span><h3 id="boostTitle">Pick an upgrade</h3></div>
         <div class="cards" id="cards"></div>
-        <div class="bacts"><button class="btn" id="reroll" type="button">Byt kort</button><button class="btn" id="banish" type="button">Bannlys</button><button class="btn" id="lockc" type="button">Spara</button></div>
+        <div class="bacts"><button class="btn" id="reroll" type="button">Reroll</button><button class="btn" id="banish" type="button">Banish</button><button class="btn" id="lockc" type="button">Save</button></div>
         <p class="boost-hint" id="boostHint"></p>
       </div>
       <div id="build" hidden>
         <div class="bside">
           <div class="bhead">
-            <div class="t"><span class="eyebrow">Byggfas</span><strong>Tiden står still medan du bygger.</strong></div>
+            <div class="t"><span class="eyebrow">Build phase</span><strong>Time stands still while you build.</strong></div>
             <div class="bres" id="bres"></div>
-            <div class="bbtns"><button class="btn" id="memBtn" type="button" hidden>Minnesväggen</button><button class="btn" id="buildBack" type="button" hidden>Hela solsystemet</button><button class="btn primary" id="startRound" type="button">Starta runda 2</button></div>
+            <div class="bbtns"><button class="btn" id="memBtn" type="button" hidden>The memorial wall</button><button class="btn" id="buildBack" type="button" hidden>Whole solar system</button><button class="btn primary" id="startRound" type="button">Start round 2</button></div>
           </div>
           <div class="build-panel" id="buildPanel"></div>
         </div>
@@ -404,327 +404,327 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <div class="dlg-body">
             <div class="dlg-who" id="dlgWho"></div>
             <p id="dlgText"></p>
-            <div class="dlg-act"><button class="btn ghost" id="dlgOff" type="button">Stäng av dialog</button><button class="btn ghost" id="dlgSkip" type="button">Hoppa över</button><button class="btn primary" id="dlgNext" type="button">Fortsätt</button></div>
+            <div class="dlg-act"><button class="btn ghost" id="dlgOff" type="button">Turn off dialogue</button><button class="btn ghost" id="dlgSkip" type="button">Skip</button><button class="btn primary" id="dlgNext" type="button">Continue</button></div>
           </div>
         </div>
       </div>
       <div class="end" id="end" hidden>
         <div class="end-card">
-          <p class="eyebrow" id="endEyebrow">Omgången är slut</p>
-          <h3 id="endTitle">Jorden har fallit</h3>
+          <p class="eyebrow" id="endEyebrow">The run is over</p>
+          <h3 id="endTitle">Earth has fallen</h3>
           <dl class="stats" id="endStats"></dl>
           <p class="end-fallen" id="endFallen" hidden></p>
           <p id="endText"></p>
           <p class="cores" id="endCores"></p>
-          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">Ny omgång</button><button class="btn" id="endCheck" type="button" hidden>Försök igen</button><button class="btn" id="endForge" type="button">Solsmedjan</button></div>
+          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">New run</button><button class="btn" id="endCheck" type="button" hidden>Try again</button><button class="btn" id="endForge" type="button">The Sunforge</button></div>
         </div>
       </div>
       <div class="end" id="forge" hidden>
         <div class="end-card forge-card">
-          <p class="eyebrow">Mellan omgångarna</p>
-          <h3>Solsmedjan</h3>
+          <p class="eyebrow">Between runs</p>
+          <h3>The Sunforge</h3>
           <p class="cores" id="forgeCores"></p>
           <div class="forge-list" id="forgeList"></div>
-          <button class="btn primary" id="forgeClose" type="button">Klar</button>
+          <button class="btn primary" id="forgeClose" type="button">Done</button>
         </div>
       </div>
       <div class="toast" id="toast" hidden></div>
       <div class="ov" id="squad" hidden><div class="ov-card">
-        <p class="eyebrow" id="sqEye">Expedition 1 · Landningen</p><h3>Välj ditt lag</h3>
-        <p class="ov-sub">Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller blöder ut på 15 sekunder om ingen lyfter upp personen. Den som har lyfts upp är skadad, och faller den igen dör den.</p>
+        <p class="eyebrow" id="sqEye">Expedition 1 · The landing</p><h3>Pick your team</h3>
+        <p class="ov-sub">Captain Rask always leads the squad, and she is the one you control. Pick two more to make three. Anyone who falls bleeds out in 15 seconds unless someone lifts them up. Anyone who has been lifted up is wounded, and if they fall again, they die.</p>
         <div class="sq-grid" id="sqGrid"></div>
-        <div class="ov-row"><button class="btn ghost" id="sqSkip" type="button">Skicka ingen</button><button class="btn primary" id="sqGo" type="button" disabled>Landa på Mars</button></div>
+        <div class="ov-row"><button class="btn ghost" id="sqSkip" type="button">Send no one</button><button class="btn primary" id="sqGo" type="button" disabled>Land on Mars</button></div>
       </div></div>
       <div class="ov" id="decode" hidden><div class="ov-card">
-        <p class="eyebrow" id="decEye">Ristningarnas sal</p><h3>Tolka inskriften</h3>
-        <p class="ov-sub">Jämför tecknen på väggen med tecknen ni har hittat. Välj ett tecken på väggen och sedan en betydelse. Väktarna vaknar när tiden är slut.</p>
+        <p class="eyebrow" id="decEye">The hall of carvings</p><h3>Decode the inscription</h3>
+        <p class="ov-sub">Compare the signs on the wall with the signs you found. Pick a sign on the wall, then a meaning. The guardians wake when time runs out.</p>
         <div class="dec-wall" id="decWall"></div>
         <div class="dec-time"><i id="decTime"></i></div>
         <div class="dec-lex" id="decLex"></div>
         <p class="dec-msg" id="decMsg"></p>
-        <div class="ov-row"><button class="btn primary" id="decGo" type="button">Tolka</button></div>
+        <div class="ov-row"><button class="btn primary" id="decGo" type="button">Decode</button></div>
       </div></div>
       <div class="ov" id="expWarn" hidden><div class="ov-card small">
-        <p class="eyebrow" style="color:var(--pink)">Larm från Jorden</p><h3>Jorden är nära att falla</h3>
-        <p class="ov-sub" id="ewText">Jordskorpan är under 25 %. Ni kan avbryta expeditionen och flyga hem, eller fortsätta.</p>
-        <div class="ov-row"><button class="btn" id="ewRelic" type="button">Använd reliken</button><button class="btn" id="ewAbort" type="button">Avbryt expeditionen</button><button class="btn primary" id="ewGo" type="button">Fortsätt</button></div>
+        <p class="eyebrow" style="color:var(--pink)">Alarm from Earth</p><h3>Earth is close to falling</h3>
+        <p class="ov-sub" id="ewText">Earth's crust is below 25%. You can abort the expedition and fly home, or carry on.</p>
+        <div class="ov-row"><button class="btn" id="ewRelic" type="button">Use the relic</button><button class="btn" id="ewAbort" type="button">Abort the expedition</button><button class="btn primary" id="ewGo" type="button">Continue</button></div>
       </div></div>
       <div class="mcard" id="mCard" hidden role="status"><img src="exp/mural2.webp" alt="" width="1400" height="692"><p id="mCardTxt"></p></div>
       <div class="ov" id="memorial" hidden><div class="ov-card">
-        <p class="eyebrow">Rymdstationen</p><h3>Minnesväggen</h3>
-        <p class="ov-sub">Ett ljus brinner vid stationen för varje namn. De kom inte hem, men de är inte glömda.</p>
+        <p class="eyebrow">Space station</p><h3>The memorial wall</h3>
+        <p class="ov-sub">A light burns by the station for every name. They did not come home, but they are not forgotten.</p>
         <ul class="mem-list" id="memList"></ul>
-        <div class="ov-row"><button class="btn primary" id="memClose" type="button">Stäng</button></div>
+        <div class="ov-row"><button class="btn primary" id="memClose" type="button">Close</button></div>
       </div></div>
       <div class="ov" id="choice" hidden><div class="ov-card small">
-        <p class="eyebrow">Valvet · Tharsis-sigillet</p><h3>Vem stannar i valvet?</h3>
-        <p class="ov-sub">Sigillet kan stänga porten för gott, men någon måste stämma in det härifrån medan porten är öppen. Saarinen vill stanna. Valet följer med resten av kapitlet.</p>
-        <div class="ch-grid"><button class="ch" id="chStay" type="button"><b>Saarinen stannar</b><span>Hon stämmer in sigillet. Porten kan stängas för alltid, men valvet rasar när den stängs.</span></button>
-          <button class="ch" id="chHome" type="button"><b>Saarinen följer med hem</b><span>Hon överlever och hjälper Jorden. Sigillet blir inte helt instämt, och porten stängs inte helt.</span></button></div>
+        <p class="eyebrow">The vault · The Tharsis seal</p><h3>Who stays in the vault?</h3>
+        <p class="ov-sub">The seal can close the gate for good, but someone has to tune it from down here while the gate is open. Saarinen wants to stay. The choice follows you through the rest of the chapter.</p>
+        <div class="ch-grid"><button class="ch" id="chStay" type="button"><b>Saarinen stays</b><span>She tunes the seal. The gate can be closed for ever, but the vault collapses when it closes.</span></button>
+          <button class="ch" id="chHome" type="button"><b>Saarinen comes home</b><span>She survives and helps Earth. The seal will not be fully tuned, and the gate will not close completely.</span></button></div>
       </div></div>
       <div class="ov" id="expEnd" hidden><div class="ov-card">
-        <p class="eyebrow" id="eeEye">Expedition 1</p><h3 id="eeTitle">Expeditionen är hemma</h3>
+        <p class="eyebrow" id="eeEye">Expedition 1</p><h3 id="eeTitle">The expedition is home</h3>
         <ul class="ee-list" id="eeList"></ul>
-        <div class="ov-row"><button class="btn primary" id="eeGo" type="button">Tillbaka till Jorden</button></div>
+        <div class="ov-row"><button class="btn primary" id="eeGo" type="button">Back to Earth</button></div>
       </div></div>
-      <button class="menubtn" id="menuBtn" type="button" aria-label="Pausa" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
+      <button class="menubtn" id="menuBtn" type="button" aria-label="Pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
       <div class="pmenu" id="pmenu" hidden>
         <div class="pcard">
-          <p class="eyebrow">Paus</p>
-          <h3>Spelet är pausat</h3>
-          <button class="btn primary big" id="pmResume" type="button">Fortsätt</button>
-          <button class="btn" id="pmSound" type="button">Ljud: på</button>
-          <button class="btn" id="pmDlg" type="button">Dialog: på</button>
-          <button class="btn" id="pmVoice" type="button">Röster: på</button>
-          <button class="btn" id="pmFull" type="button">Helskärm</button>
+          <p class="eyebrow">Paused</p>
+          <h3>The game is paused</h3>
+          <button class="btn primary big" id="pmResume" type="button">Continue</button>
+          <button class="btn" id="pmSound" type="button">Sound: on</button>
+          <button class="btn" id="pmDlg" type="button">Dialogue: on</button>
+          <button class="btn" id="pmVoice" type="button">Voices: on</button>
+          <button class="btn" id="pmFull" type="button">Fullscreen</button>
         </div>
       </div>
     </div>
     <div class="bar">
-      <button class="btn" id="bPause" type="button">Pausa</button>
-      <button class="btn" id="bSound" type="button">Ljud: på</button>
+      <button class="btn" id="bPause" type="button">Pause</button>
+      <button class="btn" id="bSound" type="button">Sound: on</button>
       <span class="sp"></span>
-      <button class="btn icon" id="bOut" type="button" aria-label="Zooma ut">−</button>
-      <button class="btn icon" id="bIn" type="button" aria-label="Zooma in">+</button>
-      <button class="btn" id="bFull" type="button">Helskärm</button>
+      <button class="btn icon" id="bOut" type="button" aria-label="Zoom out">−</button>
+      <button class="btn icon" id="bIn" type="button" aria-label="Zoom in">+</button>
+      <button class="btn" id="bFull" type="button">Fullscreen</button>
     </div>
     <p class="keys">
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> flyga</span>
-      <span><kbd>Q</kbd> Solstråle</span>
-      <span><kbd>E</kbd> Solflamma</span>
-      <span><kbd>Mellanslag</kbd> rusning</span>
-      <span><kbd>Enter</kbd> fortsätt</span>
-      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> välj kort</span>
-      <span><kbd>R</kbd> byt kort</span>
-      <span><kbd>P</kbd> paus</span>
-      <span><kbd>M</kbd> ljud</span>
-      <span><kbd>+</kbd><kbd>−</kbd> zooma</span>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> fly</span>
+      <span><kbd>Q</kbd> Sunbeam</span>
+      <span><kbd>E</kbd> Solar Flare</span>
+      <span><kbd>Space</kbd> dash</span>
+      <span><kbd>Enter</kbd> continue</span>
+      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pick card</span>
+      <span><kbd>R</kbd> reroll cards</span>
+      <span><kbd>P</kbd> pause</span>
+      <span><kbd>M</kbd> sound</span>
+      <span><kbd>+</kbd><kbd>−</kbd> zoom</span>
     </p>
     <details class="dev">
-      <summary>Testläge</summary>
-      <p>Genvägar för att prova spelet snabbare. De finns inte i det riktiga spelet.</p>
+      <summary>Test mode</summary>
+      <p>Shortcuts for trying the game faster. They are not part of the real game.</p>
       <div class="bar">
-        <button class="btn" id="tEnd" type="button">Avsluta rundan</button>
-        <button class="btn" id="tRes" type="button">+500 resurser</button>
-        <button class="btn" id="tLvl" type="button">+1 nivå</button>
-        <span class="tjump"><label for="tRound">Runda</label> <select id="tRound"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select> <button class="btn" id="tJump" type="button">Hoppa dit</button></span>
-        <button class="btn" id="tIntro" type="button">Visa introt</button>
-        <button class="btn" id="tExp" type="button">Direkt till expeditionen</button>
-        <button class="btn" id="tExp2" type="button">Direkt till expedition 2</button>
+        <button class="btn" id="tEnd" type="button">End the round</button>
+        <button class="btn" id="tRes" type="button">+500 resources</button>
+        <button class="btn" id="tLvl" type="button">+1 level</button>
+        <span class="tjump"><label for="tRound">Round</label> <select id="tRound"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select> <button class="btn" id="tJump" type="button">Go</button></span>
+        <button class="btn" id="tIntro" type="button">Show the intro</button>
+        <button class="btn" id="tExp" type="button">Straight to the expedition</button>
+        <button class="btn" id="tExp2" type="button">Straight to expedition 2</button>
       </div>
       <div class="knobs">
-        <label for="kCount">Antal fiender</label><input type="range" id="kCount" min="0.5" max="3" step="0.1" value="1"><output id="oCount" for="kCount">100 %</output>
-        <label for="kHp">Fiendernas tålighet</label><input type="range" id="kHp" min="0.5" max="3" step="0.1" value="1"><output id="oHp" for="kHp">100 %</output>
-        <label for="kDmg">Fiendernas skada</label><input type="range" id="kDmg" min="0.5" max="3" step="0.1" value="1"><output id="oDmg" for="kDmg">100 %</output>
-        <label for="kXp">Erfarenhet per kristall</label><input type="range" id="kXp" min="0.3" max="2" step="0.1" value="1"><output id="oXp" for="kXp">100 %</output>
+        <label for="kCount">Number of enemies</label><input type="range" id="kCount" min="0.5" max="3" step="0.1" value="1"><output id="oCount" for="kCount">100 %</output>
+        <label for="kHp">Enemy toughness</label><input type="range" id="kHp" min="0.5" max="3" step="0.1" value="1"><output id="oHp" for="kHp">100 %</output>
+        <label for="kDmg">Enemy damage</label><input type="range" id="kDmg" min="0.5" max="3" step="0.1" value="1"><output id="oDmg" for="kDmg">100 %</output>
+        <label for="kXp">Experience per crystal</label><input type="range" id="kXp" min="0.3" max="2" step="0.1" value="1"><output id="oXp" for="kXp">100 %</output>
       </div>
-      <p>Reglagen gäller direkt, även mitt i en runda. Tålighet påverkar fiender som kommer efter ändringen. <button class="btn ghost" id="kReset" type="button">Återställ</button></p>
+      <p>The sliders apply right away, even mid-round. Toughness affects enemies that arrive after the change. <button class="btn ghost" id="kReset" type="button">Reset</button></p>
     </details>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Så växer du</p>
-      <h2>Från ett ensamt skepp till en hel försvarslinje</h2>
-      <p class="lead">En omgång är 12 rundor och två expeditioner ner i ruinerna på Mars. Varje runda är kort och intensiv, och efter varje runda står tiden still medan du bygger. Spelet sparas i varje byggfas.</p>
+      <p class="eyebrow">How you grow</p>
+      <h2>From a lone ship to a full line of defense</h2>
+      <p class="lead">A run is 12 rounds and two expeditions down into the ruins on Mars. Each round is short and intense, and after each round time stands still while you build. The game saves in every build phase.</p>
     </div>
     <div class="grid g2">
       <div class="card"><div class="in">
-        <h3>Under en omgång</h3>
+        <h3>During a run</h3>
         <ul class="steps">
-          <li><span class="n">1</span><span><b>Du börjar svag.</b> Ett skepp, en pulskanon och inget försvar runt Jorden. Svärmar av skärvor jagar dig från första sekunden.</span></li>
-          <li><span class="n">2</span><span><b>Kristaller ger nivåer.</b> Varje ny nivå ger tre kort att välja mellan, bland åtta vapen och tolv uppgraderingar.</span></li>
-          <li><span class="n">3</span><span><b>Vapenplatser öppnas efter hand.</b> Plats två på nivå 4, tre på nivå 8 och fyra på nivå 13. Nya vapen är svaga först och växer med nivåerna.</span></li>
-          <li><span class="n">4</span><span><b>Evolutioner.</b> Ett vapen på nivå 5 tillsammans med rätt uppgradering kan utvecklas i en xenokista från en elitfiende. Två evolutioner kan smälta ihop till en fusion.</span></li>
-          <li><span class="n">5</span><span><b>Solladdning.</b> Mätaren fylls snabbast nära solen och driver Solstrålen från nivå 5 och Solflamman från nivå 10. Full mätare ger 25 % mer skada.</span></li>
-          <li><span class="n">6</span><span><b>Byggfas efter varje runda.</b> Stationer runt Jorden, byggnader på Jorden, rymdstationens moduler och utposter och plattformar på planeterna ända ut till Saturnus.</span></li>
-          <li><span class="n">7</span><span><b>Tre resurser.</b> Metall bygger, energi driver stationerna varje runda och xeno förbättrar Solsmeden. Med xeno kan du också byta, bannlysa eller spara kort.</span></li>
-          <li><span class="n">8</span><span><b>Du kan förlora.</b> Förstörs Solsmeden eller Jorden är omgången över, om du inte har ett reservskepp. Du kan börja om, eller försöka igen från rundan där du föll mot färre solkärnor.</span></li>
-          <li><span class="n">9</span><span><b>Solkärnor.</b> Varje omgång ger solkärnor, även när du förlorar. I Solsmedjan köper du uppgraderingar som gäller i alla kommande omgångar.</span></li>
+          <li><span class="n">1</span><span><b>You start weak.</b> One ship, one pulse cannon and no defenses around Earth. Swarms of shards hunt you from the first second.</span></li>
+          <li><span class="n">2</span><span><b>Crystals give levels.</b> Every new level gives three cards to choose from, out of eight weapons and twelve upgrades.</span></li>
+          <li><span class="n">3</span><span><b>Weapon slots open over time.</b> Slot two at level 4, three at level 8 and four at level 13. New weapons start weak and grow with their levels.</span></li>
+          <li><span class="n">4</span><span><b>Evolutions.</b> A weapon at level 5 together with the right upgrade can evolve in a xeno chest from an elite. Two evolutions can merge into a fusion.</span></li>
+          <li><span class="n">5</span><span><b>Solar charge.</b> The meter fills fastest near the Sun and powers the Sunbeam from level 5 and the Solar Flame from level 10. A full meter gives 25% more damage.</span></li>
+          <li><span class="n">6</span><span><b>A build phase after every round.</b> Stations around Earth, buildings on Earth, space station modules, and outposts and platforms on the planets all the way out to Saturn.</span></li>
+          <li><span class="n">7</span><span><b>Three resources.</b> Metal builds, energy powers the stations every round and xeno improves the Sunsmith. With xeno you can also reroll, banish or save cards.</span></li>
+          <li><span class="n">8</span><span><b>You can lose.</b> If the Sunsmith or Earth is destroyed the run is over, unless you have a reserve ship. You can start over, or try again from the round where you fell for fewer Sun cores.</span></li>
+          <li><span class="n">9</span><span><b>Sun cores.</b> Every run gives Sun cores, even when you lose. In the Sunforge you buy upgrades that last for every future run.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in">
-        <h3>Rundplan för kapitel 1</h3>
+        <h3>Round plan for chapter 1</h3>
         <div class="tbl"><table class="plan">
-          <thead><tr><th>Runda</th><th>Det nya</th></tr></thead>
+          <thead><tr><th>Round</th><th>What is new</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>Porten under Tharsis vaknar. Drönare och svärmar av skärvor.</td></tr>
-            <tr><td>2</td><td>Mars flyttar sig, och porten med den. Saarinens team gömmer sig i ruinerna.</td></tr>
-            <tr><td>3</td><td>Jägare som skjuter tillbaka och den första eliten. Sedan expeditionen till Mars.</td></tr>
-            <tr><td>4</td><td>Krossare och hål på andra ställen. Lind och Saarinen gör upp om Ares-2.</td></tr>
-            <tr><td>5</td><td>Sköldbärare. Skördarna kallar människorna för sådd.</td></tr>
-            <tr><td>6</td><td>Det blir tyst vid porten. Modern kommer, och den går inte att skada.</td></tr>
-            <tr><td>7</td><td>Slukaren. Sato hittar Saarinens raderade loggar. Sedan expedition 2, ner i valvet.</td></tr>
-            <tr><td>8–11</td><td>Hålstormar och tunga vågor. Porten ropar på Förbundet.</td></tr>
-            <tr><td>12</td><td>Modern kommer tillbaka, större. Om ni har Tharsis-sigillet vaknar det mot henne. Hur det slutar beror på valet i valvet.</td></tr>
+            <tr><td>1</td><td>The gate under Tharsis wakes. Drones and swarms of shards.</td></tr>
+            <tr><td>2</td><td>Mars moves, and the gate with it. Saarinen's team hides in the ruins.</td></tr>
+            <tr><td>3</td><td>Hunters that shoot back and the first elite. Then the expedition to Mars.</td></tr>
+            <tr><td>4</td><td>Crushers and rifts elsewhere. Lind and Saarinen settle Ares-2.</td></tr>
+            <tr><td>5</td><td>Shield carriers. The Harvesters call humans the sowing.</td></tr>
+            <tr><td>6</td><td>The gate goes quiet. The Mother arrives, and it cannot be harmed.</td></tr>
+            <tr><td>7</td><td>The Devourer. Sato finds Saarinen's deleted logs. Then expedition 2, down into the vault.</td></tr>
+            <tr><td>8–11</td><td>Rift storms and heavy waves. The gate calls the Compact.</td></tr>
+            <tr><td>12</td><td>The Mother returns, bigger. If you have the Tharsis seal, it wakes against her. How it ends depends on the choice in the vault.</td></tr>
           </tbody>
         </table></div>
-        <p>Från runda 7 kan en extra hålstorm, tung våg eller slukare dyka upp när som helst. Rensar du för snabbt fylls vågorna på snabbare.</p>
+        <p>From round 7, an extra rift storm, heavy wave or devourer can show up at any time. If you clear too fast, the waves refill faster.</p>
       </div></div>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Stilen</p>
-      <h2>Lekfullt, tydligt och fullt av ljus</h2>
+      <p class="eyebrow">Style</p>
+      <h2>Playful, clear and full of light</h2>
     </div>
     <div class="style">
       <div>
-        <h3>Färger som visar vem som är vem</h3>
-        <p>Människor är guld och turkos. Skördarna är pärlvita med magenta. Xeno-teknik är violett. Du ser direkt vad som är vänligt och vad som är farligt.</p>
+        <h3>Colors that show who is who</h3>
+        <p>Humans are gold and teal. The Harvesters are pearl white with magenta. Xeno tech is violet. You can see at once what is friendly and what is dangerous.</p>
         <div class="sw" aria-hidden="true"><i style="background:var(--gold)"></i><i style="background:var(--teal)"></i><i style="background:#f2eeff"></i><i style="background:var(--pink)"></i><i style="background:var(--violet)"></i></div>
       </div>
       <div>
-        <h3>Tyngd i varje träff</h3>
-        <p>Skeppen rycker till när de skjuter, fiender knuffas bakåt, och stora explosioner fryser bilden ett ögonblick och skakar skärmen. Allt har ljud.</p>
+        <h3>Weight in every hit</h3>
+        <p>Ships kick when they fire, enemies get knocked back, and big explosions freeze the picture for a moment and shake the screen. Everything has sound.</p>
       </div>
       <div>
-        <h3>All strid i ett plan</h3>
-        <p>Kameran tittar snett ner på planeternas bana runt solen. Planeterna är riktiga klot som snurrar, och på Jordens nattsida lyser städerna.</p>
+        <h3>All combat on one plane</h3>
+        <p>The camera looks down at an angle on the planets’ orbits around the Sun. The planets are real spinning globes, and cities glow on Earth’s night side.</p>
       </div>
       <div>
-        <h3>Målat för hand, ritat med kod</h3>
-        <p>Rymden, planeterna och effekterna ritas av programmet. Porträtten, skeppen och allt i ruinerna på Mars är målade bilder, och många av ljuden är inspelade.</p>
+        <h3>Painted by hand, drawn with code</h3>
+        <p>Space, the planets and the effects are drawn by the program. The portraits, the ships and everything in the ruins on Mars are painted images, and many of the sounds are recorded.</p>
       </div>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Vapen</p>
-      <h2>Vapen och effekter</h2>
-      <p class="lead">Du börjar med pulskanonen och väljer nya vapen när du går upp i nivå. Det finns åtta vapen, och med rätt uppgradering kan varje vapen utvecklas.</p>
+      <p class="eyebrow">Weapons</p>
+      <h2>Weapons and effects</h2>
+      <p class="lead">You start with the pulse cannon and pick new weapons as you level up. There are eight weapons, and with the right upgrade every weapon can evolve.</p>
     </div>
     <div class="grid g3">
-      <article class="card"><canvas data-arena="pulse"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Startvapen</span><h3>Pulskanon</h3><p>Skjuter mot närmaste fiende. Fler skott och mer skada för varje nivå.</p></div></article>
-      <article class="card"><canvas data-arena="missile"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Målsökande robotar</h3><p>Robotar som svänger ut och jagar var sitt mål. Bra mot fiender som sprider ut sig.</p></div></article>
-      <article class="card"><canvas data-arena="chain"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Kedjeblixt</h3><p>En blixt som hoppar mellan fiender som flyger nära varandra.</p></div></article>
-      <article class="card"><canvas data-arena="blades"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Solbladen</h3><p>Glödande blad som kretsar runt skeppet och skär sönder allt som kommer för nära.</p></div></article>
-      <article class="card"><canvas data-arena="rail"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Rälsgevär</h3><p>Ett tungt skott som går igenom alla fiender i en linje. Bäst mot stora skepp.</p></div></article>
-      <article class="card"><canvas data-arena="mine"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Gravitationsminor</h3><p>Minor som drar in fiender innan de exploderar. Kan utvecklas till svarta hål.</p></div></article>
-      <article class="card"><canvas data-arena="drone"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hjältevapen</span><h3>Eskortdrönare</h3><p>Små drönare som flyger med dig och skjuter själva.</p></div></article>
-      <article class="card"><canvas data-arena="laser"></canvas><div class="in"><span class="tag" style="color:var(--teal)">Station</span><h3>Laserstation</h3><p>En försvarsstation du bygger. Strålen håller fast sitt mål och biter igenom sköldar.</p></div></article>
-      <article class="card"><canvas data-arena="beam"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Specialkraft · Q</span><h3>Solstråle</h3><p>Solsmedens kraft från nivå 5. Håll Q för att ladda och sikta, släpp för att skjuta. Strålen går igenom allt och spräcker sköldar.</p></div></article>
-      <article class="card full"><div class="in"><span class="tag" style="color:var(--energy)">Utveckling</span><h3>Evolutioner och fusioner</h3><p>Varje vapen på nivå 5 kan utvecklas med rätt uppgradering, till exempel Plasmastorm, Svart hål eller Jaktflock. Två utvecklade vapen kan smälta ihop till en fusion som frigör en vapenplats. Korten visar vad de leder till.</p></div></article>
+      <article class="card"><canvas data-arena="pulse"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Starting weapon</span><h3>Pulse cannon</h3><p>Fires at the nearest enemy. More shots and more damage with every level.</p></div></article>
+      <article class="card"><canvas data-arena="missile"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hero weapon</span><h3>Homing missiles</h3><p>Missiles that swing out and chase a target each. Good against enemies that spread out.</p></div></article>
+      <article class="card"><canvas data-arena="chain"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hero weapon</span><h3>Chain lightning</h3><p>A bolt that jumps between enemies flying close together.</p></div></article>
+      <article class="card"><canvas data-arena="blades"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hero weapon</span><h3>Sun Blades</h3><p>Glowing blades that circle the ship and cut up anything that gets too close.</p></div></article>
+      <article class="card"><canvas data-arena="rail"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hero weapon</span><h3>Railgun</h3><p>A heavy shot that goes through every enemy in a line. Best against large ships.</p></div></article>
+      <article class="card"><canvas data-arena="mine"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hero weapon</span><h3>Gravity mines</h3><p>Mines that pull enemies in before they explode. Can evolve into black holes.</p></div></article>
+      <article class="card"><canvas data-arena="drone"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Hero weapon</span><h3>Escort drones</h3><p>Small drones that fly with you and fire on their own.</p></div></article>
+      <article class="card"><canvas data-arena="laser"></canvas><div class="in"><span class="tag" style="color:var(--teal)">Station</span><h3>Laser station</h3><p>A defense station you build. The beam locks onto its target and bites through shields.</p></div></article>
+      <article class="card"><canvas data-arena="beam"></canvas><div class="in"><span class="tag" style="color:var(--gold)">Special power · Q</span><h3>Sunbeam</h3><p>The Sunsmith's power from level 5. Hold Q to charge and aim, release to fire. The beam goes through everything and cracks shields.</p></div></article>
+      <article class="card full"><div class="in"><span class="tag" style="color:var(--energy)">Evolution</span><h3>Evolutions and fusions</h3><p>Every weapon at level 5 can evolve with the right upgrade, for example Plasma storm, Black hole or Hunting flock. Two evolved weapons can merge into a fusion that frees a weapon slot. The cards show what they lead to.</p></div></article>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Bygg</p>
-      <h2>Ett försvar som växer ut i solsystemet</h2>
-      <p class="lead">I byggfasen står tiden still. Du väljer en planet och bygger på dess platser. Allt kostar energi i drift varje runda.</p>
+      <p class="eyebrow">Build</p>
+      <h2>A defence that spreads across the solar system</h2>
+      <p class="lead">In the build phase time stands still. You pick a planet and build on its slots. Everything costs energy to run every round.</p>
     </div>
     <div class="grid g3">
-      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Omloppsbana</span><h3>Runt Jorden</h3><p>Laserstation, flakstation, robotbatteri, sköldgenerator, teslatorn, gravitationsankare, rälskanon och reparationsdocka.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--gold)">Ytan</span><h3>På Jorden</h3><p>Varv, forskningscenter, försvarsindustri, verkstad, reservskepp, förvarningsradar, orbitalkanon, flygakademi och råvarubörs.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--blue)">Rymdstationen</span><h3>Jaktplan och moduler</h3><p>Jaktplan som försvarar Jorden, med moduler för fler jaktplan, bombplan, reparationsdrönare och en ledningscentral.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--energy)">Resurser</span><h3>Utposter</h3><p>Gruvor och solfarmar på Månen, Merkurius, Venus och Ceres, en gasskördare på Jupiter och en ringgruva på Saturnus. Fraktdrönarna från de yttre planeterna kan skjutas ner.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Försvar</span><h3>Plattformar på planeterna</h3><p>Varje planet har en egen försvarsplattform, från Månens batteri till observatoriet på Saturnus som varnar för hål och ger ett gratis kortbyte.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--energy)">Drift</span><h3>Energi varje runda</h3><p>Stationer och moduler drar energi när en runda startar. Räcker inte energin går stationerna svagare.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Orbit</span><h3>Around Earth</h3><p>Laser station, flak station, missile battery, shield generator, Tesla tower, gravity anchor, rail cannon and repair dock.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--gold)">Surface</span><h3>On Earth</h3><p>Shipyard, research center, defence industry, workshop, reserve ship, early-warning radar, orbital cannon, flight academy and commodity exchange.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--blue)">Space station</span><h3>Fighters and modules</h3><p>Fighters that defend Earth, with modules for more fighters, bombers, repair drones and a command center.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--energy)">Resources</span><h3>Outposts</h3><p>Mines and solar farms on the Moon, Mercury, Venus and Ceres, a gas harvester on Jupiter and a ring mine on Saturn. Cargo drones from the outer planets can be shot down.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Defense</span><h3>Platforms on the planets</h3><p>Every planet has its own defence platform, from the Moon's battery to the observatory on Saturn that warns of rifts and gives a free reroll.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--energy)">Upkeep</span><h3>Energy every round</h3><p>Stations and modules use energy when a round starts. If the energy runs short, the stations run weaker.</p></div></article>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Hjältar</p>
-      <h2>Du styr alltid en hjälte</h2>
-      <p class="lead">I kapitel 1 flyger du Solsmeden. De andra hjältarna är planerade till senare kapitel, och då väljer du hjälte före varje omgång.</p>
+      <p class="eyebrow">Heroes</p>
+      <h2>You always control a hero</h2>
+      <p class="lead">In chapter 1 you fly the Sunsmith. The other heroes are planned for later chapters, where you pick a hero before each run.</p>
     </div>
     <div class="grid g4">
       <article class="card"><canvas data-ship="solsmeden"></canvas><div class="in">
-        <div class="row"><h3>Solsmeden</h3><span class="chip" style="color:var(--gold)">Spelbar</span></div>
-        <span class="tag" style="color:var(--gold)">Skada</span>
-        <ul class="abil"><li><b>Solladdning:</b> fylls snabbast nära solen och driver Solstrålen och Solflamman.</li><li><kbd>Q</kbd><b>Solstråle</b> från nivå 5.</li><li><kbd>E</kbd><b>Solflamma</b> från nivå 10.</li></ul>
+        <div class="row"><h3>The Sunsmith</h3><span class="chip" style="color:var(--gold)">Playable</span></div>
+        <span class="tag" style="color:var(--gold)">Damage</span>
+        <ul class="abil"><li><b>Solar charge:</b> fills fastest near the Sun and powers the Sunbeam and Solar Flame.</li><li><kbd>Q</kbd><b>Sunbeam</b> from level 5.</li><li><kbd>E</kbd><b>Solar Flare</b> from level 10.</li></ul>
       </div></article>
       <article class="card"><canvas data-ship="vaktaren"></canvas><div class="in">
-        <div class="row"><h3>Väktaren</h3></div>
-        <span class="tag" style="color:var(--teal)">Försvar</span>
-        <ul class="abil"><li><b>Skyddsfält:</b> stationer nära hjälten får sköld.</li><li><kbd>Q</kbd><b>Sköldvägg:</b> en vägg som stoppar skott.</li><li><kbd>E</kbd><b>Dragstråle:</b> släpar bort ett stort skepp från Jorden.</li></ul>
+        <div class="row"><h3>The Warden</h3></div>
+        <span class="tag" style="color:var(--teal)">Defense</span>
+        <ul class="abil"><li><b>Shield field:</b> stations near the hero get shields.</li><li><kbd>Q</kbd><b>Shield wall:</b> a wall that stops shots.</li><li><kbd>E</kbd><b>Tractor beam:</b> drags a large ship away from Earth.</li></ul>
       </div></article>
       <article class="card"><canvas data-ship="ingenjoren"></canvas><div class="in">
-        <div class="row"><h3>Ingenjören</h3></div>
-        <span class="tag" style="color:#ff9a3c">Bygg</span>
-        <ul class="abil"><li><b>Lagning:</b> reparerar byggnader i närheten.</li><li><kbd>Q</kbd><b>Snabbtorn:</b> sätter ut ett tillfälligt torn.</li><li><kbd>E</kbd><b>Drönarsvärm:</b> små drönare som jagar fiender.</li></ul>
+        <div class="row"><h3>The Engineer</h3></div>
+        <span class="tag" style="color:#ff9a3c">Build</span>
+        <ul class="abil"><li><b>Repair:</b> repairs nearby buildings.</li><li><kbd>Q</kbd><b>Quick turret:</b> deploys a temporary turret.</li><li><kbd>E</kbd><b>Drone swarm:</b> small drones that hunt enemies.</li></ul>
       </div></article>
       <article class="card"><canvas data-ship="spoket"></canvas><div class="in">
-        <div class="row"><h3>Spöket</h3></div>
-        <span class="tag" style="color:var(--violet)">Kontroll</span>
-        <ul class="abil"><li><b>Skugga:</b> osynligt när det står still.</li><li><kbd>Q</kbd><b>Gravitationsbrunn:</b> drar ihop fiender till en klump.</li><li><kbd>E</kbd><b>Fashopp:</b> teleporterar en bit framåt.</li></ul>
+        <div class="row"><h3>The Ghost</h3></div>
+        <span class="tag" style="color:var(--violet)">Control</span>
+        <ul class="abil"><li><b>Shadow:</b> invisible while standing still.</li><li><kbd>Q</kbd><b>Gravity well:</b> pulls enemies together into a clump.</li><li><kbd>E</kbd><b>Phase jump:</b> teleports a short distance forward.</li></ul>
       </div></article>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Fiender</p>
-      <h2>Kapitel 1: Skördarna</h2>
-      <p class="lead">Det som kommer genom porten är maskiner som skördar planeter på metall. Nya fiender är genomskinliga en kort stund när de kommer ut och går inte att skada förrän de har tagit form.</p>
+      <p class="eyebrow">Enemies</p>
+      <h2>Chapter 1: The Harvesters</h2>
+      <p class="lead">What comes through the gate are machines that harvest planets for metal. New enemies are see-through for a moment as they come out and cannot be damaged until they have taken shape.</p>
     </div>
     <div class="grid g4">
-      <article class="card"><canvas data-ship="mite"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 1</span><h3>Skärvor</h3><p>Små och snabba. Dyker upp runt dig i svärmar och jagar dig, inte Jorden.</p></div></article>
-      <article class="card"><canvas data-ship="drone"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 1</span><h3>Drönare</h3><p>Kommer genom porten och flyger mot Jorden, eller mot dig om du kommer nära.</p></div></article>
-      <article class="card"><canvas data-ship="vfighter"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 3</span><h3>Jägare</h3><p>Snabba. Cirklar runt hjälten, lyser upp och skjuter.</p></div></article>
-      <article class="card"><canvas data-ship="crusher"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 4</span><h3>Krossare</h3><p>Tunga. Laddar upp, visar vart de ska och rammar sedan i full fart.</p></div></article>
-      <article class="card"><canvas data-ship="cruiser"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 5</span><h3>Sköldbärare</h3><p>Stannar utom räckhåll för stationerna och skjuter på Jorden genom skölden. Du måste flyga dit själv.</p></div></article>
-      <article class="card"><canvas data-ship="bomber"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 6</span><h3>Bombare</h3><p>Bryr sig inte om Jorden. Går efter dina stationer och utposter.</p></div></article>
-      <article class="card wide"><canvas data-ship="devourer"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Från runda 7</span><h3>Slukaren</h3><p>Ett jätteskepp som är långsamt men tåligt och släpper ut skärvor. Kommer det fram till Jorden börjar det äta sig igenom skorpan, rakt genom skölden.</p></div></article>
-      <article class="card full"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Runda 6 och 12</span><h3>Modern</h3><p>Skördarnas fabriksskepp. Skjuter mönster av energiklot och bygger nya drönare.</p></div></article>
+      <article class="card"><canvas data-ship="mite"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 1</span><h3>Shards</h3><p>Small and fast. They appear around you in swarms and hunt you, not Earth.</p></div></article>
+      <article class="card"><canvas data-ship="drone"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 1</span><h3>Drones</h3><p>Come through the gate and fly at Earth, or at you if you get close.</p></div></article>
+      <article class="card"><canvas data-ship="vfighter"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 3</span><h3>Hunters</h3><p>Fast. They circle the hero, light up and fire.</p></div></article>
+      <article class="card"><canvas data-ship="crusher"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 4</span><h3>Crushers</h3><p>Heavy. They charge up, show where they are going and then ram at full speed.</p></div></article>
+      <article class="card"><canvas data-ship="cruiser"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 5</span><h3>Shield carriers</h3><p>They stop out of the stations’ reach and fire at Earth through the shield. You have to fly there yourself.</p></div></article>
+      <article class="card"><canvas data-ship="bomber"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 6</span><h3>Bombers</h3><p>They ignore Earth and go after your stations and outposts.</p></div></article>
+      <article class="card wide"><canvas data-ship="devourer"></canvas><div class="in"><span class="tag" style="color:var(--pink)">From round 7</span><h3>The Devourer</h3><p>A giant ship, slow but tough, that releases shards. If it reaches Earth it starts eating through the crust, straight through the shield.</p></div></article>
+      <article class="card full"><canvas data-ship="boss"></canvas><div class="in"><span class="tag" style="color:var(--pink)">Rounds 6 and 12</span><h3>The Mother</h3><p>The Harvesters’ factory ship. It fires patterns of energy orbs and builds new drones.</p></div></article>
     </div>
-    <h3 style="margin-top:12px">Senare kapitel</h3>
+    <h3 style="margin-top:12px">Later chapters</h3>
     <div class="grid g3 sil">
-      <article class="card"><canvas data-sil="vakt"></canvas><div class="in"><span class="tag" style="color:#ff7a4a">Kapitel 2</span><h3>Vaktfolket</h3><p>De vaktar portnätverket och tror att vi stal porten.</p></div></article>
-      <article class="card"><canvas data-sil="koren"></canvas><div class="in"><span class="tag" style="color:#c4ff7a">Kapitel 3</span><h3>Kören</h3><p>Ett kristallint kollektiv som blir tåligare mot den skada du använder mest.</p></div></article>
-      <article class="card"><canvas data-sil="byggarna"></canvas><div class="in"><span class="tag" style="color:#ffe9b8">Kapitel 4</span><h3>Byggarna</h3><p>De som byggde portarna. Ingen vet varför de försvann.</p></div></article>
+      <article class="card"><canvas data-sil="vakt"></canvas><div class="in"><span class="tag" style="color:#ff7a4a">Chapter 2</span><h3>The Keepers</h3><p>They guard the gate network and think we stole the gate.</p></div></article>
+      <article class="card"><canvas data-sil="koren"></canvas><div class="in"><span class="tag" style="color:#c4ff7a">Chapter 3</span><h3>The Choir</h3><p>A crystalline collective that grows tougher against the damage you use most.</p></div></article>
+      <article class="card"><canvas data-sil="byggarna"></canvas><div class="in"><span class="tag" style="color:#ffe9b8">Chapter 4</span><h3>The Builders</h3><p>The ones who built the gates. No one knows why they vanished.</p></div></article>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Expeditionen</p>
-      <h2>Ner i ruinerna under Tharsis</h2>
-      <p class="lead">Efter runda 3 landar Kapten Rask och två du väljer på Mars för att hitta Saarinens team. Det är mörkt där nere, och ljuset är ert viktigaste vapen.</p>
+      <p class="eyebrow">The expedition</p>
+      <h2>Down into the ruins beneath Tharsis</h2>
+      <p class="lead">After round 3, Captain Rask and two people you choose land on Mars to find Saarinen's team. It is dark down there, and light is your most important weapon.</p>
     </div>
     <div class="grid g3">
-      <article class="card"><div class="in"><span class="tag" style="color:var(--gold)">Ljus</span><h3>Ljus och mörker</h3><p>Lampan visar vägen. Larverna smyger i mörkret och viker undan för ljuset. Ett nödbloss lyser upp ett område och bränner allt i närheten.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Laget</span><h3>Fyra rekryter</h3><p>Osei, Sato, Hale och Volkova har egna vapen och förmågor. Den som faller blir skadad, och den som faller igen dör.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Taktik</span><h3>Håll position</h3><p>Låt laget hålla en plats och bevaka medan du lockar monstren in i korselden. Larverna lyser rött innan de hoppar, så rusa undan.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--pink)">Varelser</span><h3>Det som bor i mörkret</h3><p>Larver, spottare som skjuter syra, bon som föder nya larver och marsianska väktare som vaknar när ljuset träffar dem.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--violet)">Fynd</span><h3>Tecken och reliker</h3><p>Tecken, kraftceller, medkit, nya vapen och en uråldrig relik. Tecknen behövs för att tolka inskriften i ristningarnas sal.</p></div></article>
-      <article class="card"><div class="in"><span class="tag" style="color:var(--pink)">Tidspress</span><h3>Jorden väntar</h3><p>Medan ni är på Mars anfalls Jorden. Ju längre ni stannar, desto mer skada tar den.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--gold)">Light</span><h3>Light and dark</h3><p>The lamp shows the way. The larvae creep in the dark and shy away from the light. A flare lights up an area and burns everything nearby.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">The squad</span><h3>Four recruits</h3><p>Osei, Sato, Hale and Volkova have their own weapons and abilities. Anyone who falls gets injured, and anyone who falls again dies.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--teal)">Tactics</span><h3>Hold position</h3><p>Let the squad hold a spot and keep watch while you lure the monsters into the crossfire. Larvae glow red before they pounce, so dash away.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--pink)">Creatures</span><h3>What lives in the dark</h3><p>Larvae, spitters that shoot acid, nests that spawn new larvae and Martian guardians that wake when the light hits them.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--violet)">Finds</span><h3>Signs and relics</h3><p>Signs, power cells, medkits, new weapons and an ancient relic. The signs are needed to decode the inscription in the hall of carvings.</p></div></article>
+      <article class="card"><div class="in"><span class="tag" style="color:var(--pink)">Time pressure</span><h3>Earth is waiting</h3><p>While you are on Mars, Earth is under attack. The longer you stay, the more damage it takes.</p></div></article>
     </div>
   </section>
 
   <section class="sec">
     <div class="sec-head">
-      <p class="eyebrow">Styrning</p>
-      <h2>På datorn och i mobilen</h2>
+      <p class="eyebrow">Controls</p>
+      <h2>On computer and mobile</h2>
     </div>
     <div class="ctrl">
       <div class="card"><div class="in" style="gap:14px">
-        <h3>Dator</h3>
+        <h3>Computer</h3>
         <ul class="klist">
-          <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Flyga hjälten. Vapnen skjuter själva.</span></li>
-          <li><span><kbd>Musen</kbd></span><span>Sikta Solstrålen, och lampan i expeditionen.</span></li>
-          <li><span><kbd>Q</kbd><kbd>E</kbd></span><span>Håll Q för att ladda Solstrålen. E är Solflamman.</span></li>
-          <li><span><kbd>Mellanslag</kbd></span><span>Rusning, en snabb undanmanöver.</span></li>
-          <li><span><kbd>Enter</kbd></span><span>Fortsätt i dialoger och starta nästa runda.</span></li>
-          <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>Välj förstärkning.</span></li>
-          <li><span><kbd>Klick</kbd></span><span>Välj planet, plats och byggnad i byggfasen.</span></li>
-          <li><span><kbd>+</kbd><kbd>−</kbd></span><span>Zooma in och ut, även med mushjulet.</span></li>
-          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>I expeditionen: sikta med musen, så skjuter Rask på det lampan lyser på. F håller position, H använder medkit, E kastar nödbloss och Q byter vapen.</span></li>
+          <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Fly the hero. The weapons fire on their own.</span></li>
+          <li><span><kbd>Mouse</kbd></span><span>Aim the Sunbeam, and the lamp in the expedition.</span></li>
+          <li><span><kbd>Q</kbd><kbd>E</kbd></span><span>Hold Q to charge the Sunbeam. E is the Solar Flame.</span></li>
+          <li><span><kbd>Space</kbd></span><span>Dash, a quick evasive move.</span></li>
+          <li><span><kbd>Enter</kbd></span><span>Continue dialogue and start the next round.</span></li>
+          <li><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>Pick an upgrade.</span></li>
+          <li><span><kbd>Click</kbd></span><span>Pick a planet, slot and building in the build phase.</span></li>
+          <li><span><kbd>+</kbd><kbd>−</kbd></span><span>Zoom in and out, also with the mouse wheel.</span></li>
+          <li><span><kbd>F</kbd><kbd>H</kbd></span><span>In the expedition: aim with the mouse and Rask fires at whatever the lamp lights up. F holds position, H uses a medkit, E throws a flare and Q switches weapon.</span></li>
         </ul>
       </div></div>
       <div class="card"><div class="in" style="gap:14px">
-        <h3>Mobil</h3>
+        <h3>Mobile</h3>
         <div class="phone"><canvas id="phone"></canvas></div>
-        <p>Vänster tumme är en styrspak som dyker upp där du sätter fingret. Höger tumme trycker på krafterna: håll strålknappen och dra för att sikta Solstrålen. Vapnen skjuter själva, och dialoger och byggfaser pausar spelet, så allt går att sköta med två tummar. I expeditionen siktar du med höger tumme, och Rask skjuter av sig själv.</p>
+        <p>Your left thumb is a joystick that appears where you put your finger. Your right thumb presses the powers: hold the beam button and drag to aim the Sunbeam. The weapons fire on their own, and dialogues and build phases pause the game, so everything works with two thumbs. In the expedition you aim with your right thumb, and Rask fires on her own.</p>
       </div></div>
     </div>
   </section>
 
-  <p class="foot">Prototyp för Lightreapers: The Gate on Mars. Siffror och balans är arbetsförslag. Rundorna är kortare här än i det tänkta spelet, så att byggfaserna kommer ofta.</p>
+  <p class="foot">Prototype for Lightreapers: The Gate on Mars. Numbers and balance are working proposals. The rounds are shorter here than in the planned game, so the build phases come often.</p>
 </div>
 
 <script>
@@ -1084,7 +1084,8 @@ function wrap(ctx, text, maxW){ const words = text.split(' '), lines = []; let c
 
 
 /* ---------- language: Swedish is the source text, English is looked up where text is shown ---------- */
-let LANG = (() => { try { const s = localStorage.getItem('gd-lang'); if (s === 'sv' || s === 'en') return s; } catch (_) {} return (navigator.language || '').toLowerCase().startsWith('sv') ? 'sv' : 'en'; })();
+/* the game is English only; the Swedish source strings are keys into EN below */
+let LANG = 'en';
 const EN = {
   "Visa introt":"Show the intro",
   "Kapten Rask leder alltid gruppen, och det är henne du styr. Välj två till, så blir ni tre. Den som faller blöder ut på 15 sekunder om ingen lyfter upp personen. Den som har lyfts upp är skadad, och faller den igen dör den.":"Captain Rask always leads the squad, and she is the one you control. Pick two more to make three. Anyone who falls bleeds out in 15 seconds unless someone lifts them up. Anyone who has been lifted up is wounded, and if they fall again, they die.",
@@ -2432,7 +2433,7 @@ class Sim {
     const sum = { round:r, reward:rew, deliv:Object.assign({}, this.deliv), scrap:this.scrapGot }; this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0;
     const h = this.hero; h.hp = h.max; h.dead = false; h.beam = null; h.nova = null;
     for (const t of this.turrets) { t.hp = t.max; t.off = false; } for (const o of this.outposts) { o.hp = o.max; o.off = false; } if (this.station) { this.station.hp = this.station.max; this.station.off = false; }
-    if (this.kind === 'game' && r < LAST_ROUND) { const fix = Math.min(this.es.max - this.es.hp, Math.round(this.es.max * 0.08)); if (fix > 0) { this.es.hp += fix; sum.earthFix = fix; } }
+    if (this.kind === 'game' && r < LAST_ROUND) { const fix = Math.round(Math.min(this.es.max - this.es.hp, this.es.max * 0.08)); if (fix > 0) { this.es.hp += fix; sum.earthFix = fix; } }
     this.recalcShield(); this.es.sh = this.es.shMax; if (this.horrorDone) { this.horrorDone = false; this.es.hp = Math.max(this.es.hp, this.es.max * 0.35); }
     this.bullets.length = 0; this.missiles.length = 0; this.shells.length = 0; this.rifts.length = 0; this.bossRound = false; this.mines.length = 0; this.trail.length = 0; this.rails.length = 0;
     if (r >= LAST_ROUND) { this.phase = 'won'; const f = this.flags; this.say('signal', ST.win2);
@@ -4164,7 +4165,7 @@ const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
-const VO_KEYS = new Set(["0279b669", "04f97b4b", "063a6660", "0ffafbfc", "10062c0a", "143e15a5", "148844ae", "14a7c788", "168bdf30", "1afa866a", "1c1bec16", "1d5f0e3e", "1e2b4a1d", "23863ea4", "23aa124c", "25ed2c44", "266da62b", "26818e8a", "299e82a8", "2a6ecb22", "2ae025f2", "2b9d99c6", "2cb4752d", "2dc894aa", "2e282c34", "2f2daae4", "2f3b9330", "31524745", "32711fb9", "33579717", "360963b8", "39900030", "3cc8e040", "407896bc", "40bc9465", "43262a60", "44dcffee", "456137b7", "4a0242b4", "4a589e9b", "4a60225d", "4d4e51d7", "508f5a62", "5249d853", "53f453c2", "54a326b9", "590b2226", "5b935162", "5cfbc560", "5ec695ae", "5f2e976b", "5ffb4240", "60a42b34", "615026ba", "61a0152d", "61a71060", "622870d2", "64e91360", "68f2a9f7", "6ad4d29c", "6b444013", "6f39c5f6", "6f588dab", "700086c1", "703bfbc6", "7112df8b", "7156d93a", "75a9a960", "791cca95", "79303127", "7b331410", "7b4974be", "7c3bc323", "7d37b6e2", "7f12ac3a", "7f429a79", "7f70f2f6", "807be8ec", "82e04022", "877505a7", "88560738", "8a9bbd43", "8af40c08", "8b10c119", "8bb1fb8d", "8c38512e", "8ca84c3d", "8ffe5af6", "917d7327", "918e74fa", "93c0e660", "952fc493", "95537d17", "95f1d8c5", "970ad7e9", "9a48daae", "9a4b4d76", "a110ae23", "a1ab7569", "a2b352b4", "a78709b7", "a9d6096e", "a9dd9b84", "aa79645e", "ad5b2958", "ae1d2b32", "ae21432d", "afefa16c", "b3a9d4e4", "b423f75f", "b4a86e01", "b6654811", "b8efc459", "bcd7173c", "bdc6c562", "bf204f7a", "c0e41b6c", "c2f68078", "c3e54a89", "c557266e", "c65e9d47", "c6a2da19", "c715a1ce", "c7675c78", "c78d802c", "cd6cb52c", "ce6eaeb7", "cfbe6be5", "d13e5f74", "d4de382a", "dcab146c", "de71f963", "e2b30c14", "e72fb6f2", "e79caeb9", "e84021fe", "ec2a90da", "ed696b33", "f1b360cf", "f4117fcf", "f6ed389d", "fe0076e4", "fe0baa6a", "ff12820e"]);
+const VO_KEYS = new Set(["04f97b4b", "063a6660", "0ffafbfc", "10062c0a", "143e15a5", "148844ae", "14a7c788", "168bdf30", "1afa866a", "1c1bec16", "23863ea4", "26818e8a", "299e82a8", "2cb4752d", "2e282c34", "2f2daae4", "31524745", "32711fb9", "39900030", "407896bc", "43262a60", "456137b7", "508f5a62", "5249d853", "53f453c2", "54a326b9", "5b935162", "5ffb4240", "615026ba", "64e91360", "6ad4d29c", "6b444013", "6f39c5f6", "6f588dab", "75a9a960", "791cca95", "7b4974be", "7d37b6e2", "7f70f2f6", "82e04022", "877505a7", "8a9bbd43", "8af40c08", "8b10c119", "917d7327", "918e74fa", "93c0e660", "a110ae23", "a1ab7569", "a2b352b4", "aa79645e", "ae1d2b32", "ae21432d", "b423f75f", "b8efc459", "bdc6c562", "c2f68078", "c3e54a89", "c557266e", "c6a2da19", "c7675c78", "cd6cb52c", "cfbe6be5", "d13e5f74", "e2b30c14", "e79caeb9", "ed696b33", "f1b360cf", "f4117fcf", "f6ed389d", "fe0baa6a", "ff12820e"]);
 const voHash = t => { let h = 5381; for (const b of new TextEncoder().encode(t)) h = (Math.imul(h, 33) ^ b) >>> 0; return h.toString(16).padStart(8, '0'); };
 const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } })(), a:null,
   play(text){ this.stop(); if (!this.on || !Sound.on || !text) return; const k = voHash(LANG + '|' + text); if (!VO_KEYS.has(k)) return; const a = new Audio(`vo/${k}.mp3`); a.volume = 0.95; a.play().catch(() => {}); this.a = a; },
@@ -4455,14 +4456,14 @@ $('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; showBuild
 
 /* ---------- intro: a slideshow of painted shots with slow camera moves and captions ---------- */
 const INTRO = [
-  { img:'1', mv:'in', sv:'År 2149. Tio miljarder människor bor på Jorden. Bortom den bor knappt tvåtusen.', en:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
-  { img:'2', mv:'pan', sv:'På Mars, vid vulkanen Tharsis, gräver de efter vatten. Och efter svar.', en:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
-  { img:'3', mv:'in2', sv:'För tre år sedan hittade Dr. Aino Saarinen ristningar djupt under berget. De var äldre än människan. Och de liknade vår äldsta skrift.', en:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
-  { img:'4', mv:'down', sv:'Under ristningarna fanns en försegling. Hon fick order att vänta. Hon väntade inte.', en:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
-  { img:'5', mv:'in', fx:'gate', who:'Dr. Saarinen · logg 214', whoEn:'Dr. Saarinen · log 214', sv:'Förseglingen svarar. Den sjunger. Jag tror att den har väntat på oss.', en:'The seal is answering. It is singing. I think it has been waiting for us.' },
-  { img:'6', mv:'pan', sv:'Jorden har inga krigsskepp. Ingen har behövt några. Men på månvarvet ligger Solsmeden, ett skepp byggt för att skära sönder asteroider med koncentrerat solljus.', en:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
-  { img:'7', mv:'in', who:'Amiral Lind', whoEn:'Admiral Lind', lind:1, sv:'Smed, här är Lind. Något kommer genom porten. Du är det enda vi har som kan skjuta. Håll dem borta från Jorden.', en:'Smith, this is Lind. Something is coming through the gate. You are the only thing we have that can shoot. Keep them away from Earth.' },
-  { img:'8', mv:'out', title:1, sv:'', en:'' } ];
+  { img:'1', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
+  { img:'2', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
+  { img:'3', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
+  { img:'4', mv:'down', text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
+  { img:'5', mv:'in', fx:'gate', who:'Dr. Saarinen · log 214', text:'The seal is answering. It is singing. I think it has been waiting for us.' },
+  { img:'6', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
+  { img:'7', mv:'in', who:'Admiral Lind', lind:1, text:'Smith, this is Lind. Something is coming through the gate. You are the only thing we have that can shoot. Keep them away from Earth.' },
+  { img:'8', mv:'out', title:1, text:'' } ];
 /* shots whose painting exists in intro/<img>.webp; the rest are left out until the picture arrives */
 const INTRO_HAVE = ['1', '2', '3', '4', '5', '6', '7', '8'];
 const INMV = { in:['scale(1.04)', 'scale(1.16)'], in2:['scale(1.08) translate(2%,0)', 'scale(1.2) translate(-3%,1%)'], pan:['scale(1.16) translateX(4%)', 'scale(1.16) translateX(-4%)'],
@@ -4473,15 +4474,15 @@ function playIntro(onDone){ const shots = INTRO.filter(s => INTRO_HAVE.includes(
   inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, anim:null }; const el = $('intro'); el.hidden = false;
   $('inDots').innerHTML = shots.map(() => '<i></i>').join(''); $('inSkip').textContent = tr('Hoppa över'); el.focus && el.focus({ preventScroll:true }); nextShot(); }
 function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.i++; if (S.i >= S.shots.length) { endIntro(); return; }
-  const sh = S.shots[S.i], L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = LANG === 'en' ? sh.en : sh.sv, dur = sh.title ? 6500 : Math.max(6500, 3500 + txt.length * 60);
+  const sh = S.shots[S.i], L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = sh.text, dur = sh.title ? 6500 : Math.max(6500, 3500 + txt.length * 60);
   L.style.backgroundImage = `url(intro/${sh.img}.webp)`; L.classList.add('on'); O.classList.remove('on');
   const mv = INMV[sh.mv] || INMV.in, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (L.animate && !still) { if (L._a) L._a.cancel(); L._a = L.animate([{ transform:mv[0] }, { transform:mv[1] }], { duration:dur + 1200, easing:'ease-in-out', fill:'forwards' }); }
-  $('inFx').className = 'in-fx' + (sh.fx ? ' ' + sh.fx : ''); $('inSig').textContent = sh.fx === 'gate' ? '▚ GRÖDAN ▞ ÄR ▚ MOGEN ▞' : '';
+  $('inFx').className = 'in-fx' + (sh.fx ? ' ' + sh.fx : ''); $('inSig').textContent = sh.fx === 'gate' ? tr(ST.introSig) : '';
   if (sh.fx === 'gate') Sound.play('mother');
   $('inTitle').hidden = !sh.title; $('inSub').textContent = tr('Porten på Mars');
   [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= S.i));
-  const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${LANG === 'en' ? sh.whoEn : sh.who}</b>` : ''; cap.innerHTML = who + '<span></span>'; const sp = cap.querySelector('span'); let n = 0;
+  const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${sh.who}</b>` : ''; cap.innerHTML = who + '<span></span>'; const sp = cap.querySelector('span'); let n = 0;
   S.full = () => { clearInterval(S.typing); S.typing = null; sp.textContent = txt; };
   if (txt) S.typing = setInterval(() => { n += 2; sp.textContent = txt.slice(0, n); if (n >= txt.length) S.full(); }, 45); else cap.innerHTML = '';
   S.t = setTimeout(nextShot, dur); }
@@ -4570,13 +4571,13 @@ if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700
 const DYN = '#inCap,#inSub,#inSkip,#inSig,#memBtn,#memList,#endFallen,#pmVoice,#pmDlg,#dlgOff,#contBtn,#forgeBtn,#endCheck,#endCores,#forgeCores,#forgeList,#boostLvl,#boostTitle,#cards,#boostHint,#reroll,#bres,#buildBack,#startRound,#buildPanel,#dlgWho,#dlgText,#dlgSkip,#dlgNext,#endEyebrow,#endTitle,#endStats,#endText,#toast,#bPause,#bSound,#bFull,#pmSound,#pmFull,#sqGrid,#decWall,#decLex,#decMsg,#eeTitle,#eeList,#startRound,#sqEye,#decEye,#eeEye,#mCardTxt,output,.langsw';
 function applyStatic(){
   const root = document.querySelector('.wrap'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas,' + DYN)) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
+  while ((n = w.nextNode())) { const el = n.parentElement; if (!el || el.closest('script,style,canvas')) continue; if (n.__sv === undefined) n.__sv = n.nodeValue; const raw = n.__sv, core = raw.trim();
     if (!core || !/[A-Za-zÅÄÖåäö]/.test(core)) continue; n.nodeValue = LANG === 'sv' ? raw : raw.replace(core, tr(core)); }
   root.querySelectorAll('[aria-label]').forEach(el => { if (el.closest('.langsw')) return; if (el.dataset.svAria === undefined) el.dataset.svAria = el.getAttribute('aria-label'); el.setAttribute('aria-label', LANG === 'sv' ? el.dataset.svAria : tr(el.dataset.svAria)); });
   document.documentElement.lang = LANG; document.querySelectorAll('.langsw button').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)); });
 }
 function setLang(l){
-  if (l !== 'sv' && l !== 'en') return; LANG = l; trCache.clear(); try { localStorage.setItem('gd-lang', l); } catch (_) {}
+  if (l !== 'en') return; LANG = l; trCache.clear(); try { localStorage.setItem('gd-lang', l); } catch (_) {}
   applyStatic(); updBarLabels();
   if (game) { if (!buildEl.hidden) { setBuildLabels(); renderPanel(game.selSlot); } if (!$('boost').hidden && lastBoost) showBoost(lastBoost[0], lastBoost[1], game);
     if (!dlgWrap.hidden && game.dlg) showDialog(game.dlg); if (!$('end').hidden && lastEnd) showEnd(lastEnd[0], lastEnd[1]); }
