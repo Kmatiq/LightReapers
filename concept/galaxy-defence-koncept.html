@@ -4468,16 +4468,63 @@ function endExpedition2(ex, li, ok){ const g = game, f = g.flags, saved = ok && 
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
 $('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; showBuild(lastSum); stage.focus({ preventScroll:true }); });
 
+/* ---------- intro theme: a small synth score that follows the shots (pads, bells, drone, heartbeat, a final hit) ---------- */
+const MIDI = n => 440 * Math.pow(2, (n - 69) / 12);
+const IM_CHORDS = {
+  calm:[[50, 57, 64, 65, 69], [46, 53, 57, 62, 69], [43, 50, 57, 58, 65], [45, 52, 57, 62, 64]],
+  dark:[[38, 45, 50, 53, 57], [39, 46, 51, 55, 58]],
+  tense:[[49, 50, 56, 57, 63], [50, 51, 57, 61, 62]],
+  hope:[[41, 48, 57, 60, 64], [48, 55, 60, 64, 67], [46, 53, 58, 62, 65], [41, 48, 53, 57, 60]],
+  resolve:[[38, 50, 57, 62, 65], [46, 53, 58, 62, 69], [41, 53, 57, 60, 65], [48, 55, 60, 64, 67]] };
+const IM_LEN = { calm:7, dark:6, tense:4.5, hope:5.5, resolve:5.5 }, IM_CUT = { calm:950, dark:520, tense:1400, hope:1900, resolve:1300 };
+const IntroMusic = {
+  N:null,
+  start(){ Sound.init(); const ac = Sound.ac; if (!ac || !Sound.master || this.N) return; const t = ac.currentTime;
+    const out = ac.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(0.85, t + 3.5); out.connect(Sound.master);
+    const rv = ac.createConvolver(), L = Math.floor(ac.sampleRate * 4.5), ib = ac.createBuffer(2, L, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.8); } rv.buffer = ib;
+    const wet = ac.createGain(); wet.gain.value = 0.6; rv.connect(wet); wet.connect(out); const dry = ac.createGain(); dry.gain.value = 0.45; dry.connect(out);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = IM_CUT.calm; lp.Q.value = 0.7; lp.connect(dry); lp.connect(rv);
+    this.N = { ac, out, rv, dry, lp, mood:'calm', next:t + 0.05, ci:0, bell:t + 2.5, beat:0, oscs:[] }; this.drone(t); this.iv = setInterval(() => this.tick(), 100); },
+  osc(type, f, t0, t1){ const o = this.N.ac.createOscillator(); o.type = type; o.frequency.value = f; o.start(t0); o.stop(t1); return o; },
+  drone(t){ const { ac, out, rv } = this.N, g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 5); g.connect(out);
+    const o1 = this.osc('sine', MIDI(26), t, t + 600), o2 = this.osc('sine', MIDI(38), t, t + 600), g2 = ac.createGain(); g2.gain.value = 0.35; o1.connect(g); o2.connect(g2); g2.connect(g);
+    const lfo = this.osc('sine', 0.08, t, t + 600), lg = ac.createGain(); lg.gain.value = 0.05; lfo.connect(lg); lg.connect(g.gain); this.N.drone = g; this.N.oscs.push(o1, o2, lfo); },
+  chord(notes, t, len, att = 2.4, peak = 0.05){ const { ac, lp } = this.N, end = t + len + 3.5;
+    for (const n of notes) { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + len); g.gain.exponentialRampToValueAtTime(0.0001, end); g.connect(lp);
+      for (const [type, det, v] of [['sawtooth', -7, 0.55], ['sawtooth', 7, 0.55], ['triangle', 0, 0.8]]) { const o = this.osc(type, MIDI(n), t, end + 0.1); o.detune.value = det; const og = ac.createGain(); og.gain.value = v; o.connect(og); og.connect(g); } } },
+  bellAt(n, t, v = 0.045){ const { ac, rv, dry } = this.N, g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 3);
+    const o = this.osc('sine', MIDI(n), t, t + 3.1), o2 = this.osc('triangle', MIDI(n + 12), t, t + 1.2), g2 = ac.createGain(); g2.gain.value = 0.25; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(rv); const d = ac.createGain(); d.gain.value = 0.4; g.connect(d); d.connect(dry); },
+  thump(t, v = 0.45){ const { ac, out } = this.N, g = ac.createGain(), o = this.osc('sine', 80, t, t + 0.6); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.35);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(out); },
+  noise(t, len, f0, f1, v){ const { ac, out, rv } = this.N, src = ac.createBufferSource(); src.buffer = Sound.noise; src.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + len); const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + len * 0.85); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.4);
+    src.connect(bp); bp.connect(g); g.connect(out); g.connect(rv); src.start(t); src.stop(t + len + 0.5); },
+  tick(){ const N = this.N; if (!N) return; const t = N.ac.currentTime, m = N.mood;
+    if (IM_CHORDS[m] && t + 0.25 >= N.next) { const list = IM_CHORDS[m], c = list[N.ci++ % list.length], len = IM_LEN[m]; this.chord(c, Math.max(t, N.next), len, m === 'tense' ? 1.2 : 2.4, m === 'tense' ? 0.04 : m === 'hope' ? 0.062 : 0.05); N.cur = c; N.next = Math.max(t, N.next) + len; }
+    if ((m === 'calm' || m === 'hope' || m === 'resolve') && t >= N.bell && N.cur) { const c = N.cur, n = c[2 + (Math.random() * 3 | 0)] + 12; this.bellAt(n, t + 0.02); N.bell = t + (m === 'hope' ? 0.55 : 0.9) + Math.random() * 0.9; }
+    if (m === 'tense' && t >= N.bell) { this.bellAt(75 + (Math.random() < 0.5 ? 0 : 1), t + 0.02, 0.03); N.bell = t + 0.35 + Math.random() * 0.5; }
+    if (m === 'resolve' && t >= N.beat) { this.thump(t + 0.02); this.thump(t + 0.3, 0.3); N.beat = t + 1.15; } },
+  cue(mood){ const N = this.N; if (!N || N.mood === mood) return; const t = N.ac.currentTime; N.mood = mood; N.ci = 0;
+    if (IM_CUT[mood]) { N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(N.lp.frequency.value, t); N.lp.frequency.linearRampToValueAtTime(IM_CUT[mood], t + 2.5); }
+    if (mood === 'tense') { N.next = t + 0.1; this.noise(t, 4.5, 250, 3200, 0.12); N.drone.gain.linearRampToValueAtTime(0.24, t + 2); }
+    if (mood === 'hope') { N.next = t + 0.3; N.drone.gain.linearRampToValueAtTime(0.12, t + 2); }
+    if (mood === 'dark') N.next = t + 0.4;
+    if (mood === 'resolve') { N.next = t + 0.2; N.beat = t + 0.6; }
+    if (mood === 'title') { const h = t + 0.05; this.thump(h, 1); this.thump(h + 0.02, 0.6); this.noise(h, 0.8, 2400, 160, 0.16); N.drone.gain.linearRampToValueAtTime(0.26, h + 0.3); N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(3200, h);
+      this.chord([38, 45, 50, 57, 62, 65, 69, 74], h, 4.5, 0.05, 0.08); for (let i = 0; i < 6; i++) this.bellAt([74, 77, 81, 86, 81, 77][i], h + 0.25 + i * 0.32, 0.04); } },
+  stop(fade = 2){ const N = this.N; if (!N) return; this.N = null; clearInterval(this.iv); const t = N.ac.currentTime;
+    N.out.gain.cancelScheduledValues(t); N.out.gain.setValueAtTime(N.out.gain.value, t); N.out.gain.linearRampToValueAtTime(0.0001, t + fade); setTimeout(() => { try { N.out.disconnect(); } catch (_) {} for (const o of N.oscs) { try { o.stop(); } catch (_) {} } }, fade * 1000 + 200); } };
 /* ---------- intro: a slideshow of painted shots with slow camera moves and captions ---------- */
 const INTRO = [
-  { img:'1', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
-  { img:'2', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
-  { img:'3', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
-  { img:'4', mv:'down', text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
-  { img:'5', mv:'in', fx:'gate', who:'Dr. Saarinen · log 214', text:'The seal is answering. It is singing. I think it has been waiting for us.' },
-  { img:'6', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
-  { img:'7', mv:'in', who:'Admiral Lind', lind:1, text:'Smith, this is Lind. Something is coming through the gate. You are the only thing we have that can shoot. Keep them away from Earth.' },
-  { img:'8', mv:'out', title:1, text:'' } ];
+  { img:'1', mus:'calm', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
+  { img:'2', mus:'calm', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
+  { img:'3', mus:'calm', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
+  { img:'4', mus:'dark', mv:'down', text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
+  { img:'5', mus:'tense', mv:'in', fx:'gate', who:'Dr. Saarinen · log 214', text:'The seal is answering. It is singing. I think it has been waiting for us.' },
+  { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
+  { img:'7', mus:'resolve', mv:'in', who:'Admiral Lind', lind:1, text:'Smith, this is Lind. Something is coming through the gate. You are the only thing we have that can shoot. Keep them away from Earth.' },
+  { img:'8', mus:'title', mv:'out', title:1, text:'' } ];
 /* shots whose painting exists in intro/<img>.webp; the rest are left out until the picture arrives */
 const INTRO_HAVE = ['1', '2', '3', '4', '5', '6', '7', '8'];
 const INMV = { in:['scale(1.04)', 'scale(1.16)'], in2:['scale(1.08) translate(2%,0)', 'scale(1.2) translate(-3%,1%)'], pan:['scale(1.16) translateX(4%)', 'scale(1.16) translateX(-4%)'],
@@ -4485,7 +4532,7 @@ const INMV = { in:['scale(1.04)', 'scale(1.16)'], in2:['scale(1.08) translate(2%
 let inS = null;
 for (const k of INTRO_HAVE) { const im = new Image(); im.src = `intro/${k}.webp`; }
 function playIntro(onDone){ const shots = INTRO.filter(s => INTRO_HAVE.includes(s.img)); if (!shots.length) { onDone && onDone(); return; }
-  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, anim:null }; const el = $('intro'); el.hidden = false;
+  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, anim:null }; const el = $('intro'); el.hidden = false; IntroMusic.start();
   $('inDots').innerHTML = shots.map(() => '<i></i>').join(''); $('inSkip').textContent = tr('Hoppa över'); el.focus && el.focus({ preventScroll:true }); nextShot(); }
 function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.i++; if (S.i >= S.shots.length) { endIntro(); return; }
   const sh = S.shots[S.i], L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = sh.text, dur = sh.title ? 6500 : Math.max(6500, 3500 + txt.length * 60);
@@ -4493,7 +4540,7 @@ function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInte
   const mv = INMV[sh.mv] || INMV.in, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (L.animate && !still) { if (L._a) L._a.cancel(); L._a = L.animate([{ transform:mv[0] }, { transform:mv[1] }], { duration:dur + 1200, easing:'ease-in-out', fill:'forwards' }); }
   $('inFx').className = 'in-fx' + (sh.fx ? ' ' + sh.fx : ''); $('inSig').textContent = sh.fx === 'gate' ? tr(ST.introSig) : '';
-  if (sh.fx === 'gate') Sound.play('mother');
+  if (sh.fx === 'gate') Sound.play('mother'); if (sh.mus) IntroMusic.cue(sh.mus);
   $('inTitle').hidden = !sh.title; $('inSub').textContent = tr('Porten på Mars');
   [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= S.i));
   /* whole sentences fade in one after another, so the line is always readable */
@@ -4502,7 +4549,7 @@ function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInte
   S.full = () => { clearInterval(S.typing); S.typing = null; spans.forEach(x => x.classList.add('on')); };
   if (spans.length) { requestAnimationFrame(() => spans[0].classList.add('on')); k = 1; if (k < spans.length) S.typing = setInterval(() => { spans[k++].classList.add('on'); if (k >= spans.length) { clearInterval(S.typing); S.typing = null; } }, 1600); }
   S.t = setTimeout(nextShot, dur); }
-function endIntro(){ const S = inS; if (!S) return; inS = null; clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); if (L._a) L._a.cancel(); }
+function endIntro(){ const S = inS; if (!S) return; inS = null; IntroMusic.stop(S.i >= S.shots.length ? 3.5 : 1.2); clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); if (L._a) L._a.cancel(); }
   $('intro').hidden = true; $('inFx').className = 'in-fx'; stage.focus({ preventScroll:true }); S.onDone && S.onDone(); }
 $('intro').addEventListener('click', e => { if (!inS || e.target.closest('#inSkip')) return; if (inS.typing) inS.full(); else nextShot(); });
 $('inSkip').addEventListener('click', e => { e.stopPropagation(); endIntro(); });
