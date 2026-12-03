@@ -3460,10 +3460,10 @@ const RECRUITS = {
   sato:{ name:'Kira Sato', role:'Tekniker', trait:'Kulsprutepistol med elstötar. Öppnar låsta dörrar.', hp:120, range:280, img:'portratt/sato.webp', col:'#ff7ac6', hair:'#eee8ff', armor:'#4a3366' },
   hale:{ name:'Lena Hale', role:'Läkare', trait:'Pistol. Lagar gruppen under strid.', hp:120, range:270, img:'portratt/hale.webp', col:'#7fe8ff', hair:'#e8d08a', armor:'#c9ced8' },
   volkova:{ name:'Nadia Volkova', role:'Prickskytt', trait:'Prickskyttegevär som går igenom flera fiender.', hp:110, range:460, img:'portratt/volkova.webp', col:'#c4a8ff', hair:'#2a2020', armor:'#3a3448' },
-  novak:{ name:'Tomas Novak', role:'Soldat', trait:'Ny rekryt. Kulspruta, men ovan och tål mindre än Osei.', hp:160, range:270, col:'#a8d08a', hair:'#3a2a1a', armor:'#4e5a3a', he:true, green:0, fw:'osei' },
-  mendez:{ name:'Ana Mendez', role:'Tekniker', trait:'Ny rekryt. Kulsprutepistol, och kan öppna marsianska lås.', hp:100, range:260, col:'#ff9ad0', hair:'#2a1a14', armor:'#4a3a5a', green:1, fw:'sato' },
-  okafor:{ name:'Daniel Okafor', role:'Läkare', trait:'Ny rekryt. Pistol, och lagar gruppen lite långsammare än Hale.', hp:100, range:250, col:'#9af0ff', hair:'#1a1210', armor:'#b8bec8', he:true, green:2, fw:'hale' },
-  lund:{ name:'Elsa Lund', role:'Prickskytt', trait:'Ny rekryt. Prickskyttegevär, men träffar sämre än Volkova.', hp:95, range:420, col:'#d4bcff', hair:'#d8c090', armor:'#3a3448', green:3, fw:'volkova' },
+  novak:{ name:'Tomas Novak', role:'Soldat', trait:'Ny rekryt. Kulspruta, men ovan och tål mindre än Osei.', img:'portratt/novak.webp', hp:160, range:270, col:'#a8d08a', hair:'#3a2a1a', armor:'#4e5a3a', he:true, green:0, fw:'osei' },
+  mendez:{ name:'Ana Mendez', role:'Tekniker', trait:'Ny rekryt. Kulsprutepistol, och kan öppna marsianska lås.', img:'portratt/mendez.webp', hp:100, range:260, col:'#ff9ad0', hair:'#2a1a14', armor:'#4a3a5a', green:1, fw:'sato' },
+  okafor:{ name:'Daniel Okafor', role:'Läkare', trait:'Ny rekryt. Pistol, och lagar gruppen lite långsammare än Hale.', img:'portratt/okafor.webp', hp:100, range:250, col:'#9af0ff', hair:'#1a1210', armor:'#b8bec8', he:true, green:2, fw:'hale' },
+  lund:{ name:'Elsa Lund', role:'Prickskytt', trait:'Ny rekryt. Prickskyttegevär, men träffar sämre än Volkova.', img:'portratt/lund.webp', hp:95, range:420, col:'#d4bcff', hair:'#d8c090', armor:'#3a3448', green:3, fw:'volkova' },
   berg:{ name:'Jonas Berg', role:'Arkeolog', trait:'Revolver. Läser marsianska tecken, så ett tecken är säkert i tolkningen.', hp:110, range:260, img:'portratt/berg.webp', col:'#ffd27a', hair:'#5a3a22', armor:'#9a8a6a', he:true, need:'berg' },
 };
 /* Rask's weapons (more are found in the ruins) and each recruit's own gun */
@@ -4181,7 +4181,7 @@ updTitleBtns();
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
 let dlgFull = '', dlgShown = 0, dlgWho = null;
 /* painted portraits: shown when a file exists for the speaker, the drawn face otherwise */
-const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1 };
+const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
