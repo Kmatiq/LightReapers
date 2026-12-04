@@ -86,6 +86,15 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .ov-card{width:min(760px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;animation:popIn .3s ease-out backwards}
 .ov-card.small{width:min(520px,100%)}.ov-card h3{font-size:1.4rem;margin:0}.ov-sub{color:var(--muted);margin:0;font-size:.92rem}
 .ov-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.qb{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;width:min(720px,94%);background:rgba(9,11,30,.9);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;backdrop-filter:blur(6px)}
+.qb-h{display:flex;gap:10px;align-items:baseline;justify-content:space-between}.qb-h b{font-family:var(--display);font-size:.95rem;color:#ffb547}.qb-h small{color:var(--muted);font-size:.78rem}
+.qb-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.qbo{flex:0 0 auto;width:150px;text-align:left;display:grid;gap:3px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--fg);font:inherit;cursor:pointer}
+.qbo:not(:disabled):hover,.qbo:not(:disabled):focus-visible{border-color:#ffb547}.qbo:disabled{opacity:.45;cursor:default}
+.qbo b{font-family:var(--display);font-size:.84rem;line-height:1.2}.qbo small{color:var(--muted);font-size:.72rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qbo .k{font:700 .68rem var(--display);color:#1b1206;background:#ffb547;border-radius:4px;padding:0 5px;justify-self:start}
+.qbo .c{font:600 .74rem var(--display);color:#ffd27a}
+@media (max-width:640px){.qb{bottom:auto;top:56px;padding:8px}.qbo{width:124px}.qbo small{display:none}}
+@media (max-height:540px){.qb{bottom:auto;top:6px;width:min(560px,66%);padding:6px 8px;gap:5px}.qbo{width:116px;padding:5px 7px;gap:1px}.qbo small,.qb-h small{display:none}.qbo b{font-size:.78rem}.qbo .c{font-size:.68rem}}
 .hg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .hg{display:grid;gap:6px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;color:var(--fg);font:inherit;cursor:pointer;position:relative}
 .hg canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(circle at 50% 45%,rgba(var(--rgb),.22),#0b0d22 70%)}
@@ -390,7 +399,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <h2>The Gate on Mars</h2>
         <p class="tsub">Something has woken deep beneath Tharsis. Hold out for twelve rounds and protect Earth.</p>
         <button class="btn primary big" id="startBtn" type="button">Start</button>
-        <div class="tbtns" id="tbtns"><button class="btn" id="introBtn" type="button">Intro</button><button class="btn" id="contBtn" type="button" hidden>Continue</button><button class="btn" id="forgeBtn" type="button">The Sunforge</button></div>
+        <div class="tbtns" id="tbtns"><button class="btn" id="introBtn" type="button">Intro</button><button class="btn" id="contBtn" type="button" hidden>Continue</button><button class="btn" id="survBtn" type="button">Survival</button><button class="btn" id="forgeBtn" type="button">The Sunforge</button></div>
         <p class="hint">Computer: W A S D · Mobile: thumb controls · With sound</p>
         
       </div>
@@ -441,8 +450,9 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         </div>
       </div>
       <div class="toast" id="toast" hidden></div>
+      <div class="qb" id="qb" hidden><div class="qb-h"><b id="qbT"></b><small id="qbS"></small></div><div class="qb-row" id="qbRow"></div></div>
       <div class="ov" id="hangar" hidden><div class="ov-card">
-        <p class="eyebrow">Before the run</p><h3>The hangar</h3>
+        <p class="eyebrow" id="hgEye">Before the run</p><h3>The hangar</h3>
         <p class="ov-sub" id="hgSub">Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores.</p>
         <div class="hg-grid" id="hgGrid"></div>
         <div class="ov-row"><button class="btn ghost" id="hgBack" type="button">Back</button><button class="btn primary" id="hgGo" type="button">Launch</button></div>
@@ -1094,6 +1104,7 @@ function icon(ctx, k, x, y, r){
   else if (k === 'sun') { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.45, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd84a'; ctx.lineWidth = r * 0.18; ctx.lineCap = 'round'; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; ctx.moveTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke(); }
   else if (k === 'beam') { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(-r * 0.5, 0, r * 0.36, 0, TAU); ctx.fill(); ctx.fillRect(-r * 0.3, -r * 0.2, r * 1.2, r * 0.4); ctx.fillStyle = '#fff6d0'; ctx.fillRect(-r * 0.3, -r * 0.07, r * 1.2, r * 0.14); }
   else if (k === 'nova') { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, TAU); ctx.fill(); ctx.lineWidth = r * 0.12; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45); ctx.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); } ctx.stroke(); }
+  else if (k === 'hammer') { ctx.rotate(-0.6); ctx.fillStyle = '#c9a27a'; ctx.fillRect(-r * 0.09, -r * 0.2, r * 0.18, r); ctx.fillStyle = '#ffb547'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.42); ctx.fillStyle = '#fff1d6'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.1); }
   else if (k === 'turret') { ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * r * 0.55, r * 0.25 + Math.sin(a) * r * 0.4); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe2c2'; ctx.fillRect(-r * 0.1, -r * 0.75, r * 0.2, r * 0.8); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.25, 0, TAU); ctx.fill(); }
   else if (k === 'swarm') { ctx.fillStyle = '#ff9a3c'; for (const [x, y] of [[0, -0.55], [0.5, -0.1], [0.35, 0.5], [-0.35, 0.5], [-0.5, -0.1]]) { ctx.beginPath(); ctx.arc(x * r, y * r, r * 0.17, 0, TAU); ctx.fill(); } ctx.fillStyle = '#ffe2c2'; ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, TAU); ctx.fill(); }
   else if (k === 'wall') { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = r * 0.3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.25, -r * 0.8); ctx.lineTo(r * 0.25, r * 0.8); ctx.stroke(); ctx.fillStyle = '#c9fff5'; for (const y of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.arc(-r * 0.45, y * r, r * 0.12, 0, TAU); ctx.fill(); } }
@@ -2199,7 +2210,7 @@ class Sim {
     this.dlg = null; this.dlgQ = []; this.banner = null; this.boss = null; this.bossBoom = null; this.obj = null; this.skipTut = false; this.touch = false;
     this.auto = this.kind === 'attract'; this.autoAng = 0;
     this.input = { x:0, z:0 }; this.mouse = { x:0, y:0, in:false }; this.stick = null; this.mainView = null;
-    this.lastUse = { q:-9, e:-9, dash:-9 }; this.hud = { buttons:[] }; this.slotScreen = []; this.selSlot = null; this.hovSlot = null;
+    this.lastUse = { q:-9, e:-9, dash:-9, build:-9 }; this.hud = { buttons:[] }; this.slotScreen = []; this.selSlot = null; this.hovSlot = null;
     this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0; this.dieT = 0;
     this.hero = { x:0, z:0, vx:0, vz:0, ang:0, hp:100, max:100, inv:0, dead:false, deadT:0, dashT:0, dashCd:0, qCd:0, eCd:0, qMax:12, eMax:15,
       beam:null, nova:null, bladeAng:0, level:1, xp:0, xpNext:12, hurtT:0, regenT:0, muzzle:0, trailT:0, hidden:false };
@@ -2275,7 +2286,7 @@ class Sim {
   prewarm(sec){ this.silent = true; const dt = 1 / 30; for (let t = 0; t < sec; t += dt) this.update(dt); this.silent = false; this.rt = 0; this.banner = null; }
 
   /* ----- dialogs and tutorial ----- */
-  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
+  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (this.mode === 'surv') { if (opts.then) opts.then(); return; } if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
   nextDialog(){
     const prev = this.dlg; this.dlg = null; if (prev && prev.then) prev.then();
     this.dlg = this.dlgQ.length ? this.dlgQ.shift() : null;
@@ -2313,7 +2324,7 @@ class Sim {
     this.t += dt; this.shake = Math.max(0, this.shake - dt * 30); this.punch *= Math.pow(0.02, dt); this.flash = Math.max(0, this.flash - dt * 2.5);
     if (!this.arena) { this.updatePlanets(); this.director(dt); this.updateRifts(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); if (this.phase === 'dying') this.updateDying(dt); }
     else this.arenaDirector(dt);
-    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt);
+    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick();
     this.updateBullets(dt); this.updateMissiles(dt); this.updateShells(dt); this.updateShards(dt); this.updateParts(dt);
     keep(this.enemies, e => !e.dead); keep(this.bullets, b => b.life > 0); keep(this.missiles, m => m.life > 0); keep(this.shells, s => !s.done);
     keep(this.parts, p => p.life > 0); keep(this.nums, n => n.t < n.dur); keep(this.shards, s => !s.done); keep(this.fighters, f => f.hp > 0);
@@ -2346,6 +2357,79 @@ class Sim {
     if (st) { const dead = this.fallenIds || {}, SUB = { sato:'mimer', hale:'lind' }; let skip = false;
       for (const [w, tx, opt] of st) { if (opt === 'reply' && skip) continue; skip = false; if (dead[w] && !SUB[w]) { skip = true; continue; } this.say(dead[w] ? SUB[w] : w, tx); } }
   }
+  /* ===== survival: no rounds, no dialogue; 30 minutes that keep getting harder, a calm every 5 minutes, then the Mothers ===== */
+  startSurvival(){
+    this.mode = 'surv'; this.survT = 0; this.round = 1; this.dr = 1; this.phase = 'play'; this.introView = false; this.skipTut = true; this.flags.build1 = 1;
+    this.res.metal += 120; this.res.energy += 40; this.upkT = 60; this.supT = 60; this.lullK = 0; this.finalOn = false; this.finals = []; this.cropDel = null; this.nearS = null; this.qb = null;
+    { let mp = 0; for (const k in Meta.d.up) if (k !== 'weapon') mp += Meta.d.up[k] || 0; this.mHp = 1 + Math.min(0.5, 0.02 * mp); this.mCount = 1 + Math.min(0.3, 0.0125 * mp); }
+    this.tm.hunter = 3; this.tm.crusher = 6; this.tm.bomber = 8; this.tm.ocannon = 12; this.spawnAcc = 2; this.miteAcc = 2; this.hpMul = 1;
+    const ev = [], at = (t, type, o = {}) => ev.push(Object.assign({ t, type }, o));
+    for (let t = 150; t < 1800; t += 55) at(t, 'elite'); for (let t = 210; t < 1800; t += 75) at(t, 'rift'); for (let t = 360; t < 1800; t += 50) at(t, 'carrier', { n:t > 1200 ? 2 : 1 });
+    at(260, 'encircle'); at(560, 'boss', { hp:7000 }); at(860, 'devourer', { n:1 }); at(1160, 'boss', { hp:18000 }); at(1170, 'storm'); at(1460, 'devourer', { n:2 }); at(1470, 'heavy'); at(1760, 'storm'); at(1765, 'heavy');
+    for (let t = 720; t < 1780; t += 95) at(t + rnd(-10, 10), ['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], { n:1 });
+    this.plan = ev.sort((a, b) => a.t - b.t); this.payUpkeep();
+    this.banner = { text:'SURVIVAL', sub:'Hold out for 30 minutes. Fly to a slot to build.', t:0, dur:3.5 }; }
+  survR(){ const T = this.survT; return 1 + 19 * Math.pow(Math.min(T, 1800) / 1800, 0.85) + Math.max(0, T - 1800) / 60 * 1.5; }
+  survCalm(){ const T = this.survT; return T > 290 && T < 1800 && T % 300 < 35; }
+  survDirector(dt){
+    if (this.cropDel) { this.updateCropDel(dt); return; }
+    if (this.phase !== 'play') return;
+    const T = this.survT += dt, r = this.survR(), tm = this.tm; this.dr = Math.min(20, Math.max(1, Math.round(r))); this.round = Math.floor(T / 60) + 1;
+    if (Math.floor(T) % 4 === 0) this.hpMul = clamp(1 + 0.045 * (this.hero.level - (1 + 1.25 * r)), 1, 1.8);
+    const calm = this.survCalm(), k = Math.floor(T / 300);
+    if (calm && this.lullK < k) { this.lullK = k; this.banner = { text:'CALM', sub:`${k * 5} minutes. Time to build.`, t:0, dur:3 }; this.sfx('level'); }
+    if (!calm && T > 290 && T < 1800 && T % 300 > 255 && this.warnK !== k) { this.warnK = k; this.banner = { text:'INCOMING', sub:'Something big is coming through the gate', t:0, dur:2.4 }; this.sfx('warn'); }
+    this.upkT -= dt; if (this.upkT <= 0) { this.upkT = 60; this.payUpkeep(); if (this.power < 0.99) this.banner = { text:'POWER SHORTAGE', sub:`Stations run at ${Math.round(this.power * 100)} %`, t:0, dur:2.5 }; }
+    this.supT -= dt; if (this.supT <= 0) { this.supT = 60; const m = T / 60, rew = { metal:Math.round(70 + 9 * m), energy:Math.round(28 + 3 * m) }; for (const q in rew) { this.res[q] += rew[q]; this.deliv[q] += rew[q]; } const E = this.earth; this.num(E.x, E.z - 14, `+${rew.metal} metal  +${rew.energy} energy`, false, COL.gold, 22); this.addCores(2); this.sfx('coin');
+      for (const st of [...this.turrets, ...this.outposts, ...(this.station ? [this.station] : [])]) { st.hp = st.max; st.off = false; } this.recalcShield(); const h = this.hero; if (!h.dead) h.hp = Math.min(h.max, h.hp + h.max * 0.3); }
+    if (T >= 1800 && !this.finalOn) this.startFinal();
+    let big = false, carriers = 0; for (const e of this.enemies) { if (e.dead) continue; if (e.type === 'devourer') big = true; else if (e.type === 'carrier') carriers++; }
+    const focus = big ? 0.6 : carriers >= 2 ? 0.85 : 1;
+    while (this.plan.length && this.plan[0].t <= T) { const ev = this.plan.shift(); if (calm) { ev.t = k * 300 + 36 + rnd(0, 4); this.plan.push(ev); this.plan.sort((a, b) => a.t - b.t); continue; } this.fireEvent(ev); }
+    const lull = calm ? 0.22 : 0.85 + 0.15 * Math.sin(T * 0.3), tgt = 14 + r * 3.2, crowd = clamp(1 + (tgt - this.enemies.length) / tgt * 1.6, 1, 2.6), boss = this.boss ? 0.6 : 1;
+    const rate = this.bal.count * this.mCount * (0.6 + 0.14 * (r - 1)) * lull * crowd * focus * boss, g = 2 + Math.floor(r / 2);
+    this.spawnAcc += rate * dt; if (this.spawnAcc >= g) { this.spawnAcc -= g; if (this.enemies.length < 280) this.spawnGroup('drone', g); }
+    if (!this.hero.dead) { const mr = this.bal.count * this.mCount * (1.5 + 0.35 * (r - 1)) * 1.2 * 0.33 * focus * lull, mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 280) this.spawnSwarm(mg); } }
+    if (!calm) { const f = dt * this.bal.count * this.mCount * focus;
+      if (r >= 3) { tm.hunter -= f; if (tm.hunter <= 0) { tm.hunter = Math.max(5, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } }
+      if (r >= 4) { tm.crusher -= f; if (tm.crusher <= 0) { tm.crusher = Math.max(8, 22 - r * 0.6); this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
+      if (r >= 6) { tm.bomber -= f; if (tm.bomber <= 0) { tm.bomber = Math.max(10, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } } }
+  }
+  startFinal(){
+    this.finalOn = true; const g = this.gatePos(); this.finals = [];
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3, e = this.spawnEnemy('boss', g.x + Math.cos(a) * 70, g.z + Math.sin(a) * 70, { spawnT:1.6 }); e.hp = e.max = 50000 * this.mHp; e.sh = e.shMax = e.max * 0.2; e.final = true; e.spd = 12; e.r = 58; this.finals.push(e); }
+    this.boss = this.finals[0]; this.bossRound = true; this.flash = 0.6; this.shake = 14; this.punch = 0.1; this.sfx('alarm'); this.sfx('mother');
+    this.banner = { text:'THE HARVEST', sub:'The Mothers are going for Earth. Nothing has ever stopped them.', t:0, dur:5 }; this.addCores(30); }
+  finalDown(e){ this.finals = this.finals.filter(x => x !== e && !x.dead); this.boss = this.finals[0] || null;
+    if (!this.finals.length) { this.bossRound = false; this.cropDel = { t:0 }; } else this.banner = { text:'A MOTHER IS DOWN', sub:`${this.finals.length} left`, t:0, dur:2.5 }; }
+  updateCropDel(dt){ const C = this.cropDel, t0 = C.t; C.t += dt; const t = C.t, E = this.earth; this.hero.inv = 1;
+    if (t0 < 1.2 && t >= 1.2) { for (const e of this.enemies) e.dead = true; this.bullets.length = 0; this.rifts.length = 0; this.sfx('alarm'); this.banner = { text:'...', sub:'', t:0, dur:2 }; }
+    if (t > 1.2 && t < 6.2) this.shake = Math.max(this.shake, 2 + (t - 1.2) * 2.2);
+    if (t0 < 6.2 && t >= 6.2) { this.sfx('bigboom'); this.sfx('beam'); this.flash = 0.8; }
+    if (t > 6.2 && t < 7.8 && Math.random() < dt * 14) this.explode(E.x + rnd(-30, 30), E.z + rnd(-30, 30), rnd(14, 34), Math.random() < 0.5 ? [255, 60, 80] : COL.orange, 1.2);
+    if (t0 < 7.8 && t >= 7.8) { this.flash = 1.6; this.es.hp = 0; this.sfx('bigboom'); this.banner = { text:'▚ HARVEST ▞ FAILED ▚', sub:'▚ CROP ▞ DELETED ▚', t:0, dur:6 }; Meta.d.cropDel = (Meta.d.cropDel || 0) + 1; Meta.save(); this.addCores(300); }
+    if (t > 7.8) this.flash = Math.max(this.flash, 0.9 - (t - 7.8) * 0.12);
+    if (t0 < 12 && t >= 12) { this.phase = 'over'; this.onEnd && this.onEnd(true, Object.assign(this.stats(), { surv:true, time:this.survT, deleted:true })); } }
+  drawCropDel(ctx){ const C = this.cropDel; if (!C || C.t < 1.2) return; const v = this.view, g = this.gatePos(), E = this.earth, t = C.t; v.proj(g.x, g.z, 4, P); v.proj(E.x, E.z, 4, P2); const s = P.s;
+    ctx.globalCompositeOperation = 'lighter'; const ch = Math.min(1, (t - 1.2) / 5); glow(ctx, [255, 40, 60], P.x, P.y, (30 + 120 * ch) * s * (1 + 0.1 * Math.sin(t * 30)), 0.5 + 0.5 * ch);
+    if (t < 6.2) { for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + t * 2, R = (140 - 120 * ch) * s; glow(ctx, [255, 120, 140], P.x + Math.cos(a) * R, P.y + Math.sin(a) * R * SP, 8 * s, ch); } }
+    else if (t < 9) { const w = (40 + 20 * Math.sin(t * 40)) * s * Math.min(1, (9 - t) * 1.2); this.beam(ctx, P.x, P.y, P2.x, P2.y, [255, 40, 60], w); glow(ctx, COL.white, P2.x, P2.y, 90 * s, 0.9); }
+    ctx.globalCompositeOperation = 'source-over'; }
+  /* fly-to-build: the nearest slot in reach lights up; B (or the hammer button) opens its choices without pausing */
+  slotNearHero(){ const h = this.hero; if (h.dead) return null; let best = null, bq = 1; const E = this.earth;
+    for (const s of this.slots) { let p, R; if (s.kind === 'surface') { p = E; R = E.r + 30; } else if (s.kind === 'outpost') { p = this.P[s.anchor]; R = p.r + 34; } else { p = this.slotWorld(s); R = 40; }
+      const q = Math.hypot(h.x - p.x, h.z - p.z) / R; if (q < bq) { bq = q; best = s; } } return best; }
+  updateQuick(){ if (this.mode !== 'surv') return; const s = this.phase === 'play' && !this.cropDel ? this.slotNearHero() : null; this.nearS = s ? s.id : null;
+    if (this.qb && this.qb !== this.nearS) { this.qb = null; this.onQuick && this.onQuick(null); } }
+  structCount(){ let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; return nb; }
+  drawQuickSlots(ctx){ const v = this.view, h = this.hero; ctx.lineWidth = 1.5;
+    for (const s of this.slots) { if (s.kind === 'surface' || this.slotLocked(s)) continue; const filled = this.slotFilled(s); const p = s.kind === 'outpost' ? this.P[s.anchor] : this.slotWorld(s); v.proj(p.x, p.z, 3, P); if (P.x < -40 || P.x > v.cw + 40 || P.y < -40 || P.y > v.ch + 40) continue;
+      const R = (s.kind === 'outpost' ? this.P[s.anchor].r + 10 : 12) * P.s, near = this.nearS === s.id, col = s.kind === 'outpost' ? RESCOL[s.res] : COL.gold;
+      if (filled && !near) continue; ctx.setLineDash(filled ? [] : [4, 4]); ctx.strokeStyle = rgba(col, near ? 0.95 : 0.4); ctx.lineWidth = near ? 2.4 : 1.4; ctx.beginPath(); ctx.ellipse(P.x, P.y, R * (near ? 1 + 0.08 * Math.sin(this.rt * 6) : 1), R * SP * (near ? 1 + 0.08 * Math.sin(this.rt * 6) : 1), 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    for (const st of [...this.turrets, ...this.outposts]) if (st.buildT > 0) { const p = this.structPos(st); v.proj(p.x, p.z, 4, P); ctx.strokeStyle = 'rgba(255,181,71,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, 16 * P.s, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - st.buildT / 2)); ctx.stroke(); }
+    if (this.nearS && !h.dead) { const s = this.slot(this.nearS), p = s.kind === 'surface' ? this.earth : s.kind === 'outpost' ? this.P[s.anchor] : this.slotWorld(s); v.proj(h.x, h.z, 4, P); v.proj(p.x, p.z, 3, P2);
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,181,71,.45)'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.setLineDash([]); ctx.globalCompositeOperation = 'source-over';
+      const lab = tr(s.label) + (this.qb ? '' : this.touch ? ' · tap the hammer' : ' · press B'); ctx.font = `700 11px ${FD}`; const tw = ctx.measureText(lab).width + 14; rr(ctx, P2.x - tw / 2, P2.y - 46, tw, 20, 6); ctx.fillStyle = 'rgba(9,11,30,.85)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,181,71,.7)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, lab, P2.x, P2.y - 32, 11, '#ffd27a', 700, 'center'); } }
   makePlan(r){
     const D = this.roundDur(r), ev = [];
     if (r >= 4 && r !== 10 && r !== 20) { const n = r >= 17 ? 3 : r >= 13 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:D * (0.22 + 0.55 * i / n) + rnd(-4, 4), type:'rift' }); }
@@ -2362,6 +2446,7 @@ class Sim {
     return ev.sort((a, b) => a.t - b.t);
   }
   director(dt){
+    if (this.mode === 'surv') { this.survDirector(dt); return; }
     if (this.phase === 'intro' || this.phase === 'dying' || this.phase === 'over') return;
     const r0 = this.dr || this.round, r = this.kind === 'game' && r0 > 9 ? 9 + (r0 - 9) * 0.8 : r0, D = this.roundDur(r0), tm = this.tm;
     if (this.phase === 'play') {
@@ -2398,7 +2483,7 @@ class Sim {
     else if (ev.type === 'elite') { this.spawnGroup(r >= 5 && Math.random() < 0.5 ? 'hunter' : 'drone', 1, { elite:true });
       if (!this.silent) { this.banner = { text:'ELIT', sub:'Skjut ner den för en xeno-kista', t:0, dur:2 }; if (!this.flags.elite) { this.flags.elite = 1; this.say('mimer', ST.elite, { tut:true }); } } }
     else if (ev.type === 'carrier') { this.spawnGroup('carrier', ev.n || 1, { elite:!!ev.elite }); if (ev.banner && !this.silent) { this.banner = { text:'SKÖLDBÄRARE', sub:'Bryt skölden först', t:0, dur:2.4 }; this.sfx('warn'); } }
-    else if (ev.type === 'boss') this.callBoss(r === 20 ? 30000 : 12000);
+    else if (ev.type === 'boss') this.callBoss(ev.hp || (r === 20 ? 30000 : 12000));
     else if (ev.type === 'devourer') { const g = this.gatePos(); for (let i = 0; i < (ev.n || 1); i++) { const e = this.spawnEnemy('devourer', g.x + rnd(-40, 40), g.z + rnd(-40, 40), { spawnT:1.4 }); e.cd2 = 3; }
       if (!this.silent) { this.banner = { text:'SLUKAREN', sub:'Stoppa den innan den når Jorden', t:0, dur:3 }; this.sfx('warn'); this.punch = 0.05; if (!this.flags.devourer) { this.flags.devourer = 1; this.say('lind', ST.devourer); } } }
     else if (ev.type === 'storm') { const n = Math.min(5, 3 + Math.floor((r - 6) / 4)); for (let i = 0; i < n; i++) this.openRift(true);
@@ -2508,7 +2593,7 @@ class Sim {
   updateEarth(dt){ const s = this.es; s.hitT -= dt; s.flashT -= dt; if (s.shMax > 0 && s.hitT <= 0) s.sh = Math.min(s.shMax, s.sh + dt * 10 * (this.kind === 'game' ? this.power : 1) * (1 + 0.5 * this.W.shield)); }
   earthHurt(d, pierce){
     d *= this.bal.dmg; if (this.warden() && this.earth && this.nearHero(this.earth.x, this.earth.z, 300)) d *= 0.7;
-    const s = this.es; if (this.phase === 'dying' || this.phase === 'over' || this.phase === 'won') return; s.hitT = 2; s.flashT = 0.25;
+    const s = this.es; if (this.phase === 'dying' || this.phase === 'over' || this.phase === 'won' || this.cropDel) return; s.hitT = 2; s.flashT = 0.25;
     if (s.sh > 0 && !pierce) { s.sh = Math.max(0, s.sh - d); this.sfx('shield', 0.6); return; }
     s.hp -= d; this.sfx('earth', 0.7);
     if (this.kind !== 'game') { s.hp = Math.max(s.max * 0.35, s.hp); return; }
@@ -2518,10 +2603,10 @@ class Sim {
   updateDying(dt){
     this.dieT += dt; const hero = this.dieKind === 'hero', X = hero ? this.dieX : this.earth.x, Z = hero ? this.dieZ : this.earth.z, Rr = hero ? 20 : 30;
     if (this.dieT < 1.8 && Math.random() < dt * (hero ? 6 : 9)) this.explode(X + rnd(-Rr, Rr), Z + rnd(-Rr, Rr), rnd(10, hero ? 22 : 30), Math.random() < 0.5 ? COL.orange : COL.pink, 1);
-    if (this.dieT > 2.4) { this.phase = 'over'; this.say('lind', hero ? ST.overHero : ST.over, { then:() => this.onEnd && this.onEnd(false, Object.assign(this.stats(), { hero })) }); }
+    if (this.dieT > 2.4) { this.phase = 'over'; if (this.mode === 'surv') { this.onEnd && this.onEnd(this.survT >= 1800, Object.assign(this.stats(), { hero, surv:true, time:this.survT })); return; } this.say('lind', hero ? ST.overHero : ST.over, { then:() => this.onEnd && this.onEnd(false, Object.assign(this.stats(), { hero })) }); }
   }
   updateOutposts(dt){
-    for (const o of this.outposts) { if (o.hitT > 0) o.hitT -= dt; if (o.pulse > 0) o.pulse -= dt * 1.5; if (o.off) { if (Math.random() < dt * 3) { const p = this.P[o.planet]; this.part(p.x, p.z, rnd(-10, 10), rnd(-10, 10), 1.2, [70, 70, 80], 7, 'smoke'); } continue; }
+    for (const o of this.outposts) { if (o.buildT > 0) { o.buildT -= dt; continue; } if (o.hitT > 0) o.hitT -= dt; if (o.pulse > 0) o.pulse -= dt * 1.5; if (o.off) { if (Math.random() < dt * 3) { const p = this.P[o.planet]; this.part(p.x, p.z, rnd(-10, 10), rnd(-10, 10), 1.2, [70, 70, 80], 7, 'smoke'); } continue; }
       o.t -= dt; if (o.t <= 0) { const def = odef(this.slot(o.slot)), p = this.P[o.planet]; o.t = def.every; const amt = Math.max(1, Math.round(def.amt * (1 + 0.5 * (o.lvl - 1)) * (1 + 0.25 * this.W.eco))); if (def.xeno) this.cargo.push({ from:o.planet, res:'xeno', amt:Math.round(def.xeno * (1 + 0.5 * (o.lvl - 1))), p:-0.06, x:p.x, z:p.z, ang:0, done:false });
         this.cargo.push({ from:o.planet, res:o.res, amt, p:0, x:p.x, z:p.z, ang:0, done:false }); o.pulse = 1; } }
     const E = this.earth;
@@ -2561,7 +2646,7 @@ class Sim {
       for (let i = 0; i < 30; i++) this.shards.push({ type:'xp', x:b.x + rnd(-30, 30), z:b.z + rnd(-30, 30), vx:rnd(-160, 160), vz:rnd(-160, 160), v:4, t:0, mag:false, done:false });
       this.shards.push({ type:'core', x:b.x, z:b.z, vx:0, vz:0, v:30, t:0, mag:false, done:false }, { type:'scrap', x:b.x + 10, z:b.z, vx:40, vz:0, v:150, t:0, mag:false, done:false });
       this.bossBoom = null; this.bossRound = false;
-      if (this.kind === 'game') { this.banner = { text:'MODERN BESEGRAD', sub:'Rensa de sista drönarna', t:0, dur:3.5 }; this.say('lind', ST.bossDead); if (this.phase === 'play') this.phase = 'clear'; } }
+      if (this.kind === 'game') { this.banner = { text:'MODERN BESEGRAD', sub:'Rensa de sista drönarna', t:0, dur:3.5 }; this.say('lind', ST.bossDead); if (this.phase === 'play' && this.mode !== 'surv') this.phase = 'clear'; if (this.mode === 'surv' && this.finals && this.finals.length) this.bossRound = true; } }
   }
 
   /* ----- hero ----- */
@@ -2654,6 +2739,7 @@ class Sim {
   trigger(act){
     if (this.exp) { this.exp.trigger(act); return; }
     const h = this.hero; if (h.dead || this.overlay || !(this.phase === 'play' || this.phase === 'clear')) return;
+    if (act === 'build') { if (this.mode !== 'surv' || !this.nearS) return; this.qb = this.qb ? null : this.nearS; this.lastUse.build = this.rt; this.sfx('ui'); this.onQuick && this.onQuick(this.qb); return; }
     if (act === 'q') { if (!this.qUnlocked) return; if (this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0 && h.qHold == null) h.qHold = 0; } else this.useQ(this.aimAngle()); }
     else if (act === 'e') { if (this.eUnlocked) this.useE(); }
     else if (act === 'dash') { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } this.useDash(dx, dz); }
@@ -2765,6 +2851,7 @@ class Sim {
   updateTurrets(dt){
     const mult = (1 + 0.1 * (this.built.industry || 0)) * (this.kind === 'game' ? 0.25 + 0.75 * this.power : 1), pw = this.kind === 'game' ? Math.max(0.25, this.power) : 1;
     for (const tu of this.turrets) {
+      if (tu.buildT > 0) { tu.buildT -= dt; if (tu.anchor) { const A = this.P[tu.anchor], a = tu.ang + this.t * 0.2; tu.x = A.x + Math.cos(a) * tu.rad; tu.z = A.z - Math.sin(a) * tu.rad; } continue; }
       if (tu.anchor) { const A = this.P[tu.anchor], a = tu.ang + this.t * 0.2; tu.x = A.x + Math.cos(a) * tu.rad; tu.z = A.z - Math.sin(a) * tu.rad; }
       if (tu.hitT > 0) tu.hitT -= dt;
       if (tu.off) { tu.tg = null; if (Math.random() < dt * 3) this.part(tu.x, tu.z, rnd(-10, 10), rnd(-10, 10), 1.1, [70, 70, 80], 5, 'smoke'); continue; }
@@ -2888,7 +2975,9 @@ class Sim {
   }
   bossAI(e, dt){
     const E = this.earth, h = this.hero, dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
-    if (d > 320) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { const r = (d - 300) / 40; e.wx = (-dz / d * 0.8 + dx / d * r) * e.spd * 0.6; e.wz = (dx / d * 0.8 + dz / d * r) * e.spd * 0.6; }
+    if (e.final) { if (e.flash > 0) e.shT = 3; e.shT -= dt; if (e.shT <= 0) e.sh = Math.min(e.shMax, e.sh + e.shMax * 0.04 * dt);
+      if (d > E.r + e.r * 0.7) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { e.wx = e.wz = 0; this.earthHurt(45 * dt / this.bal.dmg, true); if (Math.random() < dt * 6) this.explode(E.x + rnd(-24, 24), E.z + rnd(-24, 24), 12, COL.pink, 0.6); } }
+    else if (d > 320) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { const r = (d - 300) / 40; e.wx = (-dz / d * 0.8 + dx / d * r) * e.spd * 0.6; e.wz = (dx / d * 0.8 + dz / d * r) * e.spd * 0.6; }
     const ds = Math.hypot(e.x, e.z) || 1; if (ds < 220) { e.wx += e.x / ds * 60; e.wz += e.z / ds * 60; }
     e.halo += dt * 0.9; const hard = e.max > 20000;
     if (this.kind === 'game' && this.round >= LAST_ROUND && this.flags.sigil && !this.sigilFired && e.hp < e.max * 0.4) { this.sigilFired = true; const full = !!this.flags.saarinenStays; e.sh = e.shMax = 0; e.hp -= e.max * (full ? 0.12 : 0.06); e.cd3 = full ? 16 : 10;
@@ -2907,7 +2996,7 @@ class Sim {
   }
   kill(e, src){
     if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); if (e.elite) this.addCores(2); if (e.type === 'boss') this.addCores(25); const d = ET[e.type];
-    if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
+    if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; if (e.final) this.finalDown(e); this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
     this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
     if (e.type !== 'drone') this.shatter(e);
@@ -2931,7 +3020,7 @@ class Sim {
   checkHero(){
     const h = this.hero;
     if (this.kind === 'game' && !this.flags.lowHp && h.hp > 0 && h.hp < h.max * 0.4) { this.flags.lowHp = 1; this.say('mimer', ST.lowHp, { tut:true }); }
-    if (h.hp > 0 || h.dead) return;
+    if (this.cropDel && h.hp <= 0) h.hp = 1; if (h.hp > 0 || h.dead) return;
     h.dead = true; h.hp = 0; h.beam = null; h.nova = null; this.tractor = null; this.explode(h.x, h.z, 24, COL.gold, 1.5); this.sfx('bigboom');
     if (this.kind !== 'game') { h.deadT = 5; return; }
     if (this.reserves > 0) { this.reserves--; h.deadT = 3; if (!this.silent) this.banner = { text:'RESERVSKEPPET STARTAR', sub:'Tillbaka vid Jorden om 3 sekunder', t:0, dur:3 }; return; }
@@ -3083,7 +3172,10 @@ class Sim {
       if (this.built.exchange) for (const [tid, nm, give, get] of TRADES) out.push({ id:tid, name:nm, desc:'Råvarubörsen. Byt så många gånger du vill.', cost:give, ok:can(give) }); }
     return out;
   }
-  build(id, opt){
+  build(id, opt){ const nT = this.turrets.length, nO = this.outposts.length, msg = this.build0(id, opt);
+    if (msg && this.mode === 'surv') { if (this.turrets.length > nT) this.turrets[this.turrets.length - 1].buildT = 2; if (this.outposts.length > nO) this.outposts[this.outposts.length - 1].buildT = 2; }
+    if (msg && this.kind === 'game' && !this.noSave && this.structCount() >= 12) revealShip('ingenjoren'); return msg; }
+  build0(id, opt){
     const s = this.slot(id), o = this.slotOptions(id).find(x => x.id === opt); if (!o || !o.ok) return null;
     for (const k in o.cost) this.res[k] -= o.cost[k]; this.sfx('build');
     const td = TRADES.find(x => x[0] === opt); if (td) { for (const k in td[3]) this.res[k] += td[3][k]; return td[1]; }
@@ -3108,7 +3200,7 @@ class Sim {
     this.drawBg(ctx, cw, ch);
     if (!this.arena) { this.drawGrid(ctx); this.drawAsteroids(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); this.drawGate(ctx); this.drawRifts(ctx); }
     else this.drawArenaGrid(ctx);
-    this.drawStructures(ctx, dpr); this.drawShards(ctx); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr);
+    if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); if (this.cropDel) this.drawCropDel(ctx);
     if (o.main && !this.arena) { bloomPass(ctx); this.drawFlare(ctx, cw, ch); vignette(ctx, cw, ch); }
     this.drawNums(ctx);
     if (!this.arena) { if (!(this.phase === 'build' && !this.buildFocus)) this.drawLabels(ctx, compact); if (this.phase === 'build') this.drawSlots(ctx, o.main, compact); this.drawHUD(ctx, cw, ch, compact, o, dpr); }
@@ -3474,6 +3566,7 @@ class Sim {
     if (o.main) this.hud.buttons.push({ x, y, r:r + 4, act });
   }
   statusLine(){
+    if (this.mode === 'surv') { if (this.survT >= 1800) return `Stop the Mothers: ${this.finals.length} left`; if (this.nearS) return this.qb ? 'Pick something to build' : this.touch ? 'Tap the hammer to build' : 'Press B to build here'; return `Supplies from Earth in ${Math.ceil(this.supT)} s`; }
     if (this.phase === 'intro') return 'Fienden är på väg';
     if (this.phase === 'clear') return `Rensa de sista: ${this.enemies.length} kvar`;
     if (this.bossRound) return 'Besegra Modern';
@@ -3482,10 +3575,13 @@ class Sim {
   }
   hudFull(ctx, cw, ch, o){
     const h = this.hero, S = this.es, pad = 16, r = this.round, D = this.roundDur(r), timeLeft = this.phase === 'play' && !this.bossRound ? D - this.roundT : this.phase === 'intro' ? D : 0;
-    panel(ctx, pad, pad, 216, 88); txt(ctx, 'RUNDA', pad + 14, pad + 21, 10.5, '#9ba2d0', 600); txt(ctx, this.bossRound ? 'BOSS' : 'KVAR', pad + 202, pad + 21, 10.5, '#9ba2d0', 600, 'right');
+    if (this.mode === 'surv') { const T = this.survT || 0, calm = this.survCalm(), fin = T >= 1800, nx = 300 - (T % 300); panel(ctx, pad, pad, 216, 88); txt(ctx, 'TIME', pad + 14, pad + 21, 10.5, '#9ba2d0', 600); txt(ctx, fin ? 'THE HARVEST' : calm ? 'CALM' : 'NEXT CALM', pad + 202, pad + 21, 10.5, fin ? '#ff4f9a' : calm ? '#46e3c8' : '#9ba2d0', 600, 'right');
+      txt(ctx, fmtTime(T), pad + 14, pad + 53, 30, fin ? '#ff4f9a' : '#ffffff', 700); if (!fin) txt(ctx, calm ? fmtTime(35 - T % 300) : fmtTime(nx), pad + 202, pad + 52, 20, calm ? '#46e3c8' : '#ffb547', 700, 'right');
+      bar(ctx, pad + 14, pad + 61, 188, 4, fin ? (this.boss ? 1 - this.finals.reduce((a, e) => a + e.hp, 0) / this.finals.reduce((a, e) => a + e.max, 0) : 1) : T / 1800, fin ? '#ff4f9a' : '#ffb547'); txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB); }
+    else { panel(ctx, pad, pad, 216, 88); txt(ctx, 'RUNDA', pad + 14, pad + 21, 10.5, '#9ba2d0', 600); txt(ctx, this.bossRound ? 'BOSS' : 'KVAR', pad + 202, pad + 21, 10.5, '#9ba2d0', 600, 'right');
     txt(ctx, String(r), pad + 14, pad + 53, 32, '#ffffff', 700); ctx.font = `700 32px ${FD}`; const rw = ctx.measureText(String(r)).width; txt(ctx, `/ ${LAST_ROUND}`, pad + 20 + rw, pad + 53, 15, '#9ba2d0', 600);
     txt(ctx, this.bossRound ? 'MODERN' : fmtTime(timeLeft), pad + 202, pad + 52, this.bossRound ? 16 : 22, this.bossRound ? '#ff4f9a' : '#ffb547', 700, 'right'); bar(ctx, pad + 14, pad + 61, 188, 4, this.bossRound ? (this.boss ? 1 - this.boss.hp / this.boss.max : 1) : this.phase === 'play' ? this.roundT / D : this.phase === 'intro' ? 0 : 1, this.bossRound ? '#ff4f9a' : '#ffb547');
-    txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB);
+    txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB); }
     const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48);
     if (S.flashT > 0) { rr(ctx, ex - 12, pad, ew + 24, 48, 10); ctx.strokeStyle = `rgba(255,80,80,${S.flashT * 3})`; ctx.lineWidth = 2; ctx.stroke(); }
     txt(ctx, this.power < 0.99 && this.kind === 'game' ? `JORDEN · STRÖM ${Math.round(this.power * 100)} %` : 'JORDEN', ex, pad + 18, 10.5, this.power < 0.99 && this.kind === 'game' ? '#ff9a3c' : '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Jordskorpa ${Math.round(S.hp)}` : `Jordskorpa ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
@@ -3515,11 +3611,12 @@ class Sim {
     this.abilityBtn(ctx, cw - 16 - R, by, R, 'dash', 'MELLANSLAG', h.dashCd, this.dashMax(), 'dash', o, false, '');
     this.abilityBtn(ctx, cw - 16 - R - 82, by, R, 'e', 'E', ...this.abE(), this.eIcon(), o, !this.eUnlocked, 'NIVÅ 10');
     this.abilityBtn(ctx, cw - 16 - R - 144, by, R, 'q', 'Q', ...this.abQ(), this.qIcon(), o, !this.qUnlocked, 'NIVÅ 5');
+    if (this.mode === 'surv') this.abilityBtn(ctx, cw - 16 - R - 214, by, R, 'build', 'B', 0, 1, 'hammer', o, !this.nearS, '');
   }
   hudCompact(ctx, cw, ch, o){
     const h = this.hero, S = this.es, D = this.roundDur(this.round);
     bar(ctx, 0, 0, cw, 4, h.xp / h.xpNext, '#a77bff', 'rgba(255,255,255,0.08)');
-    txt(ctx, `RUNDA ${this.round}/${LAST_ROUND}`, 10, 22, 12, '#ffffff', 700); txt(ctx, this.bossRound ? 'MODERN' : this.phase === 'clear' ? `${this.enemies.length} kvar` : fmtTime(this.phase === 'play' ? D - this.roundT : D), 10, 38, 12, this.bossRound ? '#ff4f9a' : '#ffb547', 700);
+    if (this.mode === 'surv') { const T = this.survT || 0; txt(ctx, fmtTime(T), 10, 22, 13, T >= 1800 ? '#ff4f9a' : '#ffffff', 700); txt(ctx, T >= 1800 ? 'THE HARVEST' : this.survCalm() ? 'CALM' : `CALM IN ${fmtTime(300 - T % 300)}`, 10, 38, 11, this.survCalm() ? '#46e3c8' : '#ffb547', 700); } else { txt(ctx, `RUNDA ${this.round}/${LAST_ROUND}`, 10, 22, 12, '#ffffff', 700); txt(ctx, this.bossRound ? 'MODERN' : this.phase === 'clear' ? `${this.enemies.length} kvar` : fmtTime(this.phase === 'play' ? D - this.roundT : D), 10, 38, 12, this.bossRound ? '#ff4f9a' : '#ffb547', 700); }
     let wx = 10; for (const k of WEAPONS) { if (!this.W[k]) continue; icon2(ctx, k, wx + 6, 54, 5.5); wx += 15; }
     const ew = Math.min(130, cw * 0.32), ex = cw / 2 - ew / 2; txt(ctx, 'JORDEN', cw / 2, 18, 9, '#46e3c8', 600, 'center');
     if (S.shMax > 0) bar(ctx, ex, 23, ew, 3, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, 28, ew, 5, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8');
@@ -3530,6 +3627,7 @@ class Sim {
     this.abilityBtn(ctx, cw - 14 - R, ch - 14 - R, R, 'dash', '', h.dashCd, this.dashMax(), 'dash', o, false, '');
     this.abilityBtn(ctx, cw - 14 - R * 3.3, ch - 14 - R * 0.75, R * 0.8, 'q', '', ...this.abQ(), this.qIcon(), o, !this.qUnlocked, 'NV 5');
     this.abilityBtn(ctx, cw - 14 - R * 1.1, ch - 14 - R * 3.2, R * 0.8, 'e', '', ...this.abE(), this.eIcon(), o, !this.eUnlocked, 'NV 10');
+    if (this.mode === 'surv') this.abilityBtn(ctx, cw - 14 - R * 3.2, ch - 14 - R * 2.7, R * 0.8, 'build', '', 0, 1, 'hammer', o, !this.nearS, '');
     if (this.touch || o.phone) { let bx, by, kx, ky; const BR = Math.max(34, Math.min(46, ch * 0.12));
       if (this.stick && !o.phone) { bx = this.stick.bx; by = this.stick.by; kx = bx + this.stick.dx * BR * 0.8; ky = by + this.stick.dz * BR * 0.8; }
       else { bx = 18 + BR * 1.2; by = ch - 18 - BR * 1.2; const sp = Math.hypot(h.vx, h.vz) / 200, a = Math.atan2(h.vz, h.vx); kx = bx + Math.cos(a) * Math.min(1, sp) * BR * 0.7; ky = by + Math.sin(a) * Math.min(1, sp) * BR * 0.7; }
@@ -4243,8 +4341,8 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 /* new game */
 let lastSum = null, triedOnce = false;
 function wireGame(){ stage.classList.add('playing'); game = new Sim({ kind:'game', bal:BAL }); game.mainView = mainView; game.touch = isTouch;
-  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; }
-function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave) return; const g = game;
+  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; game.onQuick = showQuick; $('qb').hidden = true; }
+function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave || game.mode === 'surv') return; const g = game;
   const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
     banned:[...g.banned], lockedId:g.lockedId, flags:g.flags, kills:g.kills, q:g.qUnlocked, e:g.eUnlocked, charge:g.charge, es:{ hp:g.es.hp, max:g.es.max },
     turrets:g.turrets.map(t => [t.type, t.slot, t.lvl]), outposts:g.outposts.map(o => [o.slot, o.lvl]), station:!!g.station,
@@ -4268,7 +4366,7 @@ function startNewGame(retry){
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building');
   game.beginIntro(retry); stage.focus({ preventScroll:true });
 }
-$('startBtn').addEventListener('click', () => { Sound.init(); openHangar(); });
+$('startBtn').addEventListener('click', () => { Sound.init(); hgMode = 'story'; lastMode = 'story'; openHangar(); });
 /* the hangar: every ship is on the floor from the start; the ones not found yet are shadows with a hint */
 let hgPick = null;
 function shipCanvas(cv, id, state){ const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.max(120, Math.round((r.width || 150) * dpr)); cv.width = cv.height = W; const g = cv.getContext('2d'), sp = SPR[id];
@@ -4288,18 +4386,31 @@ function renderHangar(){ const M = Meta.d, grid = $('hgGrid'); grid.innerHTML = 
     if (st === 2) { const pick = () => { hgPick = id; M.ship = id; Meta.save(); Sound.play('ui'); renderHangar(); }; b.addEventListener('click', pick); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); } }
   grid.querySelectorAll('[data-buy]').forEach(bt => bt.addEventListener('click', e => { e.stopPropagation(); const id = bt.dataset.buy, S = SHIPS[id]; if (M.cores < S.cost) return; M.cores -= S.cost; M.ships[id] = 2; M.ship = hgPick = id; if (M.newShip === id) M.newShip = null; Meta.save(); Sound.play('build'); toast(`${S.name} is yours.`); renderHangar(); updTitleBtns(); }));
   $('hgSub').textContent = `Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores. You have ${M.cores} Sun cores.`; }
-function openHangar(){ Sound.play('ui'); $('hangar').hidden = false; renderHangar(); }
+function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : 'Before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : 'Launch'; $('hangar').hidden = false; renderHangar(); }
 $('hgBack').addEventListener('click', () => { $('hangar').hidden = true; Sound.play('ui'); });
-$('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.d.newShip && Meta.d.ships[Meta.d.newShip] === 2) Meta.d.newShip = null; Meta.save(); newGame(false); });
+$('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.d.newShip && Meta.d.ships[Meta.d.newShip] === 2) Meta.d.newShip = null; Meta.save(); if (hgMode === 'surv') startSurvival(); else newGame(false); });
+let hgMode = 'story', lastMode = 'story';
+$('survBtn').addEventListener('click', () => { Sound.init(); hgMode = 'surv'; openHangar(); });
+function startSurvival(){ lastMode = 'surv'; wireGame(); game.skipTut = true; game.applyMeta(); Meta.d.runs++; Meta.save();
+  $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.startSurvival(); stage.focus({ preventScroll:true }); }
+/* the quick-build strip: the choices of the slot you are next to, the game keeps running */
+let qbIv = null;
+function showQuick(id){ const el = $('qb'); clearInterval(qbIv); if (!id || !game) { el.hidden = true; return; } el.hidden = false; renderQuick(); qbIv = setInterval(() => { if (!game || !game.qb) { clearInterval(qbIv); return; } renderQuick(); }, 400); }
+function renderQuick(){ const g = game, id = g && g.qb; if (!id) return; const s = g.slot(id), opts = g.slotOptions(id), row = $('qbRow');
+  $('qbT').textContent = tr(s.label); $('qbS').textContent = g.touch ? 'Tap to build. The game keeps going.' : 'Press 1–9 or click. B closes. The game keeps going.';
+  const RN = { metal:'metal', energy:'energy', xeno:'xeno' }, key = opts.map(o => o.id + (o.ok ? 1 : 0) + JSON.stringify(o.cost)).join('|'); if (row.dataset.key === key) return; row.dataset.key = key;
+  row.innerHTML = opts.slice(0, 9).map((o, i) => `<button type="button" class="qbo" data-o="${o.id}" ${o.ok ? '' : 'disabled'}><span class="k">${i + 1}</span><b>${tr(o.name)}</b><span class="c">${Object.keys(o.cost).map(k => `${o.cost[k]} ${RN[k]}`).join(' · ') || (o.done ? tr('Klart') : '')}</span><small>${tr(o.desc)}</small></button>`).join('');
+  row.querySelectorAll('[data-o]').forEach(b => b.addEventListener('click', () => quickPick(b.dataset.o))); }
+function quickPick(oid){ const g = game; if (!g || !g.qb) return; const m = g.build(g.qb, oid); if (m) { toast(m); Sound.play('build'); } $('qbRow').dataset.key = ''; renderQuick(); stage.focus({ preventScroll:true }); }
 $('tShips').addEventListener('click', () => { for (const id in SHIPS) if (SHIPS[id].play) Meta.d.ships[id] = 2; else if (!Meta.d.ships[id]) Meta.d.ships[id] = 1; Meta.save(); toast('All ships unlocked for testing'); });
 $('introBtn').addEventListener('click', () => { Sound.init(); playIntro(); });
-$('endRetry').addEventListener('click', () => { Sound.init(); newGame(true); });
+$('endRetry').addEventListener('click', () => { Sound.init(); if (lastMode === 'surv') startSurvival(); else newGame(true); });
 $('endCheck').addEventListener('click', () => { loadRun(); });
 $('contBtn').addEventListener('click', () => { loadRun(); });
 $('forgeBtn').addEventListener('click', () => openForge()); $('endForge').addEventListener('click', () => openForge());
 $('forgeClose').addEventListener('click', () => { $('forge').hidden = true; Sound.play('ui'); updTitleBtns(); });
 function updTitleBtns(){ const r = readRun(), c = $('contBtn'); c.hidden = !r; if (r) c.textContent = r.died ? tr(`Försök igen från runda ${r.round + 1}`) : tr(`Fortsätt · runda ${r.round + 1}`);
-  $('forgeBtn').textContent = tr(`Solsmedjan · ${Meta.d.cores} solkärnor`); }
+  $('forgeBtn').textContent = tr(`Solsmedjan · ${Meta.d.cores} solkärnor`); $('survBtn').textContent = Meta.d.survBest ? `Survival · best ${fmtTime(Meta.d.survBest)}` : 'Survival'; $('endRetry').textContent = 'New run'; }
 function openForge(){ Sound.play('ui'); renderForge(); $('forge').hidden = false; }
 function renderForge(){ $('forgeCores').textContent = tr(`Du har ${Meta.d.cores} solkärnor`);
   $('forgeList').innerHTML = UPG.map(([id, name, desc, costs]) => { const l = Meta.lv(id), mx = costs.length, c = costs[l], pips = costs.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
@@ -4429,6 +4540,7 @@ $('buildBack').addEventListener('click', () => { unfocus(); stage.focus({ preven
 
 /* end screen */
 function showEnd(won, st){
+  if (st && st.surv) { showSurvEnd(won, st); return; }
   lastEnd = [won, st]; $('end').hidden = false; $('endEyebrow').textContent = tr(won ? 'Kapitel 1 klart' : 'Omgången är slut');
   const fl = (game && game.flags) || {}, ajar = won && fl.sigil && !fl.saarinenStays, fallen = (game && game.fallen) || [];
   $('endFallen').hidden = !fallen.length; $('endFallen').textContent = fallen.length ? LG('De stupade: ', 'The fallen: ') + fallen.map(f => f.name).join(', ') : '';
@@ -4440,11 +4552,18 @@ function showEnd(won, st){
   const r = readRun(), ch = $('endCheck'); ch.hidden = won || !r; if (r && !won) ch.textContent = tr(`Försök igen från runda ${r.round + 1} · färre solkärnor`); updTitleBtns();
 }
 
+function showSurvEnd(won, st){ lastEnd = [won, st]; const M = Meta.d, t = Math.floor(st.time || 0), best = M.survBest || 0; if (!lastEnd.done) { lastEnd.done = true; M.survBest = Math.max(best, t); Meta.save(); }
+  $('end').hidden = false; $('endFallen').hidden = true; $('endCheck').hidden = true;
+  $('endEyebrow').textContent = st.deleted ? 'Survival · secret ending' : won ? 'Survival · you held out' : 'Survival';
+  $('endTitle').textContent = st.deleted ? 'Crop deleted' : won ? `You held out ${fmtTime(t)}` : st.hero ? `The ${(SHIPS[game.ship] || SHIPS.solsmeden).name.replace(/^The /, '')} went down at ${fmtTime(t)}` : `Earth fell at ${fmtTime(t)}`;
+  $('endStats').innerHTML = `<div><dt>Time</dt><dd>${fmtTime(t)}</dd></div><div><dt>Level</dt><dd>${st.level}</dd></div><div><dt>Destroyed</dt><dd>${fmtNum(st.kills)}</dd></div>`;
+  $('endText').textContent = st.deleted ? 'You brought down every Mother. The Harvesters decided the crop was not worth keeping. Nobody said this would end well.' : won ? 'Thirty minutes. Then the Mothers came, and nothing has ever stopped them. In theory, something could.' : t > best ? `New best time. The old one was ${fmtTime(best)}.` : `Best time: ${fmtTime(Math.max(best, t))}. Make it to 30:00 and see what comes through.`;
+  const g = game, rc = (g && g.runCores) || 0; $('endCores').textContent = `+${rc} Sun cores this run · total ${M.cores}`; $('endRetry').textContent = 'Again'; updTitleBtns(); }
 let toastT = null;
 function toast(s){ const t = $('toast'); t.textContent = tr(s); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
 
 /* input */
-const keys = new Set(), GAME = new Set(['+','-','=','w','a','s','d','q','e','r','f',' ','1','2','3','p','m','h','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+const keys = new Set(), GAME = new Set(['+','-','=','w','a','s','d','q','e','r','f',' ','1','2','3','4','5','6','7','8','9','b','p','m','h','Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 function updInput(){ if (!game) return; let x = 0, z = 0; if (keys.has('a') || keys.has('ArrowLeft')) x--; if (keys.has('d') || keys.has('ArrowRight')) x++; if (keys.has('w') || keys.has('ArrowUp')) z--; if (keys.has('s') || keys.has('ArrowDown')) z++; game.input.x = x; game.input.z = z; }
 function onKey(e){
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (!GAME.has(k)) return false;
@@ -4459,6 +4578,8 @@ function onKey(e){
   if (game.exp && !game.overlay && (k === '1' || k === '2' || k === '3')) { game.exp.selWeapon(+k - 1); return true; }
   if (game.overlay === 'dialog') { if (!e.repeat && (k === ' ' || k === 'Enter')) advanceDialog(); return true; }
   if (game.overlay === 'boost') { if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') doReroll(); return true; }
+  if (k === 'b') { if (!e.repeat) game.trigger('build'); return true; }
+  if (game.qb && !game.overlay && /^[1-9]$/.test(k)) { const o = game.slotOptions(game.qb)[+k - 1]; if (o) quickPick(o.id); return true; }
   if (k === 'Escape') { if (game.phase === 'build' && game.buildFocus) unfocus(); return true; }
   if (k === 'Enter' && game.phase === 'build') { $('startRound').click(); return true; }
   keys.add(k);
