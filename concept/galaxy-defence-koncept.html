@@ -677,7 +677,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <ul class="abil"><li><b>Repair:</b> repairs nearby buildings.</li><li><kbd>Q</kbd><b>Quick turret:</b> deploys a temporary turret.</li><li><kbd>E</kbd><b>Drone swarm:</b> small drones that hunt enemies.</li></ul>
       </div></article>
       <article class="card"><canvas data-ship="spoket"></canvas><div class="in">
-        <div class="row"><h3>The Ghost</h3><span class="chip" style="color:var(--violet)">Coming later</span></div>
+        <div class="row"><h3>The Ghost</h3><span class="chip" style="color:var(--violet)">Beat chapter 1</span></div>
         <span class="tag" style="color:var(--violet)">Control</span>
         <ul class="abil"><li><b>Shadow:</b> invisible while standing still.</li><li><kbd>Q</kbd><b>Gravity well:</b> pulls enemies together into a clump.</li><li><kbd>E</kbd><b>Phase jump:</b> teleports a short distance forward.</li></ul>
       </div></article>
@@ -1105,6 +1105,8 @@ function icon(ctx, k, x, y, r){
   else if (k === 'beam') { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(-r * 0.5, 0, r * 0.36, 0, TAU); ctx.fill(); ctx.fillRect(-r * 0.3, -r * 0.2, r * 1.2, r * 0.4); ctx.fillStyle = '#fff6d0'; ctx.fillRect(-r * 0.3, -r * 0.07, r * 1.2, r * 0.14); }
   else if (k === 'nova') { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, TAU); ctx.fill(); ctx.lineWidth = r * 0.12; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45); ctx.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); } ctx.stroke(); }
   else if (k === 'hammer') { ctx.rotate(-0.6); ctx.fillStyle = '#c9a27a'; ctx.fillRect(-r * 0.09, -r * 0.2, r * 0.18, r); ctx.fillStyle = '#ffb547'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.42); ctx.fillStyle = '#fff1d6'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.1); }
+  else if (k === 'well') { ctx.strokeStyle = '#a77bff'; ctx.lineWidth = r * 0.12; for (const q of [0.8, 0.55, 0.3]) { ctx.globalAlpha = 1.2 - q; ctx.beginPath(); ctx.arc(0, 0, r * q, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; ctx.fillStyle = '#1a0f33'; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, TAU); ctx.fill(); }
+  else if (k === 'phase') { ctx.fillStyle = '#a77bff'; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(-r * 0.5, 0, r * 0.25, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#c9b6ff'; ctx.lineWidth = r * 0.12; ctx.setLineDash([r * 0.15, r * 0.12]); ctx.beginPath(); ctx.moveTo(-r * 0.25, 0); ctx.lineTo(r * 0.3, 0); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(r * 0.55, 0, r * 0.28, 0, TAU); ctx.fill(); }
   else if (k === 'turret') { ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * r * 0.55, r * 0.25 + Math.sin(a) * r * 0.4); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe2c2'; ctx.fillRect(-r * 0.1, -r * 0.75, r * 0.2, r * 0.8); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.25, 0, TAU); ctx.fill(); }
   else if (k === 'swarm') { ctx.fillStyle = '#ff9a3c'; for (const [x, y] of [[0, -0.55], [0.5, -0.1], [0.35, 0.5], [-0.35, 0.5], [-0.5, -0.1]]) { ctx.beginPath(); ctx.arc(x * r, y * r, r * 0.17, 0, TAU); ctx.fill(); } ctx.fillStyle = '#ffe2c2'; ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, TAU); ctx.fill(); }
   else if (k === 'wall') { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = r * 0.3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.25, -r * 0.8); ctx.lineTo(r * 0.25, r * 0.8); ctx.stroke(); ctx.fillStyle = '#c9fff5'; for (const y of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.arc(-r * 0.45, y * r, r * 0.12, 0, TAU); ctx.fill(); } }
@@ -1940,7 +1942,7 @@ const SHIPS = {
   solsmeden:{ name:'The Sunsmith', role:'Damage', rgb:'255,181,71', cost:0, play:true, abil:['Solar charge: fills fastest near the Sun', 'Q Sunbeam, from level 5', 'E Solar Flare, from level 10'], blurb:'An asteroid cutter with a sun in its belly.' },
   vaktaren:{ name:'The Warden', role:'Defence', rgb:'70,227,200', cost:100, play:true, cond:"Survive round 6, the Mother's first visit.", abil:['Shield field: stations and Earth near you take less damage', 'Q Shield wall, from level 5', 'E Tractor beam, from level 10', 'Tougher hull, a little slower'], blurb:'A tug built to shove asteroids out of orbit. Now it shoves other things.' },
   ingenjoren:{ name:'The Engineer', role:'Build', rgb:'255,154,60', cost:200, play:true, cond:'Have 12 buildings at the same time in one run.', abil:['Repair field: fixes buildings and Earth nearby, even knocked-out ones', 'Q Quick turret, from level 5', 'E Drone swarm, from level 10', 'Starts every run with 150 extra metal'], blurb:'A flying workshop from the lunar shipyard. It builds faster than it shoots.' },
-  spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:false, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: invisible while standing still', 'Q Gravity well', 'E Phase jump'], blurb:'Nobody will say where it came from.' } };
+  spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: hold still and they lose you; the first seconds after hit 40% harder', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
 if (!Meta.d.ships) Meta.d.ships = { solsmeden:2 }; if (!Meta.d.ship || Meta.d.ships[Meta.d.ship] !== 2) Meta.d.ship = 'solsmeden';
 if ((Meta.d.best || 0) >= 7 && !Meta.d.ships.vaktaren) { Meta.d.ships.vaktaren = 1; Meta.d.newShip = 'vaktaren'; }
 function revealShip(id){ if (Meta.d.ships[id]) return false; Meta.d.ships[id] = 1; Meta.d.newShip = id; Meta.save(); const S = SHIPS[id];
@@ -2078,6 +2080,9 @@ const ST = {
   cargoLost:"A cargo drone from the outer planets was shot down. It is a long way in from Jupiter and Saturn. Escort them, or build defences along the route.",
   qK:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold Q to charge, aim with the mouse, release to fire. It goes through everything and cracks shields.",
   qT:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold the beam button and drag to aim, release to fire.",
+  gqK:"Gravity well ready. Hold Q to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
+  gqT:"Gravity well ready. Hold the button and drag to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
+  ge:"Phase jump ready. You skip forward through space and cut anything in the way. Please do not ask me how it works. I asked. Nobody knows.",
   nqK:"Quick turret ready. Hold Q to aim, release to drop a turret. It shoots on its own until the power runs out. Two at a time.",
   nqT:"Quick turret ready. Hold the button and drag to aim, release to drop a turret. It shoots on its own until the power runs out. Two at a time.",
   ne:"Drone swarm ready. Eight little helpers that go after anything near you. They are not smart, but they are very motivated.",
@@ -2214,7 +2219,7 @@ class Sim {
     this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0; this.dieT = 0;
     this.hero = { x:0, z:0, vx:0, vz:0, ang:0, hp:100, max:100, inv:0, dead:false, deadT:0, dashT:0, dashCd:0, qCd:0, eCd:0, qMax:12, eMax:15,
       beam:null, nova:null, bladeAng:0, level:1, xp:0, xpNext:12, hurtT:0, regenT:0, muzzle:0, trailT:0, hidden:false };
-    this.qUnlocked = false; this.eUnlocked = false; this.ship = 'solsmeden'; this.walls = []; this.tractor = null; this.qturrets = []; this.swarm = [];
+    this.qUnlocked = false; this.eUnlocked = false; this.ship = 'solsmeden'; this.walls = []; this.tractor = null; this.qturrets = []; this.swarm = []; this.wells = []; this.phaseFx = [];
     this.res = { metal:0, energy:0, xeno:0 };
     if (this.arena) this.setupArena(); else { this.setupWorld(); if (this.kind === 'attract') this.setupAttract(); else this.setupGame(); }
   }
@@ -2252,7 +2257,7 @@ class Sim {
     this.round = 7; this.phase = 'play'; this.roundT = 20; this.plan = this.makePlan(7).filter(e => e.t > 20 && e.type !== 'encircle');
     const E = this.earth; this.hero.x = E.x + 110; this.hero.z = E.z; this.camX = this.hero.x; this.camZ = this.hero.z;
   }
-  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; this.ship = Meta.d.ships[Meta.d.ship] === 2 ? Meta.d.ship : 'solsmeden'; if (this.ship === 'vaktaren') h.max += 30; if (this.ship === 'ingenjoren') this.res.metal += 150; h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
+  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; this.ship = Meta.d.ships[Meta.d.ship] === 2 ? Meta.d.ship : 'solsmeden'; if (this.ship === 'vaktaren') h.max += 30; if (this.ship === 'ingenjoren') this.res.metal += 150; if (this.ship === 'spoket') h.max -= 15; h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
     const w = Meta.d.wpn, wi = START_WPN.indexOf(w); if (wi > 0 && wi <= L('weapon')) { this.W.pulse = 0; this.W[w] = 1; }
     this.res.metal += 50 * L('supply'); this.metaRerolls = L('luck'); this.xpMeta = 1 + 0.05 * L('veteran'); this.reserves += L('reserveU');
     this.es.max = Math.round(this.es.max * (1 + 0.1 * L('planet'))); this.es.hp = this.es.max; }
@@ -2582,7 +2587,7 @@ class Sim {
     this.addCores(3 + 2 * r); if (r >= LAST_ROUND) this.addCores(30);
     for (const s of this.shards) this.collect(s, true); this.shards.length = 0;
     const sum = { round:r, reward:rew, deliv:Object.assign({}, this.deliv), scrap:this.scrapGot }; this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0;
-    const h = this.hero; h.hp = h.max; h.dead = false; h.beam = null; h.nova = null; this.walls.length = 0; this.tractor = null; this.qturrets.length = 0; this.swarm.length = 0;
+    const h = this.hero; h.hp = h.max; h.dead = false; h.beam = null; h.nova = null; this.walls.length = 0; this.tractor = null; this.qturrets.length = 0; this.swarm.length = 0; this.wells.length = 0; h.shadow = false;
     for (const t of this.turrets) { t.hp = t.max; t.off = false; } for (const o of this.outposts) { o.hp = o.max; o.off = false; } if (this.station) { this.station.hp = this.station.max; this.station.off = false; }
     if (this.kind === 'game' && r < LAST_ROUND) { const fix = Math.round(Math.min(this.es.max - this.es.hp, this.es.max * 0.04)); if (fix > 0) { this.es.hp += fix; sum.earthFix = fix; } }
     this.recalcShield(); this.es.sh = this.es.shMax; if (this.horrorDone) { this.horrorDone = false; this.es.hp = Math.max(this.es.hp, this.es.max * 0.35); }
@@ -2659,17 +2664,18 @@ class Sim {
   }
 
   /* ----- hero ----- */
-  speed(){ return 190 * (1 + 0.1 * this.W.thrust) * (this.ship === 'vaktaren' ? 0.9 : 1); }
+  speed(){ return 190 * (1 + 0.1 * this.W.thrust) * (this.ship === 'vaktaren' ? 0.9 : this.ship === 'spoket' ? 1.15 : 1); }
   warden(){ return this.ship === 'vaktaren'; }
   engineer(){ return this.ship === 'ingenjoren'; }
-  shipCol(){ return this.warden() ? '#46e3c8' : this.engineer() ? '#ff9a3c' : '#ffb547'; }
-  shipLabel(){ return this.warden() ? 'WARDEN' : this.engineer() ? 'ENGINEER' : 'SOLSMEDEN'; }
-  qIcon(){ return this.warden() ? 'wall' : this.engineer() ? 'turret' : 'beam'; }
-  eIcon(){ return this.warden() ? 'tractor' : this.engineer() ? 'swarm' : 'nova'; }
+  ghost(){ return this.ship === 'spoket'; }
+  shipCol(){ return this.warden() ? '#46e3c8' : this.engineer() ? '#ff9a3c' : this.ghost() ? '#a77bff' : '#ffb547'; }
+  shipLabel(){ return this.warden() ? 'WARDEN' : this.engineer() ? 'ENGINEER' : this.ghost() ? 'GHOST' : 'SOLSMEDEN'; }
+  qIcon(){ return this.warden() ? 'wall' : this.engineer() ? 'turret' : this.ghost() ? 'well' : 'beam'; }
+  eIcon(){ return this.warden() ? 'tractor' : this.engineer() ? 'swarm' : this.ghost() ? 'phase' : 'nova'; }
   nearHero(x, z, R){ const h = this.hero; return !h.dead && dist2(x, z, h.x, h.z) < R * R; }
-  dashMax(){ return 2.8 * (1 - 0.15 * this.W.thrust); }
+  dashMax(){ return 2.8 * (1 - 0.15 * this.W.thrust) * (this.ship === 'spoket' ? 0.7 : 1); }
   rateMul(){ return 1 + 0.12 * this.W.rate; }
-  dmgMul(){ return (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (this.kind === 'game' ? (this.charge >= 100 ? 1.25 : 1) : 1 + this.solar()); }
+  dmgMul(){ return (this.ship === 'spoket' && this.hero.ambushT > 0 ? 1.4 : 1) * (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (this.kind === 'game' ? (this.charge >= 100 ? 1.25 : 1) : 1 + this.solar()); }
   critP(){ return 0.12 + 0.08 * this.W.crit; }
   qCost(){ return 60 * (1 - 0.15 * this.W.cool); } eCost(){ return 70 * (1 - 0.15 * this.W.cool); }
   abQ(){ const h = this.hero; return this.kind === 'game' ? [Math.max(h.qCd, this.qCost() - this.charge), this.qCost()] : [h.qCd, h.qMax]; }
@@ -2728,6 +2734,7 @@ class Sim {
     return { x:ax + rx, z:az + rz };
   }
   useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 7; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
+    if (this.ghost()) { const d = 170 + 110 * p, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.wells.push({ x:cx, z:cz, t:5 + p, max:5 + p, R:150 + 30 * p }); this.lastUse.q = this.rt; this.sfx('gravity'); this.ring(cx, cz, COL.violet, 150, 0.4); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.engineer()) { const cx = h.x + Math.cos(ang) * 70, cz = h.z + Math.sin(ang) * 70; if (this.qturrets.length >= 2) this.qturrets.shift(); this.qturrets.push({ x:cx, z:cz, t:12 + 6 * p, max:12 + 6 * p, cd:0.3, aim:ang, fire:0 }); this.lastUse.q = this.rt; this.sfx('build'); this.ring(cx, cz, [255, 154, 60], 40, 0.3); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.warden()) { const d = 95, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.walls.push({ x:cx, z:cz, ang, len:200 + 140 * p, t:5 + 3 * p, max:5 + 3 * p, hp:0 }); this.lastUse.q = this.rt; this.sfx('shield'); this.ring(cx, cz, COL.teal, 60, 0.35); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     h.beam = { t:0.9 + 0.8 * p, ang, p, w:12 + 18 * p, L:420 + 220 * p }; this.lastUse.q = this.rt; this.sfx('beam'); if (this.obj && this.obj.id === 'useQ') this.obj = null; }
@@ -2737,6 +2744,9 @@ class Sim {
     if (this.kind === 'game') { if (this.charge < this.eCost() || h.eCd > 0) return; this.charge -= this.eCost(); h.eCd = 8; } else { if (h.eCd > 0) return; h.eCd = h.eMax; }
     if (this.warden()) { let best = null, bm = 0; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const d2 = dist2(h.x, h.z, e.x, e.z); if (d2 > 560 * 560) continue; const m = (ET[e.type].mass || 1) * (e.elite ? 2 : 1) * (1 - Math.sqrt(d2) / 1200); if (m > bm) { bm = m; best = e; } }
       this.tractor = { e:best, t:3.5 }; this.lastUse.e = this.rt; this.sfx('beam', 0.6); return; }
+    if (this.ghost()) { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } const m = Math.hypot(dx, dz) || 1, L = 260, x0 = h.x, z0 = h.z, x1 = h.x + dx / m * L, z1 = h.z + dz / m * L, dm = this.dmgMul();
+      for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const rx = e.x - x0, rz = e.z - z0, al = clamp((rx * dx + rz * dz) / m, 0, L), px = x0 + dx / m * al, pz = z0 + dz / m * al; if (dist2(e.x, e.z, px, pz) < (e.r + 22) ** 2) this.hurt(e, 70 * dm, 1); }
+      this.aoe(x1, z1, 70, 45 * dm, 1); h.x = x1; h.z = z1; h.inv = Math.max(h.inv, 0.7); h.vx = dx / m * 200; h.vz = dz / m * 200; h.ambushT = 2; this.phaseFx.push({ x0, z0, x1, z1, t:0.5 }); this.ring(x1, z1, COL.violet, 70, 0.35); this.ring(x0, z0, COL.violet, 40, 0.3); this.lastUse.e = this.rt; this.sfx('dash'); this.sfx('zap', 0.5); return; }
     if (this.engineer()) { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; this.swarm.push({ x:h.x + Math.cos(a) * 20, z:h.z + Math.sin(a) * 20, vx:Math.cos(a) * 220, vz:Math.sin(a) * 220, t:9, cd:0, tg:null, wob:Math.random() * TAU }); } this.lastUse.e = this.rt; this.sfx('dash'); return; }
     h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
   useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
@@ -2825,8 +2835,19 @@ class Sim {
       for (const e of this.enemies) { if (e.dead || n.hit.has(e)) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1;
         if (d < R + e.r) { n.hit.add(e); this.hurt(e, 70 * dm, 1); if (e.type !== 'boss') { const k = 300 / ET[e.type].mass; e.vx += dx / d * k; e.vz += dz / d * k; } } }
       if (n.t > 0.6) h.nova = null; }
-    this.updateWarden(dt); this.updateEngineer(dt);
+    this.updateWarden(dt); this.updateEngineer(dt); this.updateGhost(dt);
   }
+  /* the Ghost: hold still and nothing can find you; gravity wells pull ships in and drag on even the biggest; phase jumps cut through a line */
+  updateGhost(dt){ const h = this.hero, dm = this.dmgMul();
+    if (this.ghost() && this.kind === 'game') { const still = Math.hypot(h.vx, h.vz) < 22 && !h.dead && h.qHold == null; h.stillT = still ? (h.stillT || 0) + dt : 0; const was = h.shadow; h.shadow = h.stillT > 0.5;
+      if (was && !h.shadow) { h.ambushT = 2; this.ring(h.x, h.z, COL.violet, 50, 0.3); } if (h.ambushT > 0) h.ambushT -= dt; }
+    else h.shadow = false;
+    for (const w of this.wells) { w.t -= dt;
+      for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const dx = w.x - e.x, dz = w.z - e.z, d = Math.hypot(dx, dz) || 1; if (d > w.R + e.r) continue;
+        if (e.type === 'boss') { e.x -= (e.wx || 0) * dt * (e.final ? 0.55 : 0.7); e.z -= (e.wz || 0) * dt * (e.final ? 0.55 : 0.7); this.hurt(e, 30 * dm * dt, 1, false); continue; }
+        const ms = ET[e.type].mass || 1, pull = Math.min(d, 260 * dt / Math.sqrt(ms) * (1 + (w.R - d) / w.R)); e.x += dx / d * pull; e.z += dz / d * pull; if (e.vx != null) { e.vx *= 1 - Math.min(1, dt * 4); e.vz *= 1 - Math.min(1, dt * 4); }
+        if (d < 40 + e.r) this.hurt(e, 35 * dm * dt, 1, false); } }
+    this.wells = this.wells.filter(w => w.t > 0); for (const f of this.phaseFx) f.t -= dt; this.phaseFx = this.phaseFx.filter(f => f.t > 0); }
   /* the Engineer: repairs whatever is near, drops quick turrets and lets loose a swarm of drones */
   updateEngineer(dt){ const h = this.hero, dm = this.dmgMul();
     if (this.engineer() && !h.dead && this.kind === 'game' && (this.phase === 'play' || this.phase === 'clear')) { const R = 300;
@@ -2930,7 +2951,7 @@ class Sim {
 
   /* ----- enemies ----- */
   updateEnemies(dt){
-    const h = this.hero, heroOk = !h.dead && !h.hidden;
+    const h = this.hero, heroOk = !h.dead && !h.hidden && !h.shadow;
     for (const e of this.enemies) {
       if (e.dead || e.horror) continue; e.t += dt; if (e.flash > 0) e.flash -= dt; if (e.shT > 0) e.shT -= dt; if (e.spawnT > 0) e.spawnT -= dt; if (e.touchCd > 0) e.touchCd -= dt;
       if (e.shMax > 0) { e.shRegen -= dt; if (e.shRegen <= 0) e.sh = Math.min(e.shMax, e.sh + e.shMax * 0.08 * dt); }
@@ -2993,7 +3014,7 @@ class Sim {
       this.flash = 0.6; this.shake = 14; this.punch = 0.08; this.sfx('level'); this.ring(e.x, e.z, COL.gold, 260, 0.9); this.ring(e.x, e.z, [127, 232, 255], 180, 0.7);
       this.banner = { text:'THARSIS-SIGILLET', sub:full ? 'Modern förlorar sin sköld' : 'Sigillet är inte helt instämt', t:0, dur:3.2 }; this.say('saarinen', full ? ST.sig1 : ST.sig2); this.say('rask', ST.sig3); }
     e.cd -= dt; if (e.cd <= 0) { e.cd = hard ? 2 : 2.6; const n = hard ? 26 : 20, off = e.t * 0.7; for (let i = 0; i < n; i++) { const a = off + i * TAU / n; this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 130, vz:Math.sin(a) * 130, life:6, dmg:8, crit:false, owner:2, col:COL.pink, pierce:0, r:5, last:null, big:true }); } this.ring(e.x, e.z, COL.pink, 70, 0.45); this.sfx('eshot'); }
-    e.cd2 -= dt; if (e.cd2 <= 0 && !h.dead) { e.cd2 = 1.4; const a0 = Math.atan2(h.z - e.z, h.x - e.x); for (let i = -1; i <= 1; i++) { const a = a0 + i * 0.16; this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 250, vz:Math.sin(a) * 250, life:3, dmg:7, crit:false, owner:2, col:COL.pink, pierce:0, r:4, last:null, big:true }); } }
+    e.cd2 -= dt; if (e.cd2 <= 0 && !h.dead && !h.shadow) { e.cd2 = 1.4; const a0 = Math.atan2(h.z - e.z, h.x - e.x); for (let i = -1; i <= 1; i++) { const a = a0 + i * 0.16; this.bullets.push({ x:e.x, z:e.z, vx:Math.cos(a) * 250, vz:Math.sin(a) * 250, life:3, dmg:7, crit:false, owner:2, col:COL.pink, pierce:0, r:4, last:null, big:true }); } }
     e.cd3 -= dt; if (e.cd3 <= 0) { e.cd3 = 7; for (let i = 0; i < 5; i++) this.spawnEnemy('drone', e.x + rnd(-40, 40), e.z + rnd(-40, 40)); }
   }
   hurt(e, dmg, src, showNum = true, crit = false){
@@ -3101,8 +3122,8 @@ class Sim {
     const h = this.hero; if (this.built.academy) v *= 1.15; v *= this.xpMeta || 1; h.xp += v;
     while (h.xp >= h.xpNext) { h.xp -= h.xpNext; h.level++; h.xpNext = Math.round(h.xpNext * (this.kind === 'game' ? 1.2 : 1.18) + (this.kind === 'game' ? 8 : 6)); if (this.kind === 'game' && (h.level === 4 || h.level === 8 || h.level === 13)) this.newSlot = true; this.levelUps++; this.sfx('level');
       if (this.kind === 'game') {
-        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.engineer() ? (this.touch ? ST.nqT : ST.nqK) : this.warden() ? (this.touch ? ST.wqT : ST.wqK) : this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
-        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.engineer() ? ST.ne : this.warden() ? (this.touch ? ST.weT : ST.weK) : this.touch ? ST.eT : ST.eK); }
+        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.ghost() ? (this.touch ? ST.gqT : ST.gqK) : this.engineer() ? (this.touch ? ST.nqT : ST.nqK) : this.warden() ? (this.touch ? ST.wqT : ST.wqK) : this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
+        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.ghost() ? ST.ge : this.engineer() ? ST.ne : this.warden() ? (this.touch ? ST.weT : ST.weK) : this.touch ? ST.eT : ST.eK); }
       } else { if (h.level >= 3) this.qUnlocked = true; if (h.level >= 6) this.eUnlocked = true; } }
   }
   updateParts(dt){
@@ -3382,6 +3403,13 @@ class Sim {
       const rank = f.kills >= 25 ? 3 : f.kills >= 12 ? 2 : f.kills >= 4 ? 1 : 0;
       if (rank) { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.beginPath(); for (let i = 0; i < rank; i++) { const y = P.y - 10 * s - i * 3.2; ctx.moveTo(P.x - 3.5, y + 2); ctx.lineTo(P.x, y); ctx.lineTo(P.x + 3.5, y + 2); } ctx.stroke(); } }
   }
+  drawGhost(ctx){ const v = this.view, VI = COL.violet; ctx.globalCompositeOperation = 'lighter';
+    for (const w of this.wells) { v.proj(w.x, w.z, 3, P); const s = P.s, a = Math.min(1, w.t * 2, (w.max - w.t) * 4 + 0.3), R = w.R * s;
+      glow(ctx, [60, 20, 120], P.x, P.y, R * 1.1, 0.35 * a); for (let i = 0; i < 3; i++) { const k = ((this.rt * 0.8 + i / 3) % 1), rr2 = R * (1 - k); ctx.strokeStyle = rgba(VI, 0.5 * a * k); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(P.x, P.y, rr2, rr2 * SP, 0, 0, TAU); ctx.stroke(); }
+      for (let i = 0; i < 10; i++) { const ang = i * TAU / 10 + this.rt * 2.2, rr3 = R * (0.3 + 0.6 * ((i * 0.37 + this.rt * 0.5) % 1)); glow(ctx, VI, P.x + Math.cos(ang) * rr3, P.y + Math.sin(ang) * rr3 * SP, 4 * s, 0.7 * a); }
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(4,2,12,.9)'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 14 * s, 14 * s * SP, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = rgba(VI, a); ctx.lineWidth = 2; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; }
+    for (const f of this.phaseFx) { v.proj(f.x0, f.z0, 4, P); v.proj(f.x1, f.z1, 4, P2); this.beam(ctx, P.x, P.y, P2.x, P2.y, VI, 10 * P.s * f.t / 0.5); }
+    ctx.globalCompositeOperation = 'source-over'; }
   drawEngineer(ctx){ const v = this.view, h = this.hero, OR = [255, 154, 60]; ctx.globalCompositeOperation = 'lighter';
     if (this.engineer() && !h.dead && !h.hidden && this.kind === 'game') { v.proj(h.x, h.z, 3, P); const R = 300 * P.s; ctx.strokeStyle = rgba(OR, 0.1 + 0.04 * Math.sin(this.rt * 2)); ctx.lineWidth = 1.5; ctx.setLineDash([3, 9]); ctx.lineDashOffset = this.rt * 10; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
       for (const st of [...this.turrets, ...this.outposts]) if (st.fixT > 0) { st.fixT -= 1 / 60; const p = this.structPos(st); v.proj(p.x, p.z, 4, P2); ctx.strokeStyle = rgba(OR, 0.35); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); glow(ctx, OR, P2.x, P2.y, 10 * P2.s, 0.5 + 0.3 * Math.sin(this.rt * 12)); } }
@@ -3405,7 +3433,7 @@ class Sim {
       ctx.strokeStyle = rgba(COL.teal, 0.75); ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); const r = (T.e.r + 10) * P2.s; ctx.beginPath(); ctx.ellipse(P2.x, P2.y, r, r * SP, 0, 0, TAU); ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over'; }
   drawHero(ctx, dpr){
-    const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx); if (h.dead || h.hidden) return;
+    const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx); if (this.wells.length || this.phaseFx.length) this.drawGhost(ctx); if (h.dead || h.hidden) return;
     v.proj(h.x, h.z, 4, P); const s = P.s, hx = P.x, hy = P.y;
     if (this.W.blades > 0) { const n = this.W.blades * (this.W.evoBlades ? 2 : 1), R = 48 * s * (1 + 0.15 * this.W.area); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, 0.08); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.lineCap = 'round';
       for (let i = 0; i < n; i++) { const a = h.bladeAng + i * TAU / n; ctx.strokeStyle = rgba(COL.gold, 0.9); ctx.lineWidth = 4.5 * s; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, a - 0.32, a + 0.06); ctx.stroke();
@@ -3433,7 +3461,7 @@ class Sim {
     streak(ctx, COL.orange, hx - c * (14 * s + fl * 0.5), hy - sn * (14 * s + fl * 0.5) * SP, fa, fl, 5 * s, 0.85); streak(ctx, [255, 236, 190], hx - c * (13 * s + fl * 0.3), hy - sn * (13 * s + fl * 0.3) * SP, fa, fl * 0.55, 2.2 * s, 1);
     glow(ctx, COL.orange, hx - c * 15 * s, hy - sn * 15 * s * SP, (h.dashT > 0 ? 20 : 9 + Math.random() * 2) * s, 0.8);
     if (h.dashT > 0) glow(ctx, COL.teal, hx, hy, 30 * s, 0.5); ctx.globalCompositeOperation = 'source-over';
-    const blink = h.inv > 0 && !this.arena && (this.rt * 14) % 1 < 0.35 ? 0.45 : 1;
+    const blink = (h.inv > 0 && !this.arena && (this.rt * 14) % 1 < 0.35 ? 0.45 : 1) * (h.shadow ? 0.3 + 0.08 * Math.sin(this.rt * 5) : 1); if (h.shadow) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.violet, hx, hy, 26 * s, 0.25); ctx.globalCompositeOperation = 'source-over'; } if (this.ghost() && h.ambushT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.violet, hx, hy, 34 * s, 0.35 * h.ambushT / 2); ctx.globalCompositeOperation = 'source-over'; }
     this.spr(ctx, SPR[this.ship] || SPR.solsmeden, h.x, h.z, 4, h.ang, 1, blink, dpr, h.hurtT > 0.1 ? 0.6 : 0);
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, COL.energy, hx - c * 3 * s, hy - sn * 3 * s * SP, (h.muzzle > 0 ? 12 : 7) * s, 0.9); ctx.globalCompositeOperation = 'source-over';
   }
