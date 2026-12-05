@@ -1944,8 +1944,8 @@ Meta.load();
 const SHIPS = {
   solsmeden:{ name:'The Sunsmith', role:'Damage', rgb:'255,181,71', cost:0, play:true, abil:['Solar charge: fills fastest near the Sun', 'Q Sunbeam, from level 5', 'E Solar Flare, from level 10'], blurb:'An asteroid cutter with a sun in its belly.' },
   vaktaren:{ name:'The Warden', role:'Defence', rgb:'70,227,200', cost:100, play:true, cond:"Survive round 6, the Mother's first visit.", abil:['Shield field: stations and Earth near you take less damage', 'Q Shield wall, from level 5', 'E Tractor beam, from level 10', 'Tougher hull, a little slower'], blurb:'A tug built to shove asteroids out of orbit. Now it shoves other things.' },
-  ingenjoren:{ name:'The Engineer', role:'Build', rgb:'255,154,60', cost:200, play:true, cond:'Have 12 buildings at the same time in one run.', abil:['Repair field: fixes buildings and Earth nearby, even knocked-out ones', 'Q Quick turret, from level 5', 'E Drone swarm, from level 10', 'Starts every run with 150 extra metal'], blurb:'A flying workshop from the lunar shipyard. It builds faster than it shoots.' },
-  spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: hold still and they lose you; the first seconds after hit 40% harder', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
+  ingenjoren:{ name:'The Engineer', role:'Build', rgb:'255,154,60', cost:200, play:true, cond:'Have 12 buildings at the same time in one run.', abil:['Repair field: fixes buildings and Earth nearby, even knocked-out ones', 'Q Quick turret, from level 5', 'E Overclock, from level 10: every station fires twice as fast',  'Starts every run with 150 extra metal'], blurb:'A flying workshop from the lunar shipyard. It builds faster than it shoots.' },
+  spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: every dash hides you for 1.5 s, and you hit 40% harder right after', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
 if (!Meta.d.ships) Meta.d.ships = { solsmeden:2 }; if (!Meta.d.ship || Meta.d.ships[Meta.d.ship] !== 2) Meta.d.ship = 'solsmeden';
 if ((Meta.d.best || 0) >= 7 && !Meta.d.ships.vaktaren) { Meta.d.ships.vaktaren = 1; Meta.d.newShip = 'vaktaren'; }
 function revealShip(id){ if (Meta.d.ships[id]) return false; Meta.d.ships[id] = 1; Meta.d.newShip = id; Meta.save(); const S = SHIPS[id];
@@ -2085,10 +2085,10 @@ const ST = {
   qT:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold the beam button and drag to aim, release to fire.",
   gqK:"Gravity well ready. Hold Q to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
   gqT:"Gravity well ready. Hold the button and drag to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
-  ge:"Phase jump ready. You skip forward through space and cut anything in the way. Please do not ask me how it works. I asked. Nobody knows.",
+  ge:"Phase jump ready. You tear forward through space, cut a wide path and land with a shockwave. Please do not ask me how it works. I asked. Nobody knows.",
   nqK:"Quick turret ready. Hold Q to aim, release to drop a turret. It shoots on its own until the power runs out. Two at a time.",
   nqT:"Quick turret ready. Hold the button and drag to aim, release to drop a turret. It shoots on its own until the power runs out. Two at a time.",
-  ne:"Drone swarm ready. Eight little helpers that go after anything near you. They are not smart, but they are very motivated.",
+  ne:"Overclock ready. Press E and every station we have fires twice as fast for eight seconds. The warranty does not cover this.",
   wqK:"Shield wall online. Hold Q to aim, release to raise a wall in front of you. It stops their shots and shoves anything that touches it.",
   wqT:"Shield wall online. Hold the button and drag to aim, release to raise a wall in front of you. It stops their shots and shoves anything that touches it.",
   weK:"Tractor beam online. Press E and the Warden grabs the biggest ship in range and drags it away from Earth.",
@@ -2774,11 +2774,12 @@ class Sim {
     if (this.warden()) { let best = null, bm = 0; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const d2 = dist2(h.x, h.z, e.x, e.z); if (d2 > 560 * 560) continue; const m = (ET[e.type].mass || 1) * (e.elite ? 2 : 1) * (1 - Math.sqrt(d2) / 1200); if (m > bm) { bm = m; best = e; } }
       this.tractor = { e:best, t:3.5 }; this.lastUse.e = this.rt; this.sfx('beam', 0.6); return; }
     if (this.ghost()) { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } const m = Math.hypot(dx, dz) || 1, L = 260, x0 = h.x, z0 = h.z, x1 = h.x + dx / m * L, z1 = h.z + dz / m * L, dm = this.dmgMul();
-      for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const rx = e.x - x0, rz = e.z - z0, al = clamp((rx * dx + rz * dz) / m, 0, L), px = x0 + dx / m * al, pz = z0 + dz / m * al; if (dist2(e.x, e.z, px, pz) < (e.r + 22) ** 2) this.hurt(e, 70 * dm, 1); }
-      this.aoe(x1, z1, 70, 45 * dm, 1); h.x = x1; h.z = z1; h.inv = Math.max(h.inv, 0.7); h.vx = dx / m * 200; h.vz = dz / m * 200; h.ambushT = 2; this.phaseFx.push({ x0, z0, x1, z1, t:0.5 }); this.ring(x1, z1, COL.violet, 70, 0.35); this.ring(x0, z0, COL.violet, 40, 0.3); this.lastUse.e = this.rt; this.sfx('dash'); this.sfx('zap', 0.5); return; }
-    if (this.engineer()) { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; this.swarm.push({ x:h.x + Math.cos(a) * 20, z:h.z + Math.sin(a) * 20, vx:Math.cos(a) * 220, vz:Math.sin(a) * 220, t:9, cd:0, tg:null, wob:Math.random() * TAU }); } this.lastUse.e = this.rt; this.sfx('dash'); return; }
+      for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const rx = e.x - x0, rz = e.z - z0, al = clamp((rx * dx + rz * dz) / m, 0, L), px = x0 + dx / m * al, pz = z0 + dz / m * al; if (dist2(e.x, e.z, px, pz) < (e.r + 64) ** 2) this.hurt(e, 160 * dm, 1); }
+      this.aoe(x1, z1, 170, 90 * dm, 1); for (const e of this.enemies) { if (e.dead || e.type === 'boss') continue; const ex = e.x - x1, ez = e.z - z1, d = Math.hypot(ex, ez) || 1; if (d < 200) { const k = 380 / (ET[e.type].mass || 1); e.vx = (e.vx || 0) + ex / d * k; e.vz = (e.vz || 0) + ez / d * k; e.x += ex / d * 30; e.z += ez / d * 30; } } this.part(x1, z1, 0, 0, 0.6, COL.violet, 220, 'shock'); this.part(x1, z1, 0, 0, 0.35, COL.white, 120, 'flash'); this.shake = Math.max(this.shake, 9); this.punch = 0.06; this.hitStop = 0.05; this.sfx('nova'); h.x = x1; h.z = z1; h.inv = Math.max(h.inv, 0.7); h.vx = dx / m * 200; h.vz = dz / m * 200; h.ambushT = 2; this.phaseFx.push({ x0, z0, x1, z1, t:0.5 }); this.ring(x1, z1, COL.violet, 70, 0.35); this.ring(x0, z0, COL.violet, 40, 0.3); this.lastUse.e = this.rt; this.sfx('dash'); this.sfx('zap', 0.5); return; }
+    if (this.engineer()) { this.overT = 8; this.es.sh = this.es.shMax; for (const t of this.turrets) if (!t.off) { this.ring(t.x, t.z, [255, 154, 60], 30, 0.4); } this.ring(h.x, h.z, [255, 154, 60], 120, 0.5); this.lastUse.e = this.rt; this.sfx('power'); this.banner = { text:'OVERCLOCK', sub:'Every station fires twice as fast for 8 seconds', t:0, dur:2 }; return; }
+    if (this.engineer() && false) { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; this.swarm.push({ x:h.x + Math.cos(a) * 20, z:h.z + Math.sin(a) * 20, vx:Math.cos(a) * 220, vz:Math.sin(a) * 220, t:9, cd:0, tg:null, wob:Math.random() * TAU }); } this.lastUse.e = this.rt; this.sfx('dash'); return; }
     h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
-  useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
+  useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; if (this.ghost()) h.shadowT = 1.5; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
   aimAngle(){
     const h = this.hero;
     if (this.mouse.in && !this.touch && this.mainView) { const w = this.mainView.unproj(this.mouse.x, this.mouse.y); return Math.atan2(w.z - h.z, w.x - h.x); }
@@ -2868,7 +2869,7 @@ class Sim {
   }
   /* the Ghost: hold still and nothing can find you; gravity wells pull ships in and drag on even the biggest; phase jumps cut through a line */
   updateGhost(dt){ const h = this.hero, dm = this.dmgMul();
-    if (this.ghost() && this.kind === 'game') { const still = Math.hypot(h.vx, h.vz) < 22 && !h.dead && h.qHold == null; h.stillT = still ? (h.stillT || 0) + dt : 0; const was = h.shadow; h.shadow = h.stillT > 0.5;
+    if (this.ghost() && this.kind === 'game') { const still = Math.hypot(h.vx, h.vz) < 22 && !h.dead && h.qHold == null; h.stillT = still ? (h.stillT || 0) + dt : 0; if (h.shadowT > 0) h.shadowT -= dt; const was = h.shadow; h.shadow = h.stillT > 0.5 || h.shadowT > 0;
       if (was && !h.shadow) { h.ambushT = 2; this.ring(h.x, h.z, COL.violet, 50, 0.3); } if (h.ambushT > 0) h.ambushT -= dt; }
     else h.shadow = false;
     for (const w of this.wells) { w.t -= dt;
@@ -2878,7 +2879,7 @@ class Sim {
         if (d < 40 + e.r) this.hurt(e, 35 * dm * dt, 1, false); } }
     this.wells = this.wells.filter(w => w.t > 0); for (const f of this.phaseFx) f.t -= dt; this.phaseFx = this.phaseFx.filter(f => f.t > 0); }
   /* the Engineer: repairs whatever is near, drops quick turrets and lets loose a swarm of drones */
-  updateEngineer(dt){ const h = this.hero, dm = this.dmgMul();
+  updateEngineer(dt){ const h = this.hero, dm = this.dmgMul(); if (this.overT > 0) this.overT -= dt;
     if (this.engineer() && !h.dead && this.kind === 'game' && (this.phase === 'play' || this.phase === 'clear')) { const R = 300;
       for (const st of [...this.turrets, ...this.outposts, ...(this.station ? [this.station] : [])]) { const p = this.structPos(st); if (!p || !this.nearHero(p.x, p.z, R) || st.hp >= st.max) continue;
         st.hp = Math.min(st.max, st.hp + st.max * 0.06 * dt); st.fixT = 0.3; if (st.off && st.hp >= st.max * 0.5) { st.off = false; if (st.type === 'shieldgen') this.recalcShield(); this.ring(p.x, p.z, [255, 154, 60], 30, 0.4); } }
@@ -2918,7 +2919,7 @@ class Sim {
       if (TX[tu.type]) { this.turretX(tu, dt, 1 + 0.25 * (tu.lvl - 1), mult, pw); continue; }
       const lv = 1 + 0.25 * (tu.lvl - 1), range = ({ laser:240, missile:330, flak:270 })[tu.type] * (1 + 0.1 * (tu.lvl - 1));
       if (!tu.tg || tu.tg.dead || dist2(tu.x, tu.z, tu.tg.x, tu.tg.z) > range * range) tu.tg = this.nearestEnemy(tu.x, tu.z, range);
-      const tg = tu.tg; tu.cd -= dt; tu.fire -= dt; if (!tg) continue;
+      const tg = tu.tg; tu.cd -= dt * (this.overT > 0 ? 2 : 1); tu.fire -= dt; if (!tg) continue;
       tu.aim = angLerp(tu.aim, Math.atan2(tg.z - tu.z, tg.x - tu.x), Math.min(1, dt * 10));
       if (tu.type === 'laser') { this.hurt(tg, 30 * dt * lv * mult * (1 + 0.3 * this.W.laser) * (this.arena ? 2.2 : 1), 3, false); if (Math.random() < dt * 12) this.part(tg.x, tg.z, rnd(-70, 70), rnd(-70, 70), 0.25, COL.teal, 3.5, 'glow'); }
       else if (tu.type === 'missile' && tu.cd <= 0) { tu.cd = 2.2 / pw; tu.fire = 0.12; for (let i = 0; i < 2; i++) { const a = tu.aim + (i ? 0.7 : -0.7); this.missiles.push({ x:tu.x, z:tu.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, tg, life:3.5, spd:120, max:380, dmg:24 * lv * mult, aoe:36, owner:3, col:COL.teal, trail:0 }); } }
@@ -2929,7 +2930,7 @@ class Sim {
   slowAt(x, z, R, k){ for (const e of this.enemies) { if (e.dead || dist2(x, z, e.x, e.z) > R * R) continue; const kk = e.type === 'boss' || e.type === 'devourer' ? 1 - (1 - k) / 2 : k; e.slowK = Math.min(e.slowK || 1, kk); e.slowT = 0.15; } }
   biggest(x, z, R){ let best = null, bv = 0; for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || dist2(x, z, e.x, e.z) > R * R) continue; const v = e.max + (e.shMax || 0); if (v > bv) { bv = v; best = e; } } return best; }
   turretX(tu, dt, lv, mult, pw){
-    const X = TX[tu.type], range = X.range * (1 + 0.1 * (tu.lvl - 1)); tu.cd -= dt; tu.fire -= dt;
+    const X = TX[tu.type], range = X.range * (1 + 0.1 * (tu.lvl - 1)); tu.cd -= dt * (this.overT > 0 ? 2 : 1); tu.fire -= dt;
     const aimAt = tg => { tu.aim = angLerp(tu.aim, Math.atan2(tg.z - tu.z, tg.x - tu.x), Math.min(1, dt * 10)); };
     switch (tu.type) {
       case 'tesla': { if (tu.cd > 0) break; let cur = this.nearestEnemy(tu.x, tu.z, range); if (!cur) { tu.cd = 0.2; break; } tu.cd = 1.3 / pw; tu.fire = 0.15; aimAt(cur);
@@ -3437,9 +3438,10 @@ class Sim {
       glow(ctx, [60, 20, 120], P.x, P.y, R * 1.1, 0.35 * a); for (let i = 0; i < 3; i++) { const k = ((this.rt * 0.8 + i / 3) % 1), rr2 = R * (1 - k); ctx.strokeStyle = rgba(VI, 0.5 * a * k); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(P.x, P.y, rr2, rr2 * SP, 0, 0, TAU); ctx.stroke(); }
       for (let i = 0; i < 10; i++) { const ang = i * TAU / 10 + this.rt * 2.2, rr3 = R * (0.3 + 0.6 * ((i * 0.37 + this.rt * 0.5) % 1)); glow(ctx, VI, P.x + Math.cos(ang) * rr3, P.y + Math.sin(ang) * rr3 * SP, 4 * s, 0.7 * a); }
       ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(4,2,12,.9)'; ctx.beginPath(); ctx.ellipse(P.x, P.y, 14 * s, 14 * s * SP, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = rgba(VI, a); ctx.lineWidth = 2; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; }
-    for (const f of this.phaseFx) { v.proj(f.x0, f.z0, 4, P); v.proj(f.x1, f.z1, 4, P2); this.beam(ctx, P.x, P.y, P2.x, P2.y, VI, 10 * P.s * f.t / 0.5); }
+    for (const f of this.phaseFx) { v.proj(f.x0, f.z0, 4, P); v.proj(f.x1, f.z1, 4, P2); this.beam(ctx, P.x, P.y, P2.x, P2.y, VI, 34 * P.s * f.t / 0.5); glow(ctx, VI, P2.x, P2.y, 90 * P.s * f.t / 0.5, 0.6); }
     ctx.globalCompositeOperation = 'source-over'; }
   drawEngineer(ctx){ const v = this.view, h = this.hero, OR = [255, 154, 60]; ctx.globalCompositeOperation = 'lighter';
+    if (this.overT > 0) for (const t of this.turrets) if (!t.off && t.x) { v.proj(t.x, t.z, 4, P); glow(ctx, OR, P.x, P.y, 22 * P.s * (1 + 0.15 * Math.sin(this.rt * 14)), 0.55); }
     if (this.engineer() && !h.dead && !h.hidden && this.kind === 'game') { v.proj(h.x, h.z, 3, P); const R = 300 * P.s; ctx.strokeStyle = rgba(OR, 0.1 + 0.04 * Math.sin(this.rt * 2)); ctx.lineWidth = 1.5; ctx.setLineDash([3, 9]); ctx.lineDashOffset = this.rt * 10; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
       for (const st of [...this.turrets, ...this.outposts]) if (st.fixT > 0) { st.fixT -= 1 / 60; const p = this.structPos(st); v.proj(p.x, p.z, 4, P2); ctx.strokeStyle = rgba(OR, 0.35); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); glow(ctx, OR, P2.x, P2.y, 10 * P2.s, 0.5 + 0.3 * Math.sin(this.rt * 12)); } }
     ctx.globalCompositeOperation = 'source-over';
