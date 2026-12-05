@@ -4385,7 +4385,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches;
 const attract = new Sim({ kind:'attract' }); attract.prewarm(26);
 let game = null, paused = false, mainSize = { w:800, h:450, dpr:1 }, visMain = true;
 const cur = () => game || attract;
-const BAL = { count:1, hp:1, xp:1, dmg:1 };
+const BAL = { count:1, hp:1, xp:1, dmg:1 }, STORY_BAL = { count:1.15, hp:1.2, xp:0.95, dmg:1.15 };
 try { Object.assign(BAL, JSON.parse(localStorage.getItem('gd-bal') || '{}')); } catch (_) {}
 let RES = 1; const DPR = () => Math.max(Math.min(window.devicePixelRatio || 1, 1), Math.min(window.devicePixelRatio || 1, 1.75) * RES);
 function sizeCanvas(c, el, dprCap){ const r = el.getBoundingClientRect(), d = Math.min(DPR(), dprCap || 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return { w:r.width, h:r.height, dpr:d }; }
@@ -4417,7 +4417,7 @@ function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave || game
     injured:g.injured || {}, fallen:g.fallen || [], fallenIds:g.fallenIds || {}, know:g.know || {}, berg:!!g.recruitsBerg, metaRerolls:g.metaRerolls || 0, xpMeta:g.xpMeta || 1,
     runCores:g.runCores || 0, retries:g.retries || 0, ship:g.ship, died:!!died };
   try { localStorage.setItem(RUN_KEY, JSON.stringify(snap)); } catch (_) {} }
-function loadRun(){ const s = readRun(); if (!s) return false; Sound.init(); wireGame(); const g = game; g.skipTut = true;
+function loadRun(){ const s = readRun(); if (!s) return false; Sound.init(); wireGame(); const g = game; g.bal = STORY_BAL; g.skipTut = true;
   g.ship = s.ship && SHIPS[s.ship] ? s.ship : 'solsmeden'; g.round = s.round; Object.assign(g.W, s.W); Object.assign(g.hero, s.hero); g.hero.hp = g.hero.max; g.res = s.res; g.built = s.built; g.reserves = s.reserves; g.rerollCost = s.rerollCost;
   g.banned = new Set(s.banned); g.lockedId = s.lockedId; g.flags = s.flags; g.kills = s.kills; g.qUnlocked = s.q; g.eUnlocked = s.e; g.charge = s.charge; g.es.max = s.es.max; g.es.hp = s.es.hp;
   for (const [type, slot, lvl] of s.turrets) { g.addTurret(type, slot); g.turrets[g.turrets.length - 1].lvl = lvl; } for (const [slot, lvl] of s.outposts) { g.addOutpost(slot); g.outposts[g.outposts.length - 1].lvl = lvl; }
@@ -4429,7 +4429,7 @@ function loadRun(){ const s = readRun(); if (!s) return false; Sound.init(); wir
 function newGame(retry){ let seen = false; try { seen = localStorage.getItem('lr-intro') === '1'; } catch (_) {}
   if (!retry && !seen) { try { localStorage.setItem('lr-intro', '1'); } catch (_) {} playIntro(() => startNewGame(false)); return; } startNewGame(retry); }
 function startNewGame(retry){
-  clearRun(); wireGame(); game.skipTut = !!retry || Meta.d.runs > 0; game.applyMeta(); Meta.d.runs++; Meta.save();
+  clearRun(); wireGame(); game.bal = STORY_BAL; game.skipTut = !!retry || Meta.d.runs > 0; game.applyMeta(); Meta.d.runs++; Meta.save();
   const E = game.earth, g = game.gatePos(), d = Math.hypot(g.x - E.x, g.z - E.z) || 1; game.introZoom = clamp(Math.min(mainSize.w * 0.5, mainSize.h * 0.55) / (k0() * d), 0.45, 1.4); game.introShift = 0.16 * mainSize.h / (k0() * game.introZoom * SP);
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building');
   game.beginIntro(retry); stage.focus({ preventScroll:true });
