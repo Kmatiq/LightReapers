@@ -2365,7 +2365,8 @@ class Sim {
     this.tm.hunter = 3; this.tm.crusher = 6; this.tm.bomber = 8; this.tm.ocannon = 12; this.spawnAcc = 2; this.miteAcc = 2; this.hpMul = 1;
     const ev = [], at = (t, type, o = {}) => ev.push(Object.assign({ t, type }, o));
     for (let t = 150; t < 1800; t += 55) at(t, 'elite'); for (let t = 210; t < 1800; t += 75) at(t, 'rift'); for (let t = 360; t < 1800; t += 50) at(t, 'carrier', { n:t > 1200 ? 2 : 1 });
-    at(260, 'encircle'); at(560, 'boss', { hp:7000 }); at(860, 'devourer', { n:1 }); at(1160, 'boss', { hp:18000 }); at(1170, 'storm'); at(1460, 'devourer', { n:2 }); at(1470, 'heavy'); at(1760, 'storm'); at(1765, 'heavy');
+    for (let t = 330; t < 1800; t += 80) at(t, 'siege'); at(275, 'siege'); at(575, 'siege'); at(875, 'siege'); at(1175, 'siege'); at(1475, 'siege'); at(1775, 'siege');
+    at(260, 'encircle'); at(560, 'boss', { hp:10000 }); at(860, 'devourer', { n:1 }); at(1160, 'boss', { hp:26000 }); at(1170, 'storm'); at(1460, 'devourer', { n:2 }); at(1470, 'heavy'); at(1760, 'storm'); at(1765, 'heavy');
     for (let t = 720; t < 1780; t += 95) at(t + rnd(-10, 10), ['storm', 'heavy', 'devourer'][(Math.random() * 3) | 0], { n:1 });
     this.plan = ev.sort((a, b) => a.t - b.t); this.payUpkeep();
     this.banner = { text:'SURVIVAL', sub:'Hold out for 30 minutes. Fly to a slot to build.', t:0, dur:3.5 }; }
@@ -2375,19 +2376,19 @@ class Sim {
     if (this.cropDel) { this.updateCropDel(dt); return; }
     if (this.phase !== 'play') return;
     const T = this.survT += dt, r = this.survR(), tm = this.tm; this.dr = Math.min(20, Math.max(1, Math.round(r))); this.round = Math.floor(T / 60) + 1;
-    if (Math.floor(T) % 4 === 0) this.hpMul = clamp(1 + 0.045 * (this.hero.level - (1 + 1.25 * r)), 1, 1.8);
+    const tf = Math.min(T, 1800) / 1800; if (Math.floor(T) % 4 === 0) this.hpMul = clamp(1 + 0.05 * (this.hero.level - (1 + 1.2 * r)), 1, 2.4) * (1 + 0.6 * tf);
     const calm = this.survCalm(), k = Math.floor(T / 300);
     if (calm && this.lullK < k) { this.lullK = k; this.banner = { text:'CALM', sub:`${k * 5} minutes. Time to build.`, t:0, dur:3 }; this.sfx('level'); }
     if (!calm && T > 290 && T < 1800 && T % 300 > 255 && this.warnK !== k) { this.warnK = k; this.banner = { text:'INCOMING', sub:'Something big is coming through the gate', t:0, dur:2.4 }; this.sfx('warn'); }
     this.upkT -= dt; if (this.upkT <= 0) { this.upkT = 60; this.payUpkeep(); if (this.power < 0.99) this.banner = { text:'POWER SHORTAGE', sub:`Stations run at ${Math.round(this.power * 100)} %`, t:0, dur:2.5 }; }
     this.supT -= dt; if (this.supT <= 0) { this.supT = 60; const m = T / 60, rew = { metal:Math.round(70 + 9 * m), energy:Math.round(28 + 3 * m) }; for (const q in rew) { this.res[q] += rew[q]; this.deliv[q] += rew[q]; } const E = this.earth; this.num(E.x, E.z - 14, `+${rew.metal} metal  +${rew.energy} energy`, false, COL.gold, 22); this.addCores(2); this.sfx('coin');
-      for (const st of [...this.turrets, ...this.outposts, ...(this.station ? [this.station] : [])]) { st.hp = st.max; st.off = false; } this.recalcShield(); const h = this.hero; if (!h.dead) h.hp = Math.min(h.max, h.hp + h.max * 0.3); }
+      for (const st of [...this.turrets, ...this.outposts, ...(this.station ? [this.station] : [])]) { st.hp = st.max; st.off = false; } this.recalcShield(); const h = this.hero; if (!h.dead) h.hp = Math.min(h.max, h.hp + h.max * 0.15); }
     if (T >= 1800 && !this.finalOn) this.startFinal();
     let big = false, carriers = 0; for (const e of this.enemies) { if (e.dead) continue; if (e.type === 'devourer') big = true; else if (e.type === 'carrier') carriers++; }
     const focus = big ? 0.6 : carriers >= 2 ? 0.85 : 1;
     while (this.plan.length && this.plan[0].t <= T) { const ev = this.plan.shift(); if (calm) { ev.t = k * 300 + 36 + rnd(0, 4); this.plan.push(ev); this.plan.sort((a, b) => a.t - b.t); continue; } this.fireEvent(ev); }
     const lull = calm ? 0.22 : 0.85 + 0.15 * Math.sin(T * 0.3), tgt = 14 + r * 3.2, crowd = clamp(1 + (tgt - this.enemies.length) / tgt * 1.6, 1, 2.6), boss = this.boss ? 0.6 : 1;
-    const rate = this.bal.count * this.mCount * (0.6 + 0.14 * (r - 1)) * lull * crowd * focus * boss, g = 2 + Math.floor(r / 2);
+    const rate = this.bal.count * this.mCount * (0.6 + 0.14 * (r - 1)) * (1 + 0.4 * tf) * lull * crowd * focus * boss, g = 2 + Math.floor(r / 2);
     this.spawnAcc += rate * dt; if (this.spawnAcc >= g) { this.spawnAcc -= g; if (this.enemies.length < 280) this.spawnGroup('drone', g); }
     if (!this.hero.dead) { const mr = this.bal.count * this.mCount * (1.5 + 0.35 * (r - 1)) * 1.2 * 0.33 * focus * lull, mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 280) this.spawnSwarm(mg); } }
     if (!calm) { const f = dt * this.bal.count * this.mCount * focus;
@@ -2397,7 +2398,7 @@ class Sim {
   }
   startFinal(){
     this.finalOn = true; const g = this.gatePos(); this.finals = [];
-    for (let i = 0; i < 3; i++) { const a = i * TAU / 3, e = this.spawnEnemy('boss', g.x + Math.cos(a) * 70, g.z + Math.sin(a) * 70, { spawnT:1.6 }); e.hp = e.max = 50000 * this.mHp; e.sh = e.shMax = e.max * 0.2; e.final = true; e.spd = 12; e.r = 58; this.finals.push(e); }
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3, e = this.spawnEnemy('boss', g.x + Math.cos(a) * 70, g.z + Math.sin(a) * 70, { spawnT:1.6 }); e.hp = e.max = 90000 * this.mHp; e.sh = e.shMax = e.max * 0.25; e.final = true; e.spd = 15; e.r = 58; this.finals.push(e); }
     this.boss = this.finals[0]; this.bossRound = true; this.flash = 0.6; this.shake = 14; this.punch = 0.1; this.sfx('alarm'); this.sfx('mother');
     this.banner = { text:'THE HARVEST', sub:'The Mothers are going for Earth. Nothing has ever stopped them.', t:0, dur:5 }; this.addCores(30); }
   finalDown(e){ this.finals = this.finals.filter(x => x !== e && !x.dead); this.boss = this.finals[0] || null;
@@ -2407,7 +2408,13 @@ class Sim {
     if (t > 1.2 && t < 6.2) this.shake = Math.max(this.shake, 2 + (t - 1.2) * 2.2);
     if (t0 < 6.2 && t >= 6.2) { this.sfx('bigboom'); this.sfx('beam'); this.flash = 0.8; }
     if (t > 6.2 && t < 7.8 && Math.random() < dt * 14) this.explode(E.x + rnd(-30, 30), E.z + rnd(-30, 30), rnd(14, 34), Math.random() < 0.5 ? [255, 60, 80] : COL.orange, 1.2);
-    if (t0 < 7.8 && t >= 7.8) { this.flash = 1.6; this.es.hp = 0; this.sfx('bigboom'); this.banner = { text:'▚ HARVEST ▞ FAILED ▚', sub:'▚ CROP ▞ DELETED ▚', t:0, dur:6 }; Meta.d.cropDel = (Meta.d.cropDel || 0) + 1; Meta.save(); this.addCores(300); }
+    if (t0 < 7.8 && t >= 7.8) { this.earthGone = true; this.shake = 26; this.punch = 0.16; this.hitStop = 0.2;
+      for (let i = 0; i < 6; i++) this.explode(E.x + rnd(-20, 20), E.z + rnd(-20, 20), 50 + i * 12, i % 2 ? [80, 150, 255] : [255, 90, 60], 2.2);
+      this.part(E.x, E.z, 0, 0, 1.6, [255, 60, 80], 900, 'shock'); this.part(E.x, E.z, 0, 0, 1.2, [120, 180, 255], 640, 'shock'); this.part(E.x, E.z, 0, 0, 0.8, COL.white, 420, 'flash');
+      for (let i = 0; i < 140; i++) { const a = rnd(TAU), sp = rnd(60, 520); this.part(E.x, E.z, Math.cos(a) * sp, Math.sin(a) * sp, rnd(1.2, 3.2), [[80, 150, 255], [60, 200, 120], [255, 140, 60], [200, 200, 210]][i % 4], rnd(2, 6), i % 3 ? 'spark' : 'glow'); }
+      for (const st of [...this.turrets.filter(x => x.anchor === 'earth' || x.anchor === 'moon'), ...(this.station ? [this.station] : [])]) { const p = this.structPos(st); this.explode(p.x, p.z, 18, COL.orange, 1); }
+      this.turrets = this.turrets.filter(x => x.anchor !== 'earth' && x.anchor !== 'moon'); this.station = null; this.fighters.length = 0; this.cargo.length = 0;
+      this.flash = 1.6; this.es.hp = 0; this.sfx('bigboom'); this.banner = { text:'▚ HARVEST ▞ FAILED ▚', sub:'▚ CROP ▞ DELETED ▚', t:0, dur:6 }; Meta.d.cropDel = (Meta.d.cropDel || 0) + 1; Meta.save(); this.addCores(300); }
     if (t > 7.8) this.flash = Math.max(this.flash, 0.9 - (t - 7.8) * 0.12);
     if (t0 < 12 && t >= 12) { this.phase = 'over'; this.onEnd && this.onEnd(true, Object.assign(this.stats(), { surv:true, time:this.survT, deleted:true })); } }
   drawCropDel(ctx){ const C = this.cropDel; if (!C || C.t < 1.2) return; const v = this.view, g = this.gatePos(), E = this.earth, t = C.t; v.proj(g.x, g.z, 4, P); v.proj(E.x, E.z, 4, P2); const s = P.s;
@@ -2478,6 +2485,8 @@ class Sim {
   fireEvent(ev){
     const r = this.dr || this.round;
     if (ev.type === 'horror') { this.startHorror(); return; }
+    if (ev.type === 'siege') { const E = this.earth, n = Math.round(8 + r * 0.9), a0 = rnd(TAU); for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n * 0.7, R = rnd(240, 300), e = this.spawnEnemy(i % 4 === 3 && r >= 6 ? 'crusher' : 'drone', E.x + Math.cos(a) * R, E.z + Math.sin(a) * R); e.goal = 'earth'; this.part(e.x, e.z, 0, 0, 0.4, COL.pink, 16, 'flash'); }
+      if (r >= 9) this.spawnGroup('bomber', 2); if (!this.silent) { this.banner = { text:'EARTH UNDER SIEGE', sub:'They are coming in close to Earth', t:0, dur:2.6 }; this.sfx('warn'); } return; }
     if (ev.type === 'rift') this.openRift();
     else if (ev.type === 'encircle') this.encircle();
     else if (ev.type === 'elite') { this.spawnGroup(r >= 5 && Math.random() < 0.5 ? 'hunter' : 'drone', 1, { elite:true });
@@ -2592,7 +2601,7 @@ class Sim {
   stats(){ return { round:this.round, level:this.hero.level, kills:this.kills }; }
   updateEarth(dt){ const s = this.es; s.hitT -= dt; s.flashT -= dt; if (s.shMax > 0 && s.hitT <= 0) s.sh = Math.min(s.shMax, s.sh + dt * 10 * (this.kind === 'game' ? this.power : 1) * (1 + 0.5 * this.W.shield)); }
   earthHurt(d, pierce){
-    d *= this.bal.dmg; if (this.warden() && this.earth && this.nearHero(this.earth.x, this.earth.z, 300)) d *= 0.7;
+    d *= this.bal.dmg; if (this.mode === 'surv') d *= 1 + Math.min(this.survT, 1800) / 1800 * 1.1; if (this.warden() && this.earth && this.nearHero(this.earth.x, this.earth.z, 300)) d *= 0.7;
     const s = this.es; if (this.phase === 'dying' || this.phase === 'over' || this.phase === 'won' || this.cropDel) return; s.hitT = 2; s.flashT = 0.25;
     if (s.sh > 0 && !pierce) { s.sh = Math.max(0, s.sh - d); this.sfx('shield', 0.6); return; }
     s.hp -= d; this.sfx('earth', 0.7);
@@ -2975,8 +2984,8 @@ class Sim {
   }
   bossAI(e, dt){
     const E = this.earth, h = this.hero, dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
-    if (e.final) { if (e.flash > 0) e.shT = 3; e.shT -= dt; if (e.shT <= 0) e.sh = Math.min(e.shMax, e.sh + e.shMax * 0.04 * dt);
-      if (d > E.r + e.r * 0.7) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { e.wx = e.wz = 0; this.earthHurt(45 * dt / this.bal.dmg, true); if (Math.random() < dt * 6) this.explode(E.x + rnd(-24, 24), E.z + rnd(-24, 24), 12, COL.pink, 0.6); } }
+    if (e.final) { if (e.flash > 0) e.shT = 3; e.shT -= dt; if (e.shT <= 0) e.sh = Math.min(e.shMax, e.sh + e.shMax * 0.07 * dt);
+      if (d > E.r + e.r * 0.7) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { e.wx = e.wz = 0; this.earthHurt(60 * dt / this.bal.dmg, true); if (Math.random() < dt * 6) this.explode(E.x + rnd(-24, 24), E.z + rnd(-24, 24), 12, COL.pink, 0.6); } }
     else if (d > 320) { e.wx = dx / d * e.spd; e.wz = dz / d * e.spd; } else { const r = (d - 300) / 40; e.wx = (-dz / d * 0.8 + dx / d * r) * e.spd * 0.6; e.wz = (dx / d * 0.8 + dz / d * r) * e.spd * 0.6; }
     const ds = Math.hypot(e.x, e.z) || 1; if (ds < 220) { e.wx += e.x / ds * 60; e.wz += e.z / ds * 60; }
     e.halo += dt * 0.9; const hard = e.max > 20000;
@@ -3278,7 +3287,7 @@ class Sim {
       ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 190, 90], P.x, P.y, sr * 1.3, 0.3 + Math.sin(this.rt * 2) * 0.05);
       streak(ctx, [255, 196, 120], P.x, P.y, 0, sr * 7.5, sr * 0.16, 0.45); streak(ctx, [255, 240, 220], P.x, P.y, 0, sr * 3.2, sr * 0.05, 0.55); ctx.globalCompositeOperation = 'source-over';
       this.sunScr = { x:P.x, y:P.y, r:sr }; } else this.sunScr = null;
-    for (const p of this.planets) { v.proj(p.x, p.z, 0, P); const r = p.r * P.s; if (P.x < -r * 2 || P.x > v.cw + r * 2 || P.y < -r * 2 || P.y > v.ch + r * 2) continue;
+    for (const p of this.planets) { if (p.id === 'earth' && this.earthGone) continue; v.proj(p.x, p.z, 0, P); const r = p.r * P.s; if (P.x < -r * 2 || P.x > v.cw + r * 2 || P.y < -r * 2 || P.y > v.ch + r * 2) continue;
       if (p.id === 'earth' || p.id === 'venus') { ctx.globalCompositeOperation = 'lighter'; glow(ctx, p.id === 'earth' ? [80, 150, 255] : [255, 220, 150], P.x, P.y, r * 1.55, 0.35); ctx.globalCompositeOperation = 'source-over'; }
       if (p.id === 'saturn') this.saturnRing(ctx, P.x, P.y, r, true);
       ctx.drawImage(PS[p.id].cv, P.x - r, P.y - r, 2 * r, 2 * r);
