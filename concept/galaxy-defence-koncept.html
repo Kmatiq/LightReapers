@@ -88,16 +88,14 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .ov-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .qb{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;width:min(720px,94%);background:rgba(9,11,30,.9);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;backdrop-filter:blur(6px)}
 .qb-h{display:flex;gap:10px;align-items:baseline;justify-content:space-between}.qb-h b{font-family:var(--display);font-size:.95rem;color:#ffb547}.qb-h small{color:var(--muted);font-size:.78rem}
-.qb-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:40vh;overflow:auto}
-.qb-tabs{display:flex;gap:4px;flex-wrap:wrap;flex:1}.qbt{font:600 .78rem var(--display);color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:7px;padding:3px 9px;cursor:pointer}.qbt.on{color:#1b1206;background:#ffb547;border-color:#ffb547}
-.qb-det{display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:2.2em;font-size:.82rem;color:var(--fg);border-top:1px solid var(--line);padding-top:6px}.qb-det .dim{color:var(--muted)}.qb-det em{color:#ff8a8a;font-style:normal}.qb-det .btn{flex:none;padding:6px 14px}
-.qbo.sel{border-color:#ffb547;box-shadow:0 0 0 1px #ffb547}.qbo .c.no{color:#8a8fb5}
-.qbo{text-align:left;display:grid;gap:2px;align-content:start;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--fg);font:inherit;cursor:pointer}
+.qb-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.qbo{flex:0 0 auto;width:150px;text-align:left;display:grid;gap:3px;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;color:var(--fg);font:inherit;cursor:pointer}
 .qbo:not(:disabled):hover,.qbo:not(:disabled):focus-visible{border-color:#ffb547}.qbo:disabled{opacity:.45;cursor:default}
-.qbo b{font-family:var(--display);font-size:.84rem;line-height:1.2}.qbo small{color:var(--muted);font-size:.72rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qbo .k{font:700 .68rem var(--display);color:#1b1206;background:#ffb547;border-radius:4px;padding:0 5px;justify-self:start}
+.qbo b{font-family:var(--display);font-size:.84rem;line-height:1.2}.qbo small{color:var(--muted);font-size:.72rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.qbo .k{font:700 .68rem var(--display);color:#1b1206;background:#ffb547;border-radius:4px;padding:0 5px;justify-self:start}
 .qbo .c{font:600 .74rem var(--display);color:#ffd27a}
-@media (max-width:640px){.qb{bottom:auto;top:56px;padding:8px}.qb-row{grid-template-columns:repeat(2,1fr)}.qb-h small{display:none}}
-@media (max-height:540px){.qb{bottom:auto;top:6px;width:min(620px,70%);padding:6px 8px;gap:5px}.qb-row{grid-template-columns:repeat(3,1fr);max-height:34vh}.qbo{padding:5px 7px;gap:1px}.qb-h small{display:none}.qbo b{font-size:.76rem}.qbo .c{font-size:.68rem}.qb-det{font-size:.74rem}}
+@media (max-width:640px){.qb{bottom:auto;top:56px;padding:8px}.qbo{width:132px}.qbo small{-webkit-line-clamp:3}}
+@media (max-height:540px){.qb{bottom:auto;top:6px;width:min(560px,66%);padding:6px 8px;gap:5px}.qbo{width:116px;padding:5px 7px;gap:1px}.qb-h small{display:none}.qbo small{-webkit-line-clamp:2;font-size:.66rem}.qbo b{font-size:.78rem}.qbo .c{font-size:.68rem}}
+.qbo .c.no{color:#ff8a8a}
 .hg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .hg{display:grid;gap:6px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;color:var(--fg);font:inherit;cursor:pointer;position:relative}
 .hg canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(circle at 50% 45%,rgba(var(--rgb),.22),#0b0d22 70%)}
@@ -453,7 +451,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         </div>
       </div>
       <div class="toast" id="toast" hidden></div>
-      <div class="qb" id="qb" hidden><div class="qb-h"><b id="qbT"></b><div class="qb-tabs" id="qbTabs"></div><small id="qbS"></small></div><div class="qb-row" id="qbRow"></div><div class="qb-det" id="qbDet"></div></div>
+      <div class="qb" id="qb" hidden><div class="qb-h"><b id="qbT"></b><small id="qbS"></small></div><div class="qb-row" id="qbRow"></div></div>
       <div class="ov" id="hangar" hidden><div class="ov-card">
         <p class="eyebrow" id="hgEye">Before the run</p><h3>The hangar</h3>
         <p class="ov-sub" id="hgSub">Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores.</p>
@@ -2345,7 +2343,7 @@ class Sim {
     else if (this.introView) { const g = this.gatePos(), E = this.earth; tx = (g.x + E.x) / 2; tz = (g.z + E.z) / 2 + this.introShift; tzm = this.introZoom; }
     else if (this.phase === 'dying' || this.phase === 'over') { tx = this.dieKind === 'hero' ? this.dieX : this.earth.x; tz = this.dieKind === 'hero' ? this.dieZ : this.earth.z; tzm = 1.4; }
     else if (this.horror) { const e = this.horror.e, E = this.earth; tx = (e.x + E.x) / 2; tz = (e.z + E.z) / 2; tzm = this.userZoom * 0.75; }
-    else { tx = h.x + h.vx * 0.25; tz = h.z + h.vz * 0.25 + (this.qb ? (this.touch ? -0.3 : 0.36) * (this.viewR || 600) : 0); tzm = this.userZoom; if (h.dead) { tx = this.earth.x; tz = this.earth.z; } }
+    else { tx = h.x + h.vx * 0.25; tz = h.z + h.vz * 0.25 + (this.qb ? (this.touch ? -0.25 : 0.2) * (this.viewR || 600) : 0); tzm = this.userZoom; if (h.dead) { tx = this.earth.x; tz = this.earth.z; } }
     const f = Math.min(1, dt * (this.introView ? 1.6 : 3)); this.camX += (tx - this.camX) * f; this.camZ += (tz - this.camZ) * f; this.camZoom += (tzm - this.camZoom) * Math.min(1, dt * 2.5);
   }
 
@@ -2439,38 +2437,21 @@ class Sim {
     else if (t < 9) { const w = (40 + 20 * Math.sin(t * 40)) * s * Math.min(1, (9 - t) * 1.2); this.beam(ctx, P.x, P.y, P2.x, P2.y, [255, 40, 60], w); glow(ctx, COL.white, P2.x, P2.y, 90 * s, 0.9); }
     ctx.globalCompositeOperation = 'source-over'; }
   /* fly-to-build: the nearest slot in reach lights up; B (or the hammer button) opens its choices without pausing */
-  /* fly-to-build: be near a planet, press B, and that planet's menu opens; stations go to the nearest free slot by themselves */
-  groupNearHero(){ const h = this.hero; if (h.dead) return null; let best = null, bq = 1;
-    for (const g of this.groups) { const p = this.P[g], R = g === 'earth' ? 175 : p.r + 95, q = Math.hypot(h.x - p.x, h.z - p.z) / R; if (q < bq) { bq = q; best = g; } } return best; }
-  updateQuick(){ if (this.mode !== 'surv') return; const g = this.phase === 'play' && !this.cropDel ? this.groupNearHero() : null; this.nearS = g;
+  /* fly-to-build: the nearest slot in reach lights up; B (or the hammer button) opens its choices without pausing */
+  slotNearHero(){ const h = this.hero; if (h.dead) return null; let best = null, bq = 1; const E = this.earth;
+    for (const s of this.slots) { let p, R; if (s.kind === 'surface') { p = E; R = E.r + 30; } else if (s.kind === 'outpost') { p = this.P[s.anchor]; R = p.r + 34; } else { p = this.slotWorld(s); R = 52; }
+      const q = Math.hypot(h.x - p.x, h.z - p.z) / R; if (q < bq) { bq = q; best = s; } } return best; }
+  updateQuick(){ if (this.mode !== 'surv') return; const s = this.phase === 'play' && !this.cropDel ? this.slotNearHero() : null; this.nearS = s ? s.id : null;
     if (this.qb && this.qb !== this.nearS) { this.qb = null; this.onQuick && this.onQuick(null); } }
-  freeOrbitSlot(g){ const h = this.hero; let best = null, bd = 1e12; for (const s of this.slots) { if (s.group !== g || s.kind !== 'orbit' || s.plat || this.slotLocked(s) || this.slotFilled(s)) continue; const p = this.slotWorld(s), d = dist2(h.x, h.z, p.x, p.z); if (d < bd) { bd = d; best = s; } } return best; }
-  groupMenu(g){ const tabs = [], RN = { metal:'metal', energy:'energy', xeno:'xeno' }, add = (id, label, items) => { if (items.length) tabs.push({ id, label, items }); };
-    const fromSlot = (sid, map) => this.slotOptions(sid).map(o => Object.assign({ slot:sid, opt:o.id, name:o.name, desc:o.desc, cost:o.cost, ok:o.ok, done:o.done }, map ? map(o) : {}));
-    const outDesc = s => { const d = odef(s); return `Cargo drones bring ${RN[s.res]}${d.xeno ? ' and xeno' : ''} to Earth every ${d.every} s. Upgrades give 50 % more per trip.`; };
-    const upg = [];
-    for (const t of this.turrets) { const s = this.slot(t.slot); if (!s || s.group !== g) continue; for (const o of fromSlot(t.slot)) if (o.opt === 'up' || o.opt === 'max') upg.push(Object.assign(o, { name:`${tr(TNAME[t.type])}: ${o.opt === 'max' ? 'fully upgraded' : 'level ' + (t.lvl + 1)}` })); }
-    for (const op of this.outposts) { const s = this.slot(op.slot); if (!s || s.group !== g) continue; for (const o of fromSlot(op.slot)) upg.push(Object.assign(o, { desc:o.opt === 'up' ? outDesc(s) : o.desc })); }
-    if (g === 'earth') { const fs = this.freeOrbitSlot('earth');
-      if (fs) add('st', 'Stations', fromSlot(fs.id).filter(o => o.opt !== 'locked'));
-      else add('st', 'Stations', [{ slot:null, opt:'none', name:this.slots.some(s => s.group === 'earth' && s.kind === 'orbit' && !s.plat && this.slotLocked(s)) ? 'All open slots are taken' : 'All slots are taken', desc:this.built.lab ? 'Every slot around Earth and the Moon has a station. Upgrade them instead.' : 'Build the Research centre on Earth to open two more slots, or upgrade what you have.', cost:{}, ok:false, done:true }]);
-      add('up', 'Upgrades', upg);
-      add('earth', 'Earth', fromSlot('earth'));
-      add('station', 'Space station', fromSlot('station'));
-      const moon = []; if (!this.slotFilled(this.slot('moonO'))) moon.push(...fromSlot('moonO', o => ({ name:'Mine on the Moon', desc:outDesc(this.slot('moonO')) }))); if (!this.slotFilled(this.slot('moonP'))) moon.push(...fromSlot('moonP'));
-      add('moon', 'Moon', moon); }
-    else { const items = []; for (const s of this.slots) { if (s.group !== g || this.slotFilled(s)) continue; items.push(...fromSlot(s.id, o => s.kind === 'outpost' && o.opt === 'outpost' ? { desc:outDesc(s) } : {})); }
-      add('build', 'Build', items); add('up', 'Upgrades', upg); }
-    return tabs; }
   structCount(){ let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; return nb; }
   drawQuickSlots(ctx){ const v = this.view, h = this.hero; ctx.lineWidth = 1.5;
-    for (const s of this.slots) { if (s.kind === 'surface' || this.slotLocked(s)) continue; const filled = this.slotFilled(s); if (filled) continue; const p = s.kind === 'outpost' ? this.P[s.anchor] : this.slotWorld(s); v.proj(p.x, p.z, 3, P); if (P.x < -40 || P.x > v.cw + 40 || P.y < -40 || P.y > v.ch + 40) continue;
-      const R = (s.kind === 'outpost' ? this.P[s.anchor].r + 10 : 12) * P.s, near = this.nearS === s.group, col = s.kind === 'outpost' ? RESCOL[s.res] : COL.gold, pu = near ? 1 + 0.08 * Math.sin(this.rt * 6) : 1;
-      ctx.setLineDash([4, 4]); ctx.strokeStyle = rgba(col, near ? 0.9 : 0.35); ctx.lineWidth = near ? 2.2 : 1.3; ctx.beginPath(); ctx.ellipse(P.x, P.y, R * pu, R * SP * pu, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+    for (const s of this.slots) { if (s.kind === 'surface' || this.slotLocked(s)) continue; const filled = this.slotFilled(s); const p = s.kind === 'outpost' ? this.P[s.anchor] : this.slotWorld(s); v.proj(p.x, p.z, 3, P); if (P.x < -40 || P.x > v.cw + 40 || P.y < -40 || P.y > v.ch + 40) continue;
+      const R = (s.kind === 'outpost' ? this.P[s.anchor].r + 10 : 12) * P.s, near = this.nearS === s.id, col = s.kind === 'outpost' ? RESCOL[s.res] : COL.gold;
+      if (filled && !near) continue; ctx.setLineDash(filled ? [] : [4, 4]); ctx.strokeStyle = rgba(col, near ? 0.95 : 0.4); ctx.lineWidth = near ? 2.4 : 1.4; ctx.beginPath(); ctx.ellipse(P.x, P.y, R * (near ? 1 + 0.08 * Math.sin(this.rt * 6) : 1), R * SP * (near ? 1 + 0.08 * Math.sin(this.rt * 6) : 1), 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
     for (const st of [...this.turrets, ...this.outposts]) if (st.buildT > 0) { const p = this.structPos(st); v.proj(p.x, p.z, 4, P); ctx.strokeStyle = 'rgba(255,181,71,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, P.y, 16 * P.s, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - st.buildT / 2)); ctx.stroke(); }
-    if (this.nearS && !h.dead) { const p = this.P[this.nearS]; v.proj(p.x, p.z, 0, P2); const R = (this.nearS === 'earth' ? 175 : p.r + 95) * P2.s;
-      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,181,71,${this.qb ? 0.35 : 0.2 + 0.1 * Math.sin(this.rt * 4)})`; ctx.lineWidth = 1.5; ctx.setLineDash([2, 7]); ctx.beginPath(); ctx.ellipse(P2.x, P2.y, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalCompositeOperation = 'source-over';
-      if (!this.qb) { const lab = tr(p.name) + (this.touch ? ' · tap the hammer to build' : ' · press B to build'); ctx.font = `700 11px ${FD}`; const tw = ctx.measureText(lab).width + 14, ly = P2.y - p.r * P2.s - 34; rr(ctx, P2.x - tw / 2, ly, tw, 20, 6); ctx.fillStyle = 'rgba(9,11,30,.88)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,181,71,.7)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, lab, P2.x, ly + 14, 11, '#ffd27a', 700, 'center'); } } }
+    if (this.nearS && !h.dead) { const s = this.slot(this.nearS), p = s.kind === 'surface' ? this.earth : s.kind === 'outpost' ? this.P[s.anchor] : this.slotWorld(s); v.proj(h.x, h.z, 4, P); v.proj(p.x, p.z, 3, P2);
+      ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,181,71,.45)'; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.setLineDash([]); ctx.globalCompositeOperation = 'source-over';
+      const lab = tr(s.label) + (this.qb ? '' : this.touch ? ' · tap the hammer' : ' · press B'); ctx.font = `700 11px ${FD}`; const tw = ctx.measureText(lab).width + 14; rr(ctx, P2.x - tw / 2, P2.y - 46, tw, 20, 6); ctx.fillStyle = 'rgba(9,11,30,.85)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,181,71,.7)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, lab, P2.x, P2.y - 32, 11, '#ffd27a', 700, 'center'); } }
   makePlan(r){
     const D = this.roundDur(r), ev = [];
     if (r >= 4 && r !== 10 && r !== 20) { const n = r >= 17 ? 3 : r >= 13 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:D * (0.22 + 0.55 * i / n) + rnd(-4, 4), type:'rift' }); }
@@ -4461,24 +4442,15 @@ let hgMode = 'story', lastMode = 'story';
 $('survBtn').addEventListener('click', () => { Sound.init(); hgMode = 'surv'; openHangar(); });
 function startSurvival(){ lastMode = 'surv'; wireGame(); game.skipTut = true; game.applyMeta(); Meta.d.runs++; Meta.save();
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.startSurvival(); stage.focus({ preventScroll:true }); }
-/* the quick-build menu: the planet you are near, in tabs; time slows while it is open */
-let qbIv = null, qbSel = null;
-function showQuick(id){ const el = $('qb'); clearInterval(qbIv); qbSel = null; if (!id || !game) { el.hidden = true; return; } el.hidden = false; $('qbRow').dataset.key = ''; renderQuick(); qbIv = setInterval(() => { if (!game || !game.qb) { clearInterval(qbIv); return; } renderQuick(); }, 400); }
-function qbTabs(){ const g = game, tabs = g.groupMenu(g.qb); if (!tabs.find(t => t.id === g.qbTab)) g.qbTab = tabs.length ? tabs[0].id : null; return tabs; }
-function qbCost(c){ return Object.keys(c).map(k => `${c[k]} ${k}`).join(' · '); }
-function renderQuick(){ const g = game; if (!g || !g.qb) return; const tabs = qbTabs(), tab = tabs.find(t => t.id === g.qbTab), items = tab ? tab.items : [], row = $('qbRow');
-  const key = g.qb + g.qbTab + '|' + tabs.map(t => t.id).join(',') + '|' + items.map(o => o.opt + (o.slot || '') + (o.ok ? 1 : 0) + qbCost(o.cost)).join('|') + '|' + qbSel; if (row.dataset.key === key) return; row.dataset.key = key;
-  $('qbT').textContent = tr(g.P[g.qb].name); $('qbS').textContent = g.touch ? 'Tap a card, then Build' : '1–9 builds · Tab switches tab · B closes';
-  $('qbTabs').innerHTML = tabs.length > 1 ? tabs.map(t => `<button type="button" class="qbt${t.id === g.qbTab ? ' on' : ''}" data-t="${t.id}">${t.label}</button>`).join('') : '';
-  $('qbTabs').querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { g.qbTab = b.dataset.t; qbSel = null; Sound.play('ui'); renderQuick(); stage.focus({ preventScroll:true }); }));
-  row.innerHTML = items.slice(0, 9).map((o, i) => `<button type="button" class="qbo${qbSel === i ? ' sel' : ''}" data-i="${i}" ${o.done && !o.ok ? 'disabled' : ''}><span class="k">${i + 1}</span><b>${tr(o.name)}</b><span class="c${o.ok ? '' : ' no'}">${qbCost(o.cost) || (o.done ? 'Done' : '')}</span></button>`).join('');
-  const sel = items[qbSel != null ? qbSel : -1], det = $('qbDet');
-  det.innerHTML = sel ? `<span>${tr(sel.desc)}${sel.ok ? '' : sel.done ? '' : ' <em>Not enough resources, or something else is needed first.</em>'}</span>${g.touch && sel.ok ? '<button type="button" class="btn primary" id="qbGo">Build</button>' : ''}` : `<span class="dim">${g.touch ? 'Tap a card to read it.' : 'Point at a card to read it.'}</span>`;
-  const go = $('qbGo'); if (go) go.addEventListener('click', () => quickPick(qbSel));
-  row.querySelectorAll('[data-i]').forEach(b => { const i = +b.dataset.i;
-    b.addEventListener('mouseenter', () => { if (g.touch) return; qbSel = i; const o = items[i]; det.innerHTML = `<span>${tr(o.desc)}${o.ok || o.done ? '' : ' <em>Not enough resources, or something else is needed first.</em>'}</span>`; row.querySelectorAll('.qbo').forEach(x => x.classList.toggle('sel', x === b)); });
-    b.addEventListener('click', () => { if (g.touch && qbSel !== i) { qbSel = i; Sound.play('ui'); row.dataset.key = ''; renderQuick(); return; } quickPick(i); }); }); }
-function quickPick(i){ const g = game; if (!g || !g.qb) return; const tab = qbTabs().find(t => t.id === g.qbTab), o = tab && tab.items[i]; if (!o || !o.slot) return; const m = g.build(o.slot, o.opt); if (m) { toast(m); Sound.play('build'); } else Sound.play('ui'); $('qbRow').dataset.key = ''; renderQuick(); stage.focus({ preventScroll:true }); }
+/* the quick-build strip: the choices of the slot you are next to, the game keeps running */
+let qbIv = null;
+function showQuick(id){ const el = $('qb'); clearInterval(qbIv); if (!id || !game) { el.hidden = true; return; } el.hidden = false; renderQuick(); qbIv = setInterval(() => { if (!game || !game.qb) { clearInterval(qbIv); return; } renderQuick(); }, 400); }
+function renderQuick(){ const g = game, id = g && g.qb; if (!id) return; const s = g.slot(id), opts = g.slotOptions(id), row = $('qbRow');
+  $('qbT').textContent = tr(s.label); $('qbS').textContent = g.touch ? 'Tap to build. Time slows while you choose.' : 'Press 1–9 or click. B closes. Time slows while you choose.';
+  const RN = { metal:'metal', energy:'energy', xeno:'xeno' }, key = opts.map(o => o.id + (o.ok ? 1 : 0) + JSON.stringify(o.cost)).join('|'); if (row.dataset.key === key) return; row.dataset.key = key;
+  row.innerHTML = opts.slice(0, 9).map((o, i) => `<button type="button" class="qbo" data-o="${o.id}" ${o.ok ? '' : 'disabled'}><span class="k">${i + 1}</span><b>${tr(o.name)}</b><span class="c${o.ok ? '' : ' no'}">${Object.keys(o.cost).map(k => `${o.cost[k]} ${RN[k]}`).join(' · ') || (o.done ? tr('Klart') : '')}</span><small>${tr(o.desc)}</small></button>`).join('');
+  row.querySelectorAll('[data-o]').forEach(b => b.addEventListener('click', () => quickPick(b.dataset.o))); }
+function quickPick(oid){ const g = game; if (!g || !g.qb) return; const m = g.build(g.qb, oid); if (m) { toast(m); Sound.play('build'); } $('qbRow').dataset.key = ''; renderQuick(); stage.focus({ preventScroll:true }); }
 $('tShips').addEventListener('click', () => { for (const id in SHIPS) if (SHIPS[id].play) Meta.d.ships[id] = 2; else if (!Meta.d.ships[id]) Meta.d.ships[id] = 1; Meta.save(); toast('All ships unlocked for testing'); });
 $('introBtn').addEventListener('click', () => { Sound.init(); playIntro(); });
 $('endRetry').addEventListener('click', () => { Sound.init(); if (lastMode === 'surv') startSurvival(); else newGame(true); });
@@ -4656,14 +4628,13 @@ function onKey(e){
   if (game.overlay === 'dialog') { if (!e.repeat && (k === ' ' || k === 'Enter')) advanceDialog(); return true; }
   if (game.overlay === 'boost') { if (k === '1' || k === '2' || k === '3') pickCard(+k - 1); else if (k === 'r') doReroll(); return true; }
   if (k === 'b') { if (!e.repeat) game.trigger('build'); return true; }
-  if (game.qb && !game.overlay && /^[1-9]$/.test(k)) { quickPick(+k - 1); return true; }
+  if (game.qb && !game.overlay && /^[1-9]$/.test(k)) { const o = game.slotOptions(game.qb)[+k - 1]; if (o && o.ok) quickPick(o.id); return true; }
   if (k === 'Escape') { if (game.phase === 'build' && game.buildFocus) unfocus(); return true; }
   if (k === 'Enter' && game.phase === 'build') { $('startRound').click(); return true; }
   keys.add(k);
   if (!e.repeat) { if (k === 'q') game.trigger('q'); else if (k === 'e') game.trigger('e'); else if (k === ' ') game.trigger('dash'); }
   updInput(); return true;
 }
-stage.addEventListener('keydown', e => { if (e.key === 'Tab' && game && game.qb && !game.overlay) { e.preventDefault(); e.stopImmediatePropagation(); const t = qbTabs(), i = t.findIndex(x => x.id === game.qbTab); game.qbTab = t[(i + (e.shiftKey ? t.length - 1 : 1)) % t.length].id; qbSel = null; Sound.play('ui'); renderQuick(); } }, true);
 stage.addEventListener('keydown', onKey);
 document.addEventListener('keydown', e => { if (!game || stage.contains(document.activeElement)) return; if (game.overlay === 'boost' && (e.key === '1' || e.key === '2' || e.key === '3')) { e.preventDefault(); pickCard(+e.key - 1); return; } if (document.activeElement && document.activeElement !== document.body) return; if (game.overlay || e.key === 'Enter') onKey(e); });
 stage.addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; keys.delete(k); updInput(); if (k === 'q' && game) game.releaseQ(); });
