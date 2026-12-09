@@ -2300,8 +2300,10 @@ class Sim {
   planetTarget(x, z){ let best = null, bd = 1e12; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen || this.ringOf(id) > this.ringI) continue; const d = dist2(x, z, p.x, p.z); if (d < bd) { bd = d; best = id; } } return best || 'earth'; }
   targetOf(e){ if (this.chap !== 2 || e.type === 'mite' || e.type === 'boss') return this.earth; if (!e.tp || (e.tp !== 'earth' && this.P[e.tp].fallen)) e.tp = this.planetTarget(e.x, e.z); return e.tp === 'earth' ? this.earth : this.P[e.tp]; }
   hitTarget(E, d, pierce){ if (E === this.earth || !E) this.earthHurt(d, pierce); else this.planetHurt(E, d); }
-  planetHurt(p, d){ if (!p || p.fallen || this.phase !== 'play' && this.phase !== 'clear') return; p.ctrl -= d * this.bal.dmg; p.siegeT = 2.5; p.hitT = 0.2;
-    if (!p.warned && p.ctrl < p.ctrlMax * 0.6) { p.warned = true; this.banner = { text:`${tr(p.name).toUpperCase()} UNDER SIEGE`, sub:'Get there, or it falls', t:0, dur:2.6 }; this.sfx('warn'); }
+  planetHurt(p, d){ if (!p || p.fallen || this.phase !== 'play' && this.phase !== 'clear') return; d = Math.min(d * this.bal.dmg, p.budget || 0); p.budget = (p.budget || 0) - d; p.ctrl -= d; p.siegeT = 2.5; p.hitT = 0.2; const N = tr(p.name), f = p.ctrl / p.ctrlMax;
+    if (!p.w1 && f < 0.85) { p.w1 = true; toast(`${N} is under attack`); this.sfx('blip'); }
+    if (!p.warned && f < 0.6) { p.warned = true; this.banner = { text:`${N.toUpperCase()} UNDER SIEGE`, sub:'Get there, or it falls', t:0, dur:2.6 }; this.sfx('warn'); }
+    if (!p.w3 && f < 0.3) { p.w3 = true; this.banner = { text:`${N.toUpperCase()} IS ABOUT TO FALL`, sub:'Jump there now', t:0, dur:3 }; this.sfx('alarm'); }
     if (p.ctrl <= 0) this.planetFall(p); }
   planetFall(p){ p.fallen = true; p.ctrl = 0; const id = p.id, N = tr(p.name);
     for (const t of this.turrets.filter(t => t.anchor === id)) this.explode(t.x, t.z, 16, COL.orange, 1); this.turrets = this.turrets.filter(t => t.anchor !== id);
@@ -2309,7 +2311,7 @@ class Sim {
     this.jumps = this.jumps.filter(j => j !== id); this.explode(p.x, p.z, p.r + 20, [143, 216, 255], 1.6); this.shake = Math.max(this.shake, 10); this.sfx('bigboom');
     this.banner = { text:`${N.toUpperCase()} HAS FALLEN`, sub:'Its bases are gone. The court claims it.', t:0, dur:3.5 }; this.fallenW = (this.fallenW || 0) + 1;
     this.say('mimer', `We have lost ${N}. Everything we had there is gone.`); }
-  updateWorlds(dt){ if (this.chap !== 2) return; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen) continue; if (p.siegeT > 0) p.siegeT -= dt; else if (p.ctrl < p.ctrlMax) { p.ctrl = Math.min(p.ctrlMax, p.ctrl + p.ctrlMax * 0.03 * dt); if (p.ctrl >= p.ctrlMax) p.warned = false; } if (p.hitT > 0) p.hitT -= dt; } }
+  updateWorlds(dt){ if (this.chap !== 2) return; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen) continue; const cap = p.ctrlMax / 25; p.budget = Math.min(cap * 1.5, (p.budget || 0) + cap * dt); if (p.siegeT > 0) p.siegeT -= dt; else if (p.ctrl < p.ctrlMax) { p.ctrl = Math.min(p.ctrlMax, p.ctrl + p.ctrlMax * 0.03 * dt); if (p.ctrl > p.ctrlMax * 0.95) p.w1 = p.warned = p.w3 = false; } if (p.hitT > 0) p.hitT -= dt; } }
   drawWorldState(ctx){ const v = this.view; for (const id of this.worlds()) { const p = this.P[id]; if (!p) continue; v.proj(p.x, p.z, 0, P); if (P.x < -80 || P.x > v.cw + 80 || P.y < -80 || P.y > v.ch + 80) continue; const r = p.r * P.s;
       if (p.fallen) { ctx.fillStyle = 'rgba(8,6,18,.62)'; ctx.beginPath(); ctx.arc(P.x, P.y, r * 1.02, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [143, 216, 255], P.x, P.y, r * 1.5, 0.22); ctx.globalCompositeOperation = 'source-over'; txt(ctx, 'FALLEN', P.x, P.y + 4, Math.max(9, r * 0.45), '#8fd8ff', 700, 'center'); continue; }
       if (p.ctrl < p.ctrlMax - 1 && this.ringOf(id) <= this.ringI) { const w = Math.max(40, r * 2), f = p.ctrl / p.ctrlMax; bar(ctx, P.x - w / 2, P.y - r - 16, w, 5, f, f < 0.35 ? '#ff4f9a' : f < 0.6 ? '#ffb547' : '#46e3c8'); if (p.siegeT > 0 && (this.rt * 4) % 1 < 0.6) txt(ctx, 'UNDER SIEGE', P.x, P.y - r - 22, 9.5, '#ff8a8a', 700, 'center'); } } }
@@ -2496,7 +2498,7 @@ class Sim {
     for (const [t, sl, lv] of T) { this.addTurret(t, sl); this.turrets[this.turrets.length - 1].lvl = lv; }
     for (const o of ['moonO', 'mercO', 'venusO', 'ceresO', 'jupO', 'satO', 'uranO', 'nepO']) this.addOutpost(o);
     this.station = this.mkStation(); this.built.hangar = 1; for (let i = 0; i < 6; i++) this.spawnFighter(); this.recalcShield(); this.es.sh = this.es.shMax;
-    for (const id of this.worlds()) { const p = this.P[id]; p.ctrlMax = p.ctrl = [520, 700, 560][this.ringOf(id)]; p.fallen = false; }
+    for (const id of this.worlds()) { const p = this.P[id]; p.ctrlMax = p.ctrl = [900, 1150, 950][this.ringOf(id)]; p.budget = 0; p.fallen = false; }
     this.jumps = ['earth', 'jupiter', 'saturn', 'uranus', 'neptune']; const S = this.P.saturn; this.hero.x = S.x + 90; this.hero.z = S.z; this.camX = this.hero.x; this.camZ = this.hero.z; this.userZoom = 1.1; this.ringI = 0; }
   ringName(i){ return ['The outer ring', 'The middle ring', 'The inner ring'][i]; }
   drawRings(ctx){ const v = this.view; v.proj(0, 0, 0, P); const k = P.s; ctx.lineWidth = 1.5;
@@ -3075,7 +3077,7 @@ class Sim {
       if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
       if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 99999, 0); continue; }
       if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer') { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
-        if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 2.2)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
+        if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 1.3)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
       if (heroOk && e.spawnT <= 0 && e.touchCd <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) {
         e.touchCd = 0.6; this.heroHurt(HDMG[e.type] * (e.elite ? 2 : 1)); const d = Math.sqrt(dh2) || 1, kb = 160 / ET[e.type].mass; e.vx -= dhx / d * kb; e.vz -= dhz / d * kb; }
     }
@@ -3648,7 +3650,7 @@ class Sim {
       if (isMain) this.slotScreen.push({ s, x:P.x, y:P.y, r:Math.max(18, rad + 4) }); }
   }
   drawOffscreen(ctx, cw, ch){
-    const v = this.view, items = this.chap === 2 ? (this.entries || []).map(a => [this.entryPos(a), [143, 216, 255], 'COURT ENTRY']) : [[this.gatePos(), COL.pink, 'PORTEN']];
+    const v = this.view, items = this.chap === 2 ? [...(this.entries || []).map(a => [this.entryPos(a), [143, 216, 255], 'COURT ENTRY']), ...this.worlds().filter(id => { const p = this.P[id]; return !p.fallen && p.siegeT > 0; }).map(id => [this.P[id], [255, 90, 110], `${tr(this.P[id].name).toUpperCase()} ${Math.round(this.P[id].ctrl / this.P[id].ctrlMax * 100)}%`])] : [[this.gatePos(), COL.pink, 'PORTEN']];
     for (const f of this.rifts) items.push([f, COL.pink, f.warn > 0 ? `HÅL ${Math.ceil(f.warn)}` : 'HÅL']);
     if (this.boss) items.push([this.boss, COL.pink, 'MODERN']); for (const e of this.enemies) if (e.type === 'devourer' && !e.dead) items.push([e, COL.pink, 'SLUKAREN']); items.push([this.earth, COL.teal, 'JORDEN']);
     for (const o of this.outposts) if (o.hitT > 0 && !o.off) items.push([this.P[o.planet], [255, 120, 120], 'UTPOST']);
@@ -3766,6 +3768,7 @@ class Sim {
     const pc = { uranus:'#9fe3e8', neptune:'#4f7dff', mercury:'#c8b49a', venus:'#ffd9a0', earth:'#5aa0ff', moon:'#cfd3dc', mars:'#e0784a', ceres:'#a69a86', jupiter:'#e6c39a', saturn:'#e8d3a2' };
     for (const p of this.planets) { ctx.fillStyle = pc[p.id]; ctx.beginPath(); ctx.arc(cx + p.x * sc, cy + p.z * sc, p.id === 'jupiter' || p.id === 'saturn' || p.id === 'uranus' || p.id === 'neptune' ? 3.2 : p.id === 'moon' || p.id === 'ceres' ? 1.3 : 2.3, 0, TAU); ctx.fill(); }
     const g = this.gatePos(); ctx.strokeStyle = '#ff4f9a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx + g.x * sc, cy + g.z * sc, 3.5, 0, TAU); ctx.stroke();
+    if (this.chap === 2) for (const id of this.worlds()) { const p = this.P[id]; if (p.fallen) { ctx.strokeStyle = 'rgba(143,216,255,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx + p.x * sc - 3, cy + p.z * sc - 3); ctx.lineTo(cx + p.x * sc + 3, cy + p.z * sc + 3); ctx.moveTo(cx + p.x * sc + 3, cy + p.z * sc - 3); ctx.lineTo(cx + p.x * sc - 3, cy + p.z * sc + 3); ctx.stroke(); } else if (p.siegeT > 0) { ctx.strokeStyle = `rgba(255,90,110,${0.5 + 0.5 * Math.sin(this.rt * 8)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + p.x * sc, cy + p.z * sc, 6 + 2 * Math.sin(this.rt * 8), 0, TAU); ctx.stroke(); } }
     for (const f of this.rifts) { const big = this.built.radar || this.hasTurret('titan'); ctx.lineWidth = big ? 2 : 1.5; ctx.beginPath(); ctx.arc(cx + f.x * sc, cy + f.z * sc, big ? 4.5 + Math.sin(this.rt * 8) : 3, 0, TAU); ctx.stroke(); }
     ctx.fillStyle = '#ff4f9a'; for (const e of this.enemies) { const s = e.type === 'boss' ? 5 : e.type === 'devourer' ? 4.5 : e.type === 'carrier' ? 3 : 1.6; ctx.fillRect(cx + e.x * sc - s / 2, cy + e.z * sc - s / 2, s, s); }
     const h = this.hero; if (!h.dead) { ctx.save(); ctx.translate(cx + h.x * sc, cy + h.z * sc); ctx.rotate(h.ang); ctx.fillStyle = '#ffb547'; ctx.beginPath(); ctx.moveTo(5, 0); ctx.lineTo(-3, -3.5); ctx.lineTo(-3, 3.5); ctx.closePath(); ctx.fill(); ctx.restore(); }
