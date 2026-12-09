@@ -2295,7 +2295,27 @@ class Sim {
   stationPos(){ const E = this.earth, a = 0.5 + this.t * 0.35; return { x:E.x + Math.cos(a) * 48, z:E.z - Math.sin(a) * 48 }; }
   /* the gate hangs on the far side of Mars from Earth and drifts further out when the planets come close, so ships never emerge on Earth's doorstep */
   frontR(){ return [1920, 1300, 860][this.ringI] || 1920; }
-  gatePos(){ if (this.chap === 2) { const a = 2.25 + Math.sin(this.t * 0.01) * 0.25, R = this.frontR(); return { x:Math.cos(a) * R, z:-Math.sin(a) * R }; } const M = this.P.mars, E = this.P.earth; if (!E) { const d = Math.hypot(M.x, M.z) || 1, k = (M.r + 32) / d; return { x:M.x + M.x * k, z:M.z + M.z * k }; }
+  ringOf(id){ return ['neptune', 'uranus', 'saturn'].includes(id) ? 0 : ['jupiter', 'ceres'].includes(id) ? 1 : 2; }
+  worlds(){ return ['neptune', 'uranus', 'saturn', 'jupiter', 'ceres', 'venus', 'mercury']; }
+  planetTarget(x, z){ let best = null, bd = 1e12; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen || this.ringOf(id) > this.ringI) continue; const d = dist2(x, z, p.x, p.z); if (d < bd) { bd = d; best = id; } } return best || 'earth'; }
+  targetOf(e){ if (this.chap !== 2 || e.type === 'mite' || e.type === 'boss') return this.earth; if (!e.tp || (e.tp !== 'earth' && this.P[e.tp].fallen)) e.tp = this.planetTarget(e.x, e.z); return e.tp === 'earth' ? this.earth : this.P[e.tp]; }
+  hitTarget(E, d, pierce){ if (E === this.earth || !E) this.earthHurt(d, pierce); else this.planetHurt(E, d); }
+  planetHurt(p, d){ if (!p || p.fallen || this.phase !== 'play' && this.phase !== 'clear') return; p.ctrl -= d * this.bal.dmg; p.siegeT = 2.5; p.hitT = 0.2;
+    if (!p.warned && p.ctrl < p.ctrlMax * 0.6) { p.warned = true; this.banner = { text:`${tr(p.name).toUpperCase()} UNDER SIEGE`, sub:'Get there, or it falls', t:0, dur:2.6 }; this.sfx('warn'); }
+    if (p.ctrl <= 0) this.planetFall(p); }
+  planetFall(p){ p.fallen = true; p.ctrl = 0; const id = p.id, N = tr(p.name);
+    for (const t of this.turrets.filter(t => t.anchor === id)) this.explode(t.x, t.z, 16, COL.orange, 1); this.turrets = this.turrets.filter(t => t.anchor !== id);
+    for (const o of this.outposts.filter(o => o.planet === id)) this.explode(p.x, p.z, 22, COL.orange, 1.2); this.outposts = this.outposts.filter(o => o.planet !== id);
+    this.jumps = this.jumps.filter(j => j !== id); this.explode(p.x, p.z, p.r + 20, [143, 216, 255], 1.6); this.shake = Math.max(this.shake, 10); this.sfx('bigboom');
+    this.banner = { text:`${N.toUpperCase()} HAS FALLEN`, sub:'Its bases are gone. The court claims it.', t:0, dur:3.5 }; this.fallenW = (this.fallenW || 0) + 1;
+    this.say('mimer', `We have lost ${N}. Everything we had there is gone.`); }
+  updateWorlds(dt){ if (this.chap !== 2) return; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen) continue; if (p.siegeT > 0) p.siegeT -= dt; else if (p.ctrl < p.ctrlMax) { p.ctrl = Math.min(p.ctrlMax, p.ctrl + p.ctrlMax * 0.03 * dt); if (p.ctrl >= p.ctrlMax) p.warned = false; } if (p.hitT > 0) p.hitT -= dt; } }
+  drawWorldState(ctx){ const v = this.view; for (const id of this.worlds()) { const p = this.P[id]; if (!p) continue; v.proj(p.x, p.z, 0, P); if (P.x < -80 || P.x > v.cw + 80 || P.y < -80 || P.y > v.ch + 80) continue; const r = p.r * P.s;
+      if (p.fallen) { ctx.fillStyle = 'rgba(8,6,18,.62)'; ctx.beginPath(); ctx.arc(P.x, P.y, r * 1.02, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [143, 216, 255], P.x, P.y, r * 1.5, 0.22); ctx.globalCompositeOperation = 'source-over'; txt(ctx, 'FALLEN', P.x, P.y + 4, Math.max(9, r * 0.45), '#8fd8ff', 700, 'center'); continue; }
+      if (p.ctrl < p.ctrlMax - 1 && this.ringOf(id) <= this.ringI) { const w = Math.max(40, r * 2), f = p.ctrl / p.ctrlMax; bar(ctx, P.x - w / 2, P.y - r - 16, w, 5, f, f < 0.35 ? '#ff4f9a' : f < 0.6 ? '#ffb547' : '#46e3c8'); if (p.siegeT > 0 && (this.rt * 4) % 1 < 0.6) txt(ctx, 'UNDER SIEGE', P.x, P.y - r - 22, 9.5, '#ff8a8a', 700, 'center'); } } }
+
+  entryPos(a){ const R = this.worldR - 30; return { x:Math.cos(a) * R, z:-Math.sin(a) * R }; }
+  gatePos(){ if (this.chap === 2) return this.entryPos(this.entries && this.entries.length ? this.entries[0] : 2.25); const M = this.P.mars, E = this.P.earth; if (!E) { const d = Math.hypot(M.x, M.z) || 1, k = (M.r + 32) / d; return { x:M.x + M.x * k, z:M.z + M.z * k }; }
     const dx = M.x - E.x, dz = M.z - E.z, d = Math.hypot(dx, dz) || 1, off = Math.max(M.r + 32, 360 - d); return { x:M.x + dx / d * off, z:M.z + dz / d * off }; }
   spawnFighter(){ const st = this.stationPos(); const f = { kind:'fighter', x:st.x, z:st.z, vx:0, vz:0, ang:0, hp:30, cd:rnd(0.5), pa:rnd(TAU), kills:0, tg:null }; this.fighters.push(f); return f; }
   updatePlanets(){ for (const p of this.planets) { const a = p.phase + TAU * this.t / p.period, b = p.parent ? this.P[p.parent] : this.sun; p.x = b.x + Math.cos(a) * p.orbit; p.z = b.z - Math.sin(a) * p.orbit; } }
@@ -2346,7 +2366,7 @@ class Sim {
     this.t += dt; this.shake = Math.max(0, this.shake - dt * 30); this.punch *= Math.pow(0.02, dt); this.flash = Math.max(0, this.flash - dt * 2.5);
     if (!this.arena) { this.updatePlanets(); this.director(dt); this.updateRifts(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); if (this.phase === 'dying') this.updateDying(dt); }
     else this.arenaDirector(dt);
-    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt);
+    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt); this.updateWorlds(dt);
     this.updateBullets(dt); this.updateMissiles(dt); this.updateShells(dt); this.updateShards(dt); this.updateParts(dt);
     keep(this.enemies, e => !e.dead); keep(this.bullets, b => b.life > 0); keep(this.missiles, m => m.life > 0); keep(this.shells, s => !s.done);
     keep(this.parts, p => p.life > 0); keep(this.nums, n => n.t < n.dur); keep(this.shards, s => !s.done); keep(this.fighters, f => f.hp > 0);
@@ -2365,7 +2385,8 @@ class Sim {
   /* ----- rounds and waves ----- */
   startRound(n){
     if (this.kind === 'game' && !this.noSave) { if (n >= 7) revealShip('vaktaren'); let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; if (nb >= 12) revealShip('ingenjoren'); }
-    if (this.chap === 2) { const ri = n <= 4 ? 0 : n <= 8 ? 1 : 2; if (ri !== this.ringI) { this.ringI = ri; this.ringBan = { text:this.ringName(ri).toUpperCase(), sub:'The front has moved inward', t:0, dur:3.5 }; } }
+    if (this.chap === 2) { const ri = n <= 4 ? 0 : n <= 8 ? 1 : 2; if (ri !== this.ringI) { this.ringI = ri; this.ringBan = { text:this.ringName(ri).toUpperCase(), sub:'The court pushes inward. Hold these worlds.', t:0, dur:3.5 }; }
+      const ne = 2 + (ri >= 1 ? 1 : 0), a0 = rnd(TAU); this.entries = []; for (let i = 0; i < ne; i++) this.entries.push(a0 + i * TAU / ne + rnd(-0.4, 0.4)); }
     this.round = n; this.dr = this.kind === 'game' ? DMAP[Math.min(n, LAST_ROUND)] : n; this.horror = null; const d = this.dr; this.roundT = 0; this.phase = 'play'; this.plan = this.makePlan(d); if (this.kind === 'game' && n === 6 && this.chap === 1) { this.plan = this.plan.filter(e => e.t < 50 && e.type !== 'storm' && e.type !== 'devourer'); this.plan.push({ t:52, type:'horror' }); } this.bossRound = (d === 10 || d === 20);
     { let mp = 0; if (this.kind === 'game') for (const k in Meta.d.up) if (k !== 'weapon') mp += Meta.d.up[k] || 0; this.mHp = 1 + Math.min(0.5, 0.02 * mp); this.mCount = 1 + Math.min(0.3, 0.0125 * mp); }
     this.hpMul = this.kind === 'game' ? clamp(1 + 0.045 * (this.hero.level - (1 + 1.25 * d)), 1, 1.8) : 1; this.spawnAcc = 2 + Math.floor(d / 2);
@@ -2475,6 +2496,7 @@ class Sim {
     for (const [t, sl, lv] of T) { this.addTurret(t, sl); this.turrets[this.turrets.length - 1].lvl = lv; }
     for (const o of ['moonO', 'mercO', 'venusO', 'ceresO', 'jupO', 'satO', 'uranO', 'nepO']) this.addOutpost(o);
     this.station = this.mkStation(); this.built.hangar = 1; for (let i = 0; i < 6; i++) this.spawnFighter(); this.recalcShield(); this.es.sh = this.es.shMax;
+    for (const id of this.worlds()) { const p = this.P[id]; p.ctrlMax = p.ctrl = [520, 700, 560][this.ringOf(id)]; p.fallen = false; }
     this.jumps = ['earth', 'jupiter', 'saturn', 'uranus', 'neptune']; const S = this.P.saturn; this.hero.x = S.x + 90; this.hero.z = S.z; this.camX = this.hero.x; this.camZ = this.hero.z; this.userZoom = 1.1; this.ringI = 0; }
   ringName(i){ return ['The outer ring', 'The middle ring', 'The inner ring'][i]; }
   drawRings(ctx){ const v = this.view; v.proj(0, 0, 0, P); const k = P.s; ctx.lineWidth = 1.5;
@@ -2594,7 +2616,7 @@ class Sim {
     for (let i = 0; i < n; i++) { const a = i * TAU / n, e = this.spawnEnemy('drone', h.x + Math.cos(a) * R, h.z + Math.sin(a) * R); e.goal = 'hero'; e.huntT = 9; e.wob = 0.1; e.spd *= 0.85; this.part(e.x, e.z, 0, 0, 0.4, COL.pink, 16, 'flash'); }
     if (!this.silent) { this.banner = { text:'OMRINGAD', sub:'Svärmen stänger in dig. Rusa ut eller använd Solflamman.', t:0, dur:2.6 }; this.sfx('warn'); }
   }
-  spawnSource(){ const act = this.rifts.filter(f => f.warn <= 0 && f.left > 0); if (act.length && Math.random() < 0.45) return act[(Math.random() * act.length) | 0]; return this.gatePos(); }
+  spawnSource(){ const act = this.rifts.filter(f => f.warn <= 0 && f.left > 0); if (act.length && Math.random() < 0.45) return act[(Math.random() * act.length) | 0]; if (this.chap === 2 && this.entries && this.entries.length) return this.entryPos(this.entries[(Math.random() * this.entries.length) | 0]); return this.gatePos(); }
   spawnGroup(type, n, opts = {}){
     const s = opts.src || this.spawnSource(), E = this.earth, dx = E.x - s.x, dz = E.z - s.z, d = Math.hypot(dx, dz) || 1, fx = dx / d, fz = dz / d, px = -fz, pz = fx;
     const form = n >= 4 && type === 'drone' ? ['cluster', 'line', 'vee'][(Math.random() * 3) | 0] : 'cluster', d0 = ET[type], spd = rnd(d0.spd[0], d0.spd[1]);
@@ -2646,6 +2668,9 @@ class Sim {
       if (f.sigil && f.saarinenStays) { this.say('saarinen', ST.endA1); this.say('lind', ST.endA2); } else if (f.sigil) { this.say('lind', ST.endB0); this.say('saarinen', ST.endB1); this.say('lind', ST.endB2); } else { this.say('lind', ST.win1); this.say('lind', ST.win3); }
       this.say('okand', ST.epi, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
     this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level');
+    if (this.chap === 2 && (r === 4 || r === 8)) { const ring = r === 4 ? 0 : 1, ids = this.worlds().filter(id => this.ringOf(id) === ring), held = ids.filter(id => !this.P[id].fallen).map(id => tr(this.P[id].name)), lost = ids.filter(id => this.P[id].fallen).map(id => tr(this.P[id].name));
+      this.say('mimer', `End of act ${ring + 1}. The court is moving past the ${ring === 0 ? 'outer' : 'middle'} worlds and will strike further in next round.`);
+      this.say('mimer', held.length ? `We still hold ${held.join(' and ')}. ${lost.length ? 'We lost ' + lost.join(' and ') + '.' : 'We did not lose a single world.'} What we held stays ours, but they will keep coming for it.` : `We lost every world out there: ${lost.join(', ')}.`); }
     this.shake = 0; this.punch = 0; this.flash = 0; this.hitStop = 0; this.slowT = 0; this.lvlFx = 0; this.parts.length = 0; this.nums.length = 0; this.bolts.length = 0; this.later = [];
     if (this.kind === 'game' && this.chap === 1 && r === 3 && !this.flags.exp1) { this.say('lind', 'Captain Rask, the dropship is fuelled. Bring them home.'); this.say('rask', 'And if the doctor wants to stay and look at walls?'); this.say('lind', 'Then you carry her.'); this.say('rask', 'Three in, three out. Smith, keep the sky clear for us.'); }
     if (this.kind === 'game' && r === 7 && !this.flags.exp2) { this.say('lind', this.flags.saarinenSaved ? ST.exp2a : ST.exp2c); this.say('rask', ST.exp2b); }
@@ -3010,7 +3035,7 @@ class Sim {
       const dhx = h.x - e.x, dhz = h.z - e.z, dh2 = dhx * dhx + dhz * dhz; let wx = 0, wz = 0, direct = false; e.beamOn = false; e.tele = 0;
       if (this.arena) { const tx = this.arena.approach ? h.x : -400, tz = this.arena.approach ? h.z : e.z, dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 2.6 + e.seed) * 0.4; wx = (dx / d - dz / d * wob) * e.spd; wz = (dz / d + dx / d * wob) * e.spd; }
       else {
-        const E = this.earth;
+        const E = this.targetOf(e);
         if (e.huntT > 0) { e.huntT -= dt; if (e.huntT <= 0) e.goal = 'earth'; }
         switch (e.type) {
           case 'mite': { const dx = h.x - e.x, dz = h.z - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 3 + e.seed) * e.wob;
@@ -3030,10 +3055,10 @@ class Sim {
             else { direct = true; const dsp = this.kind === 'game' ? 360 : 430; wx = Math.cos(e.dashA) * dsp; wz = Math.sin(e.dashA) * dsp; e.wt -= dt; if (Math.random() < 0.7) this.part(e.x, e.z, 0, 0, 0.35, COL.pink, 8, 'glow'); if (e.wt <= 0) { e.state = 'move'; e.cd = rnd(4, 6); } }
             break; }
           case 'carrier': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1, G = this.gatePos(), nearGate = this.kind === 'game' && dist2(e.x, e.z, G.x, G.z) < 200 * 200 && d > E.r + 70;
-            if (d > 330 || nearGate) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((8 + this.round * 0.4) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
+            if (d > 330 || nearGate) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.hitTarget(E, (8 + this.round * 0.4) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 3)); }
             e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = 9; for (let i = 0; i < 3; i++) this.spawnEnemy('drone', e.x + rnd(-15, 15), e.z + rnd(-15, 15)); } break; }
           case 'devourer': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1;
-            if (d > E.r + 95) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.earthHurt((24 + this.round) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 2)); if (this.kind === 'game') this.shake = Math.max(this.shake, 2.5); }
+            if (d > E.r + 95) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.hitTarget(E, (24 + this.round) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 2)); if (this.kind === 'game') this.shake = Math.max(this.shake, 2.5); }
             e.cd2 -= dt; if (e.cd2 <= 0) { e.cd2 = this.kind === 'game' ? 8 : 6; for (let i = 0; i < (this.kind === 'game' ? 3 : 4); i++) { const m = this.spawnEnemy('mite', e.x + rnd(-30, 30), e.z + rnd(-30, 30), { goal:'hero', spawnT:0.4 }); m.wob = 0.35; } } break; }
           case 'bomber': { let tg = e.tgS; if (!tg || tg.off) tg = e.tgS = this.nearestStructure(e.x, e.z);
             if (tg) { const p = this.structPos(tg), dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || 1;
@@ -3049,8 +3074,8 @@ class Sim {
       if (!e.beamOn && e.state !== 'wind' && e.vx * e.vx + e.vz * e.vz > 4) e.ang = angLerp(e.ang, Math.atan2(e.vz, e.vx), Math.min(1, dt * 6));
       if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
       if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 99999, 0); continue; }
-      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer') { const E = this.earth;
-        if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.earthHurt(ET[e.type].dmg * (e.elite ? 2 : 1)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
+      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer') { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
+        if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 2.2)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
       if (heroOk && e.spawnT <= 0 && e.touchCd <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) {
         e.touchCd = 0.6; this.heroHurt(HDMG[e.type] * (e.elite ? 2 : 1)); const d = Math.sqrt(dh2) || 1, kb = 160 / ET[e.type].mass; e.vx -= dhx / d * kb; e.vz -= dhz / d * kb; }
     }
@@ -3223,7 +3248,7 @@ class Sim {
   applyBoost(b){ if (b.id === 'fallback') { this.hero.hp = this.hero.max; this.res.metal += 50; return; } this.W[b.id]++; if (b.id === 'hull') { this.hero.max += 25; this.hero.hp += 25; } const f = FUSIONS.find(x => x[0] === b.id); if (f) { this.W[f[3]] = 0; if (f[3] === 'mine') this.mines.length = 0; if (f[3] === 'trail') this.trail.length = 0; } }
 
   /* ----- build phase ----- */
-  slotLocked(s){ return !!(s.lock && !this.built[s.lock]); }
+  slotLocked(s){ return !!(s.lock && !this.built[s.lock]) || !!(this.chap === 2 && this.P[s.anchor] && this.P[s.anchor].fallen); }
   slotWorld(s){ if (s.kind === 'orbit') { const A = this.P[s.anchor], a = s.ang + this.t * 0.2; return { x:A.x + Math.cos(a) * s.rad, z:A.z - Math.sin(a) * s.rad }; } if (s.kind === 'station') return this.stationPos(); return this.P[s.anchor]; }
   slotFilled(s){ if (s.kind === 'orbit') return this.turrets.some(t => t.slot === s.id); if (s.kind === 'outpost') return this.outposts.some(o => o.slot === s.id); if (s.kind === 'station') return !!this.station; return true; }
   pickSlot(x, y){ let best = null, bq = 1e9; for (const o of this.slotScreen) { const d = Math.hypot(x - o.x, y - o.y); if (d < o.r + 8) { const q = d / o.r; if (q < bq) { bq = q; best = o; } } } return best; }
@@ -3232,6 +3257,7 @@ class Sim {
   turretCost(type){ const base = TCOST[type], k = 1 + (this.chap === 2 ? 0.1 : 0.3) * this.turrets.length, out = {}; for (const r in base) out[r] = Math.round(base[r] * k / 10) * 10; return out; }
   slotOptions(id){
     const s = this.slot(id), out = [], can = c => Object.keys(c).every(k => this.res[k] >= c[k]);
+    if (this.chap === 2 && this.P[s.anchor] && this.P[s.anchor].fallen) { out.push({ id:'locked', name:'Fallen', desc:'This world belongs to the court now.', cost:{}, ok:false, done:true }); return out; }
     if (this.slotLocked(s)) { out.push({ id:'locked', name:'Låst', desc:`Bygg ${BNAME[s.lock]} på Jorden för att låsa upp ${s.kind === 'station' ? 'Rymdstationen' : 'platsen'}.`, cost:{}, ok:false, done:true }); return out; }
     if (s.kind === 'orbit') { const tu = this.turrets.find(t => t.slot === id);
       if (tu) { const nm = TNAME[tu.type]; if (tu.type === 'shieldgen' || (TX[tu.type] && TX[tu.type].max)) out.push({ id:'max', name:nm, desc:PLAT[tu.type] ? PLAT[tu.type].desc : 'Ger Jorden en sköld som laddas upp igen.', cost:{}, ok:false, done:true });
@@ -3280,7 +3306,7 @@ class Sim {
     v.set(cw, ch, k, this.camX, this.camZ, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); if (o.main || (this.kind === 'attract' && o.phone)) this.viewR = Math.hypot(cw, ch / SP) / 2 / k;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
     this.drawBg(ctx, cw, ch);
-    if (!this.arena) { this.drawGrid(ctx); if (this.chap === 2) this.drawRings(ctx); this.drawAsteroids(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); if (this.chap === 2) this.drawJumps(ctx); this.drawGate(ctx); this.drawRifts(ctx); }
+    if (!this.arena) { this.drawGrid(ctx); if (this.chap === 2) this.drawRings(ctx); this.drawAsteroids(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); if (this.chap === 2) { this.drawWorldState(ctx); this.drawJumps(ctx); } this.drawGate(ctx); this.drawRifts(ctx); }
     else this.drawArenaGrid(ctx);
     if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); if (this.cropDel) this.drawCropDel(ctx);
     if (o.main && !this.arena) { bloomPass(ctx); this.drawFlare(ctx, cw, ch); vignette(ctx, cw, ch); }
@@ -3334,8 +3360,8 @@ class Sim {
     ctx.globalCompositeOperation = 'source-over';
   }
   drawGate(ctx){
-    const v = this.view, g = this.gatePos(), M = this.P.mars; v.proj(g.x, g.z, 0, P); if (P.x < -220 || P.x > v.cw + 220 || P.y < -220 || P.y > v.ch + 220) return;
-    if (this.chap === 2) { this.portalAt(ctx, P.x, P.y, P.s * 1.3, 1); txt(ctx, 'THE DOCKET', P.x, P.y - 70 * P.s, 11, '#8fd8ff', 700, 'center'); return; }
+    const v = this.view, g = this.gatePos(), M = this.P.mars; v.proj(g.x, g.z, 0, P); if (this.chap !== 2 && (P.x < -220 || P.x > v.cw + 220 || P.y < -220 || P.y > v.ch + 220)) return;
+    if (this.chap === 2) { for (const a of this.entries || []) { const q = this.entryPos(a); v.proj(q.x, q.z, 0, P2); if (P2.x < -220 || P2.x > v.cw + 220 || P2.y < -220 || P2.y > v.ch + 220) continue; this.portalAt(ctx, P2.x, P2.y, P2.s * 1.1, 1); txt(ctx, 'COURT ENTRY', P2.x, P2.y - 60 * P2.s, 10, '#8fd8ff', 700, 'center'); } return; }
     v.proj(M.x, M.z, 0, P2); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.pink, 0.35 + Math.sin(this.rt * 6) * 0.1); ctx.lineWidth = 3 * P.s; ctx.beginPath(); ctx.moveTo(P2.x, P2.y); ctx.lineTo(P.x, P.y); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
     this.portalAt(ctx, P.x, P.y, P.s * 1.1, 1);
     if (this.kind === 'game') { ctx.setLineDash([6, 6]); ctx.strokeStyle = rgba([255, 80, 110], 0.4 + 0.15 * Math.sin(this.rt * 4)); ctx.lineWidth = 1.6; this.circlePath(ctx, g.x, g.z, 150, 64); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(255,60,100,0.05)'; ctx.fill(); }
@@ -3622,7 +3648,7 @@ class Sim {
       if (isMain) this.slotScreen.push({ s, x:P.x, y:P.y, r:Math.max(18, rad + 4) }); }
   }
   drawOffscreen(ctx, cw, ch){
-    const v = this.view, items = [[this.gatePos(), COL.pink, 'PORTEN']];
+    const v = this.view, items = this.chap === 2 ? (this.entries || []).map(a => [this.entryPos(a), [143, 216, 255], 'COURT ENTRY']) : [[this.gatePos(), COL.pink, 'PORTEN']];
     for (const f of this.rifts) items.push([f, COL.pink, f.warn > 0 ? `HÅL ${Math.ceil(f.warn)}` : 'HÅL']);
     if (this.boss) items.push([this.boss, COL.pink, 'MODERN']); for (const e of this.enemies) if (e.type === 'devourer' && !e.dead) items.push([e, COL.pink, 'SLUKAREN']); items.push([this.earth, COL.teal, 'JORDEN']);
     for (const o of this.outposts) if (o.hitT > 0 && !o.off) items.push([this.P[o.planet], [255, 120, 120], 'UTPOST']);
@@ -3661,6 +3687,7 @@ class Sim {
     if (o.main) this.hud.buttons.push({ x, y, r:r + 4, act });
   }
   statusLine(){
+    if (this.chap === 2 && this.phase === 'play') { const ids = this.worlds().filter(id => this.ringOf(id) <= this.ringI), held = ids.filter(id => !this.P[id].fallen).length; return `Hold the ${['outer', 'middle', 'inner'][this.ringI]} worlds: ${held} of ${ids.length} held`; }
     if (this.mode === 'surv') { if (this.survT >= 1800) return `Stop the Mothers: ${this.finals.length} left`; if (this.nearS) return this.qb ? 'Time slows while you build' : this.touch ? 'Tap the hammer to build' : 'Press B to build here'; return `Supplies from Earth in ${Math.ceil(this.supT)} s`; }
     if (this.phase === 'intro') return 'Fienden är på väg';
     if (this.phase === 'clear') return `Rensa de sista: ${this.enemies.length} kvar`;
