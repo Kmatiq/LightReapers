@@ -4980,6 +4980,17 @@ if (/github\.io$/.test(location.hostname) && location.hash !== '#test') { const 
 
 /* loop */
 let last = performance.now(), frame = 0, perfEma = 0.016, slowT = 0, resEma = 0.016, resT = 0; const menuBtn = $('menuBtn');
+/* music: CC0 tracks from OpenGameArt (see musik/CREDITS.txt), picked by what is happening and crossfaded */
+const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42,
+  load(n){ if (this.buf[n] || this.loading[n] || !Sound.ac) return; this.loading[n] = 1; fetch(`musik/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => Sound.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[n] = b; }).catch(() => {}); },
+  want(){ if (typeof inS !== 'undefined' && inS) return null; const g = game; if (!g) return null; if (g.exp) return 'ruiner';
+    const ph = g.phase; if (ph === 'over' || ph === 'won' || ph === 'dying' || g.cropDel) return null; if (ph === 'build') return 'bygg';
+    if (g.mode === 'surv') { if (g.finalOn) return 'skorden'; if (g.boss) return 'boss'; if (g.survCalm()) return 'bygg'; return 'strid'; }
+    if (g.boss || g.horror) return 'boss'; return 'strid'; },
+  update(){ const ac = Sound.ac; if (!ac || !Sound.master) return; const w = this.want(); if (w) this.load(w);
+    if (w !== this.cur && (!w || this.buf[w])) { const t = ac.currentTime; if (this.cur && this.nodes[this.cur]) { const o = this.nodes[this.cur]; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0.0001, t + 1.6); try { o.src.stop(t + 1.7); } catch (_) {} delete this.nodes[this.cur]; }
+      this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = true; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(Sound.master); src.start(t); this.nodes[w] = { src, g }; } }
+    const n = this.cur && this.nodes[this.cur]; if (n) { const target = this.vol * (paused ? 0.35 : 1) * (dlgWrap && !dlgWrap.hidden ? 0.6 : 1); if (Math.abs(n.g.gain.value - target) > 0.02 && n.g.gain.value > 0.001) n.g.gain.setTargetAtTime(target, ac.currentTime, 0.3); } } };
 function loop(now){
   const rawDt = Math.min(0.5, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, rawDt) || 0.016; last = now; frame++;
   if (BLOOM.on && game && visMain && frame > 90 && !document.hidden) { perfEma = perfEma * 0.95 + dt * 0.05; if (perfEma > 0.026) { if ((slowT += dt) > 2.5) BLOOM.on = false; } else slowT = 0; }
@@ -4995,6 +5006,7 @@ function loop(now){
   if (frame % 2 === 0) for (const g of gallery) if (g.vis) drawGallery(g, REDUCED ? 0 : now / 1000);
   if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { const vt = Voice.talking(); dlgShown = Math.min(dlgFull.length, dlgShown + dt * (vt ? 17 : 55)); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (!vt && Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
     if (faceCv.hidden) dlgPf.classList.toggle('speaking', dlgShown < dlgFull.length); else drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
+  if (frame % 6 === 0) Music.update();
   requestAnimationFrame(loop);
 }
 updatePlanetSprites(attract);
