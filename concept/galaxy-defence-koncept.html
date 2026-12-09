@@ -96,6 +96,7 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 @media (max-width:640px){.qb{bottom:auto;top:56px;padding:8px}.qbo{width:132px}.qbo small{-webkit-line-clamp:3}}
 @media (max-height:540px){.qb{bottom:auto;top:6px;width:min(560px,66%);padding:6px 8px;gap:5px}.qbo{width:116px;padding:5px 7px;gap:1px}.qb-h small{display:none}.qbo small{-webkit-line-clamp:2;font-size:.66rem}.qbo b{font-size:.78rem}.qbo .c{font-size:.68rem}}
 .qbo .c.no{color:#ff8a8a}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}.pchip{display:grid;gap:1px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--fg);font:inherit;cursor:pointer}.pchip:hover,.pchip:focus-visible{border-color:#ffb547}.pchip b{font-family:var(--display);font-size:.82rem}.pchip span{color:#46e3c8;font-size:.72rem}
 .hg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .hg{display:grid;gap:6px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;color:var(--fg);font:inherit;cursor:pointer;position:relative}
 .hg canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(circle at 50% 45%,rgba(var(--rgb),.22),#0b0d22 70%)}
@@ -2255,6 +2256,7 @@ class Sim {
       { id:'moonP', kind:'orbit', anchor:'moon', ang:3.6, rad:22, label:'Månbatteri', plat:'lunar' }, { id:'mercP', kind:'orbit', anchor:'mercury', ang:0.4, rad:22, label:'Spegelfält', plat:'mirror' },
       { id:'venusP', kind:'orbit', anchor:'venus', ang:0.4, rad:30, label:'Molnstation', plat:'cloud' }, { id:'ceresP', kind:'orbit', anchor:'ceres', ang:0.4, rad:18, label:'Asteroidkatapult', plat:'catapult' },
       { id:'jupP', kind:'orbit', anchor:'jupiter', ang:0.4, rad:72, label:'Stormsamlare', plat:'storm', lock:'lab' }, { id:'satP', kind:'orbit', anchor:'saturn', ang:0.4, rad:96, label:'Titanobservatorium', plat:'titan', lock:'lab' });
+    if (this.chap === 2) for (const [id, a, ang, rad] of [['mercD', 'mercury', 2.4, 28], ['venD', 'venus', 2.6, 36], ['cerD', 'ceres', 2.2, 26], ['jupD1', 'jupiter', 2.0, 82], ['jupD2', 'jupiter', 4.2, 82], ['satD1', 'saturn', 2.2, 104], ['satD2', 'saturn', 4.3, 104], ['uraD1', 'uranus', 1.0, 56], ['uraD2', 'uranus', 3.6, 56], ['nepD1', 'neptune', 1.4, 56], ['nepD2', 'neptune', 3.9, 56]]) this.slots.push({ id, kind:'orbit', anchor:a, ang, rad, label:'Defence slot' });
     if (this.chap === 2) this.slots.push({ id:'uranO', kind:'outpost', anchor:'uranus', res:'energy', label:'Uranus', od:{ name:'Ice siphon', word:'energy', amt:14, every:8 } }, { id:'nepO', kind:'outpost', anchor:'neptune', res:'xeno', label:'Neptune', od:{ name:'Deep crystal mine', word:'xeno', amt:4, every:8 } });
     for (const sl of this.slots) sl.group = (sl.anchor === 'moon' || sl.kind === 'station') ? 'earth' : sl.anchor;
     this.groups = ['earth', 'mercury', 'venus', 'ceres', 'jupiter', 'saturn']; if (this.chap === 2) this.groups.push('uranus', 'neptune');
@@ -2469,7 +2471,7 @@ class Sim {
   /* ===== chapter 2: three rings, the front moves inward; jump gates link the planets ===== */
   setupChapter2(){
     this.res = { metal:520, energy:480, xeno:40 }; this.built = { varv:1, lab:1, industry:1, radar:1 }; this.flags.exp1 = this.flags.exp2 = true; this.flags.build1 = 1; this.skipTut = true;
-    const T = [['laser', 'eo0', 2], ['shieldgen', 'eo1', 1], ['missile', 'eo2', 2], ['flak', 'eo3', 2], ['tesla', 'eo4', 1], ['railc', 'eo5', 1], ['flak', 'moonD', 1]];
+    const T = [['laser', 'eo0', 2], ['shieldgen', 'eo1', 1], ['missile', 'eo2', 2], ['flak', 'eo3', 2], ['tesla', 'eo4', 1], ['railc', 'eo5', 1], ['flak', 'moonD', 1], ['missile', 'satD1', 1], ['laser', 'uraD1', 1], ['flak', 'nepD1', 1], ['laser', 'jupD1', 1]];
     for (const [t, sl, lv] of T) { this.addTurret(t, sl); this.turrets[this.turrets.length - 1].lvl = lv; }
     for (const o of ['moonO', 'mercO', 'venusO', 'ceresO', 'jupO', 'satO', 'uranO', 'nepO']) this.addOutpost(o);
     this.station = this.mkStation(); this.built.hangar = 1; for (let i = 0; i < 6; i++) this.spawnFighter(); this.recalcShield(); this.es.sh = this.es.shMax;
@@ -3227,7 +3229,7 @@ class Sim {
   pickSlot(x, y){ let best = null, bq = 1e9; for (const o of this.slotScreen) { const d = Math.hypot(x - o.x, y - o.y); if (d < o.r + 8) { const q = d / o.r; if (q < bq) { bq = q; best = o; } } } return best; }
   hoverKey(o){ return o ? (o.group ? 'g:' + o.group : o.s.id) : null; }
   groupFree(g){ return this.slots.filter(s => s.group === g && s.kind !== 'surface' && !this.slotLocked(s) && !this.slotFilled(s)).length; }
-  turretCost(type){ const base = TCOST[type], k = 1 + 0.3 * this.turrets.length, out = {}; for (const r in base) out[r] = Math.round(base[r] * k / 10) * 10; return out; }
+  turretCost(type){ const base = TCOST[type], k = 1 + (this.chap === 2 ? 0.1 : 0.3) * this.turrets.length, out = {}; for (const r in base) out[r] = Math.round(base[r] * k / 10) * 10; return out; }
   slotOptions(id){
     const s = this.slot(id), out = [], can = c => Object.keys(c).every(k => this.res[k] >= c[k]);
     if (this.slotLocked(s)) { out.push({ id:'locked', name:'Låst', desc:`Bygg ${BNAME[s.lock]} på Jorden för att låsa upp ${s.kind === 'station' ? 'Rymdstationen' : 'platsen'}.`, cost:{}, ok:false, done:true }); return out; }
@@ -3594,7 +3596,7 @@ class Sim {
     if (!this.buildFocus) {
       const M = this.P.mars; v.proj(M.x, M.z, 0, P); txt(ctx, 'PORTEN', P.x, P.y - M.r * P.s - 10, compact ? 9.5 : 11, '#ff4f9a', 700, 'center');
       for (const g of this.groups) { const p = this.P[g]; v.proj(p.x, p.z, 0, P); const gs = this.slots.filter(s => s.group === g), free = this.groupFree(g);
-        const rad = p.r * P.s + (g === 'earth' ? 16 : 10), col = g === 'earth' ? COL.gold : RESCOL[gs[0].res], hov = this.hovSlot === 'g:' + g, pulse = 1 + Math.sin(this.rt * 4) * 0.06;
+        const rad = p.r * P.s + (g === 'earth' ? 16 : 10), col = g === 'earth' ? COL.gold : RESCOL[(gs.find(x => x.res) || {}).res] || COL.teal, hov = this.hovSlot === 'g:' + g, pulse = 1 + Math.sin(this.rt * 4) * 0.06;
         if (hov) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 2.2, 0.45); ctx.globalCompositeOperation = 'source-over'; }
         ctx.setLineDash(free ? [5, 4] : []); ctx.lineWidth = hov ? 2.6 : 1.8; ctx.strokeStyle = rgba(col, hov ? 1 : 0.85); ctx.beginPath(); ctx.arc(P.x, P.y, rad * pulse, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
         const sub = gs.every(s => this.slotLocked(s)) ? 'Kräver Forskningscenter' : gs.length === 1 ? (free ? 'Ny utpost' : 'Uppgradera') : free === 1 ? '1 ledig plats' : free ? `${free} lediga platser` : 'Bygg och uppgradera';
@@ -3606,15 +3608,16 @@ class Sim {
       return;
     }
     for (const s of this.slots) { if (s.group !== this.buildFocus) continue; const w = this.slotWorld(s); v.proj(w.x, w.z, 0, P); const big = s.kind === 'surface' || s.kind === 'outpost';
-      const rad = big ? this.P[s.anchor].r * P.s + (s.kind === 'surface' ? 7 : 6) : 13, locked = this.slotLocked(s), col = locked ? [130, 135, 160] : s.kind === 'outpost' ? RESCOL[s.res] : SLOTCOL[s.kind];
+      const rad = big ? this.P[s.anchor].r * P.s + (s.kind === 'surface' ? 7 : 6) : 18, locked = this.slotLocked(s), col = locked ? [130, 135, 160] : s.kind === 'outpost' ? RESCOL[s.res] : SLOTCOL[s.kind];
       const filled = this.slotFilled(s), sel = this.selSlot === s.id, hov = this.hovSlot === s.id, pulse = 1 + Math.sin(this.rt * 4) * 0.08;
       if (sel || hov) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 2.4, 0.4); ctx.globalCompositeOperation = 'source-over'; }
-      if (!big && !filled) { ctx.fillStyle = locked ? 'rgba(20,22,40,.55)' : rgba(col, 0.13); ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * SP, 0, 0, TAU); ctx.fill(); }
-      ctx.setLineDash(filled && !locked ? [] : [4, 4]); ctx.lineWidth = sel ? 2.8 : 2; ctx.strokeStyle = rgba(col, sel || hov ? 1 : 0.9);
+      if (!big && !filled) { if (!locked) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, col, P.x, P.y, rad * 1.9, 0.28 + 0.12 * Math.sin(this.rt * 4)); ctx.globalCompositeOperation = 'source-over'; } ctx.fillStyle = locked ? 'rgba(20,22,40,.55)' : rgba(col, 0.3); ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * SP, 0, 0, TAU); ctx.fill(); }
+      ctx.setLineDash(filled && !locked ? [] : [5, 3]); ctx.lineWidth = sel ? 3.4 : filled ? 2 : 2.8; ctx.strokeStyle = rgba(col, sel || hov || !filled ? 1 : 0.9);
       if (big || !filled || locked || sel || hov) { ctx.beginPath(); ctx.ellipse(P.x, P.y, rad * pulse, rad * pulse * (big ? 1 : SP), 0, 0, TAU); ctx.stroke(); } ctx.setLineDash([]);
       if (locked) icon2(ctx, 'lock', P.x, P.y, 5);
       else if (!filled) { const px = big ? P.x + rad * 0.72 : P.x, py = big ? P.y - rad * 0.72 : P.y; if (big) { ctx.fillStyle = '#0b0d22'; ctx.beginPath(); ctx.arc(px, py, 7, 0, TAU); ctx.fill(); ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 1.4; ctx.stroke(); }
         const pl = big ? 3.5 : 5.5; ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = big ? 2 : 2.6; ctx.beginPath(); ctx.moveTo(px - pl, py); ctx.lineTo(px + pl, py); ctx.moveTo(px, py - pl); ctx.lineTo(px, py + pl); ctx.stroke(); }
+      if (!big && !filled && !locked && !sel && !hov) txt(ctx, '+ BUILD', P.x, P.y + rad * SP + 13, 10, rgba(col, 1), 700, 'center');
       if (sel || hov) txt(ctx, locked ? `${s.label}: låst` : s.kind === 'outpost' ? `${s.label}: ${odef(s).name}` : s.label, P.x, P.y - rad - 8, 11, rgba(col, 1), 600, 'center');
       if (isMain) this.slotScreen.push({ s, x:P.x, y:P.y, r:Math.max(18, rad + 4) }); }
   }
@@ -4411,7 +4414,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches;
 const attract = new Sim({ kind:'attract' }); attract.prewarm(26);
 let game = null, paused = false, mainSize = { w:800, h:450, dpr:1 }, visMain = true;
 const cur = () => game || attract;
-const BAL = { count:1, hp:1, xp:1, dmg:1 }, STORY_BAL = { count:1.15, hp:1.2, xp:0.95, dmg:1.15 };
+const BAL = { count:1, hp:1, xp:1, dmg:1 }, STORY_BAL = { count:1.15, hp:1.2, xp:0.95, dmg:1.15 }, CH2_BAL = { count:1.4, hp:1.35, xp:0.95, dmg:1.2 };
 try { Object.assign(BAL, JSON.parse(localStorage.getItem('gd-bal') || '{}')); } catch (_) {}
 let RES = 1; const DPR = () => Math.max(Math.min(window.devicePixelRatio || 1, 1), Math.min(window.devicePixelRatio || 1, 1.75) * RES);
 function sizeCanvas(c, el, dprCap){ const r = el.getBoundingClientRect(), d = Math.min(DPR(), dprCap || 2), w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return { w:r.width, h:r.height, dpr:d }; }
@@ -4486,7 +4489,7 @@ $('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.
 let hgMode = 'story', lastMode = 'story';
 $('survBtn').addEventListener('click', () => { Sound.init(); hgMode = 'surv'; openHangar(); });
 $('ch2Btn').addEventListener('click', () => { Sound.init(); hgMode = 'ch2'; openHangar(); });
-function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = STORY_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter2(); Meta.d.runs++; Meta.save();
+function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter2(); Meta.d.runs++; Meta.save();
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.banner = { text:'CHAPTER 2 · THE JUDGES', sub:'The year 2200. Hold the outer ring.', t:0, dur:4 }; game.startRound(1); stage.focus({ preventScroll:true }); }
 /* jump gates: pick a destination; time slows while the list is open */
 function showJump(id){ const el = $('qb'); if (!id || !game) { if (!game || !game.qb) el.hidden = true; return; } const g = game; el.hidden = false; $('qbT').textContent = 'Jump gate · ' + tr(g.P[id].name); $('qbS').textContent = g.touch ? 'Tap a destination' : 'Press 1–5 or click. J closes.';
@@ -4624,9 +4627,11 @@ function renderPanel(id){
     const eco = !f && up ? `<p class="upkline${game.res.energy < up ? ' warn' : ''}">${ecoTxt}</p>` : '';
     const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>${tr('Reparera Jorden')}</b><span>${tr(`+200 jordskorpa. Nu ${Math.round(game.es.hp)} av ${game.es.max}.`)}</span>${costHTML({ metal:80 })}</button></div>` : '';
     const h4 = f ? tr('Välj en plats vid ' + f) : tr('Välj en planet att bygga på'), sub = tr(f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet.' : 'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.'));
-    panelEl.innerHTML = `${head}${eco}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${repair}
+    const chips = !f ? `<div class="pchips">${game.groups.map(g => { const fr = game.groupFree(g); return `<button type="button" class="pchip" data-g="${g}"><b>${tr(game.P[g].name)}</b><span>${fr ? fr + ' free' : 'upgrade'}</span></button>`; }).join('')}</div>` : '';
+    panelEl.innerHTML = `${head}${eco}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${chips}${repair}
       <div class="legend"><span style="color:var(--teal)"><i></i>${tr('Försvar')}</span><span style="color:var(--metal)"><i></i>${tr('Metall')}</span><span style="color:var(--energy)"><i></i>${tr('Energi')}</span><span style="color:var(--violet)"><i></i>Xeno</span><span style="color:var(--blue)"><i></i>${tr('Rymdstationen')}</span><span style="color:var(--gold)"><i></i>${tr('Jorden')}</span></div>`;
     const q = $('quickRepair'); if (q) q.addEventListener('click', () => { const m = game.build('earth', 'repair'); if (m) toast(m); renderPanel(null); });
+    panelEl.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { Sound.play('ui'); focusGroup(b.dataset.g); }));
     return;
   }
   const s = game.slot(id), opts = game.slotOptions(id);
