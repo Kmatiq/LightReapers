@@ -2311,7 +2311,7 @@ class Sim {
     this.jumps = this.jumps.filter(j => j !== id); this.explode(p.x, p.z, p.r + 20, [143, 216, 255], 1.6); this.shake = Math.max(this.shake, 10); this.sfx('bigboom');
     this.banner = { text:`${N.toUpperCase()} HAS FALLEN`, sub:'Its bases are gone. The court claims it.', t:0, dur:3.5 }; this.fallenW = (this.fallenW || 0) + 1;
     this.say('mimer', `We have lost ${N}. Everything we had there is gone.`); }
-  updateWorlds(dt){ if (this.chap !== 2) return; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen) continue; const cap = p.ctrlMax / 25; p.budget = Math.min(cap * 1.5, (p.budget || 0) + cap * dt); if (p.siegeT > 0) p.siegeT -= dt; else if (p.ctrl < p.ctrlMax) { p.ctrl = Math.min(p.ctrlMax, p.ctrl + p.ctrlMax * 0.03 * dt); if (p.ctrl > p.ctrlMax * 0.95) p.w1 = p.warned = p.w3 = false; } if (p.hitT > 0) p.hitT -= dt; } }
+  updateWorlds(dt){ if (this.chap !== 2) return; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen) continue; const cap = p.ctrlMax / 15; p.budget = Math.min(cap * 1.5, (p.budget || 0) + cap * dt); if (p.siegeT > 0) p.siegeT -= dt; else if (p.ctrl < p.ctrlMax) { p.ctrl = Math.min(p.ctrlMax, p.ctrl + p.ctrlMax * 0.012 * dt); if (p.ctrl > p.ctrlMax * 0.95) p.w1 = p.warned = p.w3 = false; } if (p.hitT > 0) p.hitT -= dt; } }
   drawWorldState(ctx){ const v = this.view; for (const id of this.worlds()) { const p = this.P[id]; if (!p) continue; v.proj(p.x, p.z, 0, P); if (P.x < -80 || P.x > v.cw + 80 || P.y < -80 || P.y > v.ch + 80) continue; const r = p.r * P.s;
       if (p.fallen) { ctx.fillStyle = 'rgba(8,6,18,.62)'; ctx.beginPath(); ctx.arc(P.x, P.y, r * 1.02, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [143, 216, 255], P.x, P.y, r * 1.5, 0.22); ctx.globalCompositeOperation = 'source-over'; txt(ctx, 'FALLEN', P.x, P.y + 4, Math.max(9, r * 0.45), '#8fd8ff', 700, 'center'); continue; }
       if (p.ctrl < p.ctrlMax - 1 && this.ringOf(id) <= this.ringI) { const w = Math.max(40, r * 2), f = p.ctrl / p.ctrlMax; bar(ctx, P.x - w / 2, P.y - r - 16, w, 5, f, f < 0.35 ? '#ff4f9a' : f < 0.6 ? '#ffb547' : '#46e3c8'); if (p.siegeT > 0 && (this.rt * 4) % 1 < 0.6) txt(ctx, 'UNDER SIEGE', P.x, P.y - r - 22, 9.5, '#ff8a8a', 700, 'center'); } } }
@@ -2498,7 +2498,7 @@ class Sim {
     for (const [t, sl, lv] of T) { this.addTurret(t, sl); this.turrets[this.turrets.length - 1].lvl = lv; }
     for (const o of ['moonO', 'mercO', 'venusO', 'ceresO', 'jupO', 'satO', 'uranO', 'nepO']) this.addOutpost(o);
     this.station = this.mkStation(); this.built.hangar = 1; for (let i = 0; i < 6; i++) this.spawnFighter(); this.recalcShield(); this.es.sh = this.es.shMax;
-    for (const id of this.worlds()) { const p = this.P[id]; p.ctrlMax = p.ctrl = [900, 1150, 950][this.ringOf(id)]; p.budget = 0; p.fallen = false; }
+    for (const id of this.worlds()) { const p = this.P[id]; p.ctrlMax = p.ctrl = [700, 900, 760][this.ringOf(id)]; p.budget = 0; p.fallen = false; }
     this.jumps = ['earth', 'jupiter', 'saturn', 'uranus', 'neptune']; const S = this.P.saturn; this.hero.x = S.x + 90; this.hero.z = S.z; this.camX = this.hero.x; this.camZ = this.hero.z; this.userZoom = 1.1; this.ringI = 0; }
   ringName(i){ return ['The outer ring', 'The middle ring', 'The inner ring'][i]; }
   drawRings(ctx){ const v = this.view; v.proj(0, 0, 0, P); const k = P.s; ctx.lineWidth = 1.5;
@@ -3077,7 +3077,7 @@ class Sim {
       if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
       if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 99999, 0); continue; }
       if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer') { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
-        if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 1.3)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
+        if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 1.8)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
       if (heroOk && e.spawnT <= 0 && e.touchCd <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) {
         e.touchCd = 0.6; this.heroHurt(HDMG[e.type] * (e.elite ? 2 : 1)); const d = Math.sqrt(dh2) || 1, kb = 160 / ET[e.type].mass; e.vx -= dhx / d * kb; e.vz -= dhz / d * kb; }
     }
