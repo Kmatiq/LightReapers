@@ -453,6 +453,11 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       </div>
       <div class="toast" id="toast" hidden></div>
       <div class="qb" id="qb" hidden><div class="qb-h"><b id="qbT"></b><small id="qbS"></small></div><div class="qb-row" id="qbRow"></div></div>
+      <div class="ov" id="actOv" hidden><div class="ov-card">
+        <p class="eyebrow" id="actEye">End of act 1</p><h3>What do we do with the outer worlds?</h3>
+        <p class="ov-sub">The court is moving inward. Choose what happens to the worlds we still hold.</p>
+        <div class="hg-grid" id="actGrid"></div>
+      </div></div>
       <div class="ov" id="hangar" hidden><div class="ov-card">
         <p class="eyebrow" id="hgEye">Before the run</p><h3>The hangar</h3>
         <p class="ov-sub" id="hgSub">Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores.</p>
@@ -857,6 +862,11 @@ SPR.ingenjoren = makeSprite(32, 30, g => {
   ln(g, 'rgba(60,24,6,.55)', 0.35, [-4,-5.2, -4,5.2], [3,-5.2, 3,5.2]); g.fillStyle = '#20232e'; g.fillRect(-11.5, -1.1, 21, 2.2);
   for (const x of [-9, -6, -1.5, 1.5]) gdot(g, x, 0, 0.45, '#ffd27a'); glass(g, 6, 0, 2.6, 2, '#46e3c8', '#0d3a40');
 });
+SPR.lien = makeSprite(32, 30, g => {
+  poly(g, [13,0, 4,-4, -10,-3.6, -12,0, -10,3.6, 4,4]); g.fillStyle = '#e8e2ee'; g.fill(); g.lineWidth = 0.6; g.strokeStyle = '#3a1020'; g.stroke();
+  g.beginPath(); g.moveTo(6, -3.4); g.quadraticCurveTo(-2, -16, -13, -12.5); g.quadraticCurveTo(-4, -10.5, 1, -3.6); g.closePath(); g.fillStyle = '#ff5a78'; g.fill(); g.strokeStyle = '#3a1020'; g.stroke();
+  g.beginPath(); g.moveTo(6, 3.4); g.quadraticCurveTo(-2, 16, -13, 12.5); g.quadraticCurveTo(-4, 10.5, 1, 3.6); g.closePath(); g.fillStyle = '#ff5a78'; g.fill(); g.stroke();
+  g.beginPath(); g.arc(4, 0, 2, 0, TAU); g.fillStyle = '#ff2d5a'; g.fill(); g.beginPath(); g.arc(-8, 0, 1.4, 0, TAU); g.fillStyle = '#ffb3c1'; g.fill(); });
 SPR.spoket = makeSprite(32, 30, g => {
   const P = { edge:'#120c26', mid:'#3a2d6b', hi:'#8f7ad6', line:'rgba(196,168,255,.55)' };
   poly(g, [15.5,0, 0,-3.2, -6,-13, -4,-3.2, -12.5,-2.2, -12.5,2.2, -4,3.2, -6,13, 0,3.2]); fillS(g, grd(g, -13, 13, P), 0.5);
@@ -881,6 +891,11 @@ SPR.drone = makeSprite(13, 13, g => {
   g.beginPath(); g.arc(0, 0, 5.6, -2.35, 2.35, false); g.arc(-3.6, 0, 3.6, 1.75, -1.75, true); g.closePath(); fillS(g, grd(g, -5.6, 5.6, EP), 0.45);
   ln(g, EP.vein, 0.5, [1.5,-4.2, -1.6,-4.6], [1.5,4.2, -1.6,4.6]); ln(g, EP.line, 0.3, [3.6,-2.6, 0.6,-3.8], [3.6,2.6, 0.6,3.8]); gdot(g, 2.6, 0, 1.1, EP.vein);
 });
+/* the Judges: black glass, ice-blue light, gold seals */
+SPR.bailiff = makeSprite(15, 15, g => { poly(g, [6.5,0, 0,-5.2, -5.5,0, 0,5.2]); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#8fd8ff'; g.stroke();
+  poly(g, [3.2,0, 0,-2.4, -2.6,0, 0,2.4]); g.fillStyle = '#1c2a44'; g.fill(); g.beginPath(); g.arc(0.6, 0, 1.1, 0, TAU); g.fillStyle = '#cfefff'; g.fill(); });
+SPR.scribe = makeSprite(22, 16, g => { poly(g, [9.5,0, 3,-3.6, -8,-5.6, -6,0, -8,5.6, 3,3.6]); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#8fd8ff'; g.stroke();
+  g.beginPath(); g.moveTo(-6, 0); g.lineTo(9, 0); g.strokeStyle = 'rgba(143,216,255,.7)'; g.lineWidth = 0.6; g.stroke(); g.beginPath(); g.arc(-2, 0, 2, 0, TAU); g.fillStyle = '#ffd27a'; g.fill(); poly(g, [9.5,0, 7.6,-1, 7.6,1]); g.fillStyle = '#ffd27a'; g.fill(); });
 SPR.vfighter = makeSprite(17, 17, g => {
   sym(s => { poly(g, [-1,-2.2*s, -7.4,-7.8*s, -6.2,-4.6*s, -4,-1.6*s]); fillS(g, wingG(g, -7.8 * s, EP), 0.4); ln(g, EP.vein, 0.55, [-1.6,-2.8*s, -6,-6.6*s]);
     poly(g, [8.4,-0.6*s, 5,-2.6*s, 5.6,-1.2*s]); fillS(g, EP.mid, 0.3); gdot(g, -6.9, -7.2 * s, 0.4, EP.vein); });
@@ -1110,6 +1125,8 @@ function icon(ctx, k, x, y, r){
   else if (k === 'nova') { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, TAU); ctx.fill(); ctx.lineWidth = r * 0.12; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45); ctx.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); } ctx.stroke(); }
   else if (k === 'gate') { ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = r * 0.14; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.75, r * 0.45, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.4, r * 0.24, 0, 0, TAU); ctx.stroke(); ctx.fillStyle = '#cfefff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.1, 0, TAU); ctx.fill(); }
   else if (k === 'hammer') { ctx.rotate(-0.6); ctx.fillStyle = '#c9a27a'; ctx.fillRect(-r * 0.09, -r * 0.2, r * 0.18, r); ctx.fillStyle = '#ffb547'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.42); ctx.fillStyle = '#fff1d6'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.1); }
+  else if (k === 'scythe') { ctx.strokeStyle = '#ff5a78'; ctx.lineWidth = r * 0.22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(-r * 0.15, r * 0.1, r * 0.72, -2.4, -0.2); ctx.stroke(); ctx.strokeStyle = '#ffe2e8'; ctx.lineWidth = r * 0.08; ctx.stroke(); ctx.strokeStyle = '#c9a27a'; ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 0.15); ctx.lineTo(-r * 0.4, r * 0.85); ctx.stroke(); }
+  else if (k === 'harvest') { ctx.fillStyle = '#ff5a78'; ctx.beginPath(); ctx.arc(r * 0.4, 0, r * 0.3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffb3c1'; ctx.lineWidth = r * 0.1; for (const o of [-0.35, 0, 0.35]) { ctx.beginPath(); ctx.moveTo(-r * 0.8, o * r); ctx.quadraticCurveTo(-r * 0.1, o * r * 0.5, r * 0.15, 0); ctx.stroke(); } }
   else if (k === 'well') { ctx.strokeStyle = '#a77bff'; ctx.lineWidth = r * 0.12; for (const q of [0.8, 0.55, 0.3]) { ctx.globalAlpha = 1.2 - q; ctx.beginPath(); ctx.arc(0, 0, r * q, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; ctx.fillStyle = '#1a0f33'; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, TAU); ctx.fill(); }
   else if (k === 'phase') { ctx.fillStyle = '#a77bff'; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(-r * 0.5, 0, r * 0.25, 0, TAU); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#c9b6ff'; ctx.lineWidth = r * 0.12; ctx.setLineDash([r * 0.15, r * 0.12]); ctx.beginPath(); ctx.moveTo(-r * 0.25, 0); ctx.lineTo(r * 0.3, 0); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(r * 0.55, 0, r * 0.28, 0, TAU); ctx.fill(); }
   else if (k === 'turret') { ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; ctx.lineTo(Math.cos(a) * r * 0.55, r * 0.25 + Math.sin(a) * r * 0.4); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#ffe2c2'; ctx.fillRect(-r * 0.1, -r * 0.75, r * 0.2, r * 0.8); ctx.beginPath(); ctx.arc(0, r * 0.1, r * 0.25, 0, TAU); ctx.fill(); }
@@ -1857,7 +1874,8 @@ for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren']) us
 const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal', 'out_energy', 'out_xeno'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
-const ESPR = { devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
+const JC = e => (e.type === 'bailiff' || e.type === 'scribe') ? [143, 216, 255] : COL.pink;
+const ESPR = { bailiff:'bailiff', scribe:'scribe', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
 /* ---------- extra HUD icons ---------- */
 const ICON2X = { rail:'#7fe8ff', mine:'#c4a8ff', drone:'#46e3c8', trail:'#ff8a3d', crit:'#ff5d6c', twin:'#ffb547', cool:'#9fdcff', sail:'#ffd84a', nano:'#7dffb0', area:'#c4a8ff' };
@@ -1948,6 +1966,7 @@ const SHIPS = {
   solsmeden:{ name:'The Sunsmith', role:'Damage', rgb:'255,181,71', cost:0, play:true, abil:['Solar charge: fills fastest near the Sun', 'Q Sunbeam, from level 5', 'E Solar Flare, from level 10'], blurb:'An asteroid cutter with a sun in its belly.' },
   vaktaren:{ name:'The Warden', role:'Defence', rgb:'70,227,200', cost:100, play:true, cond:"Survive round 6, the Mother's first visit.", abil:['Shield field: stations and Earth near you take less damage', 'Q Shield wall, from level 5', 'E Tractor beam, from level 10', 'Tougher hull, a little slower'], blurb:'A tug built to shove asteroids out of orbit. Now it shoves other things.' },
   ingenjoren:{ name:'The Engineer', role:'Build', rgb:'255,154,60', cost:200, play:true, cond:'Have 12 buildings at the same time in one run.', abil:['Repair field: fixes buildings and Earth nearby, even knocked-out ones', 'Q Quick turret, from level 5', 'E Overclock, from level 10: every station fires twice as fast',  'Starts every run with 150 extra metal'], blurb:'A flying workshop from the lunar shipyard. It builds faster than it shoots.' },
+  lien:{ name:'The Scythe', role:'Close combat', rgb:'255,90,120', cost:300, play:true, cond:'Chapter 2: end act 1 still holding two of the outer worlds.', abil:['Devour: every kill near you makes you stronger for the rest of the round', 'Q Scythe sweep, from level 5', 'E Harvest, from level 10: devours one ship whole', 'Tough hull, fast'], blurb:'Built from the hull of the Mother we brought down. It still remembers being hungry.' },
   spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: every dash hides you for 1.5 s, and you hit 40% harder right after', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
 if (!Meta.d.ships) Meta.d.ships = { solsmeden:2 }; if (!Meta.d.ship || Meta.d.ships[Meta.d.ship] !== 2) Meta.d.ship = 'solsmeden';
 if ((Meta.d.best || 0) >= 7 && !Meta.d.ships.vaktaren) { Meta.d.ships.vaktaren = 1; Meta.d.newShip = 'vaktaren'; }
@@ -2021,8 +2040,10 @@ const ET = {
   bomber: { hp:80,  r:10, spd:[52, 58],   xp:[2, 2], dmg:10, mass:3, scrap:[1, 4], heal:0.08 },
   devourer:{ hp:900, sh:300, r:34, spd:[18, 22], xp:[8, 4], dmg:0, mass:30, scrap:[1, 40], core:10, heal:1 },
   boss:   { hp:3000, sh:400, r:50, spd:[46, 46], xp:[20, 4], dmg:0, mass:100, scrap:[1, 150], core:30, heal:1 },
+  bailiff:{ hp:30, r:7, spd:[78, 92], xp:[1, 1.2], dmg:8, mass:1.2, heal:0.025 },
+  scribe: { hp:95, r:9, spd:[66, 76], xp:[3, 2], dmg:6, mass:2, scrap:[1, 4], heal:0.08 },
 };
-const HDMG = { mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
+const HDMG = { bailiff:5, scribe:4, mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
 const TNAME = { laser:'Laserstation', missile:'Robotbatteri', flak:'Flakstation', shieldgen:'Sköldgenerator', tesla:'Teslatorn', gravity:'Gravitationsankare', railc:'Rälskanon', repair:'Reparationsdocka',
   lunar:'Månbatteri', mirror:'Spegelfält', cloud:'Molnstation', catapult:'Asteroidkatapult', storm:'Stormsamlare', titan:'Titanobservatorium' };
 const TX = { tesla:{ range:210, col:[150, 205, 255] }, gravity:{ range:190, col:[167, 123, 255], dome:1 }, railc:{ range:720, col:[150, 205, 255] }, repair:{ range:170, col:[125, 255, 176], dome:1 },
@@ -2065,7 +2086,7 @@ const MODS = [ ['bomber', 'Bombplansflygel', 'Två bombplan som dyker mot de st�
 const SLOTCOL = { orbit:COL.teal, station:COL.blue, surface:COL.gold };
 const RESCOL = { metal:COL.metal, energy:COL.energy, xeno:COL.violet };
 const DLG = { on:(() => { try { return localStorage.getItem('lr-dlg') !== '0'; } catch (_) { return true; } })(), set(v){ this.on = v; try { localStorage.setItem('lr-dlg', v ? '1' : '0'); } catch (_) {} } };
-const CHAR = { clerk:{ name:'Clerk Seventeen', role:'The Court of the Compact', col:'#8fd8ff' }, lind:{ name:'Admiral Lind', role:'Earth Space Defence', col:'#46e3c8' }, mimer:{ name:'MIMER', role:'Sunsmith ship computer', col:'#9ba2d0' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
+const CHAR = { okoro:{ name:'Admiral Okoro', role:'Lightreapers Command', col:'#46e3c8' }, juno:{ name:'Captain Juno Rask', role:'Expeditions', col:'#ff8a3d' }, clerk:{ name:'Clerk Seventeen', role:'The Court of the Compact', col:'#8fd8ff' }, lind:{ name:'Admiral Lind', role:'Earth Space Defence', col:'#46e3c8' }, mimer:{ name:'MIMER', role:'Sunsmith ship computer', col:'#9ba2d0' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
 const ST = {
   intro1:"Log 214. The seal is answering. It is singing. I think it has been waiting for us.",
   intro2:"Smith, this is Lind. Something big is coming through the gate on Mars, and it is heading for Earth.",
@@ -2086,6 +2107,8 @@ const ST = {
   cargoLost:"A cargo drone from the outer planets was shot down. It is a long way in from Jupiter and Saturn. Escort them, or build defences along the route.",
   qK:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold Q to charge, aim with the mouse, release to fire. It goes through everything and cracks shields.",
   qT:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold the beam button and drag to aim, release to fire.",
+  lq:"Scythe sweep ready. Q swings a blade of light in front of you. Everything in the arc gets cut and thrown back.",
+  le:"Harvest ready. Press E and the Scythe devours the biggest ship close to you. Whole. It also repairs you. I prefer not to think about how.",
   gqK:"Gravity well ready. Hold Q to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
   gqT:"Gravity well ready. Hold the button and drag to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
   ge:"Phase jump ready. You tear forward through space, cut a wide path and land with a shockwave. Please do not ask me how it works. I asked. Nobody knows.",
@@ -2143,10 +2166,19 @@ const ST = {
 };
 /* 12 rounds; each real round plays on a difficulty round of the old 20-round curve */
 const LAST_ROUND = 12, DMAP = [0, 1, 2, 3, 5, 6, 8, 9, 11, 13, 15, 17, 20];
+const RULINGS = [
+  { id:'noflak', text:'Flak stations are inadmissible', sub:'Flak stations do not fire this round' },
+  { id:'nolaser', text:'Laser stations are inadmissible', sub:'Laser stations do not fire this round' },
+  { id:'nodash', text:'The defendant may not dash', sub:'No dash this round' },
+  { id:'noshield', text:"Earth's shield is suspended", sub:'No shield around Earth this round' },
+  { id:'slowcharge', text:'Solar collection is restricted', sub:'Solar charge fills at half speed this round' },
+  { id:'tithe', text:'A tithe is levied on all outposts', sub:'Outposts deliver half this round' } ];
 const CH2STORY = {
-  1:[["mimer", "One hundred years, to the day. They are punctual. Contacts beyond Neptune, coming in slow and lit up like a procession."], ["mimer", "Jump gates are online at every outer world. Fly to a gate and jump; the front will not wait for you to cross the system."]],
-  2:[["clerk", "\u00abTHE COURT OF THE COMPACT IS IN SESSION. MATTER: SOWING SEVEN. CHARGE: UNAUTHORISED RESISTANCE BY A CROP.\u00bb"], ["mimer", "I have checked. There is no option to plead not guilty."]],
-  5:[["mimer", "The outer ring is lost. Whatever we left out there is theirs now. Everything we have pulls back to Jupiter."]],
+  1:[["okoro", "All stations, this is Admiral Okoro. We have waited one hundred years for this. Let us not waste it."], ["mimer", "One hundred years, to the day. They are punctual. Contacts beyond Neptune, coming in slow and lit up like a procession."], ["mimer", "Jump gates are online at every outer world. Fly to a gate and jump; the front will not wait for you to cross the system."]],
+  2:[["clerk", "\u00abTHE COURT OF THE COMPACT IS IN SESSION. MATTER: SOWING SEVEN. CHARGE: UNAUTHORISED RESISTANCE BY A CROP.\u00bb"], ["juno", "Captain Juno Rask. Quick question: do we get a lawyer?"], ["mimer", "I have checked. There is no option to plead not guilty."]],
+  3:[["clerk", "\u00abTHE COURT WILL NOW RECORD THE DEFENDANT'S ASSETS.\u00bb"], ["mimer", "Scribes. They stamp a seal on one of our stations, and when the seal closes the court destroys it. Kill the Scribe before it finishes."], ["okoro", "They are taking inventory. Of us."]],
+  4:[["clerk", "\u00abTHE COURT NOTES THAT THE OUTER WORLDS WERE SETTLED WITHOUT A PERMIT.\u00bb"], ["juno", "We filed the paperwork. It took a hundred years. You would know."], ["okoro", "Whatever happens out there this round decides what we keep."]],
+  5:[["mimer", "The court has moved past the outer worlds. Jupiter and Ceres are the front now."]],
   9:[["mimer", "The inner ring. Mars, Earth, Venus, Mercury. There is nowhere further to fall back to."]],
 };
 const STORY = {
@@ -2190,7 +2222,7 @@ const BOOSTS = [
   { id:'thrust', kind:'passive', name:'Efterbrännare', max:3, desc:() => '+10 % fart och kortare väntetid för rusning.' },
   { id:'crit', kind:'passive', name:'Kritisk lins', max:3, desc:() => '+8 % chans till dubbel skada.' },
   { id:'twin', kind:'passive', name:'Tvillingmagasin', max:2, desc:() => '+1 skott för pulskanon, robotar och drönare.' },
-  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => { let sh = 'solsmeden'; try { sh = (game && game.ship) || 'solsmeden'; } catch (_) {} return ({ solsmeden:'The Sunbeam and Solar Flare', vaktaren:'The shield wall and tractor beam', ingenjoren:'The quick turret and Overclock', spoket:'The gravity well and phase jump' })[sh] + ' use 15% less solar charge.'; } },
+  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => { let sh = 'solsmeden'; try { sh = (game && game.ship) || 'solsmeden'; } catch (_) {} return ({ solsmeden:'The Sunbeam and Solar Flare', vaktaren:'The shield wall and tractor beam', ingenjoren:'The quick turret and Overclock', spoket:'The gravity well and phase jump', lien:'The scythe sweep and Harvest' })[sh] + ' use 15% less solar charge.'; } },
   { id:'sail', kind:'passive', name:'Solsegel', max:3, desc:() => 'Solladdningen fylls 25 % snabbare.' },
   { id:'nano', kind:'passive', name:'Nanoreparation', max:3, desc:() => 'Lagar 1 skrov per sekund.' },
   { id:'area', kind:'passive', name:'Vid fokus', max:3, desc:() => '+15 % yta för explosioner, blad, minor och blixtar.' },
@@ -2231,7 +2263,7 @@ class Sim {
     this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0; this.dieT = 0;
     this.hero = { x:0, z:0, vx:0, vz:0, ang:0, hp:100, max:100, inv:0, dead:false, deadT:0, dashT:0, dashCd:0, qCd:0, eCd:0, qMax:12, eMax:15,
       beam:null, nova:null, bladeAng:0, level:1, xp:0, xpNext:12, hurtT:0, regenT:0, muzzle:0, trailT:0, hidden:false };
-    this.qUnlocked = false; this.eUnlocked = false; this.ship = 'solsmeden'; this.walls = []; this.tractor = null; this.qturrets = []; this.swarm = []; this.wells = []; this.phaseFx = [];
+    this.qUnlocked = false; this.eUnlocked = false; this.ship = 'solsmeden'; this.walls = []; this.tractor = null; this.qturrets = []; this.swarm = []; this.wells = []; this.phaseFx = []; this.sweeps = []; this.harvests = []; this.stacks = 0;
     this.res = { metal:0, energy:0, xeno:0 };
     if (this.arena) this.setupArena(); else { this.setupWorld(); if (this.kind === 'attract') this.setupAttract(); else this.setupGame(); }
   }
@@ -2272,7 +2304,7 @@ class Sim {
     this.round = 7; this.phase = 'play'; this.roundT = 20; this.plan = this.makePlan(7).filter(e => e.t > 20 && e.type !== 'encircle');
     const E = this.earth; this.hero.x = E.x + 110; this.hero.z = E.z; this.camX = this.hero.x; this.camZ = this.hero.z;
   }
-  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; this.ship = Meta.d.ships[Meta.d.ship] === 2 ? Meta.d.ship : 'solsmeden'; if (this.ship === 'vaktaren') h.max += 30; if (this.ship === 'ingenjoren') this.res.metal += 150; if (this.ship === 'spoket') h.max -= 15; h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
+  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; this.ship = Meta.d.ships[Meta.d.ship] === 2 ? Meta.d.ship : 'solsmeden'; if (this.ship === 'vaktaren') h.max += 30; if (this.ship === 'ingenjoren') this.res.metal += 150; if (this.ship === 'spoket') h.max -= 15; if (this.ship === 'lien') h.max += 20; h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
     const w = Meta.d.wpn, wi = START_WPN.indexOf(w); if (wi > 0 && wi <= L('weapon')) { this.W.pulse = 0; this.W[w] = 1; }
     this.res.metal += 50 * L('supply'); this.metaRerolls = L('luck'); this.xpMeta = 1 + 0.05 * L('veteran'); this.reserves += L('reserveU');
     this.es.max = Math.round(this.es.max * (1 + 0.1 * L('planet'))); this.es.hp = this.es.max; }
@@ -2368,7 +2400,7 @@ class Sim {
     this.t += dt; this.shake = Math.max(0, this.shake - dt * 30); this.punch *= Math.pow(0.02, dt); this.flash = Math.max(0, this.flash - dt * 2.5);
     if (!this.arena) { this.updatePlanets(); this.director(dt); this.updateRifts(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); if (this.phase === 'dying') this.updateDying(dt); }
     else this.arenaDirector(dt);
-    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt); this.updateWorlds(dt);
+    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt); this.updateWorlds(dt); this.updateJudges(dt);
     this.updateBullets(dt); this.updateMissiles(dt); this.updateShells(dt); this.updateShards(dt); this.updateParts(dt);
     keep(this.enemies, e => !e.dead); keep(this.bullets, b => b.life > 0); keep(this.missiles, m => m.life > 0); keep(this.shells, s => !s.done);
     keep(this.parts, p => p.life > 0); keep(this.nums, n => n.t < n.dur); keep(this.shards, s => !s.done); keep(this.fighters, f => f.hp > 0);
@@ -2386,16 +2418,17 @@ class Sim {
 
   /* ----- rounds and waves ----- */
   startRound(n){
-    if (this.kind === 'game' && !this.noSave) { if (n >= 7) revealShip('vaktaren'); let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; if (nb >= 12) revealShip('ingenjoren'); }
+    if (this.kind === 'game' && !this.noSave && this.chap === 1) { if (n >= 7) revealShip('vaktaren'); let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; if (nb >= 12) revealShip('ingenjoren'); }
     if (this.chap === 2) { const ri = n <= 4 ? 0 : n <= 8 ? 1 : 2; if (ri !== this.ringI) { this.ringI = ri; this.ringBan = { text:this.ringName(ri).toUpperCase(), sub:'The court pushes inward. Hold these worlds.', t:0, dur:3.5 }; }
       const ne = 2 + (ri >= 1 ? 1 : 0), a0 = rnd(TAU); this.entries = []; for (let i = 0; i < ne; i++) this.entries.push(a0 + i * TAU / ne + rnd(-0.4, 0.4)); }
+    this.stacks = 0; if (this.kind === 'game' && !this.silent) this.pickRuling(n);
     this.round = n; this.dr = this.kind === 'game' ? DMAP[Math.min(n, LAST_ROUND)] : n; this.horror = null; const d = this.dr; this.roundT = 0; this.phase = 'play'; this.plan = this.makePlan(d); if (this.kind === 'game' && n === 6 && this.chap === 1) { this.plan = this.plan.filter(e => e.t < 50 && e.type !== 'storm' && e.type !== 'devourer'); this.plan.push({ t:52, type:'horror' }); } this.bossRound = (d === 10 || d === 20);
     { let mp = 0; if (this.kind === 'game') for (const k in Meta.d.up) if (k !== 'weapon') mp += Meta.d.up[k] || 0; this.mHp = 1 + Math.min(0.5, 0.02 * mp); this.mCount = 1 + Math.min(0.3, 0.0125 * mp); }
     this.hpMul = this.kind === 'game' ? clamp(1 + 0.045 * (this.hero.level - (1 + 1.25 * d)), 1, 1.8) : 1; this.spawnAcc = 2 + Math.floor(d / 2);
     this.tm.hunter = 3; this.tm.crusher = 6; this.tm.bomber = 8; this.tm.ocannon = 12; this.freeRerolls = this.hasTurret('titan') ? 1 : 0; this.introView = false; this.introT = 0; this.miteAcc = 2;
     if (this.silent) return;
     if (this.kind === 'game') this.payUpkeep();
-    this.banner = this.power < 0.99 ? { text:'STRÖMBRIST', sub:`Stationerna går på ${Math.round(this.power * 100)} %`, t:0, dur:3 } : { text:`RUNDA ${n}`, sub:this.bossRound ? 'Besegra Modern' : 'Överlev och skydda Jorden', t:0, dur:2.6 }; if (this.ringBan) { this.banner = this.ringBan; this.ringBan = null; }
+    this.banner = this.power < 0.99 ? { text:'STRÖMBRIST', sub:`Stationerna går på ${Math.round(this.power * 100)} %`, t:0, dur:3 } : { text:`RUNDA ${n}`, sub:this.bossRound ? 'Besegra Modern' : this.chap === 2 ? `Hold the ${['outer', 'middle', 'inner'][this.ringI]} worlds` : 'Överlev och skydda Jorden', t:0, dur:2.6 }; if (this.ringBan) { this.banner = this.ringBan; this.ringBan = null; }
     if (this.mourn) { this.say('lind', this.mourn.length > 1 ? `${this.mourn.slice(0, -1).join(', ')} och ${this.mourn[this.mourn.length - 1]} kom inte hem från Mars. Namnen sitter på minnesväggen nu. Vi slåss för dem också.` : `${this.mourn[0]} kom inte hem från Mars. Namnet sitter på minnesväggen nu. Vi slåss för dem också.`); this.mourn = null; }
     let st = this.chap === 2 ? CH2STORY[n] : n === 10 && this.flags.sigil && this.flags.saarinenStays ? [['lind', ST.r10a], ['saarinen', ST.r10b]] : STORY[n];
     if (st && n === 4 && this.chap === 1 && !this.flags.exp1ok) st = [['lind', 'Earth held. Barely.'], ...st.slice(1)];
@@ -2515,6 +2548,35 @@ class Sim {
   jumpTo(id){ const h = this.hero; if (!this.jumps.includes(id) || this.jumpCd > 0) return false; const a = this.jumpPos(this.nearJump || id), b = this.jumpPos(id);
     this.ring2(a.x, a.z); h.x = b.x + 30; h.z = b.z; h.vx = h.vz = 0; h.inv = Math.max(h.inv, 1); this.jumpCd = 3; this.camX = h.x; this.camZ = h.z; this.jumpOpen = null; this.ring2(h.x, h.z); this.sfx('dash'); this.sfx('zap', 0.4); this.flash = 0.25; return true; }
   ring2(x, z){ this.ring(x, z, [143, 216, 255], 70, 0.5); this.part(x, z, 0, 0, 0.4, [143, 216, 255], 120, 'shock'); }
+  /* ----- the Judges (chapter 2) ----- */
+  sealTarget(e){ let best = null, bd = 1e12; const test = st => { if (st.off || st.sealed) return; const p = this.structPos(st); if (!p) return; const d = dist2(e.x, e.z, p.x, p.z); if (d < bd) { bd = d; best = st; } };
+    for (const t of this.turrets) test(t); for (const o of this.outposts) test(o); if (this.station) test(this.station); return best; }
+  execute(st){ const p = this.structPos(st); this.explode(p.x, p.z, 20, [255, 210, 122], 1.3); this.ring(p.x, p.z, [255, 210, 122], 60, 0.5); this.sfx('bigboom'); this.shake = Math.max(this.shake, 6);
+    if (st === this.station) { st.off = true; st.hp = 0; } else { this.turrets = this.turrets.filter(t => t !== st); this.outposts = this.outposts.filter(o => o !== st); if (st.type === 'shieldgen') this.recalcShield(); }
+    this.banner = { text:'SENTENCE CARRIED OUT', sub:st.sk === 'turret' ? `${tr(TNAME[st.type])} destroyed` : st.sk === 'outpost' ? 'An outpost was destroyed' : 'The space station is out of action', t:0, dur:2.6 };
+    if (!this.flags.exec) { this.flags.exec = 1; this.say('clerk', '«SENTENCE CARRIED OUT. THE DEFENDANT MAY APPEAL IN WRITING. APPEALS ARE READ IN THE ORDER RECEIVED. CURRENT WAIT: FOUR HUNDRED YEARS.»'); } }
+  updateJudges(dt){ if (this.chap !== 2) return; const h = this.hero;
+    if (this.rulingT > 0) { this.rulingT -= dt; if (this.rulingT <= 0 && this.ruling) { const R = RULINGS.find(x => x.id === this.ruling); this.banner = { text:'«RULING» ' + R.text.toUpperCase(), sub:R.sub, t:0, dur:3.4 }; this.sfx('warn'); } }
+    for (const e of this.enemies) { if (e.dead || e.type !== 'bailiff' || !e.lead || e.spawnT > 0) continue; const m = e.mate; if (!m || m.dead || m.spawnT > 0) continue;
+      const ax = e.x, az = e.z, bx = m.x, bz = m.z, L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1, segD = (x, z) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2, 0, 1); return Math.hypot(x - (ax + (bx - ax) * t), z - (az + (bz - az) * t)); };
+      if (!h.dead && segD(h.x, h.z) < 10) { if ((e.chainT = (e.chainT || 0) - dt) <= 0) { e.chainT = 0.4; this.heroHurt(6); } }
+      for (const t of this.turrets) if (!t.off && t.x && segD(t.x, t.z) < 14) this.structHurt(t, 10 * dt); } }
+  pickRuling(n){ if (this.chap !== 2 || n < 2) { this.ruling = null; return; } const ok = RULINGS.filter(R => R.id !== this.lastRuling && (R.id !== 'noflak' || this.turrets.some(t => t.type === 'flak')) && (R.id !== 'nolaser' || this.turrets.some(t => t.type === 'laser')));
+    const R = ok[(Math.random() * ok.length) | 0]; this.ruling = this.lastRuling = R.id; this.rulingT = 3; if (R.id === 'noshield') this.es.sh = 0; }
+  actOptions(ring){ const held = this.worlds().filter(id => this.ringOf(id) === ring && !this.P[id].fallen), names = (L => L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0] || '')(held.map(id => tr(this.P[id].name)));
+    if (!held.length) return [{ id:'none', name:'Nothing left to save', desc:'Every world out there has fallen. The crews pick through the wreckage: +150 metal.' }];
+    return [{ id:'strip', name:'Strip the bases', desc:`Evacuate ${names}. +250 metal and +120 energy for each world. Those worlds are left to the court.` },
+      { id:'fleet', name:'Pull the fleet back', desc:`Abandon ${names}. Their crews join the space station: +4 fighters and one more hangar module.` },
+      { id:'hold', name:'Hold the line', desc:`Keep ${names} and their bases. Every station there gets +1 level. The court will keep coming for them.` }]; }
+  applyAct(ring, id){ const held = this.worlds().filter(w => this.ringOf(w) === ring && !this.P[w].fallen);
+    const abandon = () => { for (const w of held) { const p = this.P[w]; p.fallen = true; p.abandoned = true; this.turrets = this.turrets.filter(t => t.anchor !== w); this.outposts = this.outposts.filter(o => o.planet !== w); this.jumps = this.jumps.filter(j => j !== w); } };
+    if (id === 'none') this.res.metal += 150;
+    if (id === 'strip') { this.res.metal += 250 * held.length; this.res.energy += 120 * held.length; abandon(); }
+    if (id === 'fleet') { abandon(); if (!this.station) this.station = this.mkStation(); this.built.hangar = (this.built.hangar || 0) + 1; for (let i = 0; i < 4; i++) this.spawnFighter(); }
+    if (id === 'hold') for (const t of this.turrets) if (held.includes(t.anchor)) t.lvl = Math.min(5, t.lvl + 1);
+    if (ring === 0 && held.length >= 2) revealShip('lien'); }
+  /* ----- The Scythe ----- */
+  scythe(){ return this.ship === 'lien'; }
   makePlan(r){
     const D = this.roundDur(r), ev = [];
     if (r >= 4 && r !== 10 && r !== 20) { const n = r >= 17 ? 3 : r >= 13 ? 2 : 1; for (let i = 0; i < n; i++) ev.push({ t:D * (0.22 + 0.55 * i / n) + rnd(-4, 4), type:'rift' }); }
@@ -2554,7 +2616,7 @@ class Sim {
       if (this.spawnAcc >= g) { this.spawnAcc -= g; if (this.enemies.length < 260) this.spawnGroup('drone', g); }
       if (!this.hero.dead) { const mr = this.bal.count * (this.mCount || 1) * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * (this.kind === 'game' ? 0.33 : crowd) * focus * (this.bossRound ? 0.5 : 1), mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
       if (!this.bossRound) {
-        if (r >= 3) { tm.hunter -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.hunter <= 0) { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } }
+        if (r >= 3) { tm.hunter -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.hunter <= 0) { if (this.chap === 2 && this.round <= 8) { tm.hunter = Math.max(11, 18 - r * 0.4); this.spawnGroup('scribe', this.round >= 4 ? 2 : 1); } else { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } } }
         if (r >= 4) { tm.crusher -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
         if (r >= 6) { tm.bomber -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.bomber <= 0) { tm.bomber = Math.max(12, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } }
       }
@@ -2620,6 +2682,7 @@ class Sim {
   }
   spawnSource(){ const act = this.rifts.filter(f => f.warn <= 0 && f.left > 0); if (act.length && Math.random() < 0.45) return act[(Math.random() * act.length) | 0]; if (this.chap === 2 && this.entries && this.entries.length) return this.entryPos(this.entries[(Math.random() * this.entries.length) | 0]); return this.gatePos(); }
   spawnGroup(type, n, opts = {}){
+    if (this.chap === 2 && type === 'drone' && !opts.noJudge) { const i0 = this.enemies.length; this.spawnGroup('bailiff', Math.max(2, n + (n % 2)), Object.assign({}, opts, { noJudge:true })); const L = this.enemies.slice(i0).filter(e => e.type === 'bailiff'); for (let i = 0; i + 1 < L.length; i += 2) { L[i].mate = L[i + 1]; L[i + 1].mate = L[i]; L[i].lead = true; } return; }
     const s = opts.src || this.spawnSource(), E = this.earth, dx = E.x - s.x, dz = E.z - s.z, d = Math.hypot(dx, dz) || 1, fx = dx / d, fz = dz / d, px = -fz, pz = fx;
     const form = n >= 4 && type === 'drone' ? ['cluster', 'line', 'vee'][(Math.random() * 3) | 0] : 'cluster', d0 = ET[type], spd = rnd(d0.spd[0], d0.spd[1]);
     for (let i = 0; i < n; i++) { let ox, oz;
@@ -2669,10 +2732,10 @@ class Sim {
     if (r >= LAST_ROUND) { this.phase = 'won'; const f = this.flags; if (this.kind === 'game' && !this.noSave) revealShip('spoket'); this.say('signal', ST.win2);
       if (f.sigil && f.saarinenStays) { this.say('saarinen', ST.endA1); this.say('lind', ST.endA2); } else if (f.sigil) { this.say('lind', ST.endB0); this.say('saarinen', ST.endB1); this.say('lind', ST.endB2); } else { this.say('lind', ST.win1); this.say('lind', ST.win3); }
       this.say('okand', ST.epi, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
-    this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level');
+    this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level'); this.ruling = null; for (const st of [...this.turrets, ...this.outposts]) st.sealed = null;
     if (this.chap === 2 && (r === 4 || r === 8)) { const ring = r === 4 ? 0 : 1, ids = this.worlds().filter(id => this.ringOf(id) === ring), held = ids.filter(id => !this.P[id].fallen).map(id => tr(this.P[id].name)), lost = ids.filter(id => this.P[id].fallen).map(id => tr(this.P[id].name));
       this.say('mimer', `End of act ${ring + 1}. The court is moving past the ${ring === 0 ? 'outer' : 'middle'} worlds and will strike further in next round.`);
-      this.say('mimer', held.length ? `We still hold ${held.join(' and ')}. ${lost.length ? 'We lost ' + lost.join(' and ') + '.' : 'We did not lose a single world.'} What we held stays ours, but they will keep coming for it.` : `We lost every world out there: ${lost.join(', ')}.`); }
+      const ringN = ring; this.say('mimer', held.length ? `We still hold ${held.join(' and ')}. ${lost.length ? 'We lost ' + lost.join(' and ') + '.' : 'We did not lose a single world.'} What we held stays ours, but they will keep coming for it.` : `We lost every world out there: ${lost.join(', ')}.`); this.pendingAct = ringN; }
     this.shake = 0; this.punch = 0; this.flash = 0; this.hitStop = 0; this.slowT = 0; this.lvlFx = 0; this.parts.length = 0; this.nums.length = 0; this.bolts.length = 0; this.later = [];
     if (this.kind === 'game' && this.chap === 1 && r === 3 && !this.flags.exp1) { this.say('lind', 'Captain Rask, the dropship is fuelled. Bring them home.'); this.say('rask', 'And if the doctor wants to stay and look at walls?'); this.say('lind', 'Then you carry her.'); this.say('rask', 'Three in, three out. Smith, keep the sky clear for us.'); }
     if (this.kind === 'game' && r === 7 && !this.flags.exp2) { this.say('lind', this.flags.saarinenSaved ? ST.exp2a : ST.exp2c); this.say('rask', ST.exp2b); }
@@ -2681,7 +2744,7 @@ class Sim {
     this.onBuild && this.onBuild(sum);
   }
   stats(){ return { round:this.round, level:this.hero.level, kills:this.kills }; }
-  updateEarth(dt){ const s = this.es; s.hitT -= dt; s.flashT -= dt; if (s.shMax > 0 && s.hitT <= 0) s.sh = Math.min(s.shMax, s.sh + dt * 10 * (this.kind === 'game' ? this.power : 1) * (1 + 0.5 * this.W.shield)); }
+  updateEarth(dt){ const s = this.es; s.hitT -= dt; s.flashT -= dt; if (s.shMax > 0 && s.hitT <= 0 && this.ruling !== 'noshield') s.sh = Math.min(s.shMax, s.sh + dt * 10 * (this.kind === 'game' ? this.power : 1) * (1 + 0.5 * this.W.shield)); }
   earthHurt(d, pierce){
     d *= this.bal.dmg; if (this.mode === 'surv') d *= 1 + Math.min(this.survT, 1800) / 1800 * 1.1; if (this.warden() && this.earth && this.nearHero(this.earth.x, this.earth.z, 300)) d *= 0.7;
     const s = this.es; if (this.phase === 'dying' || this.phase === 'over' || this.phase === 'won' || this.cropDel) return; s.hitT = 2; s.flashT = 0.25;
@@ -2698,7 +2761,7 @@ class Sim {
   }
   updateOutposts(dt){
     for (const o of this.outposts) { if (o.buildT > 0) { o.buildT -= dt; continue; } if (o.hitT > 0) o.hitT -= dt; if (o.pulse > 0) o.pulse -= dt * 1.5; if (o.off) { if (Math.random() < dt * 3) { const p = this.P[o.planet]; this.part(p.x, p.z, rnd(-10, 10), rnd(-10, 10), 1.2, [70, 70, 80], 7, 'smoke'); } continue; }
-      o.t -= dt; if (o.t <= 0) { const def = odef(this.slot(o.slot)), p = this.P[o.planet]; o.t = def.every; const amt = Math.max(1, Math.round(def.amt * (1 + 0.5 * (o.lvl - 1)) * (1 + 0.25 * this.W.eco))); if (def.xeno) this.cargo.push({ from:o.planet, res:'xeno', amt:Math.round(def.xeno * (1 + 0.5 * (o.lvl - 1))), p:-0.06, x:p.x, z:p.z, ang:0, done:false });
+      o.t -= dt; if (o.t <= 0) { const def = odef(this.slot(o.slot)), p = this.P[o.planet]; o.t = def.every; const amt = Math.max(1, Math.round((this.ruling === 'tithe' ? 0.5 : 1) * def.amt * (1 + 0.5 * (o.lvl - 1)) * (1 + 0.25 * this.W.eco))); if (def.xeno) this.cargo.push({ from:o.planet, res:'xeno', amt:Math.round(def.xeno * (1 + 0.5 * (o.lvl - 1))), p:-0.06, x:p.x, z:p.z, ang:0, done:false });
         this.cargo.push({ from:o.planet, res:o.res, amt, p:0, x:p.x, z:p.z, ang:0, done:false }); o.pulse = 1; } }
     const E = this.earth;
     for (const c of this.cargo) { const A = this.P[c.from], d = Math.hypot(E.x - A.x, E.z - A.z) || 1; c.p += dt * 110 / d; if (c.p < 0) continue;
@@ -2741,18 +2804,18 @@ class Sim {
   }
 
   /* ----- hero ----- */
-  speed(){ return 190 * (1 + 0.1 * this.W.thrust) * (this.ship === 'vaktaren' ? 0.9 : this.ship === 'spoket' ? 1.15 : 1); }
+  speed(){ return 190 * (1 + 0.1 * this.W.thrust) * (this.ship === 'vaktaren' ? 0.9 : this.ship === 'spoket' ? 1.15 : this.ship === 'lien' ? 1.05 : 1); }
   warden(){ return this.ship === 'vaktaren'; }
   engineer(){ return this.ship === 'ingenjoren'; }
   ghost(){ return this.ship === 'spoket'; }
-  shipCol(){ return this.warden() ? '#46e3c8' : this.engineer() ? '#ff9a3c' : this.ghost() ? '#a77bff' : '#ffb547'; }
-  shipLabel(){ return this.warden() ? 'WARDEN' : this.engineer() ? 'ENGINEER' : this.ghost() ? 'GHOST' : 'SOLSMEDEN'; }
-  qIcon(){ return this.warden() ? 'wall' : this.engineer() ? 'turret' : this.ghost() ? 'well' : 'beam'; }
-  eIcon(){ return this.warden() ? 'tractor' : this.engineer() ? 'overclock' : this.ghost() ? 'phase' : 'nova'; }
+  shipCol(){ return this.warden() ? '#46e3c8' : this.engineer() ? '#ff9a3c' : this.ghost() ? '#a77bff' : this.scythe() ? '#ff5a78' : '#ffb547'; }
+  shipLabel(){ return this.warden() ? 'WARDEN' : this.engineer() ? 'ENGINEER' : this.ghost() ? 'GHOST' : this.scythe() ? 'SCYTHE' : 'SOLSMEDEN'; }
+  qIcon(){ return this.warden() ? 'wall' : this.engineer() ? 'turret' : this.ghost() ? 'well' : this.scythe() ? 'scythe' : 'beam'; }
+  eIcon(){ return this.warden() ? 'tractor' : this.engineer() ? 'overclock' : this.ghost() ? 'phase' : this.scythe() ? 'harvest' : 'nova'; }
   nearHero(x, z, R){ const h = this.hero; return !h.dead && dist2(x, z, h.x, h.z) < R * R; }
   dashMax(){ return 2.8 * (1 - 0.15 * this.W.thrust) * (this.ship === 'spoket' ? 0.7 : 1); }
   rateMul(){ return 1 + 0.12 * this.W.rate; }
-  dmgMul(){ return (this.ship === 'spoket' && this.hero.ambushT > 0 ? 1.4 : 1) * (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (this.kind === 'game' ? (this.charge >= 100 ? 1.25 : 1) : 1 + this.solar()); }
+  dmgMul(){ return (this.ship === 'lien' ? 1 + 0.012 * (this.stacks || 0) : 1) * (this.ship === 'spoket' && this.hero.ambushT > 0 ? 1.4 : 1) * (1 + 0.15 * this.W.power) * (1 + 0.1 * (this.built.workshop || 0)) * (this.kind === 'game' ? (this.charge >= 100 ? 1.25 : 1) : 1 + this.solar()); }
   critP(){ return 0.12 + 0.08 * this.W.crit; }
   qCost(){ return 60 * (1 - 0.15 * this.W.cool); } eCost(){ return 70 * (1 - 0.15 * this.W.cool); }
   abQ(){ const h = this.hero; return this.kind === 'game' ? [Math.max(h.qCd, this.qCost() - this.charge), this.qCost()] : [h.qCd, h.qMax]; }
@@ -2785,7 +2848,7 @@ class Sim {
     if (h.vx * h.vx + h.vz * h.vz > 100) h.ang = angLerp(h.ang, Math.atan2(h.vz, h.vx), Math.min(1, dt * 9));
     h.inv -= dt; h.hurtT -= dt; h.regenT -= dt; if (h.regenT <= 0 && this.kind !== 'game') h.hp = Math.min(h.max, h.hp + 2 * dt);
     h.qCd -= dt; h.eCd -= dt; h.dashCd -= dt; h.muzzle -= dt;
-    if (this.kind === 'game') { const c = clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1), was = this.charge; this.charge = Math.min(100, this.charge + (0.8 + 5 * c) * (1 + 0.25 * this.W.sail + 0.2 * this.turretLvl('mirror')) * dt);
+    if (this.kind === 'game') { const c = clamp((760 - Math.hypot(h.x, h.z)) / 620, 0, 1), was = this.charge; this.charge = Math.min(100, this.charge + (this.ruling === 'slowcharge' ? 0.5 : 1) * (0.8 + 5 * c) * (1 + 0.25 * this.W.sail + 0.2 * this.turretLvl('mirror')) * dt);
       if (was < 100 && this.charge >= 100 && this.qUnlocked && !this.flags.chargeTip) { this.flags.chargeTip = 1; this.say('mimer', ST.chargeFull); }
       if (this.W.nano && !h.dead) h.hp = Math.min(h.max, h.hp + this.W.nano * dt);
       if (h.qHold != null) { h.qHold += dt; h.qAim = this.qTouch && this.qTouch.ang != null ? this.qTouch.ang : this.aimAngle(); if (h.qHold > 3) this.releaseQ(); } }
@@ -2811,6 +2874,9 @@ class Sim {
     return { x:ax + rx, z:az + rz };
   }
   useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 7; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
+    if (this.scythe()) { const dm = this.dmgMul(), R = 170 + 40 * p; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz); if (d > R + e.r) continue; let da = Math.abs(Math.atan2(dz, dx) - ang); if (da > Math.PI) da = TAU - da; if (da > 1.25) continue;
+        this.hurt(e, 140 * dm * (0.8 + 0.4 * p), 1); if (e.type !== 'boss') { const k = 260 / (ET[e.type].mass || 1); e.vx = (e.vx || 0) + dx / (d || 1) * k; e.vz = (e.vz || 0) + dz / (d || 1) * k; } }
+      this.sweeps.push({ ang, t:0.35, R }); this.lastUse.q = this.rt; this.sfx('blades'); this.shake = Math.max(this.shake, 5); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.ghost()) { const d = 170 + 110 * p, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.wells.push({ x:cx, z:cz, t:5 + p, max:5 + p, R:150 + 30 * p }); this.lastUse.q = this.rt; this.sfx('gravity'); this.ring(cx, cz, COL.violet, 150, 0.4); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.engineer()) { const cx = h.x + Math.cos(ang) * 70, cz = h.z + Math.sin(ang) * 70; if (this.qturrets.length >= 2) this.qturrets.shift(); this.qturrets.push({ x:cx, z:cz, t:12 + 6 * p, max:12 + 6 * p, cd:0.3, aim:ang, fire:0 }); this.lastUse.q = this.rt; this.sfx('build'); this.ring(cx, cz, [255, 154, 60], 40, 0.3); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.warden()) { const d = 95, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.walls.push({ x:cx, z:cz, ang, len:200 + 140 * p, t:5 + 3 * p, max:5 + 3 * p, hp:0 }); this.lastUse.q = this.rt; this.sfx('shield'); this.ring(cx, cz, COL.teal, 60, 0.35); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
@@ -2821,13 +2887,17 @@ class Sim {
     if (this.kind === 'game') { if (this.charge < this.eCost() || h.eCd > 0) return; this.charge -= this.eCost(); h.eCd = 8; } else { if (h.eCd > 0) return; h.eCd = h.eMax; }
     if (this.warden()) { let best = null, bm = 0; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const d2 = dist2(h.x, h.z, e.x, e.z); if (d2 > 560 * 560) continue; const m = (ET[e.type].mass || 1) * (e.elite ? 2 : 1) * (1 - Math.sqrt(d2) / 1200); if (m > bm) { bm = m; best = e; } }
       this.tractor = { e:best, t:3.5 }; this.lastUse.e = this.rt; this.sfx('beam', 0.6); return; }
+    if (this.scythe()) { let best = null, bm = -1; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const d2 = dist2(h.x, h.z, e.x, e.z); if (d2 > 290 * 290) continue; const m = e.type === 'boss' ? 0.5 : e.max; if (m > bm) { bm = m; best = e; } }
+      if (!best) { if (this.kind === 'game') { toast('Nothing close enough to harvest'); this.charge += this.eCost(); h.eCd = 0; } return; }
+      const big = best.type === 'boss' || best.type === 'devourer'; this.harvests.push({ x:best.x, z:best.z, t:0.5 }); if (big) this.hurt(best, best.max * 0.06, 1); else { best.sh = 0; best.hp = 0; this.kill(best, 1); this.num(best.x, best.z, 'HARVEST', false, [255, 90, 120], 16); }
+      h.hp = Math.min(h.max, h.hp + h.max * 0.2); this.stacks = Math.min(80, (this.stacks || 0) + 10); this.lastUse.e = this.rt; this.sfx('nova'); this.shake = Math.max(this.shake, 6); return; }
     if (this.ghost()) { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } const m = Math.hypot(dx, dz) || 1, L = 260, x0 = h.x, z0 = h.z, x1 = h.x + dx / m * L, z1 = h.z + dz / m * L, dm = this.dmgMul();
       for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const rx = e.x - x0, rz = e.z - z0, al = clamp((rx * dx + rz * dz) / m, 0, L), px = x0 + dx / m * al, pz = z0 + dz / m * al; if (dist2(e.x, e.z, px, pz) < (e.r + 64) ** 2) this.hurt(e, 160 * dm, 1); }
       this.aoe(x1, z1, 170, 90 * dm, 1); for (const e of this.enemies) { if (e.dead || e.type === 'boss') continue; const ex = e.x - x1, ez = e.z - z1, d = Math.hypot(ex, ez) || 1; if (d < 200) { const k = 380 / (ET[e.type].mass || 1); e.vx = (e.vx || 0) + ex / d * k; e.vz = (e.vz || 0) + ez / d * k; e.x += ex / d * 30; e.z += ez / d * 30; } } this.part(x1, z1, 0, 0, 0.6, COL.violet, 220, 'shock'); this.part(x1, z1, 0, 0, 0.35, COL.white, 120, 'flash'); this.shake = Math.max(this.shake, 9); this.punch = 0.06; this.hitStop = 0.05; this.sfx('nova'); h.x = x1; h.z = z1; h.inv = Math.max(h.inv, 0.7); h.vx = dx / m * 200; h.vz = dz / m * 200; h.ambushT = 2; this.phaseFx.push({ x0, z0, x1, z1, t:0.5 }); this.ring(x1, z1, COL.violet, 70, 0.35); this.ring(x0, z0, COL.violet, 40, 0.3); this.lastUse.e = this.rt; this.sfx('dash'); this.sfx('zap', 0.5); return; }
     if (this.engineer()) { this.overT = 8; this.es.sh = this.es.shMax; for (const t of this.turrets) if (!t.off) { this.ring(t.x, t.z, [255, 154, 60], 30, 0.4); } this.ring(h.x, h.z, [255, 154, 60], 120, 0.5); this.lastUse.e = this.rt; this.sfx('power'); this.banner = { text:'OVERCLOCK', sub:'Every station fires twice as fast for 8 seconds', t:0, dur:2 }; return; }
     if (this.engineer() && false) { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; this.swarm.push({ x:h.x + Math.cos(a) * 20, z:h.z + Math.sin(a) * 20, vx:Math.cos(a) * 220, vz:Math.sin(a) * 220, t:9, cd:0, tg:null, wob:Math.random() * TAU }); } this.lastUse.e = this.rt; this.sfx('dash'); return; }
     h.nova = { t:0, hit:new Set() }; this.lastUse.e = this.rt; this.shake = Math.max(this.shake, 7); this.punch = 0.05; this.hitStop = 0.05; this.sfx('nova'); }
-  useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; if (this.ghost()) h.shadowT = 1.5; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
+  useDash(dx, dz){ const h = this.hero; if (h.dashCd > 0 || h.dead) return; if (this.ruling === 'nodash') { if (!this.kind || this.kind === 'game') { if ((this.rt - (this.ndT || 0)) > 2) { this.ndT = this.rt; toast('The court has forbidden dashing this round'); } } return; } if (this.ghost()) h.shadowT = 1.5; const m = Math.hypot(dx, dz) || 1; h.dashCd = this.dashMax(); h.dashT = 0.22; h.inv = 0.3; h.vx = dx / m * 580; h.vz = dz / m * 580; this.lastUse.dash = this.rt; this.sfx('dash'); }
   aimAngle(){
     const h = this.hero;
     if (this.mouse.in && !this.touch && this.mainView) { const w = this.mainView.unproj(this.mouse.x, this.mouse.y); return Math.atan2(w.z - h.z, w.x - h.x); }
@@ -2914,7 +2984,7 @@ class Sim {
       for (const e of this.enemies) { if (e.dead || n.hit.has(e)) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1;
         if (d < R + e.r) { n.hit.add(e); this.hurt(e, 70 * dm, 1); if (e.type !== 'boss') { const k = 300 / ET[e.type].mass; e.vx += dx / d * k; e.vz += dz / d * k; } } }
       if (n.t > 0.6) h.nova = null; }
-    this.updateWarden(dt); this.updateEngineer(dt); this.updateGhost(dt);
+    this.updateWarden(dt); this.updateEngineer(dt); this.updateGhost(dt); for (const w of this.sweeps) w.t -= dt; this.sweeps = this.sweeps.filter(w => w.t > 0); for (const w of this.harvests) w.t -= dt; this.harvests = this.harvests.filter(w => w.t > 0);
   }
   /* the Ghost: hold still and nothing can find you; gravity wells pull ships in and drag on even the biggest; phase jumps cut through a line */
   updateGhost(dt){ const h = this.hero, dm = this.dmgMul();
@@ -2964,7 +3034,7 @@ class Sim {
       if (tu.anchor) { const A = this.P[tu.anchor], a = tu.ang + this.t * 0.2; tu.x = A.x + Math.cos(a) * tu.rad; tu.z = A.z - Math.sin(a) * tu.rad; }
       if (tu.hitT > 0) tu.hitT -= dt;
       if (tu.off) { tu.tg = null; if (Math.random() < dt * 3) this.part(tu.x, tu.z, rnd(-10, 10), rnd(-10, 10), 1.1, [70, 70, 80], 5, 'smoke'); continue; }
-      if (tu.type === 'shieldgen') continue;
+      if (tu.type === 'shieldgen') continue; if ((this.ruling === 'noflak' && tu.type === 'flak') || (this.ruling === 'nolaser' && tu.type === 'laser')) { tu.tg = null; continue; }
       if (TX[tu.type]) { this.turretX(tu, dt, 1 + 0.25 * (tu.lvl - 1), mult, pw); continue; }
       const lv = 1 + 0.25 * (tu.lvl - 1), range = ({ laser:240, missile:330, flak:270 })[tu.type] * (1 + 0.1 * (tu.lvl - 1));
       if (!tu.tg || tu.tg.dead || dist2(tu.x, tu.z, tu.tg.x, tu.tg.z) > range * range) tu.tg = this.nearestEnemy(tu.x, tu.z, range);
@@ -3042,6 +3112,14 @@ class Sim {
         switch (e.type) {
           case 'mite': { const dx = h.x - e.x, dz = h.z - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 3 + e.seed) * e.wob;
             if (heroOk) { wx = (dx / d - dz / d * wob) * e.spd; wz = (dz / d + dx / d * wob) * e.spd; } else { const ex = E.x - e.x, ez = E.z - e.z, de = Math.hypot(ex, ez) || 1; wx = ex / de * e.spd; wz = ez / de * e.spd; } break; }
+          case 'bailiff': { let tx = E.x, tz = E.z; if (heroOk && dh2 < 170 * 170) { tx = h.x; tz = h.z; } const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 2.4 + e.seed) * 0.3; wx = (dx / d - dz / d * wob) * e.spd; wz = (dz / d + dx / d * wob) * e.spd;
+            const m = e.mate; if (m && !m.dead) { const mx = m.x - e.x, mz = m.z - e.z, md = Math.hypot(mx, mz) || 1, k = (md - 80) / 80; wx += mx / md * k * 70; wz += mz / md * k * 70; } break; }
+          case 'scribe': { let tg = e.tgS; if (!tg || tg.off || (!this.turrets.includes(tg) && !this.outposts.includes(tg) && tg !== this.station)) { if (e.sealOn && tg && tg.sealed === e) tg.sealed = null; e.sealOn = false; tg = e.tgS = this.sealTarget(e); }
+            if (tg) { const p = this.structPos(tg), dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz) || 1;
+              if (d > 85) { wx = dx / d * e.spd * (e.sealOn ? 0.6 : 1); wz = dz / d * e.spd * (e.sealOn ? 0.6 : 1); } else { wx = -dz / d * e.spd * 0.3; wz = dx / d * e.spd * 0.3; }
+              if (d < 110) { if (!e.sealOn && !tg.sealed) { e.sealOn = true; e.sealT = 8; tg.sealed = e; if (!this.flags.seal) { this.flags.seal = 1; this.banner = { text:'A SCRIBE IS PASSING SENTENCE', sub:'Kill it within 8 seconds or the station is destroyed', t:0, dur:3 }; } this.sfx('warn'); }
+                if (e.sealOn) { e.sealT -= dt; if (e.sealT <= 0) { e.sealOn = false; tg.sealed = null; this.execute(tg); e.tgS = null; } } } else if (e.sealOn && d > 220) { e.sealOn = false; tg.sealed = null; } }
+            else { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * e.spd; wz = dz / d * e.spd; } break; }
           case 'drone': { let tx = E.x, tz = E.z; if (heroOk && (e.goal === 'hero' || dh2 < 170 * 170)) { tx = h.x; tz = h.z; }
             const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 2.6 + e.seed) * e.wob; wx = (dx / d - dz / d * wob) * e.spd; wz = (dz / d + dx / d * wob) * e.spd; break; }
           case 'hunter': {
@@ -3076,7 +3154,7 @@ class Sim {
       if (!e.beamOn && e.state !== 'wind' && e.vx * e.vx + e.vz * e.vz > 4) e.ang = angLerp(e.ang, Math.atan2(e.vz, e.vx), Math.min(1, dt * 6));
       if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
       if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 99999, 0); continue; }
-      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer') { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
+      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer' && e.type !== 'scribe') { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
         if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 1.8)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
       if (heroOk && e.spawnT <= 0 && e.touchCd <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) {
         e.touchCd = 0.6; this.heroHurt(HDMG[e.type] * (e.elite ? 2 : 1)); const d = Math.sqrt(dh2) || 1, kb = 160 / ET[e.type].mass; e.vx -= dhx / d * kb; e.vz -= dhz / d * kb; }
@@ -3106,6 +3184,7 @@ class Sim {
   kill(e, src){
     if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); if (e.elite) this.addCores(2); if (e.type === 'boss') this.addCores(25); const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; if (e.final) this.finalDown(e); this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
+    if (e.type === 'scribe' && e.tgS && e.tgS.sealed === e) e.tgS.sealed = null; if (this.scythe() && dist2(this.hero.x, this.hero.z, e.x, e.z) < 190 * 190) this.stacks = Math.min(80, (this.stacks || 0) + 1);
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
     this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
     if (e.type !== 'drone') this.shatter(e);
@@ -3201,8 +3280,8 @@ class Sim {
     const h = this.hero; if (this.built.academy) v *= 1.15; v *= this.xpMeta || 1; h.xp += v;
     while (h.xp >= h.xpNext) { h.xp -= h.xpNext; h.level++; h.xpNext = Math.round(h.xpNext * (this.kind === 'game' ? 1.2 : 1.18) + (this.kind === 'game' ? 8 : 6)); if (this.kind === 'game' && (h.level === 4 || h.level === 8 || h.level === 13)) this.newSlot = true; this.levelUps++; this.sfx('level');
       if (this.kind === 'game') {
-        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.ghost() ? (this.touch ? ST.gqT : ST.gqK) : this.engineer() ? (this.touch ? ST.nqT : ST.nqK) : this.warden() ? (this.touch ? ST.wqT : ST.wqK) : this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
-        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.ghost() ? ST.ge : this.engineer() ? ST.ne : this.warden() ? (this.touch ? ST.weT : ST.weK) : this.touch ? ST.eT : ST.eK); }
+        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.scythe() ? ST.lq : this.ghost() ? (this.touch ? ST.gqT : ST.gqK) : this.engineer() ? (this.touch ? ST.nqT : ST.nqK) : this.warden() ? (this.touch ? ST.wqT : ST.wqK) : this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
+        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.scythe() ? ST.le : this.ghost() ? ST.ge : this.engineer() ? ST.ne : this.warden() ? (this.touch ? ST.weT : ST.weK) : this.touch ? ST.eT : ST.eK); }
       } else { if (h.level >= 3) this.qUnlocked = true; if (h.level >= 6) this.eUnlocked = true; } }
   }
   updateParts(dt){
@@ -3284,7 +3363,7 @@ class Sim {
   }
   build(id, opt){ const nT = this.turrets.length, nO = this.outposts.length, msg = this.build0(id, opt);
     if (msg && this.mode === 'surv') { if (this.turrets.length > nT) this.turrets[this.turrets.length - 1].buildT = 2; if (this.outposts.length > nO) this.outposts[this.outposts.length - 1].buildT = 2; }
-    if (msg && this.kind === 'game' && !this.noSave && this.structCount() >= 12) revealShip('ingenjoren'); return msg; }
+    if (msg && this.kind === 'game' && !this.noSave && this.chap === 1 && this.structCount() >= 12) revealShip('ingenjoren'); return msg; }
   build0(id, opt){
     const s = this.slot(id), o = this.slotOptions(id).find(x => x.id === opt); if (!o || !o.ok) return null;
     for (const k in o.cost) this.res[k] -= o.cost[k]; this.sfx('build');
@@ -3456,13 +3535,20 @@ class Sim {
   }
   drawEnemies(ctx, dpr){
     const v = this.view;
+    if (this.chap === 2) { ctx.globalCompositeOperation = 'lighter'; for (const e of this.enemies) { if (e.dead || e.type !== 'bailiff' || !e.lead) continue; const m = e.mate; if (!m || m.dead) continue; v.proj(e.x, e.z, 3, P); v.proj(m.x, m.z, 3, P2); const a = Math.min(1, 1 - Math.max(e.spawnT, m.spawnT) / 0.9); this.beam(ctx, P.x, P.y, P2.x, P2.y, [143, 216, 255], (2 + Math.sin(this.rt * 20 + e.seed)) * P.s * a); }
+      for (const e of this.enemies) { if (e.dead || e.type !== 'scribe' || !e.sealOn || !e.tgS) continue; const p = this.structPos(e.tgS); v.proj(p.x, p.z, 4, P); v.proj(e.x, e.z, 3, P2); const s = P.s, f = clamp(e.sealT / 8, 0, 1);
+        ctx.strokeStyle = 'rgba(255,210,122,.55)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(P2.x, P2.y); ctx.lineTo(P.x, P.y); ctx.stroke(); ctx.setLineDash([]);
+        glow(ctx, [255, 210, 122], P.x, P.y, 30 * s, 0.4 + 0.3 * (1 - f)); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(P.x, P.y, 24 * s, 24 * s * SP, 0, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
+        for (let i = 0; i < 6; i++) { const a = this.rt * 1.5 + i * TAU / 6; glow(ctx, [255, 210, 122], P.x + Math.cos(a) * 18 * s, P.y + Math.sin(a) * 18 * s * SP, 3 * s, 0.9); }
+        ctx.globalCompositeOperation = 'source-over'; txt(ctx, Math.ceil(e.sealT) + '', P.x, P.y - 28 * s, 12, '#ffd27a', 700, 'center'); ctx.globalCompositeOperation = 'lighter'; }
+      ctx.globalCompositeOperation = 'source-over'; }
     for (const e of this.enemies) {
       if (e.dead) continue; const sp = SPR[ESPR[e.type]];
       v.proj(e.x, e.z, 3, P); if (P.x < -150 || P.x > v.cw + 150 || P.y < -150 || P.y > v.ch + 150) continue; const s = P.s, ex = P.x, ey = P.y;
       if ((e.type === 'carrier' || e.type === 'devourer' || e.horror) && e.beamOn && this.earth) { const BT = e.horror ? this.earth : this.targetOf(e); v.proj(BT.x, BT.z, 3, P2); const dv = e.type === 'devourer'; this.beam(ctx, ex + (dv ? Math.cos(e.ang) * 26 * s : 0), ey + (dv ? Math.sin(e.ang) * 26 * s * SP : 0), P2.x, P2.y, COL.pink, (dv ? 6 + Math.sin(this.rt * 30) * 1.5 : 2.2) * Math.max(0.7, s * 0.7)); ctx.globalCompositeOperation = 'source-over'; }
       if (e.type === 'crusher' && e.state === 'wind') { const L = 300, a = e.dashA; v.proj(e.x + Math.cos(a) * L, e.z + Math.sin(a) * L, 3, P2); ctx.setLineDash([8, 6]); ctx.strokeStyle = rgba(COL.pink, 0.4 + e.tele * 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.setLineDash([]); }
       ctx.globalCompositeOperation = 'lighter'; const bx = ex - Math.cos(e.ang) * e.r * s, by = ey - Math.sin(e.ang) * e.r * s * SP;
-      streak(ctx, COL.pink, bx - Math.cos(e.ang) * e.r * 0.5 * s, by - Math.sin(e.ang) * e.r * 0.5 * s * SP, Math.atan2(-Math.sin(e.ang) * SP, -Math.cos(e.ang)), e.r * (1.3 + Math.random() * 0.3) * s, e.r * 0.42 * s, 0.8); glow(ctx, COL.pink, bx, by, e.r * 0.95 * s, 0.55); if (e.type === 'boss') glow(ctx, COL.pink, ex, ey, 90 * s, 0.35);
+      streak(ctx, JC(e), bx - Math.cos(e.ang) * e.r * 0.5 * s, by - Math.sin(e.ang) * e.r * 0.5 * s * SP, Math.atan2(-Math.sin(e.ang) * SP, -Math.cos(e.ang)), e.r * (1.3 + Math.random() * 0.3) * s, e.r * 0.42 * s, 0.8); glow(ctx, JC(e), bx, by, e.r * 0.95 * s, 0.55); if (e.type === 'boss') glow(ctx, COL.pink, ex, ey, 90 * s, 0.35);
       if (e.elite) glow(ctx, COL.gold, ex, ey, e.r * 3 * s, 0.45 + Math.sin(this.rt * 6) * 0.15);
       if (e.tele > 0) glow(ctx, e.type === 'crusher' ? COL.pink : COL.white, ex + Math.cos(e.ang) * e.r * s * 0.8, ey + Math.sin(e.ang) * e.r * s * SP * 0.8, e.r * (1.5 + e.tele * 2) * s, 0.5 + e.tele * 0.5);
       ctx.globalCompositeOperation = 'source-over';
@@ -3518,7 +3604,13 @@ class Sim {
       ctx.strokeStyle = rgba(COL.teal, 0.75); ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); const r = (T.e.r + 10) * P2.s; ctx.beginPath(); ctx.ellipse(P2.x, P2.y, r, r * SP, 0, 0, TAU); ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over'; }
   drawHero(ctx, dpr){
-    const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx); if (this.wells.length || this.phaseFx.length) this.drawGhost(ctx); if (h.dead || h.hidden) return;
+    const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx); if (this.wells.length || this.phaseFx.length) this.drawGhost(ctx);
+    if (this.scythe() || this.sweeps.length || this.harvests.length) { ctx.globalCompositeOperation = 'lighter'; const CR = [255, 90, 120];
+      if (this.scythe() && !h.dead && this.stacks) { v.proj(h.x, h.z, 4, P); glow(ctx, CR, P.x, P.y, (18 + this.stacks * 0.5) * P.s, 0.25 + this.stacks * 0.004); }
+      for (const w of this.sweeps) { v.proj(h.x, h.z, 4, P); const s = P.s, f = w.t / 0.35; ctx.strokeStyle = rgba(CR, 0.85 * f); ctx.lineWidth = (14 * f + 2) * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(P.x, P.y, w.R * s * (1.05 - f * 0.15), w.R * s * SP * (1.05 - f * 0.15), 0, w.ang - 1.25, w.ang + 1.25); ctx.stroke(); ctx.strokeStyle = rgba([255, 230, 236], f); ctx.lineWidth = 2.5 * s; ctx.stroke(); }
+      for (const w of this.harvests) { v.proj(w.x, w.z, 4, P); v.proj(h.x, h.z, 4, P2); const f = w.t / 0.5; this.beam(ctx, P.x, P.y, P2.x, P2.y, CR, 10 * P.s * f); glow(ctx, CR, P.x, P.y, 50 * P.s * f, 0.8 * f); }
+      ctx.globalCompositeOperation = 'source-over'; }
+    if (h.dead || h.hidden) return;
     v.proj(h.x, h.z, 4, P); const s = P.s, hx = P.x, hy = P.y;
     if (this.W.blades > 0) { const n = this.W.blades * (this.W.evoBlades ? 2 : 1), R = 48 * s * (1 + 0.15 * this.W.area); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = rgba(COL.gold, 0.08); ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.lineCap = 'round';
       for (let i = 0; i < n; i++) { const a = h.bladeAng + i * TAU / n; ctx.strokeStyle = rgba(COL.gold, 0.9); ctx.lineWidth = 4.5 * s; ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, a - 0.32, a + 0.06); ctx.stroke();
@@ -3706,7 +3798,7 @@ class Sim {
     txt(ctx, String(r), pad + 14, pad + 53, 32, '#ffffff', 700); ctx.font = `700 32px ${FD}`; const rw = ctx.measureText(String(r)).width; txt(ctx, `/ ${LAST_ROUND}`, pad + 20 + rw, pad + 53, 15, '#9ba2d0', 600);
     txt(ctx, this.bossRound ? 'MODERN' : fmtTime(timeLeft), pad + 202, pad + 52, this.bossRound ? 16 : 22, this.bossRound ? '#ff4f9a' : '#ffb547', 700, 'right'); bar(ctx, pad + 14, pad + 61, 188, 4, this.bossRound ? (this.boss ? 1 - this.boss.hp / this.boss.max : 1) : this.phase === 'play' ? this.roundT / D : this.phase === 'intro' ? 0 : 1, this.bossRound ? '#ff4f9a' : '#ffb547');
     txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB); }
-    const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48);
+    const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48); if (this.ruling && this.phase === 'play') chip(ctx, cw / 2, pad + 56, 'RULING · ' + RULINGS.find(x => x.id === this.ruling).text, '#8fd8ff', 10);
     if (S.flashT > 0) { rr(ctx, ex - 12, pad, ew + 24, 48, 10); ctx.strokeStyle = `rgba(255,80,80,${S.flashT * 3})`; ctx.lineWidth = 2; ctx.stroke(); }
     txt(ctx, this.power < 0.99 && this.kind === 'game' ? `JORDEN · STRÖM ${Math.round(this.power * 100)} %` : 'JORDEN', ex, pad + 18, 10.5, this.power < 0.99 && this.kind === 'game' ? '#ff9a3c' : '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Jordskorpa ${Math.round(S.hp)}` : `Jordskorpa ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
     if (S.shMax > 0) { bar(ctx, ex, pad + 25, ew, 5, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, pad + 33, ew, 7, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8'); }
@@ -4468,7 +4560,7 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 /* new game */
 let lastSum = null, triedOnce = false;
 function wireGame(chap){ stage.classList.add('playing'); game = new Sim({ kind:'game', bal:BAL, chap:chap || 1 }); game.mainView = mainView; game.touch = isTouch;
-  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; game.onQuick = showQuick; game.onJump = showJump; $('qb').hidden = true; }
+  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; game.onQuick = showQuick; game.onJump = showJump; game.onAct = showAct; $('qb').hidden = true; }
 function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave || game.mode === 'surv' || game.chap === 2) return; const g = game;
   const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
     banned:[...g.banned], lockedId:g.lockedId, flags:g.flags, kills:g.kills, q:g.qUnlocked, e:g.eUnlocked, charge:g.charge, es:{ hp:g.es.hp, max:g.es.max },
@@ -4521,6 +4613,10 @@ $('survBtn').addEventListener('click', () => { Sound.init(); hgMode = 'surv'; op
 $('ch2Btn').addEventListener('click', () => { Sound.init(); hgMode = 'ch2'; openHangar(); });
 function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter2(); Meta.d.runs++; Meta.save();
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.banner = { text:'CHAPTER 2 · THE JUDGES', sub:'The year 2200. Hold the outer ring.', t:0, dur:4 }; game.startRound(1); stage.focus({ preventScroll:true }); }
+/* end of an act: what happens to the worlds we still hold */
+function showAct(ring){ const g = game, el = $('actOv'); $('actEye').textContent = `End of act ${ring + 1}`; el.querySelector('h3').textContent = ring === 0 ? 'What do we do with the outer worlds?' : 'What do we do with the middle worlds?';
+  $('actGrid').innerHTML = g.actOptions(ring).map(o => `<button type="button" class="hg" data-a="${o.id}" style="--rgb:143,216,255"><span class="rl">Choice</span><b>${o.name}</b><small>${o.desc}</small></button>`).join('');
+  el.hidden = false; $('actGrid').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { g.applyAct(ring, b.dataset.a); el.hidden = true; Sound.play('build'); toast(b.querySelector('b').textContent); if (typeof renderPanel === 'function') renderPanel(null); })); }
 /* jump gates: pick a destination; time slows while the list is open */
 function showJump(id){ const el = $('qb'); if (!id || !game) { if (!game || !game.qb) el.hidden = true; return; } const g = game; el.hidden = false; $('qbT').textContent = 'Jump gate · ' + tr(g.P[id].name); $('qbS').textContent = g.touch ? 'Tap a destination' : 'Press 1–5 or click. J closes.';
   const row = $('qbRow'); row.dataset.key = ''; row.innerHTML = g.jumps.map((d, i) => { const p = g.P[d], rI = Math.hypot(p.x, p.z) > 1150 ? 0 : Math.hypot(p.x, p.z) > 650 ? 1 : 2, hot = g.enemies.some(e => !e.dead && dist2(e.x, e.z, p.x, p.z) < 260 * 260);
@@ -5098,6 +5194,7 @@ function loop(now){
   if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { const vt = Voice.talking(); dlgShown = Math.min(dlgFull.length, dlgShown + dt * (vt ? 17 : 55)); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (!vt && Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
     if (faceCv.hidden) dlgPf.classList.toggle('speaking', dlgShown < dlgFull.length); else drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
   if (frame % 6 === 0) Music.update();
+  if (game && game.pendingAct != null && game.phase === 'build' && !game.dlg && !(game.dlgQ && game.dlgQ.length) && !game.overlay) { const r = game.pendingAct; game.pendingAct = null; showAct(r); }
   requestAnimationFrame(loop);
 }
 updatePlanetSprites(attract);
