@@ -1988,7 +1988,7 @@ const SHIPS = {
   solsmeden:{ name:'The Sunsmith', role:'Damage', rgb:'255,181,71', cost:0, play:true, abil:['Solar charge: fills fastest near the Sun', 'Q Sunbeam, from level 5', 'E Solar Flare, from level 10'], blurb:'An asteroid cutter with a sun in its belly.' },
   vaktaren:{ name:'The Warden', role:'Defence', rgb:'70,227,200', cost:100, play:true, cond:"Survive round 6, the Mother's first visit.", abil:['Shield field: stations and Earth near you take less damage', 'Q Shield wall, from level 5', 'E Tractor beam, from level 10', 'Tougher hull, a little slower'], blurb:'A tug built to shove asteroids out of orbit. Now it shoves other things.' },
   ingenjoren:{ name:'The Engineer', role:'Build', rgb:'255,154,60', cost:200, play:true, cond:'Have 12 buildings at the same time in one run.', abil:['Repair field: fixes buildings and Earth nearby, even knocked-out ones', 'Q Quick turret, from level 5', 'E Overclock, from level 10: every station fires twice as fast',  'Starts every run with 150 extra metal'], blurb:'A flying workshop from the lunar shipyard. It builds faster than it shoots.' },
-  lien:{ name:'The Scythe', role:'Close combat', rgb:'182,255,74', cost:300, play:true, cond:'Chapter 2: end act 1 still holding two of the outer worlds.', abil:['Devour: every kill near you makes you stronger for the rest of the round', 'Q Scythe sweep, from level 5', 'E Harvest, from level 10: devours one ship whole', 'Tough hull, fast'], blurb:'Built from the hull of the Mother we brought down. It still remembers being hungry.' },
+  lien:{ name:'The Scythe', role:'Close combat', rgb:'182,255,74', cost:300, play:true, cond:'Chapter 2: end act 1 still holding two of the outer worlds.', abil:['Devour: every kill near you makes you stronger for the rest of the round', 'Q Reaping spin, from level 5: no aiming, cuts everything around you', 'E Harvest, from level 10: devours one ship whole', 'Tough hull, fast'], blurb:'Built from the hull of the Mother we brought down. It still remembers being hungry.' },
   spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: every dash hides you for 1.5 s, and you hit 40% harder right after', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
 if (!Meta.d.ships) Meta.d.ships = { solsmeden:2 }; if (!Meta.d.ship || Meta.d.ships[Meta.d.ship] !== 2) Meta.d.ship = 'solsmeden';
 if ((Meta.d.best || 0) >= 7 && !Meta.d.ships.vaktaren) { Meta.d.ships.vaktaren = 1; Meta.d.newShip = 'vaktaren'; }
@@ -2129,7 +2129,7 @@ const ST = {
   cargoLost:"A cargo drone from the outer planets was shot down. It is a long way in from Jupiter and Saturn. Escort them, or build defences along the route.",
   qK:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold Q to charge, aim with the mouse, release to fire. It goes through everything and cracks shields.",
   qT:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold the beam button and drag to aim, release to fire.",
-  lq:"Scythe sweep ready. Q swings a blade of light in front of you. Everything in the arc gets cut and thrown back.",
+  lq:"Reaping spin ready. Press Q and the Scythe whirls its blades all the way around you. No aiming. Everything close gets cut twice and thrown back.",
   le:"Harvest ready. Press E and the Scythe devours the biggest ship close to you. Whole. It also repairs you. I prefer not to think about how.",
   gqK:"Gravity well ready. Hold Q to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
   gqT:"Gravity well ready. Hold the button and drag to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
@@ -2244,7 +2244,7 @@ const BOOSTS = [
   { id:'thrust', kind:'passive', name:'Efterbrännare', max:3, desc:() => '+10 % fart och kortare väntetid för rusning.' },
   { id:'crit', kind:'passive', name:'Kritisk lins', max:3, desc:() => '+8 % chans till dubbel skada.' },
   { id:'twin', kind:'passive', name:'Tvillingmagasin', max:2, desc:() => '+1 skott för pulskanon, robotar och drönare.' },
-  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => { let sh = 'solsmeden'; try { sh = (game && game.ship) || 'solsmeden'; } catch (_) {} return ({ solsmeden:'The Sunbeam and Solar Flare', vaktaren:'The shield wall and tractor beam', ingenjoren:'The quick turret and Overclock', spoket:'The gravity well and phase jump', lien:'The scythe sweep and Harvest' })[sh] + ' use 15% less solar charge.'; } },
+  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => { let sh = 'solsmeden'; try { sh = (game && game.ship) || 'solsmeden'; } catch (_) {} return ({ solsmeden:'The Sunbeam and Solar Flare', vaktaren:'The shield wall and tractor beam', ingenjoren:'The quick turret and Overclock', spoket:'The gravity well and phase jump', lien:'The reaping spin and Harvest' })[sh] + ' use 15% less solar charge.'; } },
   { id:'sail', kind:'passive', name:'Solsegel', max:3, desc:() => 'Solladdningen fylls 25 % snabbare.' },
   { id:'nano', kind:'passive', name:'Nanoreparation', max:3, desc:() => 'Lagar 1 skrov per sekund.' },
   { id:'area', kind:'passive', name:'Vid fokus', max:3, desc:() => '+15 % yta för explosioner, blad, minor och blixtar.' },
@@ -2896,9 +2896,7 @@ class Sim {
     return { x:ax + rx, z:az + rz };
   }
   useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 7; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
-    if (this.scythe()) { const dm = this.dmgMul(), R = 170 + 40 * p; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz); if (d > R + e.r) continue; let da = Math.abs(Math.atan2(dz, dx) - ang); if (da > Math.PI) da = TAU - da; if (da > 1.25) continue;
-        this.hurt(e, 140 * dm * (0.8 + 0.4 * p), 1); if (e.type !== 'boss') { const k = 260 / (ET[e.type].mass || 1); e.vx = (e.vx || 0) + dx / (d || 1) * k; e.vz = (e.vz || 0) + dz / (d || 1) * k; } }
-      this.sweeps.push({ ang, t:0.35, R }); this.lastUse.q = this.rt; this.sfx('blades'); this.shake = Math.max(this.shake, 5); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
+    if (this.scythe()) { this.spin = { t:0, dur:0.6, R:210, hits:new Map(), lastHit:new Map() }; h.inv = Math.max(h.inv, 0.65); this.lastUse.q = this.rt; this.sfx('blades'); this.sfx('dash'); this.shake = Math.max(this.shake, 4); this.part(h.x, h.z, 0, 0, 0.45, [182, 255, 74], 230, 'shock'); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.ghost()) { const d = 170 + 110 * p, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.wells.push({ x:cx, z:cz, t:5 + p, max:5 + p, R:150 + 30 * p }); this.lastUse.q = this.rt; this.sfx('gravity'); this.ring(cx, cz, COL.violet, 150, 0.4); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.engineer()) { const cx = h.x + Math.cos(ang) * 70, cz = h.z + Math.sin(ang) * 70; if (this.qturrets.length >= 2) this.qturrets.shift(); this.qturrets.push({ x:cx, z:cz, t:12 + 6 * p, max:12 + 6 * p, cd:0.3, aim:ang, fire:0 }); this.lastUse.q = this.rt; this.sfx('build'); this.ring(cx, cz, [255, 154, 60], 40, 0.3); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.warden()) { const d = 95, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.walls.push({ x:cx, z:cz, ang, len:200 + 140 * p, t:5 + 3 * p, max:5 + 3 * p, hp:0 }); this.lastUse.q = this.rt; this.sfx('shield'); this.ring(cx, cz, COL.teal, 60, 0.35); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
@@ -2930,6 +2928,7 @@ class Sim {
     const h = this.hero; if (h.dead || this.overlay || !(this.phase === 'play' || this.phase === 'clear')) return;
     if (act === 'jump') { if (this.chap !== 2 || !this.nearJump) return; this.jumpOpen = this.jumpOpen ? null : this.nearJump; this.sfx('ui'); this.onJump && this.onJump(this.jumpOpen); return; }
     if (act === 'build') { if (this.mode !== 'surv' || !this.nearS) return; this.qb = this.qb ? null : this.nearS; this.qbTab = null; this.lastUse.build = this.rt; this.sfx('ui'); this.onQuick && this.onQuick(this.qb); return; }
+    if (act === 'q' && this.scythe() && this.qUnlocked && this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0) this.useQ(h.ang, 1); return; }
     if (act === 'q') { if (!this.qUnlocked) return; if (this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0 && h.qHold == null) h.qHold = 0; } else this.useQ(this.aimAngle()); }
     else if (act === 'e') { if (this.eUnlocked) this.useE(); }
     else if (act === 'dash') { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } this.useDash(dx, dz); }
@@ -3006,7 +3005,12 @@ class Sim {
       for (const e of this.enemies) { if (e.dead || n.hit.has(e)) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1;
         if (d < R + e.r) { n.hit.add(e); this.hurt(e, 70 * dm, 1); if (e.type !== 'boss') { const k = 300 / ET[e.type].mass; e.vx += dx / d * k; e.vz += dz / d * k; } } }
       if (n.t > 0.6) h.nova = null; }
-    this.updateWarden(dt); this.updateEngineer(dt); this.updateGhost(dt); for (const w of this.sweeps) w.t -= dt; this.sweeps = this.sweeps.filter(w => w.t > 0); for (const w of this.harvests) w.t -= dt; this.harvests = this.harvests.filter(w => w.t > 0);
+    this.updateWarden(dt); this.updateEngineer(dt); this.updateGhost(dt); for (const w of this.sweeps) w.t -= dt; this.sweeps = this.sweeps.filter(w => w.t > 0);
+    if (this.spin) { const S = this.spin, h = this.hero, dm = this.dmgMul(); S.t += dt; const a = S.t / S.dur * TAU * 1.5;
+      for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1; if (d > S.R + e.r) continue; const ea = Math.atan2(dz, dx), wrap = x => Math.abs(Math.atan2(Math.sin(x), Math.cos(x))), da = Math.min(wrap(ea - a), wrap(ea - a - Math.PI)); if (da > 0.55 && d > 60) continue;
+        const n = S.hits.get(e) || 0, last = S.hits.get(e) ? S.lastHit.get(e) : -9; if (n >= 2 || S.t - last < 0.22) continue; S.hits.set(e, n + 1); S.lastHit.set(e, S.t);
+        this.hurt(e, 150 * dm, 1); if (e.type !== 'boss') { const k = 300 / (ET[e.type].mass || 1); e.vx = (e.vx || 0) + dx / d * k; e.vz = (e.vz || 0) + dz / d * k; } this.part(e.x, e.z, rnd(-80, 80), rnd(-80, 80), 0.3, [182, 255, 74], 5, 'spark'); }
+      if (S.t >= S.dur) this.spin = null; } for (const w of this.harvests) w.t -= dt; this.harvests = this.harvests.filter(w => w.t > 0);
   }
   /* the Ghost: hold still and nothing can find you; gravity wells pull ships in and drag on even the biggest; phase jumps cut through a line */
   updateGhost(dt){ const h = this.hero, dm = this.dmgMul();
@@ -3627,8 +3631,14 @@ class Sim {
     ctx.globalCompositeOperation = 'source-over'; }
   drawHero(ctx, dpr){
     const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx); if (this.wells.length || this.phaseFx.length) this.drawGhost(ctx);
-    if (this.scythe() || this.sweeps.length || this.harvests.length) { ctx.globalCompositeOperation = 'lighter'; const CR = [182, 255, 74];
+    if (this.scythe() || this.sweeps.length || this.harvests.length || this.spin) { ctx.globalCompositeOperation = 'lighter'; const CR = [182, 255, 74];
       if (this.scythe() && !h.dead && this.stacks) { v.proj(h.x, h.z, 4, P); glow(ctx, CR, P.x, P.y, (18 + this.stacks * 0.5) * P.s, 0.25 + this.stacks * 0.004); }
+      if (this.spin && !h.dead) { const S = this.spin, f = S.t / S.dur, a = f * TAU * 1.5, fade = Math.min(1, (1 - f) * 3); v.proj(h.x, h.z, 4, P); const s = P.s, R = S.R * s;
+        ctx.strokeStyle = rgba(CR, 0.12 * fade); ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke();
+        for (const off of [0, Math.PI]) { for (let k = 0; k < 6; k++) { const aa = a + off - k * 0.13, al = (1 - k / 6) * fade; ctx.strokeStyle = rgba(CR, 0.55 * al); ctx.lineWidth = (18 - k * 2) * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(P.x, P.y, R * 0.92, R * 0.92 * SP, 0, aa - 0.5, aa); ctx.stroke(); }
+          ctx.strokeStyle = rgba([245, 255, 230], fade); ctx.lineWidth = 3.5 * s; ctx.beginPath(); ctx.ellipse(P.x, P.y, R * 0.92, R * 0.92 * SP, 0, a + off - 0.5, a + off); ctx.stroke();
+          glow(ctx, CR, P.x + Math.cos(a + off) * R * 0.92, P.y + Math.sin(a + off) * R * 0.92 * SP, 26 * s, 0.8 * fade); }
+        glow(ctx, CR, P.x, P.y, 50 * s, 0.35 * fade); }
       for (const w of this.sweeps) { v.proj(h.x, h.z, 4, P); const s = P.s, f = w.t / 0.35; ctx.strokeStyle = rgba(CR, 0.85 * f); ctx.lineWidth = (14 * f + 2) * s; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(P.x, P.y, w.R * s * (1.05 - f * 0.15), w.R * s * SP * (1.05 - f * 0.15), 0, w.ang - 1.25, w.ang + 1.25); ctx.stroke(); ctx.strokeStyle = rgba([240, 255, 220], f); ctx.lineWidth = 2.5 * s; ctx.stroke(); }
       for (const w of this.harvests) { v.proj(w.x, w.z, 4, P); v.proj(h.x, h.z, 4, P2); const f = w.t / 0.5; this.beam(ctx, P.x, P.y, P2.x, P2.y, CR, 10 * P.s * f); glow(ctx, CR, P.x, P.y, 50 * P.s * f, 0.8 * f); }
       ctx.globalCompositeOperation = 'source-over'; }
