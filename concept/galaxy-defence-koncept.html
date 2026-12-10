@@ -1894,6 +1894,7 @@ SPR.devourer = makeSprite(86, 62, g => {
   for (const [x, y] of [[-8, -11], [-8, 11], [-22, 0], [4, 0]]) gdot(g, x, y, 2.2, EP.vein);
 });
 /* painted ship art: replaces the drawn sprite in place once the file has loaded (white hit flash and hull chunks follow) */
+SPR.docket = makeSprite(40, 40, g => { poly(g, [16,-8, 16,8, 8,16, -8,16, -16,8, -16,-8, -8,-16, 8,-16]); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#ffd27a'; g.stroke(); });
 SPR.juror = makeSprite(14, 10, g => { poly(g, [6,0, 2,-4, -6,-3.5, -6,3.5, 2,4]); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#8fd8ff'; g.stroke(); });
 function useArt(key, src, rim){ const sp = SPR[key], im = new Image();
   im.onload = () => { const w0 = im.naturalWidth, h0 = im.naturalHeight, pad = rim ? Math.round(Math.max(w0, h0) * 0.07) : 0, W = w0 + 2 * pad, H = h0 + 2 * pad;
@@ -1906,7 +1907,7 @@ for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren', 'li
 const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal', 'out_energy', 'out_xeno'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
-for (const k of ['bailiff', 'scribe', 'witness', 'enforcer', 'juror']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
+for (const k of ['bailiff', 'scribe', 'witness', 'enforcer', 'juror', 'docket']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
 const JUDGE = { bailiff:1, scribe:1, witness:1, enforcer:1, juror:1 }, JC = e => JUDGE[e.type] ? [143, 216, 255] : COL.pink;
 const ESPR = { bailiff:'bailiff', scribe:'scribe', witness:'witness', enforcer:'enforcer', juror:'juror', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
@@ -2634,7 +2635,7 @@ class Sim {
     for (const J of this.juries || []) { const m = J.members; ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (a.dead || b.dead) continue; v.proj(a.x, a.z, 3, P); v.proj(b.x, b.z, 3, P2); ctx.strokeStyle = 'rgba(143,216,255,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; }
     for (const e of this.enemies) if (!e.dead && e.imm) { v.proj(e.x, e.z, 3, P); txt(ctx, e.imm === 'ship' ? 'IMMUNE TO SHIP' : 'IMMUNE TO STATIONS', P.x, P.y - e.r * P.s - 14, 9, '#8fd8ff', 700, 'center'); }
     const D = this.docket; if (D) { v.proj(D.x, D.z, 4, P); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 210, 122], P.x, P.y, 90 * P.s, 0.35); glow(ctx, [143, 216, 255], P.x, P.y, 60 * P.s, 0.3); ctx.globalCompositeOperation = 'source-over';
-      this.spr(ctx, SPR.scribe, D.x, D.z, 4, Math.PI * 0.5 + Math.sin(this.rt * 0.3) * 0.05, 5, 1, dpr, 0); txt(ctx, 'THE DOCKET', P.x, P.y - 70 * P.s, 11, '#ffd27a', 700, 'center'); txt(ctx, 'FIRST HEARING', P.x, P.y - 70 * P.s + 13, 9, '#8fd8ff', 700, 'center'); } }
+      this.spr(ctx, SPR.docket, D.x, D.z, 4, Math.sin(this.rt * 0.3) * 0.05, 2.2, 1, dpr, 0); txt(ctx, 'THE DOCKET', P.x, P.y - 92 * P.s, 11, '#ffd27a', 700, 'center'); txt(ctx, 'FIRST HEARING', P.x, P.y - 92 * P.s + 13, 9, '#8fd8ff', 700, 'center'); } }
   hearingWho(){ const c = Meta.d.ch1end; return c && c.stays ? 'saarinen' : 'mimer'; }
   hearingOptions(){ const w = this.hearingWho() === 'saarinen' ? 'Dr. Saarinen' : 'MIMER';
     return [{ id:'surrender', name:`Hand over ${w}`, desc:`The court is satisfied, for now: no rulings for the next two rounds and fewer Judges for the rest of act 2. ${w} will not come back.` },
