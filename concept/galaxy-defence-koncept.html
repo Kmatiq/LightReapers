@@ -563,7 +563,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <span class="tjump"><label for="tRound">Round</label> <select id="tRound"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7" selected>7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select> <button class="btn" id="tJump" type="button">Go</button></span>
         <button class="btn" id="tIntro" type="button">Show the intro</button>
         <button class="btn" id="tExp" type="button">Straight to the expedition</button><button class="btn" id="tShips" type="button">Unlock all ships</button>
-        <button class="btn" id="tExp2" type="button">Straight to expedition 2</button>
+        <button class="btn" id="tExp2" type="button">Straight to expedition 2</button><button class="btn" id="tExp3" type="button">Chapter 2: straight to Triton</button>
       </div>
       <div class="knobs">
         <label for="kCount">Number of enemies</label><input type="range" id="kCount" min="0.5" max="3" step="0.1" value="1"><output id="oCount" for="kCount">100 %</output>
@@ -5285,7 +5285,11 @@ $('tIntro').addEventListener('click', () => { Sound.init(); playIntro(); stage.s
 const needGame = () => { if (!game || game.phase === 'over' || game.phase === 'won') { toast('Starta spelet först'); return false; } return true; };
 $('tEnd').addEventListener('click', () => { if (!needGame()) return; if (game.phase !== 'play' && game.phase !== 'clear') { toast('Det går bara under en runda'); return; } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.boss = null; game.bossBoom = null; game.plan = []; game.bossRound = false; game.phase = 'clear'; });
 $('tRes').addEventListener('click', () => { if (!needGame()) return; game.res.metal += 500; game.res.energy += 300; game.res.xeno += 30; if (game.phase === 'build') renderPanel(game.selSlot); toast('+500 metall, +300 energi, +30 xeno'); });
-$('tExp').addEventListener('click', () => testExp(1)); $('tExp2').addEventListener('click', () => testExp(2));
+$('tExp').addEventListener('click', () => testExp(1)); $('tExp2').addEventListener('click', () => testExp(2)); $('tExp3').addEventListener('click', testTriton);
+function testTriton(){ Sound.init(); if (game && game.exp) { toast('The expedition is already running'); return; }
+  if (!game || game.chap !== 2 || game.phase === 'over' || game.phase === 'won') { lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter2(); $('title').hidden = true; $('end').hidden = true; }
+  const g = game; g.noSave = true; g.obj = null; g.dlgQ = []; g.dlg = null; dlgWrap.hidden = true; for (const e of g.enemies) e.dead = true; g.enemies.length = 0; g.plan = []; g.introView = false;
+  g.round = 3; g.flags.exp3 = false; g.phase = 'build'; g.overlay = null; $('boost').hidden = true; $('forge').hidden = true; $('pmenu').hidden = true; showBuild(null); showSquad(); stage.scrollIntoView({ block:'nearest' }); }
 function testExp(n){ Sound.init(); if (game && game.exp) { toast('Expeditionen pågår redan'); return; }
   if (!game || game.phase === 'over' || game.phase === 'won') { wireGame(); game.skipTut = true; game.applyMeta(); $('title').hidden = true; $('end').hidden = true; }
   const g = game; g.noSave = true; g.skipTutorial(); g.obj = null; g.dlgQ = []; g.dlg = null; dlgWrap.hidden = true; for (const e of g.enemies) e.dead = true; g.enemies.length = 0; g.plan = []; g.introView = false;
