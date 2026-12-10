@@ -4001,7 +4001,8 @@ const RECRUITS2 = {
 const WPN = {
   carbine:{ sv:'Karbin', en:'Carbine', rate:0.17, dmg:10, range:340, spread:0.05, sp:640, col:[255, 214, 140] },
   shotgun:{ sv:'Hagelgevär', en:'Shotgun', rate:0.72, dmg:8, n:7, range:210, spread:0.3, sp:560, col:[255, 186, 110], knock:8, w:1.4 },
-  lance:{ sv:'Solspjut', en:'Sun lance', beam:true, range:300, col:[255, 232, 170] } };
+  lance:{ sv:'Solspjut', en:'Sun lance', beam:true, range:300, col:[255, 232, 170] },
+  cryo:{ sv:'Frostkastare', en:'Frost projector', beam:true, range:175, col:[170, 225, 255] } };
 const FW = {
   osei:{ rate:0.09, dmg:4, range:290, spread:0.13, sp:650, col:[255, 200, 120], w:1.4 },
   sato:{ rate:0.2, dmg:6, range:280, spread:0.07, sp:660, col:[255, 150, 220], w:1.4, zap:6 },
@@ -4019,7 +4020,7 @@ const GLYPH_V = { himmel:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 
   fly:'M7 33 Q16 20 31 9 M20 8 L31 9 L30 20', barn:'M14 11 a5 5 0 1 0 .1 0 M14 16 V31 M28 22 a3 3 0 1 0 .1 0 M28 25 V33 M14 22 Q21 18 28 27' };
 const GLYPH_SV = { himmel:'himmel', ljus:'ljus', ta:'ta', hem:'hem', vaktare:'väktare', port:'port', sadd:'sådd', skord:'skörd', glomma:'glömma', fly:'fly', barn:'barn' };
 const GLYPH_EN = { himmel:'sky', ljus:'light', ta:'take', hem:'home', vaktare:'guardian', port:'gate', sadd:'sowing', skord:'harvest', glomma:'forget', fly:'flee', barn:'children' };
-const EXT = { larva:{ hp:34, r:8, spd:64 }, spitter:{ hp:80, r:11, spd:42 }, hive:{ hp:420, r:24, spd:0 }, guardian:{ hp:800, r:20, spd:32 }, reaper:{ hp:110, r:12, spd:46 }, colossus:{ hp:3000, r:34, spd:26 } };
+const EXT = { usher:{ hp:40, r:9, spd:80, ai:'larva' }, notary:{ hp:95, r:11, spd:46, ai:'spitter' }, marshal:{ hp:240, r:14, spd:40, ai:'reaper' }, beacon:{ hp:380, r:22, spd:0, ai:'hive', kid:'usher' }, archivist:{ hp:1300, r:32, spd:30, ai:'archivist' }, larva:{ hp:34, r:8, spd:64 }, spitter:{ hp:80, r:11, spd:42 }, hive:{ hp:420, r:24, spd:0 }, guardian:{ hp:800, r:20, spd:32 }, reaper:{ hp:110, r:12, spd:46 }, colossus:{ hp:3000, r:34, spd:26 } };
 /* painted expedition art goes in exp/<key>.webp; until a file is listed here the drawn placeholders are used */
 const EXP_ART_FILES = ['prop_statue', 'prop_console', 'prop_body', 'tile_floor', 'tile_wall', 'door', 'mural', 'item_glyph', 'item_cell', 'item_med', 'item_shotgun', 'item_lance', 'item_relic', 'prop_crates', 'prop_rover', 'prop_tent', 'prop_column', 'prop_rubble', 'prop_pillar', 'guardian', 'hive', 'spitter', 'larva', 'top_saarinen', 'top_berg', 'top_volkova', 'top_hale', 'top_sato', 'top_osei', 'top_rask', 'colossus', 'reaper', 'prop_well', 'prop_echo', 'prop_cradle', 'mural2'];
 const EXPART = {}, ART_CAP = { prop_cradle:320, mural2:1024, mural:640, door:420, tile_floor:512, tile_wall:512 };
@@ -4133,51 +4134,76 @@ class Expedition {
     const amb = { A:{ larva:5 }, B:{ larva:5, spitter:1 }, C:{ larva:4, reaper:1 }, D:{ larva:6, spitter:1, reaper:1 }, H:{ larva:5 }, E:{ larva:5 } }; for (const id in amb) byId(id).ambush = amb[id];
     const amb2 = { A:{ larva:3, spitter:1 }, B:{ larva:5 }, C:{ reaper:2 }, D:{ larva:4, reaper:1 }, E:{ larva:5, spitter:1 } }; for (const id in amb2) byId(id).wave2 = amb2[id];
   }
-  /* ---- expedition 3 (chapter 2): Triton, ice caves, the courier and the court archive ---- */
+  /* ---- expedition 3 (chapter 2): Triton, ice caves, the courier, the Archivist and the court archive ---- */
   intro3(){ this.wpns = ['carbine', 'shotgun']; this.med = 2; this.obj = LG('Hitta budkapseln och arkivet under isen.', 'Find the courier pod and the archive under the ice.');
     this.cine([{ cam:[-40, 0], dur:1 }, { say:['rask', LG('Triton. Minus tvåhundratrettiofem. Budskeppet störtade någonstans i grottorna, och arkivet ligger under det.', 'Triton. Minus two hundred and thirty-five. The courier came down somewhere in these caves, and the archive sits under it.')] },
-      { say:['mimer', LG('Isen bryter ljus. Lys på de stora kristallerna med lampan så bär de ljuset åt er.', 'The ice bends light. Shine your lamp on the big crystals and they will carry it for you.')] },
+      { say:['mimer', LG('Domstolen har trupper här nere. Inte Skördarnas larver, utan sina egna: vaktmästare, notarier och marskalkar. De är inte rädda för ljus.', "The court has troops down here. Not the Harvesters' larvae, their own: Ushers, Notaries and Marshals. They are not afraid of the light.")] },
+      { say:['mimer', LG('Men isen bryter ljus. Lys på de stora kristallerna så bär de ljuset åt er. Och se upp för blankisen, den är hal.', 'But the ice bends light. Shine your lamp on the big crystals and they will carry it for you. And mind the clear ice, it is slippery.')] },
       { say:['rask', LG('Gammelmormor gjorde det här på Mars med en ficklampa. Hur svårt kan det vara.', 'Great-grandma did this on Mars with a flashlight. How hard can it be.')] },
       { fn:() => this.toastMsg(LG('E: nödbloss · Q: byt vapen · H: medkit · F: håll positionen', 'E: flare · Q: switch weapon · H: medkit · F: hold position'), 5) }]); }
   buildMap3(){
     const R = (id, x, z, w, h, name) => ({ id, x, z, w, h, name, visited:false, clear:false, ambush:null });
     this.rooms = [R('A', 0, 0, 520, 420, LG('Landningsisen', 'The landing ice')), R('B', 700, 0, 620, 460, LG('Prismagrottan', 'The prism cave')), R('C', 700, -620, 600, 400, LG('Nedslagsplatsen', 'The crash site')),
-      R('E', 700, 620, 520, 360, LG('Det frusna galleriet', 'The frozen gallery')), R('D', 1460, 0, 640, 520, LG('Domstolens arkiv', "The court's archive"))];
+      R('E', 700, 620, 520, 360, LG('Det frusna förrådet', 'The frozen armoury')), R('F', 1500, 0, 720, 580, LG('Frostdomstolen', 'The frost court')), R('G', 1500, 680, 480, 340, LG('Arrestcellerna', 'The holding cells')),
+      R('H', 1500, -680, 520, 360, LG('Fyrtornet', 'The beacon spire')), R('D', 2340, 0, 640, 520, LG('Domstolens arkiv', "The court's archive"))];
     const byId = id => this.rooms.find(r => r.id === id); this.room = byId;
     const link = (a, b, lock, need) => { const A = byId(a), B = byId(b), hor = Math.abs(A.z - B.z) < 1, W = 108; let q;
       if (hor) { const l = A.x + A.w / 2 - 24, r = B.x - B.w / 2 + 24; q = { l, t:A.z - W / 2, w:r - l, h:W }; } else { const tt = B.z < A.z ? B.z + B.h / 2 - 24 : A.z + A.h / 2 - 24, bb = B.z < A.z ? A.z - A.h / 2 + 24 : B.z - B.h / 2 + 24; q = { l:A.x - W / 2, t:tt, w:W, h:bb - tt }; }
       return Object.assign(q, { a, b, lock:lock || 'none', need:need || 0, open:!lock, hor }); };
-    this.doors = [link('A', 'B'), link('B', 'C'), link('B', 'E'), link('B', 'D', 'prisms', 2)];
+    this.doors = [link('A', 'B'), link('B', 'C'), link('B', 'E'), link('B', 'F', 'prisms', 2), link('F', 'G', 'tech'), link('F', 'H'), link('F', 'D', 'boss')];
     const solid = []; this.solids = solid; this.props = []; const P = (type, x, z, r, ang = 0, s = true) => { const p = { type, x, z, r, ang }; this.props.push(p); if (s) solid.push(p); return p; };
+    this.slick = [{ x:-60, z:60, rx:120, rz:70 }, { x:700, z:40, rx:170, rz:90 }, { x:700, z:-560, rx:130, rz:70 }, { x:1500, z:170, rx:200, rz:90 }, { x:1500, z:-200, rx:160, rz:70 }];
     // the landing ice
     P('ice', -150, -130, 26, 0.3); P('ice', 160, 120, 30, 1.2); P('shard', 60, -90, 20, 0, false); P('shard', -90, 140, 18, 0, false); P('crates', -200, 60, 24, 0.2);
     // the prism cave: two great crystals that carry the lamp's light in three beams
-    this.prisms = [{ x:540, z:-120, p:0, on:false, len:300, beams:[0.35, 1.6, -2.4] }, { x:860, z:130, p:0, on:false, len:300, beams:[-0.4, -1.7, 2.5] }]; for (const w of this.prisms) solid.push({ x:w.x, z:w.z, r:24 });
+    this.prisms = [{ room:'B', x:540, z:-120, p:0, on:false, len:300, beams:[0.35, 1.6, -2.4] }, { room:'B', x:860, z:130, p:0, on:false, len:300, beams:[-0.4, -1.7, 2.5] },
+      { room:'F', x:1500, z:-20, p:0, on:false, len:330, beams:[0, Math.PI / 2, Math.PI, -Math.PI / 2] }]; for (const w of this.prisms) solid.push({ x:w.x, z:w.z, r:24 });
     P('ice', 470, 160, 24, 0.5); P('ice', 930, -160, 26, 2.1); P('shard', 700, 30, 22, 0, false);
     // the crash site
     P('pod', 760, -680, 40, -0.5); P('shard', 560, -540, 22, 0, false); P('ice', 900, -540, 26, 0.9); P('ice', 520, -720, 24, 1.8); P('body', 640, -700, 18, 1.4, false);
-    // the frozen gallery
-    for (const dx of [-160, 0, 160]) P('ice', 700 + dx, 560, 22, dx * 0.01); P('shard', 560, 700, 20, 0, false); P('shard', 860, 690, 20, 0, false);
+    // the frozen armoury
+    for (const dx of [-160, 160]) P('ice', 700 + dx, 560, 22, dx * 0.01); P('crates', 590, 520, 24, 0.3); P('shard', 560, 700, 20, 0, false); P('shard', 860, 690, 20, 0, false);
+    // the frost court: four pillars around the crystal
+    for (const dx of [-230, 230]) for (const dz of [-180, 180]) P('ice', 1500 + dx, dz, 28, dx * 0.01 + dz * 0.003);
+    // the holding cells and the beacon spire
+    for (const dx of [-170, 170]) P('stack', 1500 + dx, 770, 20, 0); P('shard', 1340, 620, 20, 0, false);
+    P('ice', 1320, -760, 24, 0.7); P('ice', 1680, -600, 24, 1.9);
     // the archive: record stacks of the court
-    for (const dx of [-200, 200]) for (const dz of [-150, 150]) P('stack', 1460 + dx, dz, 26, 0); P('console', 1640, 0, 26);
+    for (const dx of [-200, 200]) for (const dz of [-150, 150]) P('stack', 2340 + dx, dz, 26, 0); P('console', 2520, 0, 26);
     const I = (kind, x, z, o = {}) => this.items.push(Object.assign({ kind, x, z, got:false, rev:0 }, o));
-    I('med', 120, -150); I('core', 700, -600); I('med', 900, -720, { hidden:true }); I('weapon', 700, 700, { key:'lance' }); I('med', 560, 560); I('med', 1260, 200);
+    I('med', 120, -150); I('core', 700, -600); I('med', 900, -720, { hidden:true }); I('weapon', 700, 690, { key:'cryo' }); I('med', 560, 560); I('med', 1700, -760, { hidden:true }); I('seal', 1500, 780); I('med', 1650, 700); I('med', 2140, 200);
     this.murals = [];
     const E = (type, x, z, room, o = {}) => this.spawn(type, x, z, Object.assign({ room:byId(room), quiet:true }, o));
-    E('hive', 880, -700, 'C'); E('hive', 860, 560, 'E'); E('hive', 540, 690, 'E');
-    const amb = { A:{ larva:4 }, B:{ larva:6, spitter:1 }, C:{ larva:5, spitter:2 }, E:{ larva:6, spitter:1 } }; for (const id in amb) byId(id).ambush = amb[id];
-    const amb2 = { B:{ larva:5, spitter:1 }, C:{ larva:4, reaper:1 }, E:{ larva:4 } }; for (const id in amb2) byId(id).wave2 = amb2[id]; }
+    E('beacon', 880, -700, 'C'); E('notary', 600, 560, 'E'); E('notary', 820, 700, 'E'); E('beacon', 1500, -720, 'H'); E('marshal', 1400, -640, 'H'); E('marshal', 1620, -640, 'H');
+    const arch = E('archivist', 1700, 0, 'F', { dormant:true }); arch.ring = 2.5; arch.summoned = 0; arch.ang = Math.PI; this.archivist = arch;
+    const amb = { A:{ usher:4 }, B:{ usher:6, notary:1 }, C:{ usher:4, notary:2 }, E:{ usher:5, marshal:1 }, G:{ usher:4, notary:1 }, H:{ usher:5 } }; for (const id in amb) byId(id).ambush = amb[id];
+    const amb2 = { B:{ usher:5, notary:1 }, C:{ usher:3, marshal:1 }, E:{ usher:4 }, H:{ usher:4, notary:1 } }; for (const id in amb2) byId(id).wave2 = amb2[id]; }
+  onSlick(o){ if (!this.slick) return false; for (const q of this.slick) if (((o.x - q.x) / q.rx) ** 2 + ((o.z - q.z) / q.rz) ** 2 < 1) return true; return false; }
+  dmgK(e, s){ let k = 1; if (e.frozen > 0) k *= 2.5;
+    if (e.type === 'marshal' && s) { const inA = Math.atan2(-s.vz, -s.vx), da = Math.abs(((inA - e.ang) % TAU + TAU * 1.5) % TAU - Math.PI); if (da < 1.0 && !(e.frozen > 0)) { k *= 0.15; if (Math.random() < 0.4) this.fx(s.x, s.z, [255, 210, 122], 2); if (!this.saidShield) { this.saidShield = 1; this.toastMsg(LG('Marskalkens sköld tar allt framifrån. Flankera, eller frys den.', "The Marshal's shield stops everything from the front. Flank it, or freeze it."), 3.2); } } }
+    if (e.type === 'archivist') { if (e.exposed > 0) k *= 1.5; else { k *= 0.06; if (!this.saidArch) { this.saidArch = 1; this.g.say('mimer', LG('Skölden äter kulor. Locka in den i kristallens strålar, då brinner skölden bort.', "Its shield eats bullets. Lure it into the crystal's beams and the shield burns away.")); } } }
+    return k; }
+  archAI(e, tg, dx, dz, d, dt){ if (e.dormant) return; e.ang += ((Math.atan2(dz, dx) - e.ang + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 1.5); if (e.exposed > 0) e.exposed -= dt;
+    const pr = this.prisms.find(w => w.room === 'F'); if (pr && pr.on && this.inBeam(pr, e.x, e.z, 22 + e.r)) { if (!(e.exposed > 0)) { this.fx(e.x, e.z, [255, 240, 200], 14); this.g.sfx('zap', 0.4); } e.exposed = 3.2; }
+    if (d > 120) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r);
+    e.ring -= dt; if (e.ring <= 0) { e.ring = e.hp < e.max * 0.4 ? 2.2 : 3; const n = 12, off = rnd(TAU); for (let i = 0; i < n; i++) { const a = off + i * TAU / n; this.shots.push({ x:e.x + Math.cos(a) * 30, z:e.z + Math.sin(a) * 30, vx:Math.cos(a) * 115, vz:Math.sin(a) * 115, life:3.6, dmg:12, col:[255, 210, 122], own:'e', w:4.5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); }
+    const f = e.hp / e.max; if ((f < 0.66 && e.summoned < 1) || (f < 0.33 && e.summoned < 2)) { e.summoned++; const r = this.room('F'); for (let i = 0; i < 5; i++) { const p = this.edgePoint(r); this.spawn('usher', p[0], p[1], { room:r }); } if (e.summoned === 2) { const p = this.edgePoint(r); this.spawn('marshal', p[0], p[1], { room:r }); }
+      this.g.say('clerk', e.summoned === 1 ? LG('«ARKIVARIEN KALLAR PÅ VAKTMÄSTARNA.»', '«THE ARCHIVIST CALLS THE USHERS.»') : LG('«ORDNING I SALEN.»', '«ORDER IN THE COURT.»')); } }
+  bossDown(e){ this.bossDead = true; this.shake = Math.max(this.shake, 12); this.fx(e.x, e.z, [255, 230, 170], 30); this.g.sfx('bigboom', 0.8);
+    this.cine([{ wait:0.6 }, { say:['rask', LG('Arkivarien är nere. Porten till arkivet öppnas.', 'The Archivist is down. The archive gate is opening.')] }, { fn:() => { this.obj = LG('In i arkivet österut.', 'Into the archive to the east.'); } }]); }
   inBeam(w, x, z, wd){ const dx = x - w.x, dz = z - w.z; for (const a of w.beams) { const c = Math.cos(a), s = Math.sin(a), along = dx * c + dz * s; if (along > 0 && along < w.len && Math.abs(-dx * s + dz * c) < wd) return true; } return false; }
   updPrisms(dt){ for (const w of this.prisms) {
-      if (w.on) { for (const e of this.enemies) if (!e.dead && e.type !== 'hive' && this.inBeam(w, e.x, e.z, 16 + e.r)) { e.hp -= 40 * dt; e.flash = 0.05; e.flee = 0.3; e.ffx = w.x; e.ffz = w.z; if (e.hp <= 0) this.kill(e); } continue; }
+      if (w.on) { for (const e of this.enemies) if (!e.dead && e.ai !== 'hive' && e.type !== 'archivist' && this.inBeam(w, e.x, e.z, 16 + e.r)) { e.hp -= 40 * dt; e.flash = 0.05; if (e.ai === 'larva') { e.flee = 0.3; e.ffx = w.x; e.ffz = w.z; } if (e.hp <= 0) this.kill(e); } continue; }
       if (this.inCone(w.x, w.z, 360) || this.inFlare(w.x, w.z)) { w.p += dt / 1.4; if (Math.random() < dt * 12) this.parts.push({ x:w.x + rnd(-14, 14), z:w.z + rnd(-14, 14), vx:rnd(-30, 30), vz:rnd(-30, 30), life:0.5, max:0.5, col:[180, 230, 255], t:'spark' }); }
       else w.p = Math.max(0, w.p - dt * 0.25);
-      if (w.p >= 1) { w.on = true; this.g.sfx('build'); this.fx(w.x, w.z, [180, 230, 255], 20); this.shake = Math.max(this.shake, 3); const n = this.prisms.filter(q => q.on).length;
+      if (w.p >= 1) { w.on = true; this.g.sfx('build'); this.fx(w.x, w.z, [180, 230, 255], 20); this.shake = Math.max(this.shake, 3);
+        if (w.room === 'F') { this.toastMsg(LG('Kristallen lyser i fyra riktningar. Locka in Arkivarien i strålarna!', 'The crystal shines four ways. Lure the Archivist into the beams!'), 3.5); continue; }
+        const n = this.prisms.filter(q => q.on && q.room === 'B').length;
         this.toastMsg(n < 2 ? LG('Kristallen fångar ljuset och kastar det vidare. En till.', 'The crystal catches the light and throws it on. One more.') : LG('Båda kristallerna lyser. Strålarna bränner allt som går i dem.', 'Both crystals are blazing. The beams burn anything that walks into them.'), 3);
-        if (n === 2) this.obj = LG('Porten österut smälter. In i arkivet.', 'The gate to the east is melting. Into the archive.'); } } }
+        if (n === 2) this.obj = LG('Porten österut smälter. Vidare in i Frostdomstolen.', 'The gate to the east is melting. On into the frost court.'); } } }
   drawPrism(ctx, w, X, Z, k){ const x = X(w.x), y = Z(w.z), r = 24 * k, t = this.t;
     if (w.on) { ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; for (const a of w.beams) { const x2 = X(w.x + Math.cos(a) * w.len), y2 = Z(w.z + Math.sin(a) * w.len), fl = 0.85 + 0.15 * Math.sin(t * 9 + a);
-        ctx.strokeStyle = `rgba(143,216,255,${0.22 * fl})`; ctx.lineWidth = 30 * k; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = `rgba(230,248,255,${0.75 * fl})`; ctx.lineWidth = 4 * k; ctx.stroke(); glow(ctx, [180, 230, 255], x2, y2, 22 * k, 0.5); }
+        ctx.strokeStyle = `rgba(143,216,255,${0.2 * fl})`; ctx.lineWidth = 26 * k; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = `rgba(230,248,255,${0.7 * fl})`; ctx.lineWidth = 3.5 * k; ctx.stroke(); glow(ctx, [180, 230, 255], x2, y2, 20 * k, 0.45); }
       ctx.globalCompositeOperation = 'source-over'; }
     ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(5 * k, 8 * k, r * 1.1, r * 0.8, 0, 0, TAU); ctx.fill();
     const gr = ctx.createLinearGradient(-r, -r * 1.4, r, r); gr.addColorStop(0, '#e8f8ff'); gr.addColorStop(0.5, '#7fb8e0'); gr.addColorStop(1, '#24406a'); ctx.fillStyle = gr;
@@ -4186,6 +4212,36 @@ class Expedition {
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, [180, 230, 255], 0, -r * 0.2, (18 + (w.on ? 30 : 30 * w.p)) * k, w.on ? 0.9 : 0.25 + 0.6 * w.p); ctx.globalCompositeOperation = 'source-over';
     if (!w.on && w.p > 0) { ctx.strokeStyle = '#cfeaff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, -Math.PI / 2, -Math.PI / 2 + TAU * w.p); ctx.stroke(); }
     ctx.restore(); }
+  drawSlick(ctx, X, Z, k){ if (!this.slick) return; for (const q of this.slick) { const x = X(q.x), y = Z(q.z), gr = ctx.createRadialGradient(x - q.rx * 0.3 * k, y - q.rz * 0.3 * k, 0, x, y, q.rx * k);
+      gr.addColorStop(0, 'rgba(235,250,255,.38)'); gr.addColorStop(0.6, 'rgba(160,215,250,.22)'); gr.addColorStop(1, 'rgba(120,190,240,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, y, q.rx * k, q.rz * k, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(235,250,255,.25)'; ctx.lineWidth = 1.2; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x - q.rx * (0.5 - i * 0.2) * k, y - q.rz * 0.3 * k); ctx.lineTo(x - q.rx * (0.3 - i * 0.2) * k, y + q.rz * 0.1 * k); ctx.stroke(); } } }
+  drawFrost(ctx, X, Z, k){ ctx.globalCompositeOperation = 'lighter'; for (const e of this.enemies) { if (!(e.chill > 0.05 || e.frozen > 0 || e.exposed > 0)) continue; const x = X(e.x), y = Z(e.z), r = e.r * k;
+      if (e.exposed > 0) glow(ctx, [255, 230, 170], x, y, r * 2.2, 0.55); else glow(ctx, [170, 225, 255], x, y, r * 1.8, Math.min(0.6, e.chill * 0.5) + (e.frozen > 0 ? 0.3 : 0)); }
+    ctx.globalCompositeOperation = 'source-over';
+    for (const e of this.enemies) { if (!(e.frozen > 0)) continue; const x = X(e.x), y = Z(e.z), r = e.r * k * 1.35; ctx.fillStyle = 'rgba(200,235,255,.55)'; ctx.strokeStyle = 'rgba(240,252,255,.9)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3, rr = r * (i % 2 ? 0.85 : 1.1); i ? ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    if (this.cryoFx && this.cryoFx.t > 0) { const c = this.cryoFx, x = X(c.x), y = Z(c.z), L = 175 * k, gr = ctx.createRadialGradient(x, y, 0, x, y, L); gr.addColorStop(0, 'rgba(210,240,255,.5)'); gr.addColorStop(1, 'rgba(150,210,255,0)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, L, c.a - 0.42, c.a + 0.42); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; c.t -= 1 / 60; } }
+  drawCourtE(ctx, e, x, y, k, sp){ const r = e.r * k * sp, a = e.ang, t = this.t, fl = e.flash > 0; ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(3 * k, 5 * k, r * 1.1, r * 0.9, 0, 0, TAU); ctx.fill(); ctx.rotate(a);
+    const body = fl ? '#ffffff' : '#0c1020', gold = '#c9a44a', ice = 'rgba(143,216,255,.95)';
+    if (e.type === 'usher') { ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(r * 1.3, 0); ctx.lineTo(-r * 0.4, -r * 0.95); ctx.lineTo(-r, 0); ctx.lineTo(-r * 0.4, r * 0.95); ctx.closePath(); ctx.fill(); ctx.strokeStyle = gold; ctx.lineWidth = 1.2 * k; ctx.stroke();
+      ctx.fillStyle = ice; ctx.beginPath(); ctx.arc(r * 0.35, 0, r * 0.28, 0, TAU); ctx.fill(); }
+    else if (e.type === 'notary') { ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.1, r * 0.8, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = gold; ctx.lineWidth = 1.4 * k; ctx.stroke();
+      ctx.strokeStyle = gold; ctx.lineWidth = 2.2 * k; ctx.beginPath(); ctx.moveTo(-r * 0.2, 0); ctx.lineTo(r * 1.5, 0); ctx.stroke(); ctx.fillStyle = e.wind > 0 ? '#ffffff' : ice; ctx.beginPath(); ctx.arc(r * 1.5, 0, r * (e.wind > 0 ? 0.42 : 0.28), 0, TAU); ctx.fill(); }
+    else if (e.type === 'marshal') { ctx.fillStyle = body; ctx.fillRect(-r * 0.9, -r * 0.75, r * 1.5, r * 1.5); ctx.strokeStyle = gold; ctx.lineWidth = 1.4 * k; ctx.strokeRect(-r * 0.9, -r * 0.75, r * 1.5, r * 1.5);
+      ctx.strokeStyle = e.wind > 0 ? '#ffffff' : '#ffd27a'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(0, 0, r * 1.25, -1.0, 1.0); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,210,122,.35)'; ctx.lineWidth = 9 * k; ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = ice; ctx.fillRect(r * 0.1, -r * 0.18, r * 0.5, r * 0.36); }
+    else if (e.type === 'beacon') { ctx.rotate(-a); ctx.fillStyle = body; ctx.beginPath(); for (let i = 0; i < 6; i++) { const q = i * TAU / 6; i ? ctx.lineTo(Math.cos(q) * r, Math.sin(q) * r) : ctx.moveTo(Math.cos(q) * r, Math.sin(q) * r); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = gold; ctx.lineWidth = 2 * k; ctx.stroke();
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, [143, 216, 255], 0, 0, r * (1.2 + 0.3 * Math.sin(t * 4)), 0.8); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#e8f8ff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, TAU); ctx.fill(); }
+    else if (e.type === 'archivist') { ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(r * 1.2, 0); ctx.lineTo(r * 0.4, -r); ctx.lineTo(-r, -r * 0.8); ctx.lineTo(-r * 0.7, 0); ctx.lineTo(-r, r * 0.8); ctx.lineTo(r * 0.4, r); ctx.closePath(); ctx.fill(); ctx.strokeStyle = gold; ctx.lineWidth = 2.4 * k; ctx.stroke();
+      for (const s of [-1, 1]) { ctx.fillStyle = body; ctx.fillRect(-r * 0.4, s * r * 1.05 - r * 0.25, r * 1.1, r * 0.5); ctx.strokeRect(-r * 0.4, s * r * 1.05 - r * 0.25, r * 1.1, r * 0.5); }
+      ctx.fillStyle = ice; ctx.beginPath(); ctx.arc(r * 0.45, 0, r * 0.3, 0, TAU); ctx.fill(); ctx.rotate(-a);
+      if (!(e.exposed > 0) && !e.dormant) { ctx.strokeStyle = `rgba(255,210,122,${0.45 + 0.2 * Math.sin(t * 5)})`; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, TAU); ctx.stroke(); } }
+    ctx.restore();
+    if (e.type === 'archivist' && !e.dormant) { const w = 120 * k; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - w / 2, y - r * 2.1 - 6, w, 6); ctx.fillStyle = e.exposed > 0 ? '#ffd27a' : '#8fd8ff'; ctx.fillRect(x - w / 2, y - r * 2.1 - 6, w * Math.max(0, e.hp / e.max), 6);
+      txt(ctx, e.exposed > 0 ? LG('SKÖLDEN NERE', 'SHIELD DOWN') : LG('ARKIVARIEN', 'THE ARCHIVIST'), x, y - r * 2.1 - 12, 10, e.exposed > 0 ? '#ffd27a' : '#cfeaff', 700, 'center'); }
+    else if (e.ai !== 'larva' && e.hp < e.max) { const w = e.r * 2.4 * k; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - w / 2, y - e.r * k - 9, w, 3); ctx.fillStyle = '#8fd8ff'; ctx.fillRect(x - w / 2, y - e.r * k - 9, w * e.hp / e.max, 3); } }
   drawIce(ctx, p, x, y, k){ const r = p.r * k, t = this.t;
     if (p.type === 'ice' || p.type === 'shard') { ctx.save(); ctx.translate(x, y); ctx.rotate(p.ang); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(4 * k, 6 * k, r, r * 0.8, 0, 0, TAU); ctx.fill();
       const n = p.type === 'ice' ? 4 : 3; for (let i = 0; i < n; i++) { const a = i * TAU / n + p.x * 0.01, d = r * 0.35, h = r * (p.type === 'ice' ? 1.2 : 0.8) * (0.7 + 0.3 * ((i * 7 + p.z) % 3) / 2);
@@ -4202,19 +4258,26 @@ class Expedition {
       ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const yy = -r * 1.2 + i * r * 0.46, on = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + i + p.x)) * (this.phase === 'holdout' ? 1.6 : 1); ctx.fillStyle = `rgba(143,216,255,${Math.min(0.9, on)})`; ctx.fillRect(-r * 0.75, yy, r * 1.5, 2 * k); }
       ctx.globalCompositeOperation = 'source-over'; ctx.restore(); return true; }
     return false; }
-  podRead(){ this.cine([{ cam:[760, -660], dur:1.2 }, { say:['rask', LG('Ett budskepp från Domarna, spräckt mot isen. Någon ville att det här skulle nå domstolen, och det kom aldrig fram.', 'A Judge courier, cracked open on the ice. Someone wanted this to reach the bench, and it never did.')] },
+  podRead(){ const C = this.room('C'); this.cine([{ cam:[760, -660], dur:1.2 }, { say:['rask', LG('Ett budskepp från Domarna, spräckt mot isen. Någon ville att det här skulle nå domstolen, och det kom aldrig fram.', 'A Judge courier, cracked open on the ice. Someone wanted this to reach the bench, and it never did.')] },
       { say:['clerk', LG('«BUD NIO TILL DOMSTOLEN. PROTOKOLLET FÖR SÅDD SJU ÄR OFULLSTÄNDIGT. DEN FÖRSTA SKÖRDEN REGISTRERADES ALDRIG.»', '«COURIER NINE TO THE BENCH. THE RECORD OF SOWING SEVEN IS INCOMPLETE. THE FIRST HARVEST WAS NEVER FILED.»')] },
-      { say:['mimer', LG('Om skörden aldrig registrerades har domstolens anspråk ett hål. Det är bevis, kapten.', "If the harvest was never filed, the court's claim has a hole in it. That is evidence, Captain.")] }]); }
+      { say:['mimer', LG('Om skörden aldrig registrerades har domstolens anspråk ett hål. Det är bevis, kapten. Och domstolen vill ha tillbaka det: en hämtningsstyrka är på väg in.', "If the harvest was never filed, the court's claim has a hole in it. That is evidence, Captain. And the court wants it back: a retrieval team is dropping in.")] },
+      { fn:() => { this.shake = Math.max(this.shake, 6); this.g.sfx('warn', 0.6); for (const t of ['marshal', 'notary', 'notary', 'usher', 'usher', 'usher', 'usher']) { const p = this.edgePoint(C); this.spawn(t, p[0], p[1], { room:C }); } C.clear = false; } }]); }
   enterRoom3(r){ const g = this.g;
     if (r.id === 'B') { this.obj = LG('Lys på båda kristallerna med lampan tills de tänds.', 'Hold your lamp on both crystals until they light up.'); g.say('rask', LG('Titta. Hela grottan är en lins. Lys på kristallerna, så smälter vi porten österut.', 'Look at that. The whole cave is a lens. Light the crystals and we melt the gate to the east.')); }
-    if (r.id === 'C') { this.obj = LG('Hämta kärnan ur budkapseln.', "Take the core from the courier pod."); this.cine([{ cam:[760, -660], dur:1.2 }, { say:['rask', LG('Där ligger budet. Ta kärnan, så läser vi posten.', 'There is the courier. Grab the core and we read their mail.')] }]); }
-    if (r.id === 'E') g.say('rask', LG('Larver, infrusna i isen. Någon sådde Triton också, för länge sedan. De vaknar av ljuset.', 'Larvae, frozen into the ice. Somebody seeded Triton too, a long time ago. The light is waking them.'));
-    if (r.id === 'D') { const D = r; this.cine([{ cam:[1460, -40], dur:1.6 }, { say:['clerk', LG('«DOMSTOLENS ARKIV, YTTRE STATIONEN. ÅTKOMST: ENDAST DOMSTOLENS PERSONAL.»', "«ARCHIVE OF THE BENCH, OUTER STATION. ACCESS: COURT PERSONNEL ONLY.»")] },
-        { say:['rask', LG('Vi är personal nu. MIMER, börja kopiera.', 'We are personnel now. MIMER, start copying.')] },
-        { say:['mimer', LG('Kopierar. Det är stort. Håll dem borta från arkivstaplarna en halv minut.', 'Copying. It is large. Keep them off the stacks for half a minute.')] },
-        { fn:() => { this.phase = 'holdout'; this.holdT = this.holdMax = 34; this.waveT = 1.5; this.rush = false; this.waveN = 0; D.clear = false; this.g.sfx('warn', 0.5); } }]); } }
-  onClear3(r){ const left = this.prisms.filter(w => !w.on).length; if (r.id === 'D') return;
-    this.obj = left ? LG(`Lys upp kristallerna i Prismagrottan: ${2 - left} av 2.`, `Light the crystals in the prism cave: ${2 - left} of 2.`) : !this.core ? LG('Porten är öppen. Budkapseln ligger norrut, arkivet österut.', 'The gate is open. The courier pod lies north, the archive east.') : LG('In i arkivet österut.', 'Into the archive to the east.'); }
+    if (r.id === 'C') { this.obj = LG('Hämta kärnan ur budkapseln. Släck fyren som kallar på vaktmästare.', 'Take the core from the courier pod. Kill the beacon that keeps calling Ushers.'); this.cine([{ cam:[760, -660], dur:1.2 }, { say:['rask', LG('Där ligger budet. Och en fyr som pumpar ut vaktmästare. Fyren först.', 'There is the courier. And a beacon pumping out Ushers. Beacon first.')] }]); }
+    if (r.id === 'E') { this.cine([{ cam:[700, 640], dur:1.2 }, { say:['rask', LG('Ett förråd. Domstolens eget. Notarier vid dörren, så något här är värt att vakta.', "An armoury. The court's own. Notaries on the door, so something in here is worth guarding.")] }]); }
+    if (r.id === 'F') { const a = this.archivist; this.obj = LG('Tänd kristallen och locka in Arkivarien i strålarna.', 'Light the crystal and lure the Archivist into its beams.');
+      this.cine([{ cam:[a.x, a.z], dur:1.6 }, { say:['clerk', LG('«ARKIVARIEN VILL SE ERA BEHÖRIGHETER.»', '«THE ARCHIVIST WILL SEE YOUR CREDENTIALS.»')] }, { say:['rask', LG('Här är mina behörigheter.', 'Here are my credentials.')] },
+        { say:['mimer', LG('Den bär en sköld som äter kulor. Kristallen i mitten bryter ljuset i fyra strålar. Få in den i ljuset.', 'It carries a shield that eats bullets. The crystal in the middle splits light four ways. Get it into the light.')] },
+        { fn:() => { a.dormant = false; g.sfx('warn', 0.6); } }]); }
+    if (r.id === 'G') g.say('rask', LG('Arrestceller. Tomma. Men någon har lämnat sitt sigill kvar.', "Holding cells. Empty. But somebody left their seal behind."));
+    if (r.id === 'H') g.say('rask', LG('Ett fyrtorn och två marskalkar. Sköldarna tar allt framifrån, så gå runt dem.', 'A beacon spire and two Marshals. Their shields take everything from the front, so go around them.'));
+    if (r.id === 'D') { const D = r; this.cine([{ cam:[2340, -40], dur:1.6 }, { say:['clerk', LG('«DOMSTOLENS ARKIV, YTTRE STATIONEN. ÅTKOMST: ENDAST DOMSTOLENS PERSONAL.»', "«ARCHIVE OF THE BENCH, OUTER STATION. ACCESS: COURT PERSONNEL ONLY.»")] },
+        { say:['rask', this.seal ? LG('Vi har Arkivariens sigill. Det borde räcka som legitimation. MIMER, kopiera.', "We have the Archivist's seal. That should count as ID. MIMER, copy.") : LG('Vi är personal nu. MIMER, börja kopiera.', 'We are personnel now. MIMER, start copying.')] },
+        { say:['mimer', this.seal ? LG('Sigillet öppnar allt. Det går fort. Håll dem borta en liten stund.', 'The seal opens everything. This will be quick. Keep them off for a little while.') : LG('Kopierar. Det är stort. Håll dem borta från arkivstaplarna.', 'Copying. It is large. Keep them off the stacks.')] },
+        { fn:() => { this.phase = 'holdout'; this.holdT = this.holdMax = this.seal ? 26 : 40; this.waveT = 1.5; this.rush = false; this.waveN = 0; D.clear = false; this.g.sfx('warn', 0.5); } }]); } }
+  onClear3(r){ const left = this.prisms.filter(w => !w.on && w.room === 'B').length; if (r.id === 'D' || r.id === 'F') return;
+    this.obj = left ? LG(`Lys upp kristallerna i Prismagrottan: ${2 - left} av 2.`, `Light the crystals in the prism cave: ${2 - left} of 2.`) : !this.bossDead ? LG('Vidare österut in i Frostdomstolen.', 'East into the frost court.') : LG('In i arkivet österut.', 'Into the archive to the east.'); }
   updWells(dt){ for (const w of this.wells) { if (w.on) continue; const near = this.squad.some(m => !m.down && (m.x - w.x) ** 2 + (m.z - w.z) ** 2 < 72 * 72);
       if (near) { w.p += dt / (this.hasRole('Tekniker') ? 1.2 : 3.5);
         if (!w.said) { w.said = 1; this.toastMsg(this.hasRole('Tekniker') ? LG('Teknikern startar brunnen. Håll larverna borta!', 'The technician is starting the well. Keep the larvae away!') : LG('Ni vevar igång den gamla maskinen. Det går långsamt utan en tekniker, så håll ut.', 'You crank the old machine into life. It is slow without a technician, so hold on.'), 2.6); }
@@ -4267,7 +4330,7 @@ class Expedition {
   walk(x, z, r){ let ok = false; for (const q of this._R) if (x - r >= q.l && x + r <= q.l + q.w && z - r >= q.t && z + r <= q.t + q.h) { ok = true; break; } if (!ok) return false;
     for (const p of this.solids) if ((x - p.x) ** 2 + (z - p.z) ** 2 < (p.r + r) ** 2) return false; return true; }
   snd(name, vol, fb, fbVol){ if (Sound.buf[name]) this.g.sfx(name, vol); else this.g.sfx(fb, fbVol); }
-  move(o, dx, dz, r){ if (this.walk(o.x + dx, o.z, r)) o.x += dx; if (this.walk(o.x, o.z + dz, r)) o.z += dz; }
+  move(o, dx, dz, r){ if (o.chill) { const f = 1 - 0.65 * Math.min(1, o.chill); dx *= f; dz *= f; } if (o.slowT > 0) { dx *= 0.45; dz *= 0.45; } if (this.walk(o.x + dx, o.z, r)) o.x += dx; if (this.walk(o.x, o.z + dz, r)) o.z += dz; }
   /* followers: slide around round obstacles instead of stopping dead */
   moveS(o, dx, dz, r){ const x0 = o.x, z0 = o.z, want = Math.abs(dx) + Math.abs(dz); this.move(o, dx, dz, r); if (Math.abs(o.x - x0) + Math.abs(o.z - z0) > 0.3 * want) return;
     for (const a of [0.8, -0.8, 1.5, -1.5]) { const c = Math.cos(a), sn = Math.sin(a), nx = dx * c - dz * sn, nz = dx * sn + dz * c; if (this.walk(o.x + nx, o.z + nz, r)) { o.x += nx; o.z += nz; return; } } }
@@ -4284,7 +4347,7 @@ class Expedition {
     for (let j = c.length - 1; j >= 0; j--) { const q = Math.hypot(c[j].x - L.x, c[j].z - L.z); if (q > 140) break; if (q >= 40 && this.walk(c[j].x, c[j].z, r)) return put(c[j].x, c[j].z); }
     for (const R of [50, 80, 30]) for (let k = 0; k < 12; k++) { const a = L.aim + Math.PI + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5, x = L.x + Math.cos(a) * R, z = L.z + Math.sin(a) * R; if (this.walk(x, z, r) && this.clearLine(L.x, L.z, x, z, r - 2)) return put(x, z); } }
   roomAt(x, z){ for (const r of this.rooms) if (Math.abs(x - r.x) < r.w / 2 && Math.abs(z - r.z) < r.h / 2) return r; return null; }
-  spawn(type, x, z, o = {}){ const d = EXT[type], e = { type, x, z, hp:d.hp, max:d.hp, r:d.r, spd:d.spd * rnd(0.9, 1.1), cd:rnd(0.6, 1.6), ang:rnd(TAU), flash:0, dormant:!!o.dormant, scan:0, pause:rnd(5, 7), room:o.room, spawnT:o.quiet ? 0 : 0.5, dead:false, flee:0, kids:0, wob:rnd(TAU) };
+  spawn(type, x, z, o = {}){ const d = EXT[type], e = { type, ai:d.ai || type, chill:0, frozen:0, x, z, hp:d.hp, max:d.hp, r:d.r, spd:d.spd * rnd(0.9, 1.1), cd:rnd(0.6, 1.6), ang:rnd(TAU), flash:0, dormant:!!o.dormant, scan:0, pause:rnd(5, 7), room:o.room, spawnT:o.quiet ? 0 : 0.5, dead:false, flee:0, kids:0, wob:rnd(TAU) };
     this.enemies.push(e); if (!o.quiet) this.fx(x, z, COL.pink, 8); return e; }
   fx(x, z, col, n){ for (let i = 0; i < n; i++) { const a = rnd(TAU), v = rnd(60, 240); this.parts.push({ x, z, vx:Math.cos(a) * v, vz:Math.sin(a) * v, life:rnd(0.2, 0.5), max:0.5, col, t:'spark' }); } this.parts.push({ x, z, vx:0, vz:0, life:0.22, max:0.22, col, t:'flash', s:n * 2 + 6 }); }
   cine(steps){ this.cineQ.push(...steps); this.cineOn = true; this.cineT = 0; }
@@ -4317,7 +4380,7 @@ class Expedition {
     // leader: weighty movement, aim follows the mouse (or the nearest threat on touch)
     let ix = g.input.x, iz = g.input.z; if (g.stick) { ix = g.stick.dx; iz = g.stick.dz; } const im = Math.hypot(ix, iz); if (im > 1) { ix /= im; iz /= im; }
     this.dashCd -= dt;
-    if (!L.down) { const sp = 104; if (this.dashT > 0) { this.dashT -= dt; this.move(L, this.dashV[0] * dt, this.dashV[1] * dt, 10); } else { L.vx += (ix * sp - L.vx) * Math.min(1, dt * 7); L.vz += (iz * sp - L.vz) * Math.min(1, dt * 7); this.move(L, L.vx * dt, L.vz * dt, 10); }
+    if (!L.down) { const sp = 104; if (this.dashT > 0) { this.dashT -= dt; this.move(L, this.dashV[0] * dt, this.dashV[1] * dt, 10); } else { const grip = this.onSlick(L) ? 1.2 : 7; L.vx += (ix * sp - L.vx) * Math.min(1, dt * grip); L.vz += (iz * sp - L.vz) * Math.min(1, dt * grip); this.move(L, L.vx * dt, L.vz * dt, 10); }
       L.step += Math.hypot(L.vx, L.vz) * dt * 0.06; const lc = this.crumbs[this.crumbs.length - 1]; if (!lc || Math.hypot(L.x - lc.x, L.z - lc.z) > 14) { this.crumbs.push({ x:L.x, z:L.z }); if (this.crumbs.length > 120) this.crumbs.shift(); }
       if (g.mouse && g.mouse.in && !g.touch) { const wx = (g.mouse.x - this.v.ox) / this.v.k, wz = (g.mouse.y - this.v.oz) / this.v.k; L.aim = Math.atan2(wz - L.z, wx - L.x); }
       else { const as = g.aimStick, ta = as && as.ang != null ? as.ang : im > 0.2 ? Math.atan2(iz, ix) : L.aim; L.aim += ((ta - L.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * (as && as.ang != null ? 16 : 8)); }
@@ -4339,7 +4402,8 @@ class Expedition {
     // doors
     for (const d of this.doors) { if (d.open) continue; const near = (L.x - (d.l + d.w / 2)) ** 2 + (L.z - (d.t + d.h / 2)) ** 2 < 150 * 150;
       if (d.lock === 'clear' && this.room(d.a).clear) { d.open = true; this.toastMsg(LG('Dörren till salen glider upp.', 'The door to the hall slides open.')); }
-      if (d.lock === 'prisms') { if (this.prisms.every(w => w.on)) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Ljuset bryts genom isen och smälter porten.', 'The light bends through the ice and melts the gate open.'), 3); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Isen blockerar. Lys upp båda kristallerna med lampan.', 'Ice blocks the way. Light up both crystals with your lamp.'), 3); } }
+      if (d.lock === 'boss') { if (this.bossDead) { d.open = true; this.g.sfx('build'); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Arkivarien håller porten. Den måste ner först.', 'The Archivist holds the gate. It has to go down first.'), 3); } }
+      if (d.lock === 'prisms') { if (this.prisms.filter(w => w.room === 'B').every(w => w.on)) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Ljuset bryts genom isen och smälter porten.', 'The light bends through the ice and melts the gate open.'), 3); } else if (!d.hint) { d.hint = 1; this.toastMsg(LG('Isen blockerar. Lys upp båda kristallerna med lampan.', 'Ice blocks the way. Light up both crystals with your lamp.'), 3); } }
       if (d.lock === 'wells') { if (this.wells.every(w => w.on)) { d.open = true; this.g.sfx('build'); this.toastMsg(LG('Båda brunnarna lyser. Dörren österut glider upp.', 'Both wells are shining. The door to the east slides open.'), 3); this.obj = LG('Fortsätt österut. Leta efter tecken på vägen.', 'Keep heading east. Look for signs on the way.'); }
         else if (near && !d.hint) { d.hint = 1; this.toastMsg(LG('Dörren får ström från brunnarna. Starta båda.', 'The door draws power from the wells. Start both of them.'), 3.5); } continue; }
       if (!near) continue;
@@ -4359,8 +4423,8 @@ class Expedition {
     if (this.toastT > 0) this.toastT -= dt; this.shake = Math.max(0, this.shake - dt * 30); this.earthFlash = Math.max(0, this.earthFlash - dt * 2);
     this.camX += (L.x + Math.cos(L.aim) * 60 - this.camX) * Math.min(1, dt * 3.5); this.camZ += (L.z + Math.sin(L.aim) * 40 - this.camZ) * Math.min(1, dt * 3.5);
     if (this.phase === 'holdout') { this.holdT -= dt; this.waveT -= dt; const q = clamp(1 - this.holdT / (this.holdMax || 30), 0, 1), r = this.room(this.finalId);
-      if (this.waveT <= 0) { this.waveT = 5 - 3 * q; this.waveN++; for (let i = 0; i < 3 + Math.round(5 * q); i++) { const p = this.edgePoint(r); this.spawn('larva', p[0], p[1], { room:r }); } if (q > 0.45 && this.waveN % 2 === 0) { const p = this.edgePoint(r); this.spawn(this.n === 2 && this.waveN % 4 === 0 ? 'reaper' : 'spitter', p[0], p[1], { room:r }); } }
-      if (!this.rush && this.holdT <= 8) { this.rush = true; this.shake = Math.max(this.shake, 6); this.g.sfx('warn', 0.6); this.toastMsg(LG('De väller fram från alla håll! Håll ut!', 'They are pouring in from every side! Hold on!'), 3); for (let i = 0; i < 12; i++) { const p = this.edgePoint(r); const e = this.spawn('larva', p[0], p[1], { room:r }); e.spd *= 1.25; } }
+      if (this.waveT <= 0) { this.waveT = 5 - 3 * q; this.waveN++; for (let i = 0; i < (this.n === 3 ? 2 + Math.round(3 * q) : 3 + Math.round(5 * q)); i++) { const p = this.edgePoint(r); this.spawn(this.n === 3 ? 'usher' : 'larva', p[0], p[1], { room:r }); } if (q > 0.45 && this.waveN % 2 === 0) { const p = this.edgePoint(r); this.spawn(this.n === 3 ? (this.waveN % 4 === 0 ? 'marshal' : 'notary') : this.n === 2 && this.waveN % 4 === 0 ? 'reaper' : 'spitter', p[0], p[1], { room:r }); } }
+      if (!this.rush && this.holdT <= 8) { this.rush = true; this.shake = Math.max(this.shake, 6); this.g.sfx('warn', 0.6); this.toastMsg(LG('De väller fram från alla håll! Håll ut!', 'They are pouring in from every side! Hold on!'), 3); for (let i = 0; i < (this.n === 3 ? 7 : 12); i++) { const p = this.edgePoint(r); const e = this.spawn(this.n === 3 ? 'usher' : 'larva', p[0], p[1], { room:r }); e.spd *= 1.25; } }
       this.obj = this.n === 3 ? LG(`Skydda arkivet medan kopian laddas: ${Math.ceil(this.holdT)} s`, `Guard the archive while the copy runs: ${Math.ceil(this.holdT)} s`) : LG(`Håll ut tills landstigningsskeppet är här: ${Math.ceil(this.holdT)} s`, `Hold until the dropship arrives: ${Math.ceil(this.holdT)} s`); if (this.holdT <= 0) this.extract(); }
     this.siegeT -= dt; if (this.siegeT <= 0) { this.siegeT = 0.9; const es = g.es; let d = this.siegeRate * 0.9 * rnd(0.4, 1.6); const a = Math.min(es.sh, d); es.sh -= a; d -= a; es.hp -= d; if (d > 0) this.earthFlash = 0.5;
       if (es.hp <= es.max * 0.25 && !this.warned) { this.warned = true; this.onWarn && this.onWarn(this); } if (es.hp <= 0) { es.hp = 0; this.finish('earth'); } }
@@ -4369,12 +4433,18 @@ class Expedition {
   edgePoint(r){ for (let k = 0; k < 20; k++) { const side = Math.random() * 4 | 0, u = rnd(-0.45, 0.45); let x = r.x, z = r.z; if (side === 0) { x += u * r.w; z -= r.h / 2 - 22; } else if (side === 1) { x += u * r.w; z += r.h / 2 - 22; } else if (side === 2) { x -= r.w / 2 - 22; z += u * r.h; } else { x += r.w / 2 - 22; z += u * r.h; }
       if (!this.lit(x, z) && this.walk(x, z, 10)) return [x, z]; } return [r.x + rnd(-r.w / 3, r.w / 3), r.z - r.h / 2 + 30]; }
   combat(dt){ const L = this.squad[0];
-    for (const m of this.squad) { if (m.down) continue; m.cd -= dt; if (m.hurtT > 0) m.hurtT -= dt;
+    for (const m of this.squad) { if (m.down) continue; m.cd -= dt; if (m.hurtT > 0) m.hurtT -= dt; if (m.slowT > 0) m.slowT -= dt;
       if (m.role === 'Läkare') { m.healCd -= dt; if (m.healCd <= 0) { m.healCd = 5; let lo = null; if (this.healPool > 0) for (const o of this.squad) if (!o.down && o.hp < o.max * 0.7 && (!lo || o.hp / o.max < lo.hp / lo.max)) lo = o; if (lo) { const amt = Math.min(m.green ? 9 : 12, this.healPool); this.healPool -= amt; lo.hp = Math.min(lo.max, lo.hp + amt); if (this.healPool <= 0) this.toastMsg(LG('Hale: Jag har slut på förband! Hitta medkit.', 'Hale: I am out of bandages! Find medkits.'), 3); this.parts.push({ x:lo.x, z:lo.z, vx:0, vz:0, life:0.6, max:0.6, col:[120, 255, 170], t:'ring', s:26 }); } } }
       let tg = null, td = m.range * m.range;
       for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0 || (e.type === 'colossus' && m !== L)) continue; const d = (e.x - m.x) ** 2 + (e.z - m.z) ** 2; if (d >= td) continue;
         if (m === L ? !this.inCone(e.x, e.z, m.range) : !this.lit(e.x, e.z)) continue; td = d; tg = e; }
       m.tg = tg; if (m !== L && tg) { const ta = Math.atan2(tg.z - m.z, tg.x - m.x); m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 10); } else if (m !== L) { const ta = Math.hypot(m.vx, m.vz) > 10 ? Math.atan2(m.vz, m.vx) : L.aim; m.aim += ((ta - m.aim + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * 4); }
+      if (m === L && this.wpn === 'cryo') { if (this.overheat > 0 || !(tg || this.fireHeld)) continue; this.firing = true; this.heat += dt * 0.3;
+        if (this.heat >= 1) { this.heat = 1; this.overheat = 1.6; this.toastMsg(LG('Frostkastaren är tom. Den laddar om.', 'The frost projector is empty. Recharging.'), 1.6); continue; }
+        this.cryoFx = { x:m.x, z:m.z, a:m.aim, t:0.08 }; if (Math.random() < dt * 40) { const a = m.aim + rnd(-0.4, 0.4), v = rnd(260, 380); this.parts.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * v, vz:Math.sin(a) * v, life:0.45, max:0.45, col:[190, 235, 255], t:'spark' }); }
+        for (const e of this.enemies) { if (e.dead || e.dormant || e.spawnT > 0) continue; const ex = e.x - m.x, ez = e.z - m.z, dd = Math.hypot(ex, ez); if (dd > 175 + e.r) continue; const da = Math.abs(((Math.atan2(ez, ex) - m.aim) % TAU + TAU * 1.5) % TAU - Math.PI); if (da > 0.42) continue;
+          e.chill = Math.min(1.6, e.chill + dt * 1.5); if (e.type !== 'colossus') { e.hp -= 10 * dt; e.flash = 0.04; } if (e.chill >= 1 && !e.frozen && e.type !== 'archivist' && e.type !== 'beacon' && e.type !== 'colossus') { e.frozen = 2.4; e.chill = 0.6; this.fx(e.x, e.z, [200, 240, 255], 8); this.g.sfx('zap', 0.2); } if (e.hp <= 0) this.kill(e, m); }
+        if ((this.cryoSnd = (this.cryoSnd || 0) - dt) <= 0) { this.cryoSnd = 0.14; this.g.sfx('dash', 0.07); } continue; }
       if (m === L && this.wpn === 'lance') { if (this.overheat > 0 || !(tg || this.fireHeld)) continue; this.firing = true; this.heat += dt * 0.42;
         if (this.heat >= 1) { this.heat = 1; this.overheat = 1.8; this.toastMsg(LG('Solspjutet är överhettat.', 'The sun lance has overheated.'), 1.6); continue; }
         const ca = Math.cos(m.aim), sa = Math.sin(m.aim); let len = 300; for (let q = 10; q <= 300; q += 10) if (!this.walk(m.x + ca * q, m.z + sa * q, 2)) { len = q; break; }
@@ -4387,50 +4457,51 @@ class Expedition {
         this.shots.push({ x:m.x + Math.cos(a) * 16, z:m.z + Math.sin(a) * 16, vx:Math.cos(a) * sp, vz:Math.sin(a) * sp, life:w.range / sp + 0.05, dmg:w.dmg * (m.green ? 0.8 : 1), col:w.col, own:'s', by:m, w:w.w || 1.6, pierce:w.pierce || 0, knock:w.knock || 0, guard:w.guard || 0 }); }
       this.parts.push({ x:m.x + Math.cos(base) * 18, z:m.z + Math.sin(base) * 18, vx:0, vz:0, life:0.06, max:0.06, col:COL.gold, t:'flash', s:w.n > 1 ? 16 : 9 }); this.snd(m === L ? (this.wpn === 'shotgun' ? 'shotgun' : 'carbine') : ({ osei:'mg', sato:'smg', hale:'pistol', volkova:'sniper', berg:'pistol' })[m.fw] || 'carbine', 1, w.n > 1 ? 'boom' : 'hit', w.n > 1 ? 0.2 : 0.12);
       if (w.zap && tg && (m.zapN = (m.zapN || 0) + 1) % w.zap === 0) this.zap(m, tg); }
-    for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; } e.wob += dt;
+    for (const e of this.enemies) { if (e.dead) continue; if (e.flash > 0) e.flash -= dt; if (e.spawnT > 0) { e.spawnT -= dt; continue; } e.wob += dt; if (e.frozen > 0) { e.frozen -= dt; continue; } if (e.chill > 0) e.chill = Math.max(0, e.chill - dt * 0.35);
       let tg = null, td = 1e12; for (const m of this.squad) { if (m.down) continue; const d = ((e.x - m.x) ** 2 + (e.z - m.z) ** 2) * (m.fw === 'osei' ? 0.45 : 1); if (d < td) { td = d; tg = m; } }
       if (!tg) continue; const dx = tg.x - e.x, dz = tg.z - e.z, d = Math.hypot(dx, dz) || 1;
-      if (e.type === 'hive') { if (d < 460 && e.kids < 6) { e.cd -= dt; if (e.cd <= 0) { e.cd = 4; e.kids++; const k = this.spawn('larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
-      if (e.type === 'guardian') {
+      if (e.ai === 'archivist') { this.archAI(e, tg, dx, dz, d, dt); continue; }
+      if (e.ai === 'hive') { if (d < 460 && e.kids < 6) { e.cd -= dt; if (e.cd <= 0) { e.cd = 4; e.kids++; const k = this.spawn(EXT[e.type].kid || 'larva', e.x + rnd(-20, 20), e.z + rnd(-20, 20), { room:e.room }); k.mom = e; } } continue; }
+      if (e.ai === 'guardian') {
         if (e.dormant) { if (d < 170 || (this.inCone(e.x, e.z, 260) && (e.lit = (e.lit || 0) + dt) > 1.2)) { e.dormant = false; e.scan = 1.4; this.g.sfx('warn', 0.5); if (!this.saidScan && this.has('sato')) { this.saidScan = true; this.g.say('sato', LG('Vänta. Statyerna jagar oss inte. De skannar oss, och de blir förvirrade. Som om de känner igen något.', "Wait. The statues aren't hunting us. They're scanning us. And they're confused, like they recognise something.")); } } continue; }
         e.ang = Math.atan2(dz, dx); if (e.scan > 0) { e.scan -= dt; continue; } e.pause -= dt; if (e.pause <= 0) { e.pause = rnd(5, 7); e.scan = 1; continue; }
         if (d > 110) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); e.cd -= dt;
         if (e.cd <= 0) { e.cd = 3; for (const o of [-0.22, 0, 0.22]) { const a = e.ang + o; this.shots.push({ x:e.x, z:e.z, vx:Math.cos(a) * 120, vz:Math.sin(a) * 120, life:3.6, dmg:18, col:[127, 232, 255], own:'e', w:5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); } continue; }
-      if (e.type === 'reaper') { if (e.room && !e.room.visited) continue; e.ang = Math.atan2(dz, dx);
-        if (e.burst > 0) { e.bt -= dt; if (e.bt <= 0) { e.burst--; e.bt = 0.15; const a = e.ang + rnd(-0.07, 0.07); this.shots.push({ x:e.x + Math.cos(a) * 14, z:e.z + Math.sin(a) * 14, vx:Math.cos(a) * 175, vz:Math.sin(a) * 175, life:2.4, dmg:9, col:[255, 120, 210], own:'e', w:3 }); this.snd('guardian_shot', 0.45, 'eshot', 0.15); } continue; }
+      if (e.ai === 'reaper') { if (e.room && !e.room.visited) continue; e.ang = Math.atan2(dz, dx);
+        if (e.burst > 0) { e.bt -= dt; if (e.bt <= 0) { e.burst--; e.bt = 0.15; const a = e.ang + rnd(-0.07, 0.07); this.shots.push({ x:e.x + Math.cos(a) * 14, z:e.z + Math.sin(a) * 14, vx:Math.cos(a) * 175, vz:Math.sin(a) * 175, life:2.4, dmg:e.type === 'marshal' ? 11 : 9, col:e.type === 'marshal' ? [255, 210, 122] : [255, 120, 210], own:'e', w:3 }); this.snd('guardian_shot', 0.45, 'eshot', 0.15); } continue; }
         if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { e.burst = 3; e.bt = 0; } continue; }
         const want = d > 270 ? 1 : d < 180 ? -1 : 0, side = Math.sin(e.wob * 0.7) > 0 ? 1 : -1; this.move(e, (dx / d * want - dz / d * side * 0.6) * e.spd * dt, (dz / d * want + dx / d * side * 0.6) * e.spd * dt, e.r);
         e.cd -= dt; if (e.cd <= 0 && d < 380) { e.wind = 0.8; e.cd = rnd(3, 4); } continue; }
-      if (e.type === 'colossus') { if (e.dormant) continue; const L0 = this.squad[0]; e.ang += ((Math.atan2(dz, dx) - e.ang + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * (e.scan > 0 ? 0.5 : 1.5));
+      if (e.ai === 'colossus') { if (e.dormant) continue; const L0 = this.squad[0]; e.ang += ((Math.atan2(dz, dx) - e.ang + Math.PI * 3) % TAU - Math.PI) * Math.min(1, dt * (e.scan > 0 ? 0.5 : 1.5));
         if (e.stomp > 0) { e.stomp -= dt; if (e.stomp <= 0) { this.shake = Math.max(this.shake, 9); this.g.sfx('boom', 0.5); this.parts.push({ x:e.x, z:e.z, vx:0, vz:0, life:0.5, max:0.5, col:[127, 232, 255], t:'ring', s:110 }); for (const m of this.squad) if (!m.down && Math.hypot(m.x - e.x, m.z - e.z) < 140 && !(m === L0 && this.dashT > 0)) this.hurtM(m, 26); } continue; }
         if (e.scan > 0) { e.scan -= dt; if (this.inCone(e.x, e.z, 360)) { e.read += dt; if (Math.random() < dt * 12) this.fx(e.x, e.z, [127, 232, 255], 1); if (e.read >= e.need) { this.kneel(e); continue; } } if (e.scan <= 0) e.pause = rnd(4.5, 6); continue; }
         e.pause -= dt; if (e.pause <= 0) { e.scan = 2.6; this.g.sfx('warn', 0.25); if (!this.saidChest) { this.saidChest = 1; this.toastMsg(LG('Bröstet öppnas! Lys på det nu!', 'The chest is opening! Shine your light on it now!'), 2.2); } continue; }
         e.stCd -= dt; if (d > 150) this.move(e, dx / d * e.spd * dt, dz / d * e.spd * dt, e.r); else if (e.stCd <= 0) { e.stomp = 1; e.stCd = 2.4; continue; }
         e.cd -= dt; if (e.cd <= 0 && d > 150) { e.cd = 2.8; for (const o of [-0.3, -0.15, 0, 0.15, 0.3]) { const a = e.ang + o; this.shots.push({ x:e.x + Math.cos(a) * 30, z:e.z + Math.sin(a) * 30, vx:Math.cos(a) * 125, vz:Math.sin(a) * 125, life:3.8, dmg:12, col:[127, 232, 255], own:'e', w:5 }); } this.snd('guardian_shot', 1, 'beam', 0.25); } continue; }
-      if (e.type === 'spitter') { e.ang = Math.atan2(dz, dx); const want = e.wind > 0 ? 0 : d > 220 ? 1 : d < 160 ? -1 : 0; this.move(e, (dx / d * want + Math.cos(e.wob * 1.3) * 0.4) * e.spd * dt, (dz / d * want + Math.sin(e.wob * 1.1) * 0.4) * e.spd * dt, e.r); e.cd -= dt;
-        if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { e.cd = rnd(2.8, 3.6); this.shots.push({ x:e.x, z:e.z, vx:dx / d * 125, vz:dz / d * 125, life:Math.min(3, d / 125), dmg:13, col:[214, 90, 255], own:'e', w:4, acid:true }); this.g.sfx('eshot', 0.2); } }
+      if (e.ai === 'spitter') { e.ang = Math.atan2(dz, dx); const want = e.wind > 0 ? 0 : d > 220 ? 1 : d < 160 ? -1 : 0; this.move(e, (dx / d * want + Math.cos(e.wob * 1.3) * 0.4) * e.spd * dt, (dz / d * want + Math.sin(e.wob * 1.1) * 0.4) * e.spd * dt, e.r); e.cd -= dt;
+        if (e.wind > 0) { e.wind -= dt; if (e.wind <= 0) { e.cd = rnd(2.8, 3.6); this.shots.push(e.type === 'notary' ? { x:e.x, z:e.z, vx:dx / d * 150, vz:dz / d * 150, life:Math.min(3, d / 150 + 0.3), dmg:10, col:[143, 216, 255], own:'e', w:4.5, stamp:true } : { x:e.x, z:e.z, vx:dx / d * 125, vz:dz / d * 125, life:Math.min(3, d / 125), dmg:13, col:[214, 90, 255], own:'e', w:4, acid:true }); this.g.sfx('eshot', 0.2); } }
         else if (e.cd <= 0 && d < 360) e.wind = 0.6; continue; }
       // larva: swarms toward the squad; the lamp slows it, a flare burns it and drives it off
       const fl = this.inFlare(e.x, e.z); if (fl) { e.hp -= 9 * dt; e.flee = 0.4; e.ffx = fl.x; e.ffz = fl.z; if (e.hp <= 0) { this.kill(e); continue; } }
       else if (this.wells) for (const w of this.wells) if (w.on && (e.x - w.x) ** 2 + (e.z - w.z) ** 2 < 210 * 210) { e.flee = 0.3; e.ffx = w.x; e.ffz = w.z; }
-      const inL = this.inCone(e.x, e.z, 300), slow = inL ? 0.45 : 1; if (inL) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > 1.4 && d > 90 && !e.lunge && !(e.wind > 0)) { e.flee = 0.7; e.ffx = this.squad[0].x; e.ffz = this.squad[0].z; e.burnT = 0; } } else e.burnT = 0;
+      const inL = e.type !== 'usher' && this.inCone(e.x, e.z, 300), slow = inL ? 0.45 : 1; if (inL) { e.burnT = (e.burnT || 0) + dt; if (e.burnT > 1.4 && d > 90 && !e.lunge && !(e.wind > 0)) { e.flee = 0.7; e.ffx = this.squad[0].x; e.ffz = this.squad[0].z; e.burnT = 0; } } else e.burnT = 0;
       if (e.wind > 0) { e.wind -= dt; e.ang = Math.atan2(e.lz - e.z, e.lx - e.x); if (e.wind <= 0) { e.lunge = 0.24; const ld = Math.hypot(e.lx - e.x, e.lz - e.z) || 1; e.lvx = (e.lx - e.x) / ld * 340; e.lvz = (e.lz - e.z) / ld * 340; } continue; }
       if (e.lunge > 0) { e.lunge -= dt; this.move(e, e.lvx * dt, e.lvz * dt, e.r); if (d < e.r + 14 && !e.bit) { e.bit = 1; if (!(tg === this.squad[0] && this.dashT > 0)) this.hurtM(tg, 12); } if (e.lunge <= 0) { e.bit = 0; e.cd = rnd(1.2, 1.8); e.rest = 0.8; } continue; }
       if (e.rest > 0) { e.rest -= dt; continue; }
       if (e.flee > 0) { e.flee -= dt; const a = Math.atan2(e.z - e.ffz, e.x - e.ffx) + Math.sin(e.wob * 3) * 0.6; this.move(e, Math.cos(a) * e.spd * 0.8 * dt, Math.sin(a) * e.spd * 0.8 * dt, e.r); e.ang = a; }
       else { const a = Math.atan2(dz, dx) + Math.sin(e.wob * 4) * 0.35; this.move(e, Math.cos(a) * e.spd * slow * dt, Math.sin(a) * e.spd * slow * dt, e.r); e.ang = a; e.cd -= dt; if (d < 85 && e.cd <= 0) { e.wind = 0.55; e.lx = tg.x; e.lz = tg.z; this.snd('larva_warn', 1, 'charge', 0.12); } } }
     for (const s of this.shots) { s.life -= dt; s.x += s.vx * dt; s.z += s.vz * dt; if (!this.walk(s.x, s.z, 1)) { s.life = 0; this.fx(s.x, s.z, s.col, 3); if (s.acid) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); continue; }
-      if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant || (s.hit && s.hit.has(e))) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { if (e.type === 'colossus') { this.fx(s.x, s.z, [200, 240, 255], 2); s.life = 0; if (!this.saidInv) { this.saidInv = 1; this.toastMsg(LG('Kulorna studsar på kolossen. Lys på bröstet i stället.', 'The bullets bounce off the colossus. Light up its chest instead.'), 3); } break; } e.hp -= s.dmg * (s.guard && e.type === 'guardian' ? s.guard : 1); e.flash = 0.08; this.fx(s.x, s.z, s.col, 3);
-          if (s.knock && e.type !== 'guardian' && e.type !== 'hive' && e.type !== 'reaper') { const mv = Math.hypot(s.vx, s.vz) || 1; this.move(e, s.vx / mv * s.knock, s.vz / mv * s.knock, e.r); }
+      if (s.own === 's') { for (const e of this.enemies) { if (e.dead || e.spawnT > 0 || e.dormant || (s.hit && s.hit.has(e))) continue; if ((e.x - s.x) ** 2 + (e.z - s.z) ** 2 < (e.r + 3) ** 2) { if (e.type === 'colossus') { this.fx(s.x, s.z, [200, 240, 255], 2); s.life = 0; if (!this.saidInv) { this.saidInv = 1; this.toastMsg(LG('Kulorna studsar på kolossen. Lys på bröstet i stället.', 'The bullets bounce off the colossus. Light up its chest instead.'), 3); } break; } e.hp -= s.dmg * (s.guard && e.type === 'guardian' ? s.guard : 1) * this.dmgK(e, s); e.flash = 0.08; this.fx(s.x, s.z, s.col, 3);
+          if (s.knock && e.type !== 'guardian' && e.ai !== 'hive' && e.ai !== 'reaper' && e.type !== 'archivist') { const mv = Math.hypot(s.vx, s.vz) || 1; this.move(e, s.vx / mv * s.knock, s.vz / mv * s.knock, e.r); }
           if (e.hp <= 0) this.kill(e, s.by); if (s.pierce > 0) { s.pierce--; (s.hit || (s.hit = new Set())).add(e); } else { s.life = 0; break; } } } }
-      else { for (const m of this.squad) { if (m.down) continue; if (m === L && this.dashT > 0) continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < 140) { this.hurtM(m, s.dmg); s.life = 0; this.fx(s.x, s.z, s.col, 4); break; } } if (s.acid && s.life <= 0) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); } }
+      else { for (const m of this.squad) { if (m.down) continue; if (m === L && this.dashT > 0) continue; if ((m.x - s.x) ** 2 + (m.z - s.z) ** 2 < 140) { this.hurtM(m, s.dmg); if (s.stamp) { m.slowT = 1.8; if (!this.saidStamp) { this.saidStamp = 1; this.toastMsg(LG('Notarien stämplar dig. Stämpeln fryser dig nästan fast en stund.', 'The Notary stamped you. The seal nearly freezes you in place for a moment.'), 3); } } s.life = 0; this.fx(s.x, s.z, s.col, 4); break; } } if (s.acid && s.life <= 0) this.puddles.push({ x:s.x, z:s.z, t:2.5 }); } }
     for (const p of this.puddles) { p.t -= dt; for (const m of this.squad) if (!m.down && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 < 26 * 26) { m.hp -= 8 * dt; m.hurtT = 0.1; if (m.hp <= 0) this.hurtM(m, 0); } }
     this.puddles = this.puddles.filter(p => p.t > 0); this.shots = this.shots.filter(s => s.life > 0); this.enemies = this.enemies.filter(e => !e.dead); }
   zap(m, tg){ const pts = [[m.x, m.z], [tg.x, tg.z]], hit = new Set([tg]); let cur = tg; tg.hp -= 12; tg.flash = 0.1; if (tg.hp <= 0) this.kill(tg, m);
     for (let j = 0; j < 2; j++) { let nb = null, nd = 150 * 150; for (const e of this.enemies) { if (e.dead || e.dormant || hit.has(e)) continue; const q = (e.x - cur.x) ** 2 + (e.z - cur.z) ** 2; if (q < nd) { nd = q; nb = e; } } if (!nb) break; hit.add(nb); pts.push([nb.x, nb.z]); nb.hp -= 12; nb.flash = 0.1; if (nb.hp <= 0) this.kill(nb, m); cur = nb; }
     this.zaps.push({ pts, t:0.18 }); this.g.sfx('zap', 0.3); }
-  kill(e, by){ if (e.dead) return; if (e.type === 'colossus') { e.hp = e.max; return; } e.dead = true; if (by) by.kills = (by.kills || 0) + 1; if (e.mom) e.mom.kids--; const big = e.type === 'guardian' || e.type === 'hive'; this.fx(e.x, e.z, e.type === 'guardian' ? [127, 232, 255] : e.type === 'reaper' ? [255, 200, 240] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); if (e.type === 'larva') this.snd('larva_die', 1, 'boom', 0.25); else this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
-    if (e.type === 'hive') this.toastMsg(LG('Boet är förstört.', 'The nest is destroyed.')); }
+  kill(e, by){ if (e.dead) return; if (e.type === 'colossus') { e.hp = e.max; return; } e.dead = true; if (by) by.kills = (by.kills || 0) + 1; if (e.mom) e.mom.kids--; const court = !!EXT[e.type].ai || e.type === 'archivist', big = e.type === 'guardian' || e.ai === 'hive' || e.type === 'marshal' || e.type === 'archivist'; if (e.frozen > 0) this.fx(e.x, e.z, [220, 245, 255], 16); if (e.type === 'archivist') this.bossDown(e); this.fx(e.x, e.z, e.type === 'guardian' || court ? [143, 216, 255] : e.type === 'reaper' ? [255, 200, 240] : COL.pink, big ? 26 : 10); this.shake = Math.max(this.shake, big ? 8 : 1.5); if (e.type === 'larva') this.snd('larva_die', 1, 'boom', 0.25); else this.g.sfx(big ? 'bigboom' : 'boom', big ? 0.5 : 0.25);
+    if (e.type === 'hive') this.toastMsg(LG('Boet är förstört.', 'The nest is destroyed.')); if (e.type === 'beacon') this.toastMsg(LG('Fyren är släckt. Inga fler vaktmästare härifrån.', 'The beacon is out. No more Ushers from that one.')); }
   hurtM(m, d){ m.hp -= d; m.hurtT = 0.2; if (d > 0 && m === this.squad[0]) this.g.sfx('hurt', 0.7); if (m === this.squad[0]) this.shake = Math.max(this.shake, 3);
     if (m.hp <= 0 && !m.down) { m.hp = 0; m.down = true; this.fx(m.x, m.z, [255, 90, 90], 10); if (m !== this.squad[0]) { const n = m.name.split(' ')[0];
         const rm = this.roomAt(m.x, m.z); m.diedIn = rm ? rm.name : '';
@@ -4446,9 +4517,11 @@ class Expedition {
     else if (it.kind === 'cell') { this.cells++; this.toastMsg(LG(`Kraftcell ${this.cells} av 2`, `Power cell ${this.cells} of 2`)); }
     else if (it.kind === 'med') { this.med++; if (this.hasRole('Läkare')) { this.healPool += 60; this.toastMsg(LG('Medkit. Tryck H för att använda. Hale fyller på sitt förråd.', 'Medkit. Press H to use it. Hale restocks her supplies.')); } else this.toastMsg(LG('Medkit. Tryck H för att använda.', 'Medkit. Press H to use it.')); }
     else if (it.kind === 'weapon') { if (this.wpns.includes(it.key)) return; this.wpns.push(it.key); this.selWeapon(this.wpns.length - 1);
-      if (it.key === 'shotgun') g.say('rask', LG('Ett hagelgevär från lägret. Det här tar hand om svärmarna på nära håll. Byt med Q.', 'Shotgun from the camp. That will keep the swarms honest. Switch with Q.'));
+      if (it.key === 'cryo') g.say(this.has('mira') ? 'rask' : 'rask', LG('Domstolens frostkastare. Den fryser allt den träffar, och fruset går sönder lätt. Byt med Q.', 'A court frost projector. It freezes whatever it touches, and frozen things shatter easily. Switch with Q.'));
+      else if (it.key === 'shotgun') g.say('rask', LG('Ett hagelgevär från lägret. Det här tar hand om svärmarna på nära håll. Byt med Q.', 'Shotgun from the camp. That will keep the swarms honest. Switch with Q.'));
       else g.say(this.has('sato') ? 'sato' : 'rask', LG('Marsiansk teknik. Den skjuter rent solljus, och larverna hatar det. Den blir varm fort, så släpp avtryckaren ibland.', 'Martian tech. Pure sunlight in a barrel, and the larvae hate it. It runs hot, so let it breathe now and then.')); }
-    else if (it.kind === 'core') { this.core = true; this.podRead(); this.obj = this.prisms.every(w => w.on) ? LG('Tillbaka söderut och in i arkivet österut.', 'Back south, then east into the archive.') : LG('Tillbaka till Prismagrottan. Tänd kristallerna.', 'Back to the prism cave. Light the crystals.'); }
+    else if (it.kind === 'seal') { this.seal = true; this.toastMsg(LG('Arkivariens sigill. Med det går kopian mycket snabbare.', "The Archivist's seal. With it, the copy will run much faster."), 3.5); }
+    else if (it.kind === 'core') { this.core = true; this.podRead(); this.obj = this.prisms.filter(w => w.room === 'B').every(w => w.on) ? LG('Tillbaka söderut och österut mot Frostdomstolen.', 'Back south, then east to the frost court.') : LG('Tillbaka till Prismagrottan. Tänd kristallerna.', 'Back to the prism cave. Light the crystals.'); }
     else if (it.kind === 'relic') { this.relic = true; g.say('sato', LG('En marsiansk sköldgenerator. Den kan skydda Jorden en stund om det går illa där hemma.', 'A Martian shield generator. If things go bad back home, this could buy Earth some time.')); } }
   enterRoom(r){ r.visited = true; const g = this.g; this.obj = r.id === this.finalId ? this.obj : LG(`${r.name}. Sök igenom rummet.`, `${r.name}. Search the room.`);
     if (r.ambush) { r.pending = 1; r.pendT = 3.2; this.g.sfx('warn', 0.15); this.toastMsg(LG('Det skrapar i väggarna ... ställ upp gruppen.', 'Something is scraping in the walls ... position the squad.'), 2.8); }
@@ -4507,11 +4580,13 @@ class Expedition {
     for (const p of this.props) this.drawProp(ctx, p, X(p.x), Z(p.z), k);
     if (this.wells) for (const w of this.wells) this.drawWell(ctx, w, X(w.x), Z(w.z), k);
     if (this.n === 3) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'color'; ctx.fillStyle = 'rgba(120,175,225,0.85)'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = 'rgba(200,235,255,0.35)'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore(); }
+    this.drawSlick(ctx, X, Z, k);
     if (this.prisms) for (const w of this.prisms) this.drawPrism(ctx, w, X, Z, k);
     for (const it of this.items) this.drawItem(ctx, it, X(it.x), Z(it.z) - Math.sin(t * 3 + it.x) * 2 * k, k);
     ctx.globalCompositeOperation = 'lighter'; for (const f of this.flares) { const q = f.fly > 0 ? 1 - f.fly / 0.4 : 1, fx = X(f.x0 + (f.x - f.x0) * q), fy = Z(f.z0 + (f.z - f.z0) * q) - Math.sin(q * Math.PI) * 30 * k, fl = 0.85 + Math.random() * 0.15, fade = Math.min(1, f.t / 1.5);
       glow(ctx, [255, 90, 50], fx, fy, 70 * k * fl * fade, 0.55 * fade); glow(ctx, [255, 200, 150], fx, fy, 12 * k, fade); } ctx.globalCompositeOperation = 'source-over';
     for (const e of this.enemies) this.drawEnemy(ctx, e, X(e.x), Z(e.z), k, dpr);
+    this.drawFrost(ctx, X, Z, k);
     for (const a of this.actors) this.drawPerson(ctx, a, X(a.x), Z(a.z), k, dpr);
     for (const m of this.squad) this.drawPerson(ctx, m, X(m.x), Z(m.z), k, dpr);
     ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
@@ -4544,16 +4619,16 @@ class Expedition {
     for (const s of this.shots) hole(X(s.x), Z(s.z), 30 * k, 0.55); for (const p of this.parts) if (p.t === 'flash') hole(X(p.x), Z(p.z), p.s * 3 * k, 0.5 * p.life / p.max);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fc, 0, 0); ctx.restore();
     // eyes in the dark
-    ctx.globalCompositeOperation = 'lighter'; for (const e of this.enemies) { if (e.dormant || this.lit(e.x, e.z)) continue; const x = X(e.x), y = Z(e.z), c = e.type === 'guardian' || e.type === 'colossus' ? [127, 232, 255] : [255, 79, 154], b = 0.5 + 0.5 * Math.sin(t * 5 + e.wob);
+    ctx.globalCompositeOperation = 'lighter'; for (const e of this.enemies) { if (e.dormant || this.lit(e.x, e.z)) continue; const x = X(e.x), y = Z(e.z), c = e.type === 'guardian' || e.type === 'colossus' || EXT[e.type].ai || e.type === 'archivist' ? [143, 216, 255] : [255, 79, 154], b = 0.5 + 0.5 * Math.sin(t * 5 + e.wob);
       for (const s of [-1, 1]) glow(ctx, c, x + Math.cos(e.ang) * e.r * 0.6 * k - Math.sin(e.ang) * s * 3 * k, y + Math.sin(e.ang) * e.r * 0.6 * k + Math.cos(e.ang) * s * 3 * k, 4 * k, 0.5 + b * 0.4); } ctx.globalCompositeOperation = 'source-over';
     bloomPass(ctx); vignette(ctx, cw, ch);
     if (this.lb > 0.01) { const bh = ch * 0.1 * this.lb; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, bh); ctx.fillRect(0, ch - bh, cw, bh); }
     if (this.lb < 0.5) this.hud(ctx, cw, ch, k); }
-  drawDoor(ctx, d, X, Z, k){ const cx = X(d.l + d.w / 2), cy = Z(d.t + d.h / 2), col = d.lock === 'prisms' ? [143, 216, 255] : d.lock === 'power' ? [255, 181, 71] : d.lock === 'tech' ? [255, 122, 198] : d.lock === 'wells' ? [255, 220, 150] : [127, 232, 255];
+  drawDoor(ctx, d, X, Z, k){ const cx = X(d.l + d.w / 2), cy = Z(d.t + d.h / 2), col = d.lock === 'prisms' || d.lock === 'boss' ? [143, 216, 255] : d.lock === 'power' ? [255, 181, 71] : d.lock === 'tech' ? [255, 122, 198] : d.lock === 'wells' ? [255, 220, 150] : [127, 232, 255];
     ctx.save(); ctx.translate(cx, cy); if (!d.hor) ctx.rotate(Math.PI / 2); const dL = (d.hor ? d.h : d.w) * k + 8;
     if (EXPART.door) { const im = EXPART.door, T = Math.max(30 * k, dL * im.height / im.width); ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(im, -dL / 2, -T / 2, dL, T); ctx.restore(); } else { ctx.fillStyle = '#241612'; ctx.fillRect(-14 * k, -d.h / 2 * k - 4, 28 * k, dL); }
     ctx.globalCompositeOperation = 'lighter'; if (EXPART.door) glow(ctx, col, 0, 0, 26 * k, 0.22 + 0.1 * Math.sin(this.t * 4)); else { ctx.strokeStyle = rgba(col, 0.6 + 0.25 * Math.sin(this.t * 4)); ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.moveTo(0, -(d.hor ? d.h : d.w) / 2 * k); ctx.lineTo(0, (d.hor ? d.h : d.w) / 2 * k); ctx.stroke(); glow(ctx, col, 0, 0, 30 * k, 0.5); } ctx.restore();
-    if (d.lock === 'power') txt(ctx, `${this.cells}/${d.need}`, cx, cy + 5, 13, '#ffd27a', 700, 'center'); else if (d.lock === 'prisms') txt(ctx, `${this.prisms.filter(w => w.on).length}/${this.prisms.length}`, cx, cy + 5, 13, '#cfeaff', 700, 'center'); else if (d.lock === 'wells') txt(ctx, `${this.wells.filter(w => w.on).length}/${this.wells.length}`, cx, cy + 5, 13, '#ffe2a8', 700, 'center'); }
+    if (d.lock === 'power') txt(ctx, `${this.cells}/${d.need}`, cx, cy + 5, 13, '#ffd27a', 700, 'center'); else if (d.lock === 'prisms') txt(ctx, `${this.prisms.filter(w => w.on && w.room === 'B').length}/2`, cx, cy + 5, 13, '#cfeaff', 700, 'center'); else if (d.lock === 'wells') txt(ctx, `${this.wells.filter(w => w.on).length}/${this.wells.length}`, cx, cy + 5, 13, '#ffe2a8', 700, 'center'); }
   drawMural(ctx, mu, X, Z, k){ const x = X(mu.x), y = Z(mu.z), w = mu.w * k, h = 24 * k, im = EXPART.mural;
     if (mu.art && EXPART[mu.art]) { const a = EXPART[mu.art], sx = a.width * mu.crop[0], sw = a.width * (mu.crop[1] - mu.crop[0]), sh = sw * h / w, sy = Math.max(0, Math.min(a.height - sh, a.height * mu.crop[2] - sh / 2));
       ctx.drawImage(a, sx, sy, sw, sh, x - w / 2, y, w, h); ctx.strokeStyle = mu.got ? 'rgba(127,232,255,.8)' : 'rgba(127,232,255,.25)'; ctx.lineWidth = 1.5; ctx.strokeRect(x - w / 2, y, w, h); return; }
@@ -4566,14 +4641,15 @@ class Expedition {
   glyph(ctx, key, x, y, s, col, v){ const p = new Path2D((v ? GLYPH_V : GLYPH)[key]); ctx.save(); ctx.translate(x - s, y - s); ctx.scale(s / 20, s / 20); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.restore(); }
   drawItem(ctx, it, x, y, k){ if (it.got) return;
     if (it.hidden) { if (it.rev > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], x, y, 30 * k, it.rev * 0.6); ctx.globalCompositeOperation = 'source-over'; } return; }
-    const c = it.kind === 'core' ? [143, 216, 255] : it.kind === 'glyph' ? [127, 232, 255] : it.kind === 'cell' ? [255, 181, 71] : it.kind === 'med' ? [120, 255, 170] : [255, 210, 120]; ctx.globalCompositeOperation = 'lighter'; glow(ctx, c, x, y, 26 * k, 0.75); ctx.globalCompositeOperation = 'source-over';
+    const c = it.kind === 'seal' ? [255, 210, 122] : it.kind === 'core' ? [143, 216, 255] : it.kind === 'glyph' ? [127, 232, 255] : it.kind === 'cell' ? [255, 181, 71] : it.kind === 'med' ? [120, 255, 170] : [255, 210, 120]; ctx.globalCompositeOperation = 'lighter'; glow(ctx, c, x, y, 26 * k, 0.75); ctx.globalCompositeOperation = 'source-over';
     const art = EXPART['item_' + (it.kind === 'weapon' ? it.key : it.kind)];
     if (art) { const L = (it.kind === 'weapon' ? 44 : it.kind === 'relic' ? 30 : 26) * k, sc = L / Math.max(art.width, art.height); ctx.save(); ctx.translate(x, y); if (it.kind === 'weapon') ctx.rotate(-0.6); ctx.drawImage(art, -art.width * sc / 2, -art.height * sc / 2, art.width * sc, art.height * sc); ctx.restore(); return; }
+    if (it.kind === 'seal') { ctx.fillStyle = '#c9a44a'; ctx.beginPath(); ctx.arc(x, y, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = '#0a0f1c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 6 * k, 0, TAU); ctx.moveTo(x - 6 * k, y); ctx.lineTo(x + 6 * k, y); ctx.moveTo(x, y - 6 * k); ctx.lineTo(x, y + 6 * k); ctx.stroke(); return; }
     if (it.kind === 'core') { ctx.fillStyle = '#0a0f1c'; ctx.beginPath(); ctx.arc(x, y, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [143, 216, 255], x, y, 9 * k, 0.9); ctx.globalCompositeOperation = 'source-over'; return; }
     if (it.kind === 'glyph') { ctx.fillStyle = '#3a2a26'; ctx.fillRect(x - 11 * k, y - 11 * k, 22 * k, 22 * k); this.glyph(ctx, it.key, x, y, 9 * k, '#dffaff'); }
     else if (it.kind === 'cell') { ctx.fillStyle = '#2a2a33'; ctx.fillRect(x - 6 * k, y - 10 * k, 12 * k, 20 * k); ctx.fillStyle = '#ffb547'; ctx.fillRect(x - 4 * k, y - 7 * k, 8 * k, 14 * k); }
     else if (it.kind === 'med') { ctx.fillStyle = '#eef2f6'; ctx.fillRect(x - 9 * k, y - 7 * k, 18 * k, 14 * k); ctx.fillStyle = '#2bd27a'; ctx.fillRect(x - 2 * k, y - 5 * k, 4 * k, 10 * k); ctx.fillRect(x - 5 * k, y - 2 * k, 10 * k, 4 * k); }
-    else if (it.kind === 'weapon') { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = '#2b2f3a'; ctx.fillRect(-15 * k, -2.5 * k, 30 * k, 5 * k); ctx.fillStyle = it.key === 'lance' ? '#7fe8ff' : '#ff8a3d'; ctx.fillRect(-5 * k, -3.5 * k, 10 * k, 7 * k); ctx.restore(); }
+    else if (it.kind === 'weapon') { ctx.save(); ctx.translate(x, y); ctx.rotate(-0.5); ctx.fillStyle = '#2b2f3a'; ctx.fillRect(-15 * k, -2.5 * k, 30 * k, 5 * k); ctx.fillStyle = it.key === 'cryo' ? '#cfeaff' : it.key === 'lance' ? '#7fe8ff' : '#ff8a3d'; ctx.fillRect(-5 * k, -3.5 * k, 10 * k, 7 * k); ctx.restore(); }
     else { ctx.fillStyle = '#5a4630'; ctx.beginPath(); ctx.arc(x, y, 10 * k, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#7fe8ff'; ctx.beginPath(); ctx.arc(x, y, 4 * k, 0, TAU); ctx.fill(); } }
   drawProp(ctx, p, x, y, k){ if (this.drawIce(ctx, p, x, y, k)) return; const art = EXPART['prop_' + p.type];
     if (p.type === 'cradle' && !art) { const r = p.r * k, L = 150 * k; ctx.save(); ctx.translate(x, y); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(-r * 1.1 + 5 * k, -L / 2 + 7 * k, r * 2.2, L);
@@ -4624,7 +4700,7 @@ class Expedition {
     if (m.hurtT > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 90, 90], x, y, 16 * k, m.hurtT * 4); ctx.globalCompositeOperation = 'source-over'; }
     if (m.max && m.hp < m.max) bar(ctx, x - 12 * k, y - 17 * k, 24 * k, 3, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0', 'rgba(0,0,0,.55)'); }
   drawEnemy(ctx, e, x, y, k, dpr){ const r = e.r * k, a = e.ang, art = EXPART[e.type], sp = e.spawnT > 0 ? 1 - e.spawnT / 0.5 : 1;
-    if (e.type === 'colossus') { this.drawColossus(ctx, e, x, y, k); return; }
+    if (e.type === 'colossus') { this.drawColossus(ctx, e, x, y, k); return; } if (EXT[e.type].ai || e.type === 'archivist') { this.drawCourtE(ctx, e, x, y, k, sp); return; }
     if (e.type === 'guardian' && !art) { this.drawGuardian(ctx, e, x, y, k); return; }
     if (e.type === 'guardian') { const t = this.t, L = r * 3.0, sc = L / art.width, w = L, h = art.height * sc;
       if (e.scan > 0 && !e.dormant) { ctx.globalCompositeOperation = 'lighter'; const a0 = a + Math.sin(t * 6) * 0.6; ctx.fillStyle = 'rgba(127,232,255,.14)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, 240 * k, a0 - 0.3, a0 + 0.3); ctx.closePath(); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
@@ -4686,7 +4762,7 @@ class Expedition {
     ctx.globalCompositeOperation = 'lighter'; glow(ctx, [127, 232, 255], x + Math.cos(e.ang) * r * 0.45, y + Math.sin(e.ang) * r * 0.45, (e.dormant ? 6 : 12) * k, e.dormant ? 0.4 : 0.95); ctx.globalCompositeOperation = 'source-over';
     if (!e.dormant && e.hp < e.max) bar(ctx, x - r, y - r - 8, r * 2, 3, e.hp / e.max, '#7fe8ff', 'rgba(0,0,0,.55)'); }
   hud(ctx, cw, ch, k){ const g = this.g, compact = compactView(cw, ch), es = g.es, pad = compact ? 8 : 16;
-    const wl = this.wells ? this.wells.filter(w => w.on).length : 0, info = (this.n === 3 ? LG(`Kristaller: ${this.prisms.filter(w => w.on).length}/2 · Budkapsel: ${this.core ? 'hittad' : 'saknas'} · Medkit: ${this.med}`, `Crystals: ${this.prisms.filter(w => w.on).length}/2 · Courier core: ${this.core ? 'found' : 'missing'} · Medkits: ${this.med}`) : this.n === 2 ? LG(`Tecken: ${this.lex.length} · Ljusbrunnar: ${wl}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Light wells: ${wl}/2 · Medkits: ${this.med}`) : LG(`Tecken: ${this.lex.length} · Kraftceller: ${this.cells}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Power cells: ${this.cells}/2 · Medkits: ${this.med}`)) + (compact ? ` · ${LG(WPN[this.wpn].sv, WPN[this.wpn].en)}` : '');
+    const wl = this.wells ? this.wells.filter(w => w.on).length : 0, info = (this.n === 3 ? LG(`Kristaller: ${this.prisms.filter(w => w.on && w.room === 'B').length}/2 · Budkapsel: ${this.core ? 'hittad' : 'saknas'} · Sigill: ${this.seal ? 'ja' : 'nej'} · Medkit: ${this.med}`, `Crystals: ${this.prisms.filter(w => w.on && w.room === 'B').length}/2 · Courier core: ${this.core ? 'found' : 'missing'} · Seal: ${this.seal ? 'yes' : 'no'} · Medkits: ${this.med}`) : this.n === 2 ? LG(`Tecken: ${this.lex.length} · Ljusbrunnar: ${wl}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Light wells: ${wl}/2 · Medkits: ${this.med}`) : LG(`Tecken: ${this.lex.length} · Kraftceller: ${this.cells}/2 · Medkit: ${this.med}`, `Signs: ${this.lex.length} · Power cells: ${this.cells}/2 · Medkits: ${this.med}`)) + (compact ? ` · ${LG(WPN[this.wpn].sv, WPN[this.wpn].en)}` : '');
     if (!compact) { ctx.font = `500 12px ${FB}`; const w = Math.max(280, ctx.measureText(this.obj).width + 32); panel(ctx, pad, pad, w, 66); txt(ctx, this.n === 3 ? LG('EXPEDITION · TRITON', 'EXPEDITION · TRITON') : this.n === 2 ? LG('EXPEDITION 2 · VALVET', 'EXPEDITION 2 · THE VAULT') : LG('EXPEDITION 1 · LANDNINGEN', 'EXPEDITION 1 · THE LANDING'), pad + 14, pad + 20, 10.5, '#ff8a3d', 600); txt(ctx, this.obj, pad + 14, pad + 40, 12, '#ffffff', 500, 'left', FB); txt(ctx, info, pad + 14, pad + 57, 11, '#9ba2d0', 500, 'left', FB); }
     else { txt(ctx, `EXPEDITION ${this.n}`, 10, 20, 11, '#ff8a3d', 700); txt(ctx, this.obj, 10, 36, 11, '#ffffff', 500, 'left', FB); txt(ctx, info, 10, 51, 10, '#9ba2d0', 500, 'left', FB); }
     const ew = compact ? Math.min(150, cw * 0.36) : 260, ex = cw - pad - ew - (compact ? 46 : 0), ey = compact ? 66 : pad; if (!compact) panel(ctx, ex - 12, ey, ew + 24, 48);
@@ -4698,7 +4774,7 @@ class Expedition {
       bar(ctx, x + 10, by + (compact ? 17 : 27), bw - 20, 5, m.hp / m.max, m.hp / m.max < 0.35 ? '#ff5d6c' : '#7dffb0'); if (m.injured && !m.dead) txt(ctx, LG('skadad', 'injured'), x + 10, by + (compact ? 31 : 40), compact ? 8 : 9, '#ffb08a', 500, 'left', FB); });
     if (!compact) { let wx = pad; const wy = by - 30; ctx.font = `600 11px ${FD}`; for (let i = 0; i < this.wpns.length; i++) { const w = WPN[this.wpns[i]], on = this.wpns[i] === this.wpn, label = `${i + 1}  ${LG(w.sv, w.en)}`, tw = ctx.measureText(label).width + 22;
         rr(ctx, wx, wy, tw, 22, 11); ctx.fillStyle = on ? 'rgba(255,181,71,.22)' : 'rgba(9,11,30,.72)'; ctx.fill(); ctx.strokeStyle = on ? '#ffb547' : 'rgba(130,150,255,.25)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, label, wx + 11, wy + 15, 11, on ? '#ffd27a' : '#9ba2d0', 600); wx += tw + 6; }
-      if (this.wpn === 'lance') bar(ctx, wx + 4, wy + 8, 70, 6, this.heat, this.overheat > 0 ? '#ff5d6c' : '#ffd27a'); }
+      if (this.wpn === 'lance' || this.wpn === 'cryo') bar(ctx, wx + 4, wy + 8, 70, 6, this.wpn === 'cryo' ? 1 - this.heat : this.heat, this.overheat > 0 ? '#ff5d6c' : this.wpn === 'cryo' ? '#8fd8ff' : '#ffd27a'); }
     g.hud.buttons.length = 0; const R = compact ? 24 : 28, gx = R * 2.5, b1x = cw - pad - R, b1y = ch - pad - R;
     const pos = compact ? [[b1x, b1y], [b1x, b1y - R * 2.3], [b1x - gx * 0.95, b1y], [b1x - gx * 0.95, b1y - R * 2.3], [b1x, b1y - R * 4.6]] : [[b1x, b1y], [b1x - gx, b1y], [b1x - gx * 2, b1y], [b1x - gx * 3, b1y], [b1x - gx * 4, b1y]];
     [['dash', this.dashCd <= 0, LG('MELLANSLAG', 'SPACE'), '#ffb547'], ['med', this.med > 0, 'H', '#7dffb0'], ['e', this.flareCd <= 0, 'E', '#ff7a4a'], ['q', this.wpns.length > 1, 'Q', '#ffd27a'], ['hold', this.squad.length > 1, 'F', this.holdPos ? '#7fe8ff' : '#9fb0ff']].forEach(([act, ok, key, col], i) => { const [bx, byy] = pos[i];
@@ -5150,10 +5226,11 @@ function endExpedition(ex){ cv.style.cursor = ''; $('mCard').hidden = true; cons
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
 function endExpedition3(ex, li, ok){ const g = game, f = g.flags;
   if (ex.core) { g.evidence = (g.evidence || 0) + 1; li.unshift(['good', 'The courier core: the first harvest of Sowing Seven was never filed. +1 evidence for the trial.']); } else li.unshift(['bad', 'The courier pod was left on the ice.']);
+  if (ex.bossDead) li.splice(1, 0, ['good', 'The Archivist is destroyed. The court lost its keeper on Triton.']); if (ex.seal) li.splice(2, 0, ['good', "The Archivist's seal made the copy run faster."]);
   if (ok) { f.seeRuling = true; li.push(['good', "The archive is copied. From now on you see the court's next ruling during the build phase."]); g.res.metal += 150; g.res.xeno += 40; li.push(['good', 'Salvage from the archive: +150 metal and +40 xeno.']); }
   else li.push(['bad', 'The copy never finished. The court stays one step ahead.']);
   li.push(['', `Earth's crust: ${Math.round(g.es.hp / g.es.max * 100)} %.`]);
-  g.addCores((ok ? 10 : 0) + (ex.core ? 5 : 0));
+  g.addCores((ok ? 10 : 0) + (ex.core ? 5 : 0) + (ex.bossDead ? 6 : 0));
   f.exp3 = true; g.exp = null; g.phase = 'build'; $('eeEye').textContent = 'Expedition · Triton';
   $('eeTitle').textContent = ok ? 'The squad is back from Triton' : ex.kind === 'abort' ? 'The expedition was aborted' : 'Captain Juno Rask fell'; $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
 function endExpedition2(ex, li, ok){ const g = game, f = g.flags, saved = ok && ex.sigil;
