@@ -880,6 +880,10 @@ SPR.ingenjoren = makeSprite(32, 30, g => {
   ln(g, 'rgba(60,24,6,.55)', 0.35, [-4,-5.2, -4,5.2], [3,-5.2, 3,5.2]); g.fillStyle = '#20232e'; g.fillRect(-11.5, -1.1, 21, 2.2);
   for (const x of [-9, -6, -1.5, 1.5]) gdot(g, x, 0, 0.45, '#ffd27a'); glass(g, 6, 0, 2.6, 2, '#46e3c8', '#0d3a40');
 });
+SPR.barare = makeSprite(34, 28, g => {
+  poly(g, [15,0, 10,-8, -12,-9.5, -15,-6, -15,6, -12,9.5, 10,8]); const gr = g.createLinearGradient(0, -9, 0, 9); gr.addColorStop(0, '#dfe7ff'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#a9b6d6'); g.fillStyle = gr; g.fill(); g.lineWidth = 0.7; g.strokeStyle = '#2a3866'; g.stroke();
+  g.fillStyle = '#26345e'; g.fillRect(-10, -3, 20, 6); g.fillStyle = '#5b8cff'; for (let x = -8; x < 9; x += 4) g.fillRect(x, -0.6, 2, 1.2); poly(g, [-4,-9, 2,-13, 6,-13, 4,-8]); g.fillStyle = '#5b8cff'; g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(11, 0, 2.4, 1.6, 0, 0, TAU); g.fillStyle = '#9fd0ff'; g.fill(); for (const y of [-6, 6]) { g.beginPath(); g.arc(-15, y, 1.4, 0, TAU); g.fillStyle = '#8fb4ff'; g.fill(); } });
 SPR.lien = makeSprite(32, 30, g => {
   g.shadowColor = 'rgba(182,255,74,.9)'; g.shadowBlur = 3;
   g.beginPath(); g.moveTo(6, -3.4); g.quadraticCurveTo(-2, -16, -13, -12.5); g.quadraticCurveTo(-4, -10.5, 1, -3.6); g.closePath(); g.fillStyle = '#b6ff4a'; g.fill();
@@ -917,6 +921,10 @@ SPR.bailiff = makeSprite(15, 15, g => { poly(g, [6.5,0, 0,-5.2, -5.5,0, 0,5.2]);
   poly(g, [3.2,0, 0,-2.4, -2.6,0, 0,2.4]); g.fillStyle = '#1c2a44'; g.fill(); g.beginPath(); g.arc(0.6, 0, 1.1, 0, TAU); g.fillStyle = '#cfefff'; g.fill(); });
 SPR.scribe = makeSprite(22, 16, g => { poly(g, [9.5,0, 3,-3.6, -8,-5.6, -6,0, -8,5.6, 3,3.6]); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#8fd8ff'; g.stroke();
   g.beginPath(); g.moveTo(-6, 0); g.lineTo(9, 0); g.strokeStyle = 'rgba(143,216,255,.7)'; g.lineWidth = 0.6; g.stroke(); g.beginPath(); g.arc(-2, 0, 2, 0, TAU); g.fillStyle = '#ffd27a'; g.fill(); poly(g, [9.5,0, 7.6,-1, 7.6,1]); g.fillStyle = '#ffd27a'; g.fill(); });
+SPR.witness = makeSprite(16, 16, g => { g.beginPath(); g.arc(0, 0, 6.5, 0, TAU); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#8fd8ff'; g.stroke();
+  g.beginPath(); g.ellipse(0.5, 0, 4, 2.2, 0, 0, TAU); g.fillStyle = '#e8f6ff'; g.fill(); g.beginPath(); g.arc(1, 0, 1.3, 0, TAU); g.fillStyle = '#ffd27a'; g.fill(); for (const a of [-2.3, 2.3, Math.PI]) { g.beginPath(); g.moveTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5); g.lineTo(Math.cos(a) * 8.5, Math.sin(a) * 8.5); g.strokeStyle = '#8fd8ff'; g.stroke(); } });
+SPR.enforcer = makeSprite(36, 34, g => { poly(g, [16,0, 8,-14, -10,-14, -16,0, -10,14, 8,14]); g.fillStyle = '#080c16'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#8fd8ff'; g.stroke();
+  poly(g, [9,0, 4,-8, -6,-8, -9,0, -6,8, 4,8]); g.fillStyle = '#18233a'; g.fill(); g.strokeStyle = 'rgba(143,216,255,.6)'; g.lineWidth = 0.7; g.stroke(); g.beginPath(); g.arc(0, 0, 3.2, 0, TAU); g.fillStyle = '#ffd27a'; g.fill(); g.fillStyle = '#cfefff'; g.fillRect(10, -2, 6, 4); });
 SPR.vfighter = makeSprite(17, 17, g => {
   sym(s => { poly(g, [-1,-2.2*s, -7.4,-7.8*s, -6.2,-4.6*s, -4,-1.6*s]); fillS(g, wingG(g, -7.8 * s, EP), 0.4); ln(g, EP.vein, 0.55, [-1.6,-2.8*s, -6,-6.6*s]);
     poly(g, [8.4,-0.6*s, 5,-2.6*s, 5.6,-1.2*s]); fillS(g, EP.mid, 0.3); gdot(g, -6.9, -7.2 * s, 0.4, EP.vein); });
@@ -1146,6 +1154,8 @@ function icon(ctx, k, x, y, r){
   else if (k === 'nova') { ctx.strokeStyle = '#ffb547'; ctx.lineWidth = r * 0.16; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, TAU); ctx.fill(); ctx.lineWidth = r * 0.12; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; ctx.moveTo(Math.cos(a) * r * 0.45, Math.sin(a) * r * 0.45); ctx.lineTo(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6); } ctx.stroke(); }
   else if (k === 'gate') { ctx.strokeStyle = '#8fd8ff'; ctx.lineWidth = r * 0.14; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.75, r * 0.45, 0, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.ellipse(0, 0, r * 0.4, r * 0.24, 0, 0, TAU); ctx.stroke(); ctx.fillStyle = '#cfefff'; ctx.beginPath(); ctx.arc(0, 0, r * 0.1, 0, TAU); ctx.fill(); }
   else if (k === 'hammer') { ctx.rotate(-0.6); ctx.fillStyle = '#c9a27a'; ctx.fillRect(-r * 0.09, -r * 0.2, r * 0.18, r); ctx.fillStyle = '#ffb547'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.42); ctx.fillStyle = '#fff1d6'; ctx.fillRect(-r * 0.5, -r * 0.6, r, r * 0.1); }
+  else if (k === 'wing') { ctx.fillStyle = '#5b8cff'; for (const [x, y] of [[0, -0.55], [-0.5, 0.2], [0.5, 0.2], [0, 0.7]]) { ctx.beginPath(); ctx.moveTo(x * r + r * 0.25, y * r); ctx.lineTo(x * r - r * 0.18, y * r - r * 0.16); ctx.lineTo(x * r - r * 0.18, y * r + r * 0.16); ctx.closePath(); ctx.fill(); } }
+  else if (k === 'bombs') { ctx.fillStyle = '#5b8cff'; ctx.beginPath(); ctx.moveTo(r * 0.7, -r * 0.5); ctx.lineTo(-r * 0.3, -r * 0.75); ctx.lineTo(-r * 0.3, -r * 0.25); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#cfe0ff'; for (const x of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.arc(x * r, r * 0.45, r * 0.15, 0, TAU); ctx.fill(); } }
   else if (k === 'scythe') { ctx.strokeStyle = '#b6ff4a'; ctx.lineWidth = r * 0.22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(-r * 0.15, r * 0.1, r * 0.72, -2.4, -0.2); ctx.stroke(); ctx.strokeStyle = '#f0ffe0'; ctx.lineWidth = r * 0.08; ctx.stroke(); ctx.strokeStyle = '#c9a27a'; ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 0.15); ctx.lineTo(-r * 0.4, r * 0.85); ctx.stroke(); }
   else if (k === 'harvest') { ctx.fillStyle = '#b6ff4a'; ctx.beginPath(); ctx.arc(r * 0.4, 0, r * 0.3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#e4ffc2'; ctx.lineWidth = r * 0.1; for (const o of [-0.35, 0, 0.35]) { ctx.beginPath(); ctx.moveTo(-r * 0.8, o * r); ctx.quadraticCurveTo(-r * 0.1, o * r * 0.5, r * 0.15, 0); ctx.stroke(); } }
   else if (k === 'well') { ctx.strokeStyle = '#a77bff'; ctx.lineWidth = r * 0.12; for (const q of [0.8, 0.55, 0.3]) { ctx.globalAlpha = 1.2 - q; ctx.beginPath(); ctx.arc(0, 0, r * q, 0, TAU); ctx.stroke(); } ctx.globalAlpha = 1; ctx.fillStyle = '#1a0f33'; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, TAU); ctx.fill(); }
@@ -1896,8 +1906,8 @@ const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity',
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
 for (const k of ['bailiff', 'scribe']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
-const JC = e => (e.type === 'bailiff' || e.type === 'scribe') ? [143, 216, 255] : COL.pink;
-const ESPR = { bailiff:'bailiff', scribe:'scribe', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
+const JUDGE = { bailiff:1, scribe:1, witness:1, enforcer:1, juror:1 }, JC = e => JUDGE[e.type] ? [143, 216, 255] : COL.pink;
+const ESPR = { bailiff:'bailiff', scribe:'scribe', witness:'witness', enforcer:'enforcer', juror:'bailiff', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
 /* ---------- extra HUD icons ---------- */
 const ICON2X = { rail:'#7fe8ff', mine:'#c4a8ff', drone:'#46e3c8', trail:'#ff8a3d', crit:'#ff5d6c', twin:'#ffb547', cool:'#9fdcff', sail:'#ffd84a', nano:'#7dffb0', area:'#c4a8ff' };
@@ -1927,7 +1937,7 @@ function icon2(ctx, k, x, y, r){
 /* ---------- portraits for the dialog box ---------- */
 function drawFace(ctx, who, s, t, talk){
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, s, s); rr(ctx, 0, 0, s, s, s * 0.14); ctx.clip();
-  if (who === 'mimer' || who === 'okand' || who === 'clerk') { const m = who === 'mimer', cx = s / 2, cy = s / 2, c = m ? [120, 220, 255] : who === 'clerk' ? [255, 214, 130] : [200, 205, 220];
+  if (who === 'mimer' || who === 'okand' || who === 'clerk' || who === 'vael') { const m = who === 'mimer', cx = s / 2, cy = s / 2, c = m ? [120, 220, 255] : who === 'clerk' ? [255, 214, 130] : who === 'vael' ? [255, 240, 200] : [200, 205, 220];
     ctx.fillStyle = m ? '#0a1424' : '#0c0c12'; ctx.fillRect(0, 0, s, s); ctx.strokeStyle = rgba(c, 0.12); ctx.lineWidth = 1; for (let y = (t * 18) % 6; y < s; y += 6) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y); ctx.stroke(); }
     ctx.globalCompositeOperation = 'lighter'; const p = talk ? 0.75 + 0.25 * Math.sin(t * 22) : 0.6; glow(ctx, c, cx, cy, s * 0.42, 0.35 * p);
     if (m) { ctx.strokeStyle = rgba(c, 0.9); ctx.lineWidth = s * 0.04; ctx.beginPath(); ctx.arc(cx, cy, s * 0.26, 0, TAU); ctx.stroke(); ctx.lineWidth = s * 0.02; ctx.beginPath(); ctx.arc(cx, cy, s * 0.34, t * 0.8, t * 0.8 + 2.2); ctx.stroke(); glow(ctx, [255, 255, 255], cx, cy, s * 0.12 * p, 0.95); }
@@ -1989,6 +1999,7 @@ const SHIPS = {
   vaktaren:{ name:'The Warden', role:'Defence', rgb:'70,227,200', cost:100, play:true, cond:"Survive round 6, the Mother's first visit.", abil:['Shield field: stations and Earth near you take less damage', 'Q Shield wall, from level 5', 'E Tractor beam, from level 10', 'Tougher hull, a little slower'], blurb:'A tug built to shove asteroids out of orbit. Now it shoves other things.' },
   ingenjoren:{ name:'The Engineer', role:'Build', rgb:'255,154,60', cost:200, play:true, cond:'Have 12 buildings at the same time in one run.', abil:['Repair field: fixes buildings and Earth nearby, even knocked-out ones', 'Q Quick turret, from level 5', 'E Overclock, from level 10: every station fires twice as fast',  'Starts every run with 150 extra metal'], blurb:'A flying workshop from the lunar shipyard. It builds faster than it shoots.' },
   lien:{ name:'The Scythe', role:'Close combat', rgb:'182,255,74', cost:300, play:true, cond:'Chapter 2: end act 1 still holding two of the outer worlds.', abil:['Devour: every kill near you makes you stronger for the rest of the round', 'Q Reaping spin, from level 5: no aiming, cuts everything around you', 'E Harvest, from level 10: devours one ship whole', 'Tough hull, fast'], blurb:'Built from the hull of the Mother we brought down. It still remembers being hungry.' },
+  barare:{ name:'The Carrier', role:'Fleet', rgb:'91,140,255', cost:300, play:true, cond:'Chapter 2: end act 2 with Jupiter still held.', abil:['Wing: two extra escort drones that hit 50% harder', 'Q Launch the wing, from level 5: eight fighters hunt for nine seconds', 'E Bomber run, from level 10: a carpet of bombs along your heading', 'A little tougher, a little slower'], blurb:'A flying hangar. You do not fight alone, you lead.' },
   spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: every dash hides you for 1.5 s, and you hit 40% harder right after', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
 if (!Meta.d.ships) Meta.d.ships = { solsmeden:2 }; if (!Meta.d.ship || Meta.d.ships[Meta.d.ship] !== 2) Meta.d.ship = 'solsmeden';
 if ((Meta.d.best || 0) >= 7 && !Meta.d.ships.vaktaren) { Meta.d.ships.vaktaren = 1; Meta.d.newShip = 'vaktaren'; }
@@ -2064,8 +2075,11 @@ const ET = {
   boss:   { hp:3000, sh:400, r:50, spd:[46, 46], xp:[20, 4], dmg:0, mass:100, scrap:[1, 150], core:30, heal:1 },
   bailiff:{ hp:30, r:7, spd:[78, 92], xp:[1, 1.2], dmg:8, mass:1.2, heal:0.025 },
   scribe: { hp:95, r:9, spd:[66, 76], xp:[3, 2], dmg:6, mass:2, scrap:[1, 4], heal:0.08 },
+  witness:{ hp:80, r:8, spd:[62, 70], xp:[3, 2], dmg:4, mass:1.6, scrap:[1, 3], heal:0.06 },
+  enforcer:{ hp:460, sh:140, r:16, spd:[34, 40], xp:[6, 4], dmg:25, mass:6, scrap:[1, 12], core:2, heal:0.3 },
+  juror:  { hp:70, r:7, spd:[60, 60], xp:[1, 1.5], dmg:8, mass:1.5, heal:0.03 },
 };
-const HDMG = { bailiff:5, scribe:4, mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
+const HDMG = { bailiff:5, scribe:4, witness:3, enforcer:16, juror:5, mite:3, drone:5, hunter:7, crusher:18, carrier:15, bomber:8, devourer:25 };
 const TNAME = { laser:'Laserstation', missile:'Robotbatteri', flak:'Flakstation', shieldgen:'Sköldgenerator', tesla:'Teslatorn', gravity:'Gravitationsankare', railc:'Rälskanon', repair:'Reparationsdocka',
   lunar:'Månbatteri', mirror:'Spegelfält', cloud:'Molnstation', catapult:'Asteroidkatapult', storm:'Stormsamlare', titan:'Titanobservatorium' };
 const TX = { tesla:{ range:210, col:[150, 205, 255] }, gravity:{ range:190, col:[167, 123, 255], dome:1 }, railc:{ range:720, col:[150, 205, 255] }, repair:{ range:170, col:[125, 255, 176], dome:1 },
@@ -2108,7 +2122,7 @@ const MODS = [ ['bomber', 'Bombplansflygel', 'Två bombplan som dyker mot de st�
 const SLOTCOL = { orbit:COL.teal, station:COL.blue, surface:COL.gold };
 const RESCOL = { metal:COL.metal, energy:COL.energy, xeno:COL.violet };
 const DLG = { on:(() => { try { return localStorage.getItem('lr-dlg') !== '0'; } catch (_) { return true; } })(), set(v){ this.on = v; try { localStorage.setItem('lr-dlg', v ? '1' : '0'); } catch (_) {} } };
-const CHAR = { okoro:{ name:'Admiral Okoro', role:'Lightreapers Command', col:'#46e3c8' }, juno:{ name:'Captain Juno Rask', role:'Expeditions', col:'#ff8a3d' }, clerk:{ name:'Clerk Seventeen', role:'The Court of the Compact', col:'#8fd8ff' }, lind:{ name:'Admiral Lind', role:'Earth Space Defence', col:'#46e3c8' }, mimer:{ name:'MIMER', role:'Sunsmith ship computer', col:'#9ba2d0' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
+const CHAR = { vael:{ name:'Assessor Vael', role:'The Court of the Compact', col:'#ffd27a' }, okoro:{ name:'Admiral Okoro', role:'Lightreapers Command', col:'#46e3c8' }, juno:{ name:'Captain Juno Rask', role:'Expeditions', col:'#ff8a3d' }, clerk:{ name:'Clerk Seventeen', role:'The Court of the Compact', col:'#8fd8ff' }, lind:{ name:'Admiral Lind', role:'Earth Space Defence', col:'#46e3c8' }, mimer:{ name:'MIMER', role:'Sunsmith ship computer', col:'#9ba2d0' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
 const ST = {
   intro1:"Log 214. The seal is answering. It is singing. I think it has been waiting for us.",
   intro2:"Smith, this is Lind. Something big is coming through the gate on Mars, and it is heading for Earth.",
@@ -2129,6 +2143,8 @@ const ST = {
   cargoLost:"A cargo drone from the outer planets was shot down. It is a long way in from Jupiter and Saturn. Escort them, or build defences along the route.",
   qK:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold Q to charge, aim with the mouse, release to fire. It goes through everything and cracks shields.",
   qT:"Sunbeam online. This is what the Sunsmith was built for: cutting asteroids in half. Hold the beam button and drag to aim, release to fire.",
+  bq:"Wing launch ready. Press Q and eight fighters burst out of the hangar and hunt anything near you for nine seconds.",
+  be:"Bomber run ready. Press E and three bombers sweep in behind you and carpet the line ahead with bombs. Point the ship where you want it.",
   lq:"Reaping spin ready. Press Q and the Scythe whirls its blades all the way around you. No aiming. Everything close gets cut twice and thrown back.",
   le:"Harvest ready. Press E and the Scythe devours the biggest ship close to you. Whole. It also repairs you. I prefer not to think about how.",
   gqK:"Gravity well ready. Hold Q to aim, release to drop it. Small ships get sucked in. The big ones only slow down, but they do slow down.",
@@ -2200,7 +2216,10 @@ const CH2STORY = {
   2:[["clerk", "\u00abTHE COURT OF THE COMPACT IS IN SESSION. MATTER: SOWING SEVEN. CHARGE: UNAUTHORISED RESISTANCE BY A CROP.\u00bb"], ["juno", "Captain Juno Rask. Quick question: do we get a lawyer?"], ["mimer", "I have checked. There is no option to plead not guilty."]],
   3:[["clerk", "\u00abTHE COURT WILL NOW RECORD THE DEFENDANT'S ASSETS.\u00bb"], ["mimer", "Scribes. They stamp a seal on one of our stations, and when the seal closes the court destroys it. Kill the Scribe before it finishes."], ["okoro", "They are taking inventory. Of us."]],
   4:[["clerk", "\u00abTHE COURT NOTES THAT THE OUTER WORLDS WERE SETTLED WITHOUT A PERMIT.\u00bb"], ["juno", "We filed the paperwork. It took a hundred years. You would know."], ["okoro", "Whatever happens out there this round decides what we keep."]],
-  5:[["mimer", "The court has moved past the outer worlds. Jupiter and Ceres are the front now."]],
+  5:[["mimer", "The court has moved past the outer worlds. Jupiter and Ceres are the front now."], ["clerk", "\u00abTHE COURT WILL NOW HEAR WITNESSES.\u00bb"], ["juno", "Witnesses. Great. Do we get any?"]],
+  6:[["clerk", "\u00abFIRST HEARING. THE DOCKET WILL NOW APPROACH THE DEFENDANT.\u00bb"], ["okoro", "That ship is the court itself. Nothing we have can scratch it. Hold the line until the round is over, then we hear what they want."]],
+  7:[["vael", "\u00abA QUESTION, OUTSIDE THE RECORD. WHY DO YOU DEFEND WORLDS YOU HAVE ALREADY LOST?\u00bb"], ["okoro", "Because they were ours."], ["vael", "\u00ab...NOTED. NOT IN THE RECORD. JUST NOTED.\u00bb"], ["mimer", "That was Assessor Vael. A Judge. I have no idea what just happened."]],
+  8:[["clerk", "\u00abTHE JURY HAS BEEN EMPANELLED.\u00bb"], ["juno", "Twelve of them, flying in a circle, protecting each other. Very fair. Break one and the rest are naked."]],
   9:[["mimer", "The inner ring. Mars, Earth, Venus, Mercury. There is nowhere further to fall back to."]],
 };
 const STORY = {
@@ -2244,7 +2263,7 @@ const BOOSTS = [
   { id:'thrust', kind:'passive', name:'Efterbrännare', max:3, desc:() => '+10 % fart och kortare väntetid för rusning.' },
   { id:'crit', kind:'passive', name:'Kritisk lins', max:3, desc:() => '+8 % chans till dubbel skada.' },
   { id:'twin', kind:'passive', name:'Tvillingmagasin', max:2, desc:() => '+1 skott för pulskanon, robotar och drönare.' },
-  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => { let sh = 'solsmeden'; try { sh = (game && game.ship) || 'solsmeden'; } catch (_) {} return ({ solsmeden:'The Sunbeam and Solar Flare', vaktaren:'The shield wall and tractor beam', ingenjoren:'The quick turret and Overclock', spoket:'The gravity well and phase jump', lien:'The reaping spin and Harvest' })[sh] + ' use 15% less solar charge.'; } },
+  { id:'cool', kind:'passive', name:'Kylsystem', max:3, desc:() => { let sh = 'solsmeden'; try { sh = (game && game.ship) || 'solsmeden'; } catch (_) {} return ({ solsmeden:'The Sunbeam and Solar Flare', vaktaren:'The shield wall and tractor beam', ingenjoren:'The quick turret and Overclock', spoket:'The gravity well and phase jump', lien:'The reaping spin and Harvest', barare:'The wing launch and bomber run' })[sh] + ' use 15% less solar charge.'; } },
   { id:'sail', kind:'passive', name:'Solsegel', max:3, desc:() => 'Solladdningen fylls 25 % snabbare.' },
   { id:'nano', kind:'passive', name:'Nanoreparation', max:3, desc:() => 'Lagar 1 skrov per sekund.' },
   { id:'area', kind:'passive', name:'Vid fokus', max:3, desc:() => '+15 % yta för explosioner, blad, minor och blixtar.' },
@@ -2285,7 +2304,7 @@ class Sim {
     this.deliv = { metal:0, energy:0, xeno:0 }; this.scrapGot = 0; this.dieT = 0;
     this.hero = { x:0, z:0, vx:0, vz:0, ang:0, hp:100, max:100, inv:0, dead:false, deadT:0, dashT:0, dashCd:0, qCd:0, eCd:0, qMax:12, eMax:15,
       beam:null, nova:null, bladeAng:0, level:1, xp:0, xpNext:12, hurtT:0, regenT:0, muzzle:0, trailT:0, hidden:false };
-    this.qUnlocked = false; this.eUnlocked = false; this.ship = 'solsmeden'; this.walls = []; this.tractor = null; this.qturrets = []; this.swarm = []; this.wells = []; this.phaseFx = []; this.sweeps = []; this.harvests = []; this.stacks = 0;
+    this.qUnlocked = false; this.eUnlocked = false; this.ship = 'solsmeden'; this.walls = []; this.tractor = null; this.qturrets = []; this.swarm = []; this.wells = []; this.phaseFx = []; this.sweeps = []; this.harvests = []; this.stacks = 0; this.bombRuns = [];
     this.res = { metal:0, energy:0, xeno:0 };
     if (this.arena) this.setupArena(); else { this.setupWorld(); if (this.kind === 'attract') this.setupAttract(); else this.setupGame(); }
   }
@@ -2326,7 +2345,7 @@ class Sim {
     this.round = 7; this.phase = 'play'; this.roundT = 20; this.plan = this.makePlan(7).filter(e => e.t > 20 && e.type !== 'encircle');
     const E = this.earth; this.hero.x = E.x + 110; this.hero.z = E.z; this.camX = this.hero.x; this.camZ = this.hero.z;
   }
-  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; this.ship = Meta.d.ships[Meta.d.ship] === 2 ? Meta.d.ship : 'solsmeden'; if (this.ship === 'vaktaren') h.max += 30; if (this.ship === 'ingenjoren') this.res.metal += 150; if (this.ship === 'spoket') h.max -= 15; if (this.ship === 'lien') h.max += 20; h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
+  applyMeta(){ const L = id => Meta.lv(id), h = this.hero; this.ship = Meta.d.ships[Meta.d.ship] === 2 ? Meta.d.ship : 'solsmeden'; if (this.ship === 'vaktaren') h.max += 30; if (this.ship === 'ingenjoren') this.res.metal += 150; if (this.ship === 'spoket') h.max -= 15; if (this.ship === 'lien') h.max += 20; if (this.ship === 'barare') { h.max += 10; this.W.drone = Math.max(this.W.drone || 0, 1); } h.max += 10 * L('hull'); h.hp = h.max; this.charge = 30 + 15 * L('battery');
     const w = Meta.d.wpn, wi = START_WPN.indexOf(w); if (wi > 0 && wi <= L('weapon')) { this.W.pulse = 0; this.W[w] = 1; }
     this.res.metal += 50 * L('supply'); this.metaRerolls = L('luck'); this.xpMeta = 1 + 0.05 * L('veteran'); this.reserves += L('reserveU');
     this.es.max = Math.round(this.es.max * (1 + 0.1 * L('planet'))); this.es.hp = this.es.max; }
@@ -2383,7 +2402,7 @@ class Sim {
   prewarm(sec){ this.silent = true; const dt = 1 / 30; for (let t = 0; t < sec; t += dt) this.update(dt); this.silent = false; this.rt = 0; this.banner = null; }
 
   /* ----- dialogs and tutorial ----- */
-  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (this.mode === 'surv') { if (opts.then) opts.then(); return; } if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
+  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (who === 'mimer' && this.flags && this.flags.mimerGone) who = 'okoro'; if (this.mode === 'surv') { if (opts.then) opts.then(); return; } if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
   nextDialog(){
     const prev = this.dlg; this.dlg = null; if (prev && prev.then) prev.then();
     this.dlg = this.dlgQ.length ? this.dlgQ.shift() : null;
@@ -2422,7 +2441,7 @@ class Sim {
     this.t += dt; this.shake = Math.max(0, this.shake - dt * 30); this.punch *= Math.pow(0.02, dt); this.flash = Math.max(0, this.flash - dt * 2.5);
     if (!this.arena) { this.updatePlanets(); this.director(dt); this.updateRifts(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); if (this.phase === 'dying') this.updateDying(dt); }
     else this.arenaDirector(dt);
-    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt); this.updateWorlds(dt); this.updateJudges(dt);
+    this.updateHero(dt); this.updateTurrets(dt); this.updateFighters(dt); this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt); this.updateWorlds(dt); this.updateJudges(dt); this.updateCourt(dt);
     this.updateBullets(dt); this.updateMissiles(dt); this.updateShells(dt); this.updateShards(dt); this.updateParts(dt);
     keep(this.enemies, e => !e.dead); keep(this.bullets, b => b.life > 0); keep(this.missiles, m => m.life > 0); keep(this.shells, s => !s.done);
     keep(this.parts, p => p.life > 0); keep(this.nums, n => n.t < n.dur); keep(this.shards, s => !s.done); keep(this.fighters, f => f.hp > 0);
@@ -2442,11 +2461,12 @@ class Sim {
   startRound(n){
     if (this.kind === 'game' && !this.noSave && this.chap === 1) { if (n >= 7) revealShip('vaktaren'); let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; if (nb >= 12) revealShip('ingenjoren'); }
     if (this.chap === 2) { const ri = n <= 4 ? 0 : n <= 8 ? 1 : 2; if (ri !== this.ringI) { this.ringI = ri; this.ringBan = { text:this.ringName(ri).toUpperCase(), sub:'The court pushes inward. Hold these worlds.', t:0, dur:3.5 }; }
-      const ne = 2 + (ri >= 1 ? 1 : 0), a0 = rnd(TAU); this.entries = []; for (let i = 0; i < ne; i++) this.entries.push(a0 + i * TAU / ne + rnd(-0.4, 0.4)); }
+      const ne = 2 + (ri >= 1 ? 1 : 0), a0 = rnd(TAU); this.entries = []; for (let i = 0; i < ne; i++) this.entries.push(a0 + i * TAU / ne + rnd(-0.4, 0.4)); this.chEv = n; }
     this.stacks = 0; if (this.kind === 'game' && !this.silent) this.pickRuling(n);
     this.round = n; this.dr = this.kind === 'game' ? DMAP[Math.min(n, LAST_ROUND)] : n; this.horror = null; const d = this.dr; this.roundT = 0; this.phase = 'play'; this.plan = this.makePlan(d); if (this.kind === 'game' && n === 6 && this.chap === 1) { this.plan = this.plan.filter(e => e.t < 50 && e.type !== 'storm' && e.type !== 'devourer'); this.plan.push({ t:52, type:'horror' }); } this.bossRound = (d === 10 || d === 20);
     { let mp = 0; if (this.kind === 'game') for (const k in Meta.d.up) if (k !== 'weapon') mp += Meta.d.up[k] || 0; this.mHp = 1 + Math.min(0.5, 0.02 * mp); this.mCount = 1 + Math.min(0.3, 0.0125 * mp); }
     this.hpMul = this.kind === 'game' ? clamp(1 + 0.045 * (this.hero.level - (1 + 1.25 * d)), 1, 1.8) : 1; this.spawnAcc = 2 + Math.floor(d / 2);
+    if (this.chap === 2 && this.kind === 'game') { const D = this.roundDur(n); if (n === 6) this.plan.push({ t:5, type:'docket' }); if (n === 7 || n === 8 || n >= 10) this.plan.push({ t:D * 0.45, type:'jury' }); this.plan.sort((a, b) => a.t - b.t); }
     this.tm.hunter = 3; this.tm.crusher = 6; this.tm.bomber = 8; this.tm.ocannon = 12; this.freeRerolls = this.hasTurret('titan') ? 1 : 0; this.introView = false; this.introT = 0; this.miteAcc = 2;
     if (this.silent) return;
     if (this.kind === 'game') this.payUpkeep();
@@ -2583,7 +2603,7 @@ class Sim {
       const ax = e.x, az = e.z, bx = m.x, bz = m.z, L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1, segD = (x, z) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2, 0, 1); return Math.hypot(x - (ax + (bx - ax) * t), z - (az + (bz - az) * t)); };
       if (!h.dead && segD(h.x, h.z) < 10) { if ((e.chainT = (e.chainT || 0) - dt) <= 0) { e.chainT = 0.4; this.heroHurt(6); } }
       for (const t of this.turrets) if (!t.off && t.x && segD(t.x, t.z) < 14) this.structHurt(t, 10 * dt); } }
-  pickRuling(n){ if (this.chap !== 2 || n < 2) { this.ruling = null; return; } const ok = RULINGS.filter(R => R.id !== this.lastRuling && (R.id !== 'noflak' || this.turrets.some(t => t.type === 'flak')) && (R.id !== 'nolaser' || this.turrets.some(t => t.type === 'laser')));
+  pickRuling(n){ if (this.chap !== 2 || n < 2 || (this.noRulingUntil && n <= this.noRulingUntil)) { this.ruling = null; return; } const ok = RULINGS.filter(R => R.id !== this.lastRuling && (R.id !== 'noflak' || this.turrets.some(t => t.type === 'flak')) && (R.id !== 'nolaser' || this.turrets.some(t => t.type === 'laser')));
     const R = ok[(Math.random() * ok.length) | 0]; this.ruling = this.lastRuling = R.id; this.rulingT = 3; if (R.id === 'noshield') this.es.sh = 0; }
   actOptions(ring){ const held = this.worlds().filter(id => this.ringOf(id) === ring && !this.P[id].fallen), names = (L => L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0] || '')(held.map(id => tr(this.P[id].name)));
     if (!held.length) return [{ id:'none', name:'Nothing left to save', desc:'Every world out there has fallen. The crews pick through the wreckage: +150 metal.' }];
@@ -2596,7 +2616,32 @@ class Sim {
     if (id === 'strip') { this.res.metal += 250 * held.length; this.res.energy += 120 * held.length; abandon(); }
     if (id === 'fleet') { abandon(); if (!this.station) this.station = this.mkStation(); this.built.hangar = (this.built.hangar || 0) + 1; for (let i = 0; i < 4; i++) this.spawnFighter(); }
     if (id === 'hold') for (const t of this.turrets) if (held.includes(t.anchor)) t.lvl = Math.min(5, t.lvl + 1);
-    if (ring === 0 && held.length >= 2) revealShip('lien'); }
+    if (ring === 0 && held.length >= 2) revealShip('lien'); if (ring === 1 && !this.P.jupiter.fallen) revealShip('barare'); }
+  spawnEnforcers(){ const i0 = this.enemies.length; this.spawnGroup('enforcer', this.round >= 9 ? 2 : 1, { noJudge:true }); this.immNext = this.immNext === 'ship' ? 'stations' : 'ship'; for (const e of this.enemies.slice(i0)) e.imm = this.immNext;
+    this.banner = { text:'ENFORCERS', sub:this.immNext === 'ship' ? 'Immune to your ship. Your stations must stop them.' : 'Immune to your stations. You must stop them yourself.', t:0, dur:3.2 }; this.sfx('warn'); }
+  spawnJury(){ const s = this.spawnSource(), J = { x:s.x, z:s.z, ang:0, R:46, members:[], done:false }; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, e = this.spawnEnemy('juror', s.x + Math.cos(a) * J.R, s.z + Math.sin(a) * J.R, { spawnT:0.8 }); e.jury = J; J.members.push(e); }
+    this.juries = (this.juries || []).concat([J]); this.banner = { text:'THE JURY', sub:'Twelve ships shield each other. Break the ring in one place.', t:0, dur:3.2 }; this.sfx('warn'); }
+  startDocket(){ const id = ['jupiter', 'saturn', 'uranus', 'ceres'].find(w => this.P[w] && !this.P[w].fallen) || 'earth', p = this.P[id], d = Math.hypot(p.x, p.z) || 1;
+    this.docket = { at:id, x:p.x + p.x / d * (p.r + 170), z:p.z + p.z / d * (p.r + 170), t:0, spawn:4 }; this.banner = { text:'THE FIRST HEARING', sub:'The Docket has parked at ' + tr(p.name) + '. It cannot be harmed.', t:0, dur:3.6 }; this.sfx('alarm'); this.shake = 8; }
+  updateCourt(dt){ if (this.chap !== 2) return; this.wit = this.enemies.filter(e => e.type === 'witness' && !e.dead);
+    for (const J of this.juries || []) { if (J.done) continue; const alive = J.members.filter(e => !e.dead); if (!alive.length) { J.done = true; continue; } if (alive.length < J.members.length && !J.broken) { J.broken = true; this.banner = { text:'THE RING IS BROKEN', sub:'The jurors are exposed', t:0, dur:2 }; }
+      const T = this.P[this.planetTarget(J.x, J.z)] || this.earth, dx = T.x - J.x, dz = T.z - J.z, d = Math.hypot(dx, dz) || 1; J.ang += dt * 0.7; if (d > T.r + 60) { J.x += dx / d * 38 * dt; J.z += dz / d * 38 * dt; } else this.hitTarget(T, 14 * alive.length / 12 * dt, true); }
+    this.juries = (this.juries || []).filter(J => !J.done);
+    const D = this.docket; if (D && this.phase === 'play') { D.t += dt; D.spawn -= dt; if (D.spawn <= 0) { D.spawn = 9; for (let i = 0; i < 2; i++) { const e = this.spawnEnemy('bailiff', D.x + rnd(-30, 30), D.z + rnd(-30, 30), { spawnT:0.6 }); } } } }
+  drawCourt(ctx, dpr){ const v = this.view;
+    if (this.wit && this.wit.length) { ctx.globalCompositeOperation = 'lighter'; for (const w of this.wit) { v.proj(w.x, w.z, 3, P); glow(ctx, [255, 230, 170], P.x, P.y, 200 * P.s * 0.5, 0.12); for (const e of this.enemies) { if (e.dead || !JUDGE[e.type] || e === w || e.type === 'witness' || dist2(w.x, w.z, e.x, e.z) > 200 * 200) continue; v.proj(e.x, e.z, 3, P2); ctx.strokeStyle = 'rgba(255,224,150,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); } } ctx.globalCompositeOperation = 'source-over'; }
+    for (const J of this.juries || []) { const m = J.members; ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (a.dead || b.dead) continue; v.proj(a.x, a.z, 3, P); v.proj(b.x, b.z, 3, P2); ctx.strokeStyle = 'rgba(143,216,255,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); } ctx.globalCompositeOperation = 'source-over'; }
+    for (const e of this.enemies) if (!e.dead && e.imm) { v.proj(e.x, e.z, 3, P); txt(ctx, e.imm === 'ship' ? 'IMMUNE TO SHIP' : 'IMMUNE TO STATIONS', P.x, P.y - e.r * P.s - 14, 9, '#8fd8ff', 700, 'center'); }
+    const D = this.docket; if (D) { v.proj(D.x, D.z, 4, P); ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 210, 122], P.x, P.y, 90 * P.s, 0.35); glow(ctx, [143, 216, 255], P.x, P.y, 60 * P.s, 0.3); ctx.globalCompositeOperation = 'source-over';
+      this.spr(ctx, SPR.scribe, D.x, D.z, 4, Math.PI * 0.5 + Math.sin(this.rt * 0.3) * 0.05, 5, 1, dpr, 0); txt(ctx, 'THE DOCKET', P.x, P.y - 70 * P.s, 11, '#ffd27a', 700, 'center'); txt(ctx, 'FIRST HEARING', P.x, P.y - 70 * P.s + 13, 9, '#8fd8ff', 700, 'center'); } }
+  hearingWho(){ const c = Meta.d.ch1end; return c && c.stays ? 'saarinen' : 'mimer'; }
+  hearingOptions(){ const w = this.hearingWho() === 'saarinen' ? 'Dr. Saarinen' : 'MIMER';
+    return [{ id:'surrender', name:`Hand over ${w}`, desc:`The court is satisfied, for now: no rulings for the next two rounds and fewer Judges for the rest of act 2. ${w} will not come back.` },
+      { id:'refuse', name:'Refuse', desc:'Contempt of court. The Judges become 15% tougher and Scribes come more often. The record will note your defiance: +1 piece of evidence for the trial.' }]; }
+  applyHearing(id){ const w = this.hearingWho(); if (id === 'surrender') { this.flags.surrender = 1; this.noRulingUntil = this.round + 2; this.bal = Object.assign({}, this.bal, { count:this.bal.count * 0.85 }); if (w === 'mimer') this.flags.mimerGone = 1; else this.flags.saarinenGone = 1; }
+    else { this.flags.contempt = 1; this.evidence = (this.evidence || 0) + 1; this.bal = Object.assign({}, this.bal, { hp:this.bal.hp * 1.15 }); } }
+  /* ----- The Carrier ----- */
+  carrier(){ return this.ship === 'barare'; }
   /* ----- The Scythe ----- */
   scythe(){ return this.ship === 'lien'; }
   makePlan(r){
@@ -2639,7 +2684,8 @@ class Sim {
       if (!this.hero.dead) { const mr = this.bal.count * (this.mCount || 1) * (1.5 + 0.35 * (r - 1)) * (0.8 + 0.9 * p) * fin * (this.kind === 'game' ? 0.33 : crowd) * focus * (this.bossRound ? 0.5 : 1), mg = 2 + Math.floor(r / 4); this.miteAcc += mr * dt; if (this.miteAcc >= mg) { this.miteAcc -= mg; if (this.enemies.length < 260) this.spawnSwarm(mg); } }
       if (!this.bossRound) {
         if (r >= 3) { tm.hunter -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.hunter <= 0) { if (this.chap === 2 && this.round <= 8) { tm.hunter = Math.max(11, 18 - r * 0.4); this.spawnGroup('scribe', this.round >= 4 ? 2 : 1); } else { tm.hunter = Math.max(6, 15 - r * 0.6); this.spawnGroup('hunter', r >= 8 ? 3 : 2); } } }
-        if (r >= 4) { tm.crusher -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
+        if (r >= 4) { tm.crusher -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.crusher <= 0) { tm.crusher = Math.max(10, 22 - r * 0.6); if (this.chap === 2 && this.round >= 7) this.spawnEnforcers(); else this.spawnGroup('crusher', r >= 17 ? 3 : r >= 13 ? 2 : 1); } }
+        if (this.chap === 2 && this.round >= 5) { tm.wit = (tm.wit ?? 8) - dt * focus; if (tm.wit <= 0) { tm.wit = 22; this.spawnGroup('witness', this.round >= 8 ? 2 : 1); if (!this.flags.witness) { this.flags.witness = 1; this.banner = { text:'WITNESSES', sub:'Judges near a Witness take much less damage. Kill the Witness first.', t:0, dur:3.2 }; } } }
         if (r >= 6) { tm.bomber -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.bomber <= 0) { tm.bomber = Math.max(12, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } }
       }
     } else if (this.phase === 'clear') { if (!this.enemies.length && !this.bossBoom) this.roundComplete(); }
@@ -2647,6 +2693,8 @@ class Sim {
   fireEvent(ev){
     const r = this.dr || this.round;
     if (ev.type === 'horror') { this.startHorror(); return; }
+    if (ev.type === 'jury') { this.spawnJury(); return; }
+    if (ev.type === 'docket') { this.startDocket(); return; }
     if (ev.type === 'siege') { const E = this.earth, n = Math.round(8 + r * 0.9), a0 = rnd(TAU); for (let i = 0; i < n; i++) { const a = a0 + i * TAU / n * 0.7, R = rnd(240, 300), e = this.spawnEnemy(i % 4 === 3 && r >= 6 ? 'crusher' : 'drone', E.x + Math.cos(a) * R, E.z + Math.sin(a) * R); e.goal = 'earth'; this.part(e.x, e.z, 0, 0, 0.4, COL.pink, 16, 'flash'); }
       if (r >= 9) this.spawnGroup('bomber', 2); if (!this.silent) { this.banner = { text:'EARTH UNDER SIEGE', sub:'They are coming in close to Earth', t:0, dur:2.6 }; this.sfx('warn'); } return; }
     if (ev.type === 'rift') this.openRift();
@@ -2751,10 +2799,10 @@ class Sim {
     this.recalcShield(); this.es.sh = this.es.shMax; if (this.horrorDone) { this.horrorDone = false; this.es.hp = Math.max(this.es.hp, this.es.max * 0.35); }
     this.bullets.length = 0; this.missiles.length = 0; this.shells.length = 0; this.rifts.length = 0; this.bossRound = false; this.mines.length = 0; this.trail.length = 0; this.rails.length = 0;
     if (r >= LAST_ROUND && this.chap === 2) { this.phase = 'won'; this.say('mimer', 'That is as far as the prototype goes. The court has more to say.', { then:() => this.onEnd && this.onEnd(true, Object.assign(this.stats(), { ch2:true })) }); return; }
-    if (r >= LAST_ROUND) { this.phase = 'won'; const f = this.flags; if (this.kind === 'game' && !this.noSave) revealShip('spoket'); this.say('signal', ST.win2);
+    if (r >= LAST_ROUND) { this.phase = 'won'; const f = this.flags; if (this.kind === 'game' && !this.noSave) { revealShip('spoket'); Meta.d.ch1end = { stays:!!f.saarinenStays, sigil:!!f.sigil }; Meta.save(); } this.say('signal', ST.win2);
       if (f.sigil && f.saarinenStays) { this.say('saarinen', ST.endA1); this.say('lind', ST.endA2); } else if (f.sigil) { this.say('lind', ST.endB0); this.say('saarinen', ST.endB1); this.say('lind', ST.endB2); } else { this.say('lind', ST.win1); this.say('lind', ST.win3); }
       this.say('okand', ST.epi, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
-    this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level'); this.ruling = null; for (const st of [...this.turrets, ...this.outposts]) st.sealed = null;
+    this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level'); this.ruling = null; if (this.chap === 2 && this.docket) { this.docket = null; this.pendingHearing = true; } this.juries = []; for (const st of [...this.turrets, ...this.outposts]) st.sealed = null;
     if (this.chap === 2 && (r === 4 || r === 8)) { const ring = r === 4 ? 0 : 1, ids = this.worlds().filter(id => this.ringOf(id) === ring), held = ids.filter(id => !this.P[id].fallen).map(id => tr(this.P[id].name)), lost = ids.filter(id => this.P[id].fallen).map(id => tr(this.P[id].name));
       this.say('mimer', `End of act ${ring + 1}. The court is moving past the ${ring === 0 ? 'outer' : 'middle'} worlds and will strike further in next round.`);
       const ringN = ring; this.say('mimer', held.length ? `We still hold ${held.join(' and ')}. ${lost.length ? 'We lost ' + lost.join(' and ') + '.' : 'We did not lose a single world.'} What we held stays ours, but they will keep coming for it.` : `We lost every world out there: ${lost.join(', ')}.`); this.pendingAct = ringN; }
@@ -2826,14 +2874,14 @@ class Sim {
   }
 
   /* ----- hero ----- */
-  speed(){ return 190 * (1 + 0.1 * this.W.thrust) * (this.ship === 'vaktaren' ? 0.9 : this.ship === 'spoket' ? 1.15 : this.ship === 'lien' ? 1.05 : 1); }
+  speed(){ return 190 * (1 + 0.1 * this.W.thrust) * (this.ship === 'vaktaren' ? 0.9 : this.ship === 'spoket' ? 1.15 : this.ship === 'lien' ? 1.05 : this.ship === 'barare' ? 0.95 : 1); }
   warden(){ return this.ship === 'vaktaren'; }
   engineer(){ return this.ship === 'ingenjoren'; }
   ghost(){ return this.ship === 'spoket'; }
-  shipCol(){ return this.warden() ? '#46e3c8' : this.engineer() ? '#ff9a3c' : this.ghost() ? '#a77bff' : this.scythe() ? '#b6ff4a' : '#ffb547'; }
-  shipLabel(){ return this.warden() ? 'WARDEN' : this.engineer() ? 'ENGINEER' : this.ghost() ? 'GHOST' : this.scythe() ? 'SCYTHE' : 'SOLSMEDEN'; }
-  qIcon(){ return this.warden() ? 'wall' : this.engineer() ? 'turret' : this.ghost() ? 'well' : this.scythe() ? 'scythe' : 'beam'; }
-  eIcon(){ return this.warden() ? 'tractor' : this.engineer() ? 'overclock' : this.ghost() ? 'phase' : this.scythe() ? 'harvest' : 'nova'; }
+  shipCol(){ return this.warden() ? '#46e3c8' : this.engineer() ? '#ff9a3c' : this.ghost() ? '#a77bff' : this.scythe() ? '#b6ff4a' : this.carrier() ? '#5b8cff' : '#ffb547'; }
+  shipLabel(){ return this.warden() ? 'WARDEN' : this.engineer() ? 'ENGINEER' : this.ghost() ? 'GHOST' : this.scythe() ? 'SCYTHE' : this.carrier() ? 'CARRIER' : 'SOLSMEDEN'; }
+  qIcon(){ return this.warden() ? 'wall' : this.engineer() ? 'turret' : this.ghost() ? 'well' : this.scythe() ? 'scythe' : this.carrier() ? 'wing' : 'beam'; }
+  eIcon(){ return this.warden() ? 'tractor' : this.engineer() ? 'overclock' : this.ghost() ? 'phase' : this.scythe() ? 'harvest' : this.carrier() ? 'bombs' : 'nova'; }
   nearHero(x, z, R){ const h = this.hero; return !h.dead && dist2(x, z, h.x, h.z) < R * R; }
   dashMax(){ return 2.8 * (1 - 0.15 * this.W.thrust) * (this.ship === 'spoket' ? 0.7 : 1); }
   rateMul(){ return 1 + 0.12 * this.W.rate; }
@@ -2896,6 +2944,7 @@ class Sim {
     return { x:ax + rx, z:az + rz };
   }
   useQ(ang, p = 0.7){ const h = this.hero; if (h.dead) return; if (this.kind === 'game') { if (this.charge < this.qCost() || h.qCd > 0) return; this.charge -= this.qCost(); h.qCd = 7; } else { if (h.qCd > 0) return; h.qCd = h.qMax; }
+    if (this.carrier()) { for (let i = 0; i < 8; i++) { const a = i * TAU / 8; this.swarm.push({ x:h.x + Math.cos(a) * 20, z:h.z + Math.sin(a) * 20, vx:Math.cos(a) * 240, vz:Math.sin(a) * 240, t:9, cd:0, tg:null, wob:Math.random() * TAU, col:[91, 140, 255] }); } this.lastUse.q = this.rt; this.sfx('dash'); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.scythe()) { this.spin = { t:0, dur:0.6, R:210, hits:new Map(), lastHit:new Map() }; h.inv = Math.max(h.inv, 0.65); this.lastUse.q = this.rt; this.sfx('blades'); this.sfx('dash'); this.shake = Math.max(this.shake, 4); this.part(h.x, h.z, 0, 0, 0.45, [182, 255, 74], 230, 'shock'); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.ghost()) { const d = 170 + 110 * p, cx = h.x + Math.cos(ang) * d, cz = h.z + Math.sin(ang) * d; this.wells.push({ x:cx, z:cz, t:5 + p, max:5 + p, R:150 + 30 * p }); this.lastUse.q = this.rt; this.sfx('gravity'); this.ring(cx, cz, COL.violet, 150, 0.4); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
     if (this.engineer()) { const cx = h.x + Math.cos(ang) * 70, cz = h.z + Math.sin(ang) * 70; if (this.qturrets.length >= 2) this.qturrets.shift(); this.qturrets.push({ x:cx, z:cz, t:12 + 6 * p, max:12 + 6 * p, cd:0.3, aim:ang, fire:0 }); this.lastUse.q = this.rt; this.sfx('build'); this.ring(cx, cz, [255, 154, 60], 40, 0.3); if (this.obj && this.obj.id === 'useQ') this.obj = null; return; }
@@ -2907,6 +2956,7 @@ class Sim {
     if (this.kind === 'game') { if (this.charge < this.eCost() || h.eCd > 0) return; this.charge -= this.eCost(); h.eCd = 8; } else { if (h.eCd > 0) return; h.eCd = h.eMax; }
     if (this.warden()) { let best = null, bm = 0; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const d2 = dist2(h.x, h.z, e.x, e.z); if (d2 > 560 * 560) continue; const m = (ET[e.type].mass || 1) * (e.elite ? 2 : 1) * (1 - Math.sqrt(d2) / 1200); if (m > bm) { bm = m; best = e; } }
       this.tractor = { e:best, t:3.5 }; this.lastUse.e = this.rt; this.sfx('beam', 0.6); return; }
+    if (this.carrier()) { const a = h.ang; this.bombRuns.push({ x:h.x - Math.cos(a) * 160, z:h.z - Math.sin(a) * 160, dx:Math.cos(a), dz:Math.sin(a), t:0, drop:0 }); this.lastUse.e = this.rt; this.sfx('warn'); return; }
     if (this.scythe()) { let best = null, bm = -1; for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const d2 = dist2(h.x, h.z, e.x, e.z); if (d2 > 290 * 290) continue; const m = e.type === 'boss' ? 0.5 : e.max; if (m > bm) { bm = m; best = e; } }
       if (!best) { if (this.kind === 'game') { toast('Nothing close enough to harvest'); this.charge += this.eCost(); h.eCd = 0; } return; }
       const big = best.type === 'boss' || best.type === 'devourer'; this.harvests.push({ x:best.x, z:best.z, t:0.5 }); if (big) this.hurt(best, best.max * 0.06, 1); else { best.sh = 0; best.hp = 0; this.kill(best, 1); this.num(best.x, best.z, 'HARVEST', false, [182, 255, 74], 16); }
@@ -2928,7 +2978,7 @@ class Sim {
     const h = this.hero; if (h.dead || this.overlay || !(this.phase === 'play' || this.phase === 'clear')) return;
     if (act === 'jump') { if (this.chap !== 2 || !this.nearJump) return; this.jumpOpen = this.jumpOpen ? null : this.nearJump; this.sfx('ui'); this.onJump && this.onJump(this.jumpOpen); return; }
     if (act === 'build') { if (this.mode !== 'surv' || !this.nearS) return; this.qb = this.qb ? null : this.nearS; this.qbTab = null; this.lastUse.build = this.rt; this.sfx('ui'); this.onQuick && this.onQuick(this.qb); return; }
-    if (act === 'q' && this.scythe() && this.qUnlocked && this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0) this.useQ(h.ang, 1); return; }
+    if (act === 'q' && (this.scythe() || this.carrier()) && this.qUnlocked && this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0) this.useQ(h.ang, 1); return; }
     if (act === 'q') { if (!this.qUnlocked) return; if (this.kind === 'game') { if (this.charge >= this.qCost() && h.qCd <= 0 && h.qHold == null) h.qHold = 0; } else this.useQ(this.aimAngle()); }
     else if (act === 'e') { if (this.eUnlocked) this.useE(); }
     else if (act === 'dash') { let dx = this.input.x, dz = this.input.z; if (this.stick) { dx = this.stick.dx; dz = this.stick.dz; } if (!dx && !dz) { dx = Math.cos(h.ang); dz = Math.sin(h.ang); } this.useDash(dx, dz); }
@@ -2974,14 +3024,14 @@ class Sim {
       for (const e of this.enemies) { if (e.dead) continue; const dx = m.x - e.x, dz = m.z - e.z, d = Math.hypot(dx, dz) || 1; if (d < pr && e.type !== 'boss') { const k = 40 / ET[e.type].mass * dt; e.x += dx / d * k; e.z += dz / d * k; } if (d < 20 + e.r) trig = true; }
       if (trig) { if (W.evoMine) { m.hole = 2.6; m.t = 4; this.sfx('charge', 0.5); } else { this.aoe(m.x, m.z, 55 * area, (26 + 9 * W.mine) * dm, 1); this.explode(m.x, m.z, 12, COL.violet, 0.8); this.sfx('boom', 0.3); m.t = 0; } } }
     this.mines = this.mines.filter(m => m.t > 0);
-    if (W.drone > 0) { const n = 1 + Math.floor(W.drone / 2) + W.twin; while (this.drones.length < n) this.drones.push({ x:h.x, z:h.z, cd:Math.random() * 0.6, ang:0, tt:0 }); if (this.drones.length > n) this.drones.length = n;
+    if (W.drone > 0) { const n = 1 + Math.floor(W.drone / 2) + W.twin + (this.carrier() ? 2 : 0); while (this.drones.length < n) this.drones.push({ x:h.x, z:h.z, cd:Math.random() * 0.6, ang:0, tt:0 }); if (this.drones.length > n) this.drones.length = n;
       this.drones.forEach((d, i) => { const hunt = W.evoDrone > 0; let tx, tz;
         if (hunt) { const tg = this.nearestEnemy(d.x, d.z, 520); if (tg) { const a = this.t * 1.5 + i * 2; tx = tg.x + Math.cos(a) * 60; tz = tg.z + Math.sin(a) * 60; } }
         if (tx === undefined) { const a = this.t * 1.6 + i * TAU / n; tx = h.x + Math.cos(a) * 36; tz = h.z + Math.sin(a) * 36; }
         const k = Math.min(1, dt * (hunt ? 4 : 8)); d.x += (tx - d.x) * k; d.z += (tz - d.z) * k;
         if (W.fusPhoenix) { d.tt -= dt; if (d.tt <= 0) { d.tt = 0.08; this.trail.push({ x:d.x, z:d.z, t:1, tick:0 }); } }
         d.cd -= dt * rate; if (d.cd <= 0) { const tg = this.nearestEnemy(d.x, d.z, hunt ? 300 : 330); if (tg) { d.cd = hunt ? 0.35 : 0.7; const a = Math.atan2(tg.z - d.z, tg.x - d.x), crit = Math.random() < this.critP(); d.ang = a;
-            this.bullets.push({ x:d.x, z:d.z, vx:Math.cos(a) * 620, vz:Math.sin(a) * 620, life:0.6, dmg:(6 + 2 * W.drone) * dm * (crit ? 2 : 1), crit, owner:1, col:COL.teal, pierce:0, r:2.5, last:null, big:false }); } else d.cd = 0.2; } }); }
+            this.bullets.push({ x:d.x, z:d.z, vx:Math.cos(a) * 620, vz:Math.sin(a) * 620, life:0.6, dmg:(6 + 2 * W.drone) * dm * (crit ? 2 : 1) * (this.carrier() ? 1.5 : 1), crit, owner:1, col:this.carrier() ? [91, 140, 255] : COL.teal, pierce:0, r:2.5, last:null, big:false }); } else d.cd = 0.2; } }); }
     else if (!W.fusPhoenix) this.drones.length = 0;
     if (W.trail > 0) { tm.trail = (tm.trail ?? 0) - dt; if (tm.trail <= 0 && Math.hypot(h.vx, h.vz) > 40) { tm.trail = 0.07; this.trail.push({ x:h.x - Math.cos(h.ang) * 12, z:h.z - Math.sin(h.ang) * 12, t:1.1 + 0.3 * W.trail, tick:0 }); } }
     if (W.evoTrail && h.dashT > 0) { tm.comet = (tm.comet ?? 0) - dt; if (tm.comet <= 0) { tm.comet = 0.035; this.trail.push({ x:h.x, z:h.z, t:0.45, tick:0, comet:true }); } }
@@ -3006,6 +3056,8 @@ class Sim {
         if (d < R + e.r) { n.hit.add(e); this.hurt(e, 70 * dm, 1); if (e.type !== 'boss') { const k = 300 / ET[e.type].mass; e.vx += dx / d * k; e.vz += dz / d * k; } } }
       if (n.t > 0.6) h.nova = null; }
     this.updateWarden(dt); this.updateEngineer(dt); this.updateGhost(dt); for (const w of this.sweeps) w.t -= dt; this.sweeps = this.sweeps.filter(w => w.t > 0);
+    for (const B of this.bombRuns) { B.t += dt; B.drop -= dt; const L = B.t * 380; if (B.drop <= 0 && L < 680) { B.drop = 0.1; const x = B.x + B.dx * L, z = B.z + B.dz * L; this.aoe(x, z, 62, 80 * this.dmgMul(), 1); this.explode(x, z, 18, [91, 140, 255], 0.9); this.sfx('boom', 0.35); } }
+    this.bombRuns = this.bombRuns.filter(B => B.t < 2.2);
     if (this.spin) { const S = this.spin, h = this.hero, dm = this.dmgMul(); S.t += dt; const a = S.t / S.dur * TAU * 1.5;
       for (const e of this.enemies) { if (e.dead || e.spawnT > 0) continue; const dx = e.x - h.x, dz = e.z - h.z, d = Math.hypot(dx, dz) || 1; if (d > S.R + e.r) continue; const ea = Math.atan2(dz, dx), wrap = x => Math.abs(Math.atan2(Math.sin(x), Math.cos(x))), da = Math.min(wrap(ea - a), wrap(ea - a - Math.PI)); if (da > 0.55 && d > 60) continue;
         const n = S.hits.get(e) || 0, last = S.hits.get(e) ? S.lastHit.get(e) : -9; if (n >= 2 || S.t - last < 0.22) continue; S.hits.set(e, n + 1); S.lastHit.set(e, S.t);
@@ -3146,6 +3198,9 @@ class Sim {
               if (d < 110) { if (!e.sealOn && !tg.sealed) { e.sealOn = true; e.sealT = 8; tg.sealed = e; if (!this.flags.seal) { this.flags.seal = 1; this.banner = { text:'A SCRIBE IS PASSING SENTENCE', sub:'Kill it within 8 seconds or the station is destroyed', t:0, dur:3 }; } this.sfx('warn'); }
                 if (e.sealOn) { e.sealT -= dt; if (e.sealT <= 0) { e.sealOn = false; tg.sealed = null; this.execute(tg); e.tgS = null; } } } else if (e.sealOn && d > 220) { e.sealOn = false; tg.sealed = null; } }
             else { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * e.spd; wz = dz / d * e.spd; } break; }
+          case 'witness': { const dhd = Math.sqrt(dh2) || 1; if (heroOk && dhd < 240) { wx = -dhx / dhd * e.spd * 1.25; wz = -dhz / dhd * e.spd * 1.25; } else { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1, k = d > E.r + 240 ? 1 : -0.4; wx = dx / d * e.spd * k + (-dz / d) * e.spd * 0.3; wz = dz / d * e.spd * k + (dx / d) * e.spd * 0.3; } break; }
+          case 'enforcer': { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1; if (d > E.r + 90) { wx = dx / d * e.spd; wz = dz / d * e.spd; } else { e.beamOn = true; this.hitTarget(E, (16 + this.round) * dt, true); e.ang = angLerp(e.ang, Math.atan2(dz, dx), Math.min(1, dt * 4)); } break; }
+          case 'juror': { const J = e.jury; if (J && !J.done) { const i = J.members.indexOf(e), a = J.ang + i * TAU / J.members.length, tx = J.x + Math.cos(a) * J.R, tz = J.z + Math.sin(a) * J.R; wx = clamp((tx - e.x) * 4, -220, 220); wz = clamp((tz - e.z) * 4, -220, 220); direct = true; } else { const dx = E.x - e.x, dz = E.z - e.z, d = Math.hypot(dx, dz) || 1; wx = dx / d * e.spd; wz = dz / d * e.spd; } break; }
           case 'drone': { let tx = E.x, tz = E.z; if (heroOk && (e.goal === 'hero' || dh2 < 170 * 170)) { tx = h.x; tz = h.z; }
             const dx = tx - e.x, dz = tz - e.z, d = Math.hypot(dx, dz) || 1, wob = Math.sin(e.t * 2.6 + e.seed) * e.wob; wx = (dx / d - dz / d * wob) * e.spd; wz = (dz / d + dx / d * wob) * e.spd; break; }
           case 'hunter': {
@@ -3180,7 +3235,7 @@ class Sim {
       if (!e.beamOn && e.state !== 'wind' && e.vx * e.vx + e.vz * e.vz > 4) e.ang = angLerp(e.ang, Math.atan2(e.vz, e.vx), Math.min(1, dt * 6));
       if (this.arena) { if (e.x < -240 || (this.arena.approach && dh2 < 256)) this.respawnArena(e); continue; }
       if (e.x * e.x + e.z * e.z < (this.sun.r + 8) * (this.sun.r + 8)) { this.hurt(e, 99999, 0); continue; }
-      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer' && e.type !== 'scribe') { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
+      if (e.type !== 'carrier' && e.type !== 'boss' && e.type !== 'devourer' && e.type !== 'scribe' && e.type !== 'witness' && e.type !== 'enforcer' && !e.jury) { const T = this.chap === 2 ? this.targetOf(e) : null, E = T && T !== this.earth ? T : this.earth;
         if (dist2(e.x, e.z, E.x, E.z) < (E.r + e.r) * (E.r + e.r)) { this.hitTarget(E, ET[e.type].dmg * (e.elite ? 2 : 1) * (E === this.earth ? 1 : 1.8)); this.explode(e.x, e.z, e.r, COL.pink, 0.7); e.dead = true; continue; } }
       if (heroOk && e.spawnT <= 0 && e.touchCd <= 0 && e.type !== 'boss' && dh2 < (e.r + 10) * (e.r + 10)) {
         e.touchCd = 0.6; this.heroHurt(HDMG[e.type] * (e.elite ? 2 : 1)); const d = Math.sqrt(dh2) || 1, kb = 160 / ET[e.type].mass; e.vx -= dhx / d * kb; e.vz -= dhz / d * kb; }
@@ -3201,7 +3256,10 @@ class Sim {
     e.cd3 -= dt; if (e.cd3 <= 0) { e.cd3 = 7; for (let i = 0; i < 5; i++) this.spawnEnemy('drone', e.x + rnd(-40, 40), e.z + rnd(-40, 40)); }
   }
   hurt(e, dmg, src, showNum = true, crit = false){
-    if (e.dead || e.spawnT > 0 || e.horror) return; if (src === 1 && e.sh > 0 && this.know && this.know.sun) dmg *= 1.5; if (e.type === 'boss' && this.flags && this.flags.weakSpot && this.round >= LAST_ROUND) dmg *= 1.25; const shown = dmg;
+    if (e.dead || e.spawnT > 0 || e.horror) return; if (src === 1 && e.sh > 0 && this.know && this.know.sun) dmg *= 1.5;
+    if (this.chap === 2) { if (JUDGE[e.type] && e.type !== 'witness' && this.wit && this.wit.some(w => !w.dead && dist2(w.x, w.z, e.x, e.z) < 200 * 200)) dmg *= 0.55;
+      if (e.imm && (e.imm === 'ship' ? src === 1 : src !== 1 && src !== 0)) { dmg *= 0.1; if (this.t > (e.immT || 0)) { e.immT = this.t + 0.8; this.num(e.x, e.z - 10, 'IMMUNE', false, [143, 216, 255], 12); } }
+      if (e.jury && !e.jury.done) { const m = e.jury.members, i = m.indexOf(e), n = m.length, L = m[(i + n - 1) % n], R = m[(i + 1) % n]; if (!L.dead && !R.dead) dmg *= 0.15; } } if (e.type === 'boss' && this.flags && this.flags.weakSpot && this.round >= LAST_ROUND) dmg *= 1.25; const shown = dmg;
     if (e.sh > 0) { const a = Math.min(e.sh, dmg); e.sh -= a; dmg -= a; e.shT = 0.25; e.shRegen = 2.5; }
     if (dmg > 0) { e.hp -= dmg; e.flash = 0.07; }
     if (src === 1 && showNum && this.nums.length < 60) this.num(e.x, e.z, Math.round(shown), crit);
@@ -3306,8 +3364,8 @@ class Sim {
     const h = this.hero; if (this.built.academy) v *= 1.15; v *= this.xpMeta || 1; h.xp += v;
     while (h.xp >= h.xpNext) { h.xp -= h.xpNext; h.level++; h.xpNext = Math.round(h.xpNext * (this.kind === 'game' ? 1.2 : 1.18) + (this.kind === 'game' ? 8 : 6)); if (this.kind === 'game' && (h.level === 4 || h.level === 8 || h.level === 13)) this.newSlot = true; this.levelUps++; this.sfx('level');
       if (this.kind === 'game') {
-        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.scythe() ? ST.lq : this.ghost() ? (this.touch ? ST.gqT : ST.gqK) : this.engineer() ? (this.touch ? ST.nqT : ST.nqK) : this.warden() ? (this.touch ? ST.wqT : ST.wqK) : this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
-        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.scythe() ? ST.le : this.ghost() ? ST.ge : this.engineer() ? ST.ne : this.warden() ? (this.touch ? ST.weT : ST.weK) : this.touch ? ST.eT : ST.eK); }
+        if (h.level === 5) { this.qUnlocked = true; this.say('mimer', this.carrier() ? ST.bq : this.scythe() ? ST.lq : this.ghost() ? (this.touch ? ST.gqT : ST.gqK) : this.engineer() ? (this.touch ? ST.nqT : ST.nqK) : this.warden() ? (this.touch ? ST.wqT : ST.wqK) : this.touch ? ST.qT : ST.qK, { then:() => { if (!this.skipTut) this.obj = { id:'useQ', text:this.touch ? 'Tryck på strålknappen' : 'Tryck Q för Solstrålen', tut:true }; } }); }
+        if (h.level === 10) { this.eUnlocked = true; this.say('mimer', this.carrier() ? ST.be : this.scythe() ? ST.le : this.ghost() ? ST.ge : this.engineer() ? ST.ne : this.warden() ? (this.touch ? ST.weT : ST.weK) : this.touch ? ST.eT : ST.eK); }
       } else { if (h.level >= 3) this.qUnlocked = true; if (h.level >= 6) this.eUnlocked = true; } }
   }
   updateParts(dt){
@@ -3415,7 +3473,7 @@ class Sim {
     this.drawBg(ctx, cw, ch);
     if (!this.arena) { this.drawGrid(ctx); if (this.chap === 2) this.drawRings(ctx); this.drawAsteroids(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); if (this.chap === 2) { this.drawWorldState(ctx); this.drawJumps(ctx); } this.drawGate(ctx); this.drawRifts(ctx); }
     else this.drawArenaGrid(ctx);
-    if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); if (this.cropDel) this.drawCropDel(ctx);
+    if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); if (this.chap === 2) this.drawCourt(ctx, dpr); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); if (this.cropDel) this.drawCropDel(ctx);
     if (o.main && !this.arena) { bloomPass(ctx); this.drawFlare(ctx, cw, ch); vignette(ctx, cw, ch); }
     this.drawNums(ctx);
     if (!this.arena) { if (!(this.phase === 'build' && !this.buildFocus)) this.drawLabels(ctx, compact); if (this.phase === 'build') this.drawSlots(ctx, o.main, compact); this.drawHUD(ctx, cw, ch, compact, o, dpr); }
@@ -3571,7 +3629,7 @@ class Sim {
     for (const e of this.enemies) {
       if (e.dead) continue; const sp = SPR[ESPR[e.type]];
       v.proj(e.x, e.z, 3, P); if (P.x < -150 || P.x > v.cw + 150 || P.y < -150 || P.y > v.ch + 150) continue; const s = P.s, ex = P.x, ey = P.y;
-      if ((e.type === 'carrier' || e.type === 'devourer' || e.horror) && e.beamOn && this.earth) { const BT = e.horror ? this.earth : this.targetOf(e); v.proj(BT.x, BT.z, 3, P2); const dv = e.type === 'devourer'; this.beam(ctx, ex + (dv ? Math.cos(e.ang) * 26 * s : 0), ey + (dv ? Math.sin(e.ang) * 26 * s * SP : 0), P2.x, P2.y, COL.pink, (dv ? 6 + Math.sin(this.rt * 30) * 1.5 : 2.2) * Math.max(0.7, s * 0.7)); ctx.globalCompositeOperation = 'source-over'; }
+      if ((e.type === 'carrier' || e.type === 'devourer' || e.type === 'enforcer' || e.horror) && e.beamOn && this.earth) { const BT = e.horror ? this.earth : this.targetOf(e); v.proj(BT.x, BT.z, 3, P2); const dv = e.type === 'devourer'; this.beam(ctx, ex + (dv ? Math.cos(e.ang) * 26 * s : 0), ey + (dv ? Math.sin(e.ang) * 26 * s * SP : 0), P2.x, P2.y, COL.pink, (dv ? 6 + Math.sin(this.rt * 30) * 1.5 : 2.2) * Math.max(0.7, s * 0.7)); ctx.globalCompositeOperation = 'source-over'; }
       if (e.type === 'crusher' && e.state === 'wind') { const L = 300, a = e.dashA; v.proj(e.x + Math.cos(a) * L, e.z + Math.sin(a) * L, 3, P2); ctx.setLineDash([8, 6]); ctx.strokeStyle = rgba(COL.pink, 0.4 + e.tele * 0.5); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(P2.x, P2.y); ctx.stroke(); ctx.setLineDash([]); }
       ctx.globalCompositeOperation = 'lighter'; const bx = ex - Math.cos(e.ang) * e.r * s, by = ey - Math.sin(e.ang) * e.r * s * SP;
       streak(ctx, JC(e), bx - Math.cos(e.ang) * e.r * 0.5 * s, by - Math.sin(e.ang) * e.r * 0.5 * s * SP, Math.atan2(-Math.sin(e.ang) * SP, -Math.cos(e.ang)), e.r * (1.3 + Math.random() * 0.3) * s, e.r * 0.42 * s, 0.8); glow(ctx, JC(e), bx, by, e.r * 0.95 * s, 0.55); if (e.type === 'boss') glow(ctx, COL.pink, ex, ey, 90 * s, 0.35);
@@ -3616,7 +3674,7 @@ class Sim {
       ctx.rotate(Math.atan2(Math.sin(q.aim) * SP, Math.cos(q.aim))); ctx.fillStyle = '#d8dce6'; ctx.fillRect(0, -2.2 * s, 15 * s, 4.4 * s); ctx.beginPath(); ctx.arc(0, 0, 5.5 * s, 0, TAU); ctx.fillStyle = '#ff9a3c'; ctx.fill(); ctx.restore();
       ctx.strokeStyle = rgba(OR, 0.7); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(P.x, P.y, 16 * s, 16 * s * SP, 0, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
       if (q.fire > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, OR, P.x + Math.cos(q.aim) * 15 * s, P.y + Math.sin(q.aim) * 15 * s * SP, 8 * s, 0.9); ctx.globalCompositeOperation = 'source-over'; } }
-    ctx.globalCompositeOperation = 'lighter'; for (const d of this.swarm) { v.proj(d.x, d.z, 4, P); const a = Math.min(1, d.t * 2); glow(ctx, OR, P.x, P.y, 7 * P.s, 0.8 * a); ctx.fillStyle = rgba([255, 236, 200], a); ctx.beginPath(); ctx.arc(P.x, P.y, 2 * P.s, 0, TAU); ctx.fill(); }
+    ctx.globalCompositeOperation = 'lighter'; for (const d of this.swarm) { v.proj(d.x, d.z, 4, P); const a = Math.min(1, d.t * 2); glow(ctx, d.col || OR, P.x, P.y, 7 * P.s, 0.8 * a); ctx.fillStyle = rgba([255, 236, 200], a); ctx.beginPath(); ctx.arc(P.x, P.y, 2 * P.s, 0, TAU); ctx.fill(); }
     ctx.globalCompositeOperation = 'source-over'; }
   drawWarden(ctx){ const v = this.view, h = this.hero; ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
     if (!h.dead && !h.hidden && this.kind === 'game') { v.proj(h.x, h.z, 3, P); const R = 300 * P.s; ctx.strokeStyle = rgba(COL.teal, 0.1 + 0.04 * Math.sin(this.rt * 2)); ctx.lineWidth = 1.5; ctx.setLineDash([6, 10]); ctx.lineDashOffset = -this.rt * 12; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0; }
@@ -3630,7 +3688,8 @@ class Sim {
       ctx.strokeStyle = rgba(COL.teal, 0.75); ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(P.x, P.y); ctx.lineTo(P2.x, P2.y); ctx.stroke(); const r = (T.e.r + 10) * P2.s; ctx.beginPath(); ctx.ellipse(P2.x, P2.y, r, r * SP, 0, 0, TAU); ctx.stroke(); }
     ctx.globalCompositeOperation = 'source-over'; }
   drawHero(ctx, dpr){
-    const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx); if (this.wells.length || this.phaseFx.length) this.drawGhost(ctx);
+    const h = this.hero, v = this.view; if (this.warden() || this.walls.length) this.drawWarden(ctx); if (this.engineer() || this.qturrets.length || this.swarm.length) this.drawEngineer(ctx, dpr); if (this.wells.length || this.phaseFx.length) this.drawGhost(ctx);
+    if (this.bombRuns.length) { for (const B of this.bombRuns) { const L = B.t * 380, a = Math.atan2(B.dz, B.dx); for (const o of [-26, 0, 26]) { const x = B.x + B.dx * L - B.dz * o, z = B.z + B.dz * L + B.dx * o; this.spr(ctx, SPR.fighter, x, z, 6, a, 2.2, Math.min(1, (2.2 - B.t) * 3), dpr, 0); } } }
     if (this.scythe() || this.sweeps.length || this.harvests.length || this.spin) { ctx.globalCompositeOperation = 'lighter'; const CR = [182, 255, 74];
       if (this.scythe() && !h.dead && this.stacks) { v.proj(h.x, h.z, 4, P); glow(ctx, CR, P.x, P.y, (18 + this.stacks * 0.5) * P.s, 0.25 + this.stacks * 0.004); }
       if (this.spin && !h.dead) { const S = this.spin, f = S.t / S.dur, a = f * TAU * 1.5, fade = Math.min(1, (1 - f) * 3); v.proj(h.x, h.z, 4, P); const s = P.s, R = S.R * s;
@@ -4650,6 +4709,10 @@ function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; gam
 function showAct(ring){ const g = game, el = $('actOv'); $('actEye').textContent = `End of act ${ring + 1}`; el.querySelector('h3').textContent = ring === 0 ? 'What do we do with the outer worlds?' : 'What do we do with the middle worlds?';
   $('actGrid').innerHTML = g.actOptions(ring).map(o => `<button type="button" class="hg" data-a="${o.id}" style="--rgb:143,216,255"><span class="rl">Choice</span><b>${o.name}</b><small>${o.desc}</small></button>`).join('');
   el.hidden = false; $('actGrid').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { g.applyAct(ring, b.dataset.a); el.hidden = true; Sound.play('build'); toast(b.querySelector('b').textContent); if (typeof renderPanel === 'function') renderPanel(null); })); }
+function showHearing(){ const g = game, el = $('actOv'), w = g.hearingWho() === 'saarinen' ? 'Dr. Saarinen' : 'MIMER'; $('actEye').textContent = 'The first hearing'; el.querySelector('h3').textContent = `The court demands ${w}`; el.querySelector('.ov-sub').textContent = g.hearingWho() === 'saarinen' ? 'The opener of the gate, preserved in the vault for a hundred years. The court wants her.' : 'The ship computer that remembers everything since the gate opened. The court wants it as a witness, and an archive.';
+  $('actGrid').innerHTML = g.hearingOptions().map(o => `<button type="button" class="hg" data-h="${o.id}" style="--rgb:255,210,122"><span class="rl">Your answer</span><b>${o.name}</b><small>${o.desc}</small></button>`).join('');
+  el.hidden = false; $('actGrid').querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { g.applyHearing(b.dataset.h); el.hidden = true; el.querySelector('.ov-sub').textContent = 'The court is moving inward. Choose what happens to the worlds we still hold.'; Sound.play('build');
+    if (b.dataset.h === 'surrender') g.say('clerk', '\u00abTHE COURT ACCEPTS. THE MATTER OF THE DEFENDANT IS ADJOURNED, NOT CLOSED.\u00bb'); else { g.say('clerk', '\u00abCONTEMPT OF COURT IS ENTERED INTO THE RECORD.\u00bb'); g.say('okoro', 'Good. Let them write that down.'); } })); }
 /* jump gates: pick a destination; time slows while the list is open */
 function showJump(id){ const el = $('qb'); if (!id || !game) { if (!game || !game.qb) el.hidden = true; return; } const g = game; el.hidden = false; $('qbT').textContent = 'Jump gate · ' + tr(g.P[id].name); $('qbS').textContent = g.touch ? 'Tap a destination' : 'Press 1–5 or click. J closes.';
   const row = $('qbRow'); row.dataset.key = ''; row.innerHTML = g.jumps.map((d, i) => { const p = g.P[d], rI = Math.hypot(p.x, p.z) > 1150 ? 0 : Math.hypot(p.x, p.z) > 650 ? 1 : 2, hot = g.enemies.some(e => !e.dead && dist2(e.x, e.z, p.x, p.z) < 260 * 260);
@@ -4690,7 +4753,7 @@ updTitleBtns();
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
 let dlgFull = '', dlgShown = 0, dlgWho = null;
 /* painted portraits: shown when a file exists for the speaker, the drawn face otherwise */
-const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1 };
+const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1, vael:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
@@ -5228,6 +5291,7 @@ function loop(now){
     if (faceCv.hidden) dlgPf.classList.toggle('speaking', dlgShown < dlgFull.length); else drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
   if (frame % 6 === 0) Music.update();
   if (game && game.pendingAct != null && game.phase === 'build' && !game.dlg && !(game.dlgQ && game.dlgQ.length) && !game.overlay) { const r = game.pendingAct; game.pendingAct = null; showAct(r); }
+  if (game && game.pendingHearing && game.phase === 'build' && !game.dlg && !(game.dlgQ && game.dlgQ.length) && !game.overlay && $('actOv').hidden) { game.pendingHearing = false; showHearing(); }
   requestAnimationFrame(loop);
 }
 updatePlanetSprites(attract);
