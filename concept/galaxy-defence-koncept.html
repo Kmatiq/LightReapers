@@ -159,12 +159,26 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 @media (max-width:560px){.g4 .wide{grid-column:auto}}
 
 /* title screen */
-.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px;background:radial-gradient(ellipse at center,rgba(6,7,20,.45),rgba(4,5,16,.86) 75%)}
+.title{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:radial-gradient(ellipse at center,rgba(6,7,20,.45),rgba(4,5,16,.86) 75%)}
 .title .logo{margin:0 0 -2px;font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,8.4vw,5.6rem);line-height:1;letter-spacing:.14em;padding-left:.14em;white-space:nowrap}
 .title h2{font-size:clamp(1.3rem,3.6vw,2.2rem);letter-spacing:.06em;margin:0}
 .stage.short .title{gap:6px}.stage.short .title .logo{font-size:2.3rem}.stage.short .title .tsub,.stage.short .title .hint{display:none}
 .title .tsub{color:#d6daf5;max-width:44ch}
-.title .hint{color:var(--muted);font-size:.85rem}
+.title .hint{color:var(--muted);font-size:.85rem;margin:0}
+.t-head{display:grid;gap:2px;justify-items:center}.t-tag{margin:0;color:#d6daf5;letter-spacing:.03em}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(1000px,100%)}
+.mode{position:relative;display:grid;align-content:end;gap:6px;text-align:left;min-height:240px;padding:16px;border-radius:16px;border:1.5px solid rgba(var(--mc),.45);background:#0b0d22 center/cover no-repeat;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45);transition:transform .2s,border-color .2s,box-shadow .2s}
+.mode::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,20,.1) 0%,rgba(6,7,20,.5) 42%,rgba(6,7,20,.96) 100%)}
+.mode>*{position:relative}.mode:hover,.mode:focus-within{transform:translateY(-3px);border-color:rgb(var(--mc));box-shadow:0 14px 36px rgba(0,0,0,.5),0 0 26px rgba(var(--mc),.22)}
+.mode .m-eye{font:700 .72rem var(--display);letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--mc));text-shadow:0 0 12px rgba(var(--mc),.5)}
+.mode h3{margin:0;font-family:var(--display);font-size:1.4rem;color:#fff}.mode p{margin:0;color:#d0d4f2;font-size:.86rem;line-height:1.4}
+.mode .m-stat{font:600 .8rem var(--display);color:rgb(var(--mc))}.mode .m-stat:empty{display:none}
+.mode .m-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mode .m-act .btn{padding:9px 16px}
+.m1{--mc:255,181,71;background-image:url(intro/5.webp)}.m2{--mc:143,216,255;background-image:url(portratt/clerk.webp);background-position:center 22%}.m3{--mc:182,255,74;background-image:url(intro/8.webp)}
+.m2 .btn.primary{background:#8fd8ff;border-color:#8fd8ff;color:#06101c}.m3 .btn.primary{background:#b6ff4a;border-color:#b6ff4a;color:#0d1a04}
+.t-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.tb-forge{border-color:#ffb547!important;color:#ffd27a;box-shadow:0 0 18px rgba(255,181,71,.25)}
+@media (max-width:720px){.title{justify-content:flex-start}.modes{grid-template-columns:1fr}.mode{min-height:150px}}
+.stage.short .modes{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stage.short .mode{min-height:0;padding:10px;gap:3px}.stage.short .mode p,.stage.short .t-tag{display:none}.stage.short .mode h3{font-size:1rem}.stage.short .mode .m-act .btn{padding:6px 10px}
 
 /* dialog */
 .dlg-wrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(4,5,16,.05) 30%,rgba(4,5,16,.6))}
@@ -273,12 +287,12 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .end-card p{color:var(--muted)}
 .tbtns,.endbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .end-card .cores,.forge-card .cores{color:var(--energy);font-family:var(--display);font-weight:600}
-.forge-card{width:min(560px,100%);max-height:calc(100% - 8px);overflow:auto;text-align:left}
+.forge-card{width:min(900px,100%);max-height:calc(100% - 8px);overflow:auto;text-align:left}
 .forge-card h3,.forge-card .eyebrow,.forge-card .cores,#forgeClose{text-align:center;justify-self:center}
-.forge-list{display:grid;gap:8px}
-.frow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.forge-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.forge-card .cores{font-size:1.25rem}
+.frow{display:grid;grid-template-columns:1fr;gap:6px;align-content:start;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .frow b{font-family:var(--display)}.frow small{color:var(--muted);font-size:.82rem;grid-column:1}
-.frow .pips{grid-column:1}.frow .btn{grid-row:1 / span 3;grid-column:2;padding:8px 12px;white-space:nowrap}
+.frow .pips{grid-column:1}.frow .btn{grid-row:4;grid-column:1;justify-self:stretch;padding:9px 12px;white-space:nowrap;margin-top:auto}.frow .btn:not(:disabled){background:#ffb547;border-color:#ffb547;color:#1b1206}
 .frow .pips i.on{background:var(--energy)}
 .wsel{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .wsel button{font:inherit;font-size:.78rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
@@ -396,12 +410,16 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <button class="btn ghost in-skip" id="inSkip" type="button">Skip</button>
       </div>
       <div class="title" id="title">
-        <p class="logo">LIGHTREAPERS</p>
-        <p class="eyebrow">Chapter 1</p>
-        <h2>The Gate on Mars</h2>
-        <p class="tsub">Something has woken deep beneath Tharsis. Hold out for twelve rounds and protect Earth.</p>
-        <button class="btn primary big" id="startBtn" type="button">Start</button>
-        <div class="tbtns" id="tbtns"><button class="btn" id="introBtn" type="button">Intro</button><button class="btn" id="contBtn" type="button" hidden>Continue</button><button class="btn" id="ch2Btn" type="button">Chapter 2 · prototype</button><button class="btn" id="survBtn" type="button">Survival</button><button class="btn" id="forgeBtn" type="button">The Sunforge</button></div>
+        <div class="t-head"><p class="logo">LIGHTREAPERS</p><p class="t-tag">Defend Earth from what comes through the gate</p></div>
+        <div class="modes">
+          <article class="mode m1"><span class="m-eye">Chapter 1</span><h3>The Gate on Mars</h3><p>Twelve rounds, two expeditions into the ruins, one choice in the vault.</p>
+            <div class="m-act"><button class="btn primary" id="startBtn" type="button">New run</button><button class="btn" id="contBtn" type="button" hidden>Continue</button></div></article>
+          <article class="mode m2"><span class="m-eye">Chapter 2 · prototype</span><h3>The Judges</h3><p>The year 2200. The court has arrived to put humanity on trial.</p>
+            <div class="m-act"><button class="btn primary" id="ch2Btn" type="button">Play</button></div></article>
+          <article class="mode m3"><span class="m-eye">Survival</span><h3>Thirty minutes</h3><p>No rounds, no breaks. Build on the fly and hold out.</p><span class="m-stat" id="survBest"></span>
+            <div class="m-act"><button class="btn primary" id="survBtn" type="button">Play</button></div></article>
+        </div>
+        <div class="t-bar" id="tbtns"><button class="btn tb-forge" id="forgeBtn" type="button">The Sunforge</button><button class="btn" id="hangarBtn" type="button">The hangar</button><button class="btn" id="introBtn" type="button">Intro</button></div>
         <p class="hint">Computer: W A S D · Mobile: thumb controls · With sound</p>
         
       </div>
@@ -4609,11 +4627,12 @@ function renderHangar(){ const M = Meta.d, grid = $('hgGrid'); grid.innerHTML = 
     if (st === 2) { const pick = () => { hgPick = id; M.ship = id; Meta.save(); Sound.play('ui'); renderHangar(); }; b.addEventListener('click', pick); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); } }
   grid.querySelectorAll('[data-buy]').forEach(bt => bt.addEventListener('click', e => { e.stopPropagation(); const id = bt.dataset.buy, S = SHIPS[id]; if (M.cores < S.cost) return; M.cores -= S.cost; M.ships[id] = 2; M.ship = hgPick = id; if (M.newShip === id) M.newShip = null; Meta.save(); Sound.play('build'); toast(`${S.name} is yours.`); renderHangar(); updTitleBtns(); }));
   $('hgSub').textContent = `Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores. You have ${M.cores} Sun cores.`; }
-function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : hgMode === 'ch2' ? 'Chapter 2 · the year 2200' : 'Before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : 'Launch'; $('hangar').hidden = false; renderHangar(); }
+function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : hgMode === 'ch2' ? 'Chapter 2 · the year 2200' : hgMode === 'view' ? 'Your ships' : 'Chapter 1 · before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : hgMode === 'ch2' ? 'Launch chapter 2' : 'Launch'; $('hgGo').hidden = hgMode === 'view'; $('hgBack').textContent = hgMode === 'view' ? 'Done' : 'Back'; $('hangar').hidden = false; renderHangar(); }
 $('hgBack').addEventListener('click', () => { $('hangar').hidden = true; Sound.play('ui'); });
 $('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.d.newShip && Meta.d.ships[Meta.d.newShip] === 2) Meta.d.newShip = null; Meta.save(); if (hgMode === 'surv') startSurvival(); else if (hgMode === 'ch2') startChapter2(); else newGame(false); });
 let hgMode = 'story', lastMode = 'story';
 $('survBtn').addEventListener('click', () => { Sound.init(); hgMode = 'surv'; openHangar(); });
+$('hangarBtn').addEventListener('click', () => { Sound.init(); hgMode = 'view'; openHangar(); });
 $('ch2Btn').addEventListener('click', () => { Sound.init(); hgMode = 'ch2'; openHangar(); });
 function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter2(); Meta.d.runs++; Meta.save();
   $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.banner = { text:'CHAPTER 2 · THE JUDGES', sub:'The year 2200. Hold the outer ring.', t:0, dur:4 }; game.startRound(1); stage.focus({ preventScroll:true }); }
@@ -4645,7 +4664,7 @@ $('contBtn').addEventListener('click', () => { loadRun(); });
 $('forgeBtn').addEventListener('click', () => openForge()); $('endForge').addEventListener('click', () => openForge());
 $('forgeClose').addEventListener('click', () => { $('forge').hidden = true; Sound.play('ui'); updTitleBtns(); });
 function updTitleBtns(){ const r = readRun(), c = $('contBtn'); c.hidden = !r; if (r) c.textContent = r.died ? tr(`Försök igen från runda ${r.round + 1}`) : tr(`Fortsätt · runda ${r.round + 1}`);
-  $('forgeBtn').textContent = tr(`Solsmedjan · ${Meta.d.cores} solkärnor`); $('survBtn').textContent = Meta.d.survBest ? `Survival · best ${fmtTime(Meta.d.survBest)}` : 'Survival'; $('endRetry').textContent = 'New run'; }
+  $('forgeBtn').textContent = `The Sunforge · ${Meta.d.cores} Sun cores`; $('survBest').textContent = Meta.d.survBest ? `Best time ${fmtTime(Meta.d.survBest)}` : ''; $('endRetry').textContent = 'New run'; }
 function openForge(){ Sound.play('ui'); renderForge(); $('forge').hidden = false; }
 function renderForge(){ $('forgeCores').textContent = tr(`Du har ${Meta.d.cores} solkärnor`);
   $('forgeList').innerHTML = UPG.map(([id, name, desc, costs]) => { const l = Meta.lv(id), mx = costs.length, c = costs[l], pips = costs.map((_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('');
