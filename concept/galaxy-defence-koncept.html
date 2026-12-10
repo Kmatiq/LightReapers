@@ -2556,7 +2556,7 @@ class Sim {
     this.banner = { text:'SENTENCE CARRIED OUT', sub:st.sk === 'turret' ? `${tr(TNAME[st.type])} destroyed` : st.sk === 'outpost' ? 'An outpost was destroyed' : 'The space station is out of action', t:0, dur:2.6 };
     if (!this.flags.exec) { this.flags.exec = 1; this.say('clerk', '«SENTENCE CARRIED OUT. THE DEFENDANT MAY APPEAL IN WRITING. APPEALS ARE READ IN THE ORDER RECEIVED. CURRENT WAIT: FOUR HUNDRED YEARS.»'); } }
   updateJudges(dt){ if (this.chap !== 2) return; const h = this.hero;
-    if (this.rulingT > 0) { this.rulingT -= dt; if (this.rulingT <= 0 && this.ruling) { const R = RULINGS.find(x => x.id === this.ruling); this.banner = { text:'«RULING» ' + R.text.toUpperCase(), sub:R.sub, t:0, dur:3.4 }; this.sfx('warn'); } }
+    if (this.rulingT > 0) { this.rulingT -= dt; if (this.rulingT <= 0 && this.ruling) { const R = RULINGS.find(x => x.id === this.ruling); this.banner = { text:'COURT RULING', sub:R.sub, t:0, dur:3.6 }; this.sfx('warn'); if (!this.flags.rulingTut) { this.flags.rulingTut = 1; this.say('mimer', `The court has issued a ruling. Each round they change one rule until the round ends. This one: ${R.sub.charAt(0).toLowerCase() + R.sub.slice(1)}.`); } } }
     for (const e of this.enemies) { if (e.dead || e.type !== 'bailiff' || !e.lead || e.spawnT > 0) continue; const m = e.mate; if (!m || m.dead || m.spawnT > 0) continue;
       const ax = e.x, az = e.z, bx = m.x, bz = m.z, L2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1, segD = (x, z) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / L2, 0, 1); return Math.hypot(x - (ax + (bx - ax) * t), z - (az + (bz - az) * t)); };
       if (!h.dead && segD(h.x, h.z) < 10) { if ((e.chainT = (e.chainT || 0) - dt) <= 0) { e.chainT = 0.4; this.heroHurt(6); } }
@@ -2691,7 +2691,7 @@ class Sim {
       else { const a = rnd(TAU), q = rnd(0, 10 + n * 3); ox = Math.cos(a) * q; oz = Math.sin(a) * q; }
       const e = this.spawnEnemy(type, s.x + ox, s.z + oz, opts); e.spd = spd * (form === 'cluster' ? rnd(0.92, 1.08) : 1); e.wob = form === 'cluster' ? 0.5 : 0.1; e.vx = fx * e.spd * 0.6; e.vz = fz * e.spd * 0.6; e.ang = Math.atan2(fz, fx); }
     this.part(s.x, s.z, 0, 0, 0.3, COL.pink, 26, 'flash');
-    if (this.kind === 'game' && !this.flags.sig && !this.silent) { this.flags.sig = 1; if (this.chap === 2) this.say('clerk', '\u00abTHE DEFENDANT HAS OPENED FIRE. THIS WILL BE ENTERED INTO THE RECORD.\u00bb'); else this.say('signal', ST.signal1); }
+    if (this.kind === 'game' && !this.flags.sig && !this.silent) { this.flags.sig = 1; if (this.chap === 2) this.say('clerk', '\u00abTHE COURT HAS ARRIVED. THE DEFENDANT WILL REMAIN WHERE IT IS.\u00bb'); else this.say('signal', ST.signal1); }
   }
   spawnSwarm(n){
     const h = this.hero, a = rnd(TAU), R = this.viewR + 40, cx = h.x + Math.cos(a) * R, cz = h.z + Math.sin(a) * R;
@@ -3184,7 +3184,7 @@ class Sim {
   kill(e, src){
     if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); if (e.elite) this.addCores(2); if (e.type === 'boss') this.addCores(25); const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; if (e.final) this.finalDown(e); this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
-    if (e.type === 'scribe' && e.tgS && e.tgS.sealed === e) e.tgS.sealed = null; if (this.scythe() && dist2(this.hero.x, this.hero.z, e.x, e.z) < 190 * 190) this.stacks = Math.min(80, (this.stacks || 0) + 1);
+    if (e.type === 'scribe' && e.tgS && e.tgS.sealed === e) e.tgS.sealed = null; if (this.chap === 2 && src === 1 && !this.flags.fired && (e.type === 'bailiff' || e.type === 'scribe') && !this.silent) { this.flags.fired = 1; this.say('clerk', '\u00abTHE DEFENDANT HAS DESTROYED AN OFFICER OF THE COURT. THIS WILL BE ENTERED INTO THE RECORD.\u00bb'); } if (this.scythe() && dist2(this.hero.x, this.hero.z, e.x, e.z) < 190 * 190) this.stacks = Math.min(80, (this.stacks || 0) + 1);
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
     this.explode(e.x, e.z, e.r, e.elite ? COL.gold : COL.pink, big ? 1.4 : 1); if (e.type === 'devourer') { this.flash = 0.35; this.shake = 14; this.slowT = 0.5; if (!this.silent) this.banner = { text:'SLUKAREN NERE', sub:'', t:0, dur:2.2 }; } this.sfx(big ? 'bigboom' : 'boom', big ? 0.8 : 0.5);
     if (e.type !== 'drone') this.shatter(e);
@@ -3798,7 +3798,7 @@ class Sim {
     txt(ctx, String(r), pad + 14, pad + 53, 32, '#ffffff', 700); ctx.font = `700 32px ${FD}`; const rw = ctx.measureText(String(r)).width; txt(ctx, `/ ${LAST_ROUND}`, pad + 20 + rw, pad + 53, 15, '#9ba2d0', 600);
     txt(ctx, this.bossRound ? 'MODERN' : fmtTime(timeLeft), pad + 202, pad + 52, this.bossRound ? 16 : 22, this.bossRound ? '#ff4f9a' : '#ffb547', 700, 'right'); bar(ctx, pad + 14, pad + 61, 188, 4, this.bossRound ? (this.boss ? 1 - this.boss.hp / this.boss.max : 1) : this.phase === 'play' ? this.roundT / D : this.phase === 'intro' ? 0 : 1, this.bossRound ? '#ff4f9a' : '#ffb547');
     txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB); }
-    const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48); if (this.ruling && this.phase === 'play') chip(ctx, cw / 2, pad + 56, 'RULING · ' + RULINGS.find(x => x.id === this.ruling).text, '#8fd8ff', 10);
+    const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48); if (this.ruling && this.phase === 'play') chip(ctx, cw / 2, pad + 56, 'COURT RULING · ' + RULINGS.find(x => x.id === this.ruling).sub, '#8fd8ff', 10);
     if (S.flashT > 0) { rr(ctx, ex - 12, pad, ew + 24, 48, 10); ctx.strokeStyle = `rgba(255,80,80,${S.flashT * 3})`; ctx.lineWidth = 2; ctx.stroke(); }
     txt(ctx, this.power < 0.99 && this.kind === 'game' ? `JORDEN · STRÖM ${Math.round(this.power * 100)} %` : 'JORDEN', ex, pad + 18, 10.5, this.power < 0.99 && this.kind === 'game' ? '#ff9a3c' : '#46e3c8', 600); txt(ctx, S.shMax > 0 ? `Sköld ${Math.round(S.sh)} · Jordskorpa ${Math.round(S.hp)}` : `Jordskorpa ${Math.round(S.hp)} av ${S.max}`, ex + ew, pad + 18, 10.5, '#9ba2d0', 500, 'right');
     if (S.shMax > 0) { bar(ctx, ex, pad + 25, ew, 5, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, pad + 33, ew, 7, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8'); }
