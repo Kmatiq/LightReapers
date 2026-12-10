@@ -1905,7 +1905,7 @@ for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren', 'li
 const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal', 'out_energy', 'out_xeno'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
-for (const k of ['bailiff', 'scribe']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
+for (const k of ['bailiff', 'scribe', 'witness']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
 const JUDGE = { bailiff:1, scribe:1, witness:1, enforcer:1, juror:1 }, JC = e => JUDGE[e.type] ? [143, 216, 255] : COL.pink;
 const ESPR = { bailiff:'bailiff', scribe:'scribe', witness:'witness', enforcer:'enforcer', juror:'bailiff', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
