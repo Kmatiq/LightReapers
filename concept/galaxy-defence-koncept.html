@@ -1900,7 +1900,7 @@ function useArt(key, src, rim){ const sp = SPR[key], im = new Image();
     if (rim) { g.shadowColor = rim; g.shadowBlur = pad * 0.9; g.drawImage(im, pad, pad); g.drawImage(im, pad, pad); g.shadowBlur = 0; g.shadowColor = 'transparent'; }
     g.drawImage(im, pad, pad); const wg = sp.white.getContext('2d'); wg.drawImage(im, pad, pad); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#fff'; wg.fillRect(0, 0, W, H); };
   im.src = src; }
-for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren', 'lien']) useArt(k, `skepp/${k}.webp`);
+for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren', 'lien', 'barare']) useArt(k, `skepp/${k}.webp`);
 /* painted stations and outposts: torn/<key>.webp, seen from above with the barrel toward +x; until a file is listed the drawn shapes are used */
 const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal', 'out_energy', 'out_xeno'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
