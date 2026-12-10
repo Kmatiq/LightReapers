@@ -1,5 +1,5 @@
 Music, all CC0 (public domain) from OpenGameArt.org:
-bygg.mp3    "Another space background track" (Observing the Star) by StumpyStrust  https://opengameart.org/content/another-space-background-track
+bygg.mp3    Build phase theme, original music made for Lightreapers by the game's creator
 strid.mp3   "Determined Pursuit (epic orchestra loop)" by Tozan  https://opengameart.org/content/determined-pursuit-epic-orchestra-loop
 boss.mp3    "Epic Boss Battle" by Juhani Junkala (uploaded by KaadmY)  https://opengameart.org/content/boss-battle-music
 ruiner.mp3  "Town in ruins loop" by archpablo  https://opengameart.org/content/town-in-ruins-loop
