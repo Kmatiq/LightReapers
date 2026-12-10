@@ -1894,6 +1894,7 @@ SPR.devourer = makeSprite(86, 62, g => {
   for (const [x, y] of [[-8, -11], [-8, 11], [-22, 0], [4, 0]]) gdot(g, x, y, 2.2, EP.vein);
 });
 /* painted ship art: replaces the drawn sprite in place once the file has loaded (white hit flash and hull chunks follow) */
+SPR.juror = makeSprite(14, 10, g => { poly(g, [6,0, 2,-4, -6,-3.5, -6,3.5, 2,4]); g.fillStyle = '#0a0f1c'; g.fill(); g.lineWidth = 0.9; g.strokeStyle = '#8fd8ff'; g.stroke(); });
 function useArt(key, src, rim){ const sp = SPR[key], im = new Image();
   im.onload = () => { const w0 = im.naturalWidth, h0 = im.naturalHeight, pad = rim ? Math.round(Math.max(w0, h0) * 0.07) : 0, W = w0 + 2 * pad, H = h0 + 2 * pad;
     sp.c.width = sp.white.width = W; sp.c.height = sp.white.height = H; sp.w = W / SC; sp.h = H / SC; const g = sp.c.getContext('2d');
@@ -1905,9 +1906,9 @@ for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren', 'li
 const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal', 'out_energy', 'out_xeno'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
 for (const k of ['vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
-for (const k of ['bailiff', 'scribe', 'witness', 'enforcer']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
+for (const k of ['bailiff', 'scribe', 'witness', 'enforcer', 'juror']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
 const JUDGE = { bailiff:1, scribe:1, witness:1, enforcer:1, juror:1 }, JC = e => JUDGE[e.type] ? [143, 216, 255] : COL.pink;
-const ESPR = { bailiff:'bailiff', scribe:'scribe', witness:'witness', enforcer:'enforcer', juror:'bailiff', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
+const ESPR = { bailiff:'bailiff', scribe:'scribe', witness:'witness', enforcer:'enforcer', juror:'juror', devourer:'devourer', mite:'mite', drone:'drone', hunter:'vfighter', crusher:'crusher', carrier:'cruiser', bomber:'bomber', boss:'boss' };
 
 /* ---------- extra HUD icons ---------- */
 const ICON2X = { rail:'#7fe8ff', mine:'#c4a8ff', drone:'#46e3c8', trail:'#ff8a3d', crit:'#ff5d6c', twin:'#ffb547', cool:'#9fdcff', sail:'#ffd84a', nano:'#7dffb0', area:'#c4a8ff' };
