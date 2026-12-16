@@ -302,13 +302,13 @@ function tl(t0, t1, f){ G.tl.push({ t0, t1, f, started:false, done:false }); }
 function runTl(dt){ G.ct += dt; for (const it of G.tl) { if (it.done || G.ct < it.t0) continue; const p = it.t1 > it.t0 ? clamp((G.ct - it.t0) / (it.t1 - it.t0), 0, 1) : 1; it.f(p, !it.started); it.started = true; if (G.ct >= it.t1) it.done = true; } }
 function skipCine(){ if (!G || !G.cine) return; let guard = 0; while (G.cine && guard++ < 3000) { G.dlgQ = []; runTl(0.05); walkers(0.05, true); } G.dlgQ = []; if (G.radio.length > 1) G.radio = G.radio.slice(-1); }
 function walkers(dt, fast){ for (const m of [...G.squad, ...G.actors]) { if (!m.goal) continue; const [gx, gy] = m.goal, d = hyp(gx - m.x, gy - m.y);
-    if (d < 6 || fast) { if (fast) { m.x = gx; m.y = gy; } if (m.board) { m.hidden = true; m.board = false; } m.goal = null; continue; } const a = steer(m, gx, gy, Math.min(95, d / dt), dt); if (a !== undefined) m.aim += adiff(m.aim, a) * Math.min(1, dt * 8); } }
+    if (d < 6 || fast) { if (fast) { m.x = gx; m.y = gy; } if (m.path && m.path.length) { m.goal = m.path.shift(); continue; } if (m.board) { m.hidden = true; m.board = false; } m.goal = null; continue; } const a = steer(m, gx, gy, Math.min(95, d / dt), dt); if (a !== undefined) m.aim += adiff(m.aim, a) * Math.min(1, dt * 8); } }
 function introCine(){ G.cine = true; G.tl = []; G.ct = 0; const S = G.ship, sq = G.squad;
   tl(0, 1.2, p => { G.fade = 1 - p; });
   tl(0, 3.4, (p, first) => { if (first) sfx('engine'); S.alt = 1 - easeOut(p); S.eng = 1; if (p > 0.5 && Math.random() < 0.6) dust(S.x, S.y, 2); });
   tl(3.4, 3.4, () => { G.shake = 10; dust(S.x, S.y, 40); G.parts.push({ x:S.x, y:S.y, vx:0, vy:0, life:0.9, max:0.9, col:[230, 180, 140], t:'ring', s:150 }); sfx('big', 0.6); S.eng = 0.25; });
   tl(3.7, 4.3, p => { S.ramp = p; });
-  sq.forEach((m, i) => tl(4.3 + i * 0.55, 4.3 + i * 0.55, () => { m.hidden = false; m.x = S.x; m.y = S.y + 96; m.aim = Math.PI / 2; m.goal = [S.x + 150 + (i === 0 ? 30 : 0), S.y + 40 + (i - 1) * 46]; }));
+  sq.forEach((m, i) => tl(4.3 + i * 0.55, 4.3 + i * 0.55, () => { m.hidden = false; m.x = S.x; m.y = S.y + 66; m.aim = Math.PI / 2; m.goal = [S.x, S.y + 132]; m.path = [[S.x + 150 + (i === 0 ? 30 : 0), S.y + 40 + (i - 1) * 46]]; }));
   tl(5.8, 5.8, () => talk('rask', 'We are down. The temple is due east. Stay tight and keep your lamps forward.'));
   tl(6.4, 6.9, p => { S.ramp = 1 - p; });
   tl(6.9, 9.6, (p, first) => { if (first) sfx('engine', 0.7); S.alt = easeIn(p) * 1.3; S.y = PAD[1] - p * p * 520; S.x = PAD[0] - p * p * 260; S.eng = 1; if (p >= 1) S.vis = false; });
@@ -331,8 +331,8 @@ function exitCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; const 
   tl(1.0, 4.2, (p, first) => { if (first) sfx('engine'); S.alt = 1.3 * (1 - easeOut(p)); S.eng = 1; if (p > 0.5 && Math.random() < 0.6) dust(S.x, S.y, 2); });
   tl(4.2, 4.2, () => { G.shake = 9; dust(S.x, S.y, 36); G.parts.push({ x:S.x, y:S.y, vx:0, vy:0, life:0.9, max:0.9, col:[230, 180, 140], t:'ring', s:150 }); sfx('big', 0.5); S.eng = 0.25; });
   tl(4.3, 4.8, p => { S.ramp = p; });
-  crew.forEach((m, i) => tl(4.8 + i * 0.6, 4.8 + i * 0.6, () => { m.goal = [S.x, S.y + 96]; m.board = true; }));
-  const T = 4.8 + crew.length * 0.6 + 1.6;
+  crew.forEach((m, i) => tl(4.8 + i * 0.6, 4.8 + i * 0.6, () => { m.goal = [S.x, S.y + 138]; m.path = [[S.x, S.y + 62]]; m.board = true; }));
+  const T = 4.8 + crew.length * 0.6 + 2.6;
   tl(T - 0.4, T - 0.4, () => { for (const m of crew) { m.hidden = true; m.goal = null; } say('rask', 'Everyone aboard. Up!'); });
   tl(T, T + 0.5, p => { S.ramp = 1 - p; });
   tl(T + 0.5, T + 3.4, (p, first) => { if (first) sfx('engine'); S.alt = easeIn(p) * 1.6; S.y = SKY[1] - 30 - p * p * 260; S.eng = 1; });
@@ -710,10 +710,11 @@ function drawGate(g){ const c = Math.cos(g.a), s = Math.sin(g.a), half = g.len /
   for (const side of [-1, 1]) { const a0 = side * o, a1 = side * (o + half); const x0 = g.x + c * Math.min(a0, a1), y0 = g.y + s * Math.min(a0, a1), x1 = g.x + c * Math.max(a0, a1), y1 = g.y + s * Math.max(a0, a1);
     ctx.lineCap = 'butt'; ctx.strokeStyle = g.style === 'stone' ? '#5a3a2a' : '#3a3f4c'; ctx.lineWidth = g.style === 'stone' ? 30 : 18; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
     ctx.strokeStyle = g.style === 'stone' ? 'rgba(127,232,255,.35)' : '#6a7080'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0 - s * 6, y0 + c * 6); ctx.lineTo(x1 - s * 6, y1 + c * 6); ctx.stroke(); } }
+function drawRamp(S){ const x = S.x, y = S.y;
+  if (S.ramp > 0 && S.alt < 0.05) { ctx.fillStyle = '#4a4e58'; ctx.fillRect(x - 22, y + 74, 44, 46 * S.ramp); ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 2; ctx.strokeRect(x - 22, y + 74, 44, 46 * S.ramp); ctx.globalCompositeOperation = 'lighter'; const bl = 0.5 + 0.5 * Math.sin(G.t * 8); for (const sx of [-26, 26]) glow(ctx, x + sx, y + 74 + 46 * S.ramp, 10, '255,170,70', 0.4 + 0.6 * bl); glow(ctx, x, y + 100, 40, '255,200,140', 0.25 * S.ramp); ctx.globalCompositeOperation = 'source-over'; } }
 function drawShip(S){ const x = S.x, y = S.y, sc = 1 + S.alt * 0.55, lift = S.alt * 150;
   ctx.save(); ctx.globalAlpha = clamp(0.5 - S.alt * 0.3, 0.08, 0.5); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x + S.alt * 70, y + S.alt * 90 + 10, 70 * (1 - S.alt * 0.3), 96 * (1 - S.alt * 0.3), 0, 0, TAU); ctx.fill(); ctx.restore();
   if (S.alt > 0.02 && S.alt < 1.5) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, x, y, 120 + 60 * S.alt, '255,236,200', 0.24 * (1 - S.alt / 1.5)); ctx.globalCompositeOperation = 'source-over'; }
-  if (S.ramp > 0 && S.alt < 0.05) { ctx.fillStyle = '#4a4e58'; ctx.fillRect(x - 22, y + 74, 44, 46 * S.ramp); ctx.strokeStyle = '#ff8a3d'; ctx.lineWidth = 2; ctx.strokeRect(x - 22, y + 74, 44, 46 * S.ramp); ctx.globalCompositeOperation = 'lighter'; const bl = 0.5 + 0.5 * Math.sin(G.t * 8); for (const sx of [-26, 26]) glow(ctx, x + sx, y + 74 + 46 * S.ramp, 10, '255,170,70', 0.4 + 0.6 * bl); glow(ctx, x, y + 100, 40, '255,200,140', 0.25 * S.ramp); ctx.globalCompositeOperation = 'source-over'; }
   ctx.save(); ctx.translate(x, y - lift); ctx.scale(sc, sc);
   ctx.globalCompositeOperation = 'lighter'; for (const ex of [-34, 34]) glow(ctx, ex, 70, 26 + 30 * S.eng, '255,150,80', 0.35 + 0.5 * S.eng);
   if (S.eng > 0.5 && S.alt > 0.12) for (const ex of [-34, 34]) { const len = (40 + 60 * S.eng) * (0.85 + Math.random() * 0.3), gr = ctx.createLinearGradient(ex, 72, ex, 74 + len); gr.addColorStop(0, 'rgba(255,245,220,.95)'); gr.addColorStop(0.3, 'rgba(255,170,80,.7)'); gr.addColorStop(1, 'rgba(255,90,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(ex - 11, 70); ctx.lineTo(ex + 11, 70); ctx.lineTo(ex, 74 + len); ctx.closePath(); ctx.fill(); }
@@ -766,6 +767,7 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
     if (e.type !== 'larva' && e.hp < e.max) { const w = e.r * 2.4; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - w / 2, e.y - e.r - 16, w, 5); ctx.fillStyle = e.type === 'guardian' ? '#7fe8ff' : '#ff4f9a'; ctx.fillRect(e.x - w / 2, e.y - e.r - 16, w * Math.max(0, e.hp / e.max), 5); } }
   // turrets, actors, the squad and the ship
   for (const tu of G.turrets) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(tu.x + 4, tu.y + 6, 20, 16, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#2b2a36'; ctx.beginPath(); ctx.arc(tu.x, tu.y, 17, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ff7ac6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tu.x, tu.y, 17, -Math.PI / 2, -Math.PI / 2 + TAU * tu.t / 12); ctx.stroke(); ctx.save(); ctx.translate(tu.x, tu.y); ctx.rotate(tu.a); ctx.fillStyle = '#5a5868'; ctx.fillRect(0, -4, 28, 8); ctx.restore(); }
+  if (G.ship.vis) drawRamp(G.ship);
   for (const a of G.actors) if (!a.hidden) person(a, IM.berg, 52);
   for (const m of G.squad) { if (m.hidden) continue; if (m.dead) { spr(IM[m.id], m.x, m.y, 54, m.aim + Math.PI / 2 + 1.3, 0.45); continue; }
     if (m.down) { spr(IM[m.id], m.x, m.y, 54, m.aim + Math.PI / 2, 0.55); ctx.strokeStyle = 'rgba(255,90,90,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m.x, m.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * m.bleed / (m === L ? 14 : 20)); ctx.stroke(); if (m.rev > 0) { ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(m.x, m.y, 38, -Math.PI / 2, -Math.PI / 2 + TAU * m.rev / 2.4); ctx.stroke(); } continue; }
