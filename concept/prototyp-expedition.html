@@ -78,7 +78,7 @@ let autoTouch = false; try { autoTouch = localStorage.getItem('lr_autofire') ===
 const autoFire = () => !touch || autoTouch;
 
 /* ---------- art ---------- */
-const SRC = { floor:'exp/tile_floor.webp', wall:'exp/tile_wall.webp', rask:'exp/top_rask.webp', osei:'exp/top_osei.webp', sato:'exp/top_sato.webp', hale:'exp/top_hale.webp', volkova:'exp/top_volkova.webp', berg:'exp/top_berg.webp',
+const SRC = { floor:'exp/tile_floor.webp', turret_base:'exp/turret_base.webp', turret_gun:'exp/turret_gun.webp', wall:'exp/tile_wall.webp', rask:'exp/top_rask.webp', osei:'exp/top_osei.webp', sato:'exp/top_sato.webp', hale:'exp/top_hale.webp', volkova:'exp/top_volkova.webp', berg:'exp/top_berg.webp',
   larva:'exp/larva.webp', spitter:'exp/spitter.webp', hive:'exp/hive.webp', guardian:'exp/guardian.webp', crates:'exp/prop_crates.webp', rubble:'exp/prop_rubble.webp', rover:'exp/prop_rover.webp', pillar:'exp/prop_pillar.webp',
   column:'exp/prop_column.webp', tent:'exp/prop_tent.webp', console:'exp/prop_console.webp', statue:'exp/prop_statue.webp', cell:'exp/item_cell.webp', shotgun:'exp/item_shotgun.webp', med:'exp/item_med.webp',
   p_rask:'portratt/rask.webp', p_osei:'portratt/osei.webp', p_sato:'portratt/sato.webp', p_hale:'portratt/hale.webp', p_volkova:'portratt/volkova.webp', p_berg:'portratt/berg.webp' };
@@ -568,7 +568,7 @@ function update(dt){ const L = leader();
     if (Math.random() < dt * 30) fire(m, c.a, { rate:0, dmg:0, spread:0.2, sp:1100, range:520 }, 'fx', m); sfx('mg', 0.5); }
   G.cones = G.cones.filter(c => c.t > 0);
   for (const tu of G.turrets) { tu.t -= dt; tu.cd -= dt; tu.tgT = (tu.tgT || 0) - dt; if (tu.tgT <= 0 || !tu.tg || tu.tg.dead) { tu.tgT = 0.15; let best = null, td = 460; for (const e of G.enemies) { if (!valid(e)) continue; const d = hyp(e.x - tu.x, e.y - tu.y); if (d < td && los(tu.x, tu.y, e.x, e.y, true)) { td = d; best = e; } } tu.tg = best; } const tg = tu.tg && !tu.tg.dead ? tu.tg : null;
-    if (tg) { const ta = Math.atan2(tg.y - tu.y, tg.x - tu.x); tu.a += adiff(tu.a, ta) * Math.min(1, dt * 12); if (tu.cd <= 0 && Math.abs(adiff(tu.a, ta)) < 0.2) { tu.cd = 0.13; fire({ x:tu.x, y:tu.y }, tu.a, { dmg:7, spread:0.05, sp:1000, range:460 }, 's', null); sfx('smg', 0.4); } } }
+    if (tg) { const ta = Math.atan2(tg.y - tu.y, tg.x - tu.x); tu.a += adiff(tu.a, ta) * Math.min(1, dt * 12); if (tu.cd <= 0 && Math.abs(adiff(tu.a, ta)) < 0.2) { tu.cd = 0.13; tu.kick = 1; fire({ x:tu.x, y:tu.y }, tu.a, { dmg:7, spread:0.05, sp:1000, range:460 }, 's', null); sfx('smg', 0.4); } } }
   G.turrets = G.turrets.filter(t => t.t > 0);
   for (const f of G.fields) { f.t -= dt; for (const m of G.squad) if (!m.down && !m.dead && hyp(m.x - f.x, m.y - f.y) < f.r) m.hp = Math.min(m.max, m.hp + 18 * dt); } G.fields = G.fields.filter(f => f.t > 0);
   for (const b of G.beams) { b.t -= dt; const m = b.m; if (!b.fired) { b.x = m.x; b.y = m.y; m.aim = b.a; if (b.t <= 0) { b.fired = true; snipe(m, b.a, 150, 99); G.shake = Math.max(G.shake, 5); } } } G.beams = G.beams.filter(b => !b.fired);
@@ -766,7 +766,10 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
     if (e.flash > 0) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, ex, ey, e.r * 1.6, '255,255,255', 0.6); ctx.globalCompositeOperation = 'source-over'; }
     if (e.type !== 'larva' && e.hp < e.max) { const w = e.r * 2.4; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - w / 2, e.y - e.r - 16, w, 5); ctx.fillStyle = e.type === 'guardian' ? '#7fe8ff' : '#ff4f9a'; ctx.fillRect(e.x - w / 2, e.y - e.r - 16, w * Math.max(0, e.hp / e.max), 5); } }
   // turrets, actors, the squad and the ship
-  for (const tu of G.turrets) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(tu.x + 4, tu.y + 6, 20, 16, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#2b2a36'; ctx.beginPath(); ctx.arc(tu.x, tu.y, 17, 0, TAU); ctx.fill(); ctx.strokeStyle = '#ff7ac6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tu.x, tu.y, 17, -Math.PI / 2, -Math.PI / 2 + TAU * tu.t / 12); ctx.stroke(); ctx.save(); ctx.translate(tu.x, tu.y); ctx.rotate(tu.a); ctx.fillStyle = '#5a5868'; ctx.fillRect(0, -4, 28, 8); ctx.restore(); }
+  for (const tu of G.turrets) { const pop = Math.min(1, (12 - tu.t) / 0.25), k = tu.kick || 0; tu.kick = Math.max(0, k - 0.25);
+    if (ok(IM.turret_base)) { spr(IM.turret_base, tu.x, tu.y, 66 * (0.6 + 0.4 * pop), 0, 1, true); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(tu.x + 3, tu.y + 5, 16, 14, 0, 0, TAU); ctx.fill(); spr(IM.turret_gun, tu.x - Math.cos(tu.a) * k * 3, tu.y - Math.sin(tu.a) * k * 3, 46 * pop, tu.a + Math.PI / 2, 1, false); }
+    else { ctx.fillStyle = '#2b2a36'; ctx.beginPath(); ctx.arc(tu.x, tu.y, 17, 0, TAU); ctx.fill(); ctx.save(); ctx.translate(tu.x, tu.y); ctx.rotate(tu.a); ctx.fillStyle = '#5a5868'; ctx.fillRect(0, -4, 28, 8); ctx.restore(); }
+    ctx.strokeStyle = 'rgba(255,122,198,.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tu.x, tu.y, 37, -Math.PI / 2, -Math.PI / 2 + TAU * tu.t / 12); ctx.stroke(); }
   if (G.ship.vis) drawRamp(G.ship);
   for (const a of G.actors) if (!a.hidden) person(a, IM.berg, 52);
   for (const m of G.squad) { if (m.hidden) continue; if (m.dead) { spr(IM[m.id], m.x, m.y, 54, m.aim + Math.PI / 2 + 1.3, 0.45); continue; }
