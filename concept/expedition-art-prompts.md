@@ -2,6 +2,76 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
+## New for the prototype "The Landing" (December 2026)
+These are the last things in the squad-shooter prototype that are still drawn in code. Everything else there already uses your images. Use the shared top-down style and the green background further down, as for all props. Send them as PNG with the file names below, and I wire them in.
+
+| Priority | File | What it is | Where it is seen |
+|---|---|---|---|
+| 1 | `turret_base.png` | Sato's turret, the base (does not turn) | wherever Sato deploys it |
+| 1 | `turret_gun.png` | Sato's turret, the gun head (turns toward targets) | on top of the base |
+| 1 | `ram.png` | Harvester ram, armoured charger with a front shield | comes through the vents at the gate and the evacuation |
+| 1 | `dropship.png` | the dropship from above, nose up | landing and pickup |
+| 1 | `dropship_ramp.png` | the open loading ramp | below the ship's tail when it has landed |
+| 2 | `gate_half.png` | one half of the sliding gate (the game mirrors it for the other half) | the sealed gate Sato opens |
+| 2 | `vent.png` | Harvester vent, a burrow hole in the wall | about 10 in the temple, where waves come out |
+| 2 | `prop_brazier.png` | ancient stone fire bowl (the game draws the flames) | 11 along the halls |
+| 3 | `nade.png` | frag grenade | the thrown grenade |
+| 3 | `flare.png` | burning signal flare stick | the flare (E) |
+
+**Turret base** (`turret_base.png`)
+```
+a compact deployable sci-fi sentry turret base seen from directly above, a round squat platform of dark gunmetal with three short folding legs spread out, pink and purple trim and small pink status lights around the rim, a round empty mount in the middle where the gun sits, no gun, symmetrical
+```
+
+**Turret gun** (`turret_gun.png`)
+```
+a compact sci-fi sentry gun head seen from directly above, a small rounded armoured housing of dark gunmetal with pink trim, a single short twin-barrel gun pointing toward the top of the image, a small pink sensor eye on the front, an ammunition box on the back, centred on its pivot point
+```
+*Tip:* the gun head should be smaller than the base, about 60% of its width, and its pivot (the round middle) in the centre of the image.
+
+**Ram** (`ram.png`)
+```
+a large armoured biomechanical alien beast seen from above, Harvester creature, low heavy body of dark purple and black chitin, a huge curved bone-white shield plate covering the whole front like a battering ram, six thick short legs, glowing magenta weak spots along the back behind the shield, menacing and heavy
+```
+*Tip:* the shield at the front is the point: bullets bounce off it, so it must read clearly as one big pale plate, and the back should look soft and glowing.
+
+**Dropship** (`dropship.png`) – tall image, about 3:4
+```
+a sci-fi military dropship seen from directly above, nose pointing toward the top of the image, long white and light grey armoured hull with dark panel lines, short swept wings at the back, two big round engine nozzles at the rear, orange stripes across the hull and on the wing tips, a dark cockpit window at the front, a closed rear hatch at the back, rugged and practical, symmetrical
+```
+
+**Loading ramp** (`dropship_ramp.png`) – tall narrow image, about 1:1.2, ramp running from the top of the image down
+```
+an open metal loading ramp of a dropship seen from directly above, a flat rectangular ramp of grey ribbed steel plates with anti-slip grooves, orange hazard stripes along both edges, small amber guide lights at the bottom corners, the top end attaches to the ship
+```
+
+**Gate half** (`gate_half.png`) – wide image, about 3:1
+```
+one half of a heavy sliding temple gate seen from directly above, a thick long slab of red-brown carved stone reinforced with dark bronze bands, a glowing cyan seam along one long edge, half of a cyan geometric seal at the short end where it meets the other half
+```
+
+**Vent** (`vent.png`)
+```
+an alien burrow hole broken through an ancient stone floor seen from directly above, a dark ragged opening ringed by cracked red-brown stone, wet purple organic tissue and tendrils around the edge, faint magenta glow deep inside
+```
+
+**Brazier** (`prop_brazier.png`)
+```
+an ancient round stone fire bowl seen from directly above, red-brown carved stone basin on a bronze ring, filled with glowing embers and charcoal, no flames, carved geometric pattern on the rim, symmetrical
+```
+
+**Frag grenade** (`nade.png`)
+```
+a small sci-fi frag grenade seen from above, a rounded dark olive casing with segmented grooves, an orange band and a small glowing orange light, a metal pin ring on top
+```
+
+**Flare** (`flare.png`)
+```
+a burning red emergency signal flare stick lying on the floor seen from above, a short red plastic tube with a white cap, a bright red-pink burning tip pointing toward the top of the image
+```
+
+**Kept in code (no image needed):** fire, smoke, bullets, acid, explosions, blood and scorch marks, light, fog, Hale's heal field and the dead creatures (the game darkens the living sprites). These look better animated than as pictures.
+
 ## New for Expedition 2: the Vault (December 2026)
 Expedition 2 is playable now with drawn placeholders. These images replace them. Use the shared top-down style and the green background further down, as for all props. Send them as PNG with the file names below, and I wire them in.
 
