@@ -70,6 +70,17 @@ a small sci-fi frag grenade seen from above, a rounded dark olive casing with se
 a burning red emergency signal flare stick lying on the floor seen from above, a short red plastic tube with a white cap, a bright red-pink burning tip pointing toward the top of the image
 ```
 
+**Flamethrower on the floor** (`item_flamer.png`)
+```
+a heavy sci-fi flamethrower lying on the floor seen from above, two rust-red fuel tanks strapped side by side, a short gunmetal nozzle pointing toward the top of the image with a tiny blue pilot flame, orange hazard stripes
+```
+
+**Grenade launcher on the floor** (`item_launcher.png`)
+```
+a chunky sci-fi grenade launcher lying on the floor seen from above, olive green and dark grey, a fat short barrel pointing toward the top of the image, a six-round revolving drum in the middle, orange ring around the muzzle
+```
+*Until these arrive, the game draws simple placeholder icons for both. The sun lance already uses `item_lance`.*
+
 **Kept in code (no image needed):** fire, smoke, bullets, acid, explosions, blood and scorch marks, light, fog, Hale's heal field and the dead creatures (the game darkens the living sprites). These look better animated than as pictures.
 
 ## New for Expedition 2: the Vault (December 2026)
