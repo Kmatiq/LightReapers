@@ -437,11 +437,20 @@ function exitCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; const 
   tl(1.0, 4.2, (p, first) => { if (first) sfx('engine'); S.alt = 1.3 * (1 - easeOut(p)); S.eng = 1; if (p > 0.5 && Math.random() < 0.6) dust(S.x, S.y, 2); });
   tl(4.2, 4.2, () => { G.shake = 9; dust(S.x, S.y, 36); G.parts.push({ x:S.x, y:S.y, vx:0, vy:0, life:0.9, max:0.9, col:[230, 180, 140], t:'ring', s:150 }); sfx('big', 0.5); S.eng = 0.25; });
   tl(4.3, 4.8, p => { S.ramp = p; });
-  crew.forEach((m, i) => tl(4.8 + i * 0.6, 4.8 + i * 0.6, () => { m.goal = [S.x, S.y + 176]; m.path = [[S.x, S.y + 86]]; m.board = true; }));
-  const T = 4.8 + crew.length * 0.6 + 2.6;
+  tl(4.9, 4.9, () => { G.phase = 'board'; endCine(); for (const [dx, dy, r] of [[0, -70, 26], [0, -25, 30], [0, 22, 32], [-50, 55, 24], [50, 55, 24], [0, 58, 24]]) G.props.push({ type:'gate', x:S.x + dx, y:S.y + dy, r, size:0, ang:0, hard:1, alive:true, gate:true, ship:true });
+    G.obj = 'Walk up the ramp into the ship. The squad follows you.'; say('rask', 'Ramp is down! Up the ramp, everyone, I lead the way.'); G.waveT = 3; G.waveN = 0; }); }
+function shipShot(e, i){ const S = G.ship, sc = 1 + S.alt * 0.55, side = i % 2 ? 1 : -1, nx = S.x + side * 9 * sc, ny = S.y - S.alt * 150 - 88 * sc;
+  G.tracers.push({ x1:nx, y1:ny, x2:e.x, y2:e.y, t:0.18 }); G.parts.push({ x:nx, y:ny, vx:0, vy:0, life:0.08, max:0.08, col:[255, 220, 150], t:'flash', s:20, a:Math.atan2(e.y - ny, e.x - nx) }); killE(e, null); sfx('mg', 0.8); }
+/* you walk up the ramp; the rest of the crew follows you in, then she lifts */
+function boardCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; G.prog = null; const S = G.ship, L = leader(); for (const p of G.props) if (p.ship) p.alive = false; G.camTX = S.x; G.camTY = S.y + 60;
+  for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.hp = m.max * 0.3; } }
+  const crew = [L, ...G.squad.filter(m => !m.dead && m !== L), ...G.actors];
+  G.enemies.filter(e => !e.dead && e.type !== 'guardian' && hyp(e.x - S.x, e.y - S.y) < 900).forEach((e, i) => { const at = 0.1 + Math.min(i * 0.1, 1.6); tl(at, at, () => { if (!e.dead) shipShot(e, i); }); });
+  crew.forEach((m, i) => { if (hyp(m.x - S.x, m.y - S.y) > 520) { m.x = S.x + (i % 2 ? 70 : -70); m.y = S.y + 230; } tl(i * 0.45, i * 0.45, () => { if (m === L) { m.goal = [S.x, S.y + 86]; m.path = []; } else { m.goal = [S.x, S.y + 176]; m.path = [[S.x, S.y + 86]]; } m.board = true; }); });
+  const T = crew.length * 0.45 + 2.6;
   tl(T - 0.4, T - 0.4, () => { for (const m of crew) { m.hidden = true; m.goal = null; } say('rask', 'Everyone aboard. Up!'); });
   tl(T, T + 0.5, p => { S.ramp = 1 - p; });
-  tl(T + 0.5, T + 3.4, (p, first) => { if (first) sfx('engine'); S.alt = easeIn(p) * 1.6; S.y = SKY[1] - 30 - p * p * 260; S.eng = 1; });
+  tl(T + 0.5, T + 3.4, (p, first) => { if (first) { sfx('engine'); S.y0 = S.y; } S.alt = easeIn(p) * 1.6; S.y = S.y0 - p * p * 260; S.eng = 1; });
   tl(T + 2.4, T + 3.4, p => { G.fade = p; });
   tl(T + 3.5, T + 3.5, () => { endCine(); end(true); }); }
 function endCine(){ G.cine = false; for (const m of G.squad) { if (!m.dead && G.phase !== 'out') m.hidden = false; m.goal = null; } }
@@ -571,13 +580,17 @@ function onEnter(id){
   if (id === 'H2a') talk('rask', 'A statue, right in the middle of the colonnade. If my light rests on it, it wakes. When it scans, its eye glows gold, and that is the only time it can be hurt. Sneak past, or wake it and fight.');
   if (id === 'H2b') { say(second(), 'Vents in both walls. This is going to get crowded.'); ventWave(2, ['larva', 'larva', 'larva', 'larva']); ventWave(3, ['larva', 'larva', 'larva']); later(12, () => { ventWave(2, ['larva', 'larva', 'larva']); ventWave(3, ['larva', 'spitter']); }); later(24, () => { ventWave(2, ['larva', 'larva', 'spitter']); ventWave(3, ['larva', 'larva', 'larva']); }); }
   if (id === 'H3') { for (const [x, y] of LAY.h3) spawn('spitter', x, y, { tag:'H3' }); later(1, () => ventWave(4, ['larva', 'larva', 'larva', 'larva'], 'H3')); later(7, () => ventWave(6, ['larva', 'larva', 'larva', 'larva'], 'H3')); G.h3 = G.t + 9;
-    pan((LAY.console[0] + LAY.gate1[0]) / 2, (LAY.console[1] + LAY.gate1[1]) / 2, 1.2, () => talk('rask', `The crossing. The gate to the ${dirWord(LAY.crossing, LAY.gate1)} is sealed, and the camp is behind it. That console beside the gate should open it. Clear the room first.`)); G.obj = 'Clear the crossing, then open the gate at the console.'; }
+    say('rask', `The crossing. There is a sealed gate to the ${dirWord(LAY.crossing, LAY.gate1)}. Clear the room!`); G.obj = 'Clear the crossing, then go to the sealed gate.'; }
   if (id === 'H4') say('rask', 'A nest. Three of them. Burn them and the larvae stop coming from here.');
   if (id === 'H5') { ventWave(7, ['larva', 'larva', 'larva', 'larva', 'spitter']); later(3, () => { G.actors.push({ id:'berg', x:LAY.berg[0], y:LAY.berg[1], aim:Math.PI, follow:false, r:12 }); talk('berg', 'Are you real? The power cell is by the tent. Take it, and take me with you!'); }); G.obj = 'Find the power cell by the tent.'; }
   if (id === 'H6' && !G.carry) { G.obj = 'The atrium. The ship can land here. Get the cell first.'; say('rask', 'Sky! The roof has fallen in. The ship can pick us up here.'); } }
 function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said && hyp(r.x - L.x, r.y - L.y) < 160) { r.said = 1; say(r.key === 'r1' ? second() : 'rask', r.line); }
   for (const R of ROOMS) if (!G.visited[R.id] && inRoom(L, R, 0.85)) { G.visited[R.id] = true; onEnter(R.id); if (G.cine || G.dlgQ.length) return; }
-  if (G.phase === 'land' && G.visited.H3 && G.h3 && G.t > G.h3 && !G.enemies.some(e => e.tag === 'H3' && !e.dead)) { G.phase = 'hack'; G.waveT = 6; const T = tech();
+  if (G.phase === 'land' && G.visited.H3 && G.h3 && G.t > G.h3) { const atGate = Math.min(hyp(L.x - HACK[0], L.y - HACK[1]), hyp(L.x - LAY.gate1[0], L.y - LAY.gate1[1])) < 140, clear = !G.enemies.some(e => e.tag === 'H3' && !e.dead);
+    if (clear && !atGate && !G.h3clr) { G.h3clr = 1; G.obj = 'The crossing is clear. Go to the console beside the sealed gate.'; }
+    if (atGate && !clear) bark('h3first', 'rask', 'Clear the room first, then we deal with this gate.'); }
+  if (G.phase === 'land' && G.visited.H3 && G.h3 && G.t > G.h3 && !G.enemies.some(e => e.tag === 'H3' && !e.dead) && Math.min(hyp(L.x - HACK[0], L.y - HACK[1]), hyp(L.x - LAY.gate1[0], L.y - LAY.gate1[1])) < 140) { G.phase = 'hack'; G.waveT = 6; const T = tech();
+    talk('rask', 'Sealed tight, and the camp is on the other side. This console should open it.');
     G.obj = T ? 'Protect Sato while she opens the gate.' : 'Stand in the ring at the console to open the gate.';
     pan(HACK[0] + 40, HACK[1] + 30, 1.4, () => talk(T ? 'sato' : 'rask', T ? 'I can open it from this console. Twenty-four seconds. Both my hands are on this console, so I cannot shoot, and if I step out of the ring it stops. Keep them off me!' : 'No technician with us. I will have to work the console myself, and I cannot shoot while I work. I have to stay inside the ring while it runs.')); return; }
   if (G.phase === 'hack') { const T = tech(), H = T || L, need = T ? 24 : 34, at = hyp(H.x - HACK[0], H.y - HACK[1]) < 64; if (at) G.hack += dt / need; G.prog = { v:G.hack, label:at ? `${Math.ceil((1 - G.hack) * need)} s` : 'paused' };
@@ -593,7 +606,11 @@ function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said 
     if (it.kind === 'cell') { G.carry = true; G.wpn = 'pistol'; G.relT = 0; G.phase = 'carry'; G.waveT = 8; const b = G.actors.find(a => a.id === 'berg'); if (b) b.follow = true;
       talk('rask', `I have the cell. It takes both arms, so I only have my pistol now. Cover me. The roof has fallen in somewhere ${dirWord(LAY.cell, SKY)} of here, and the ship can reach us there.`); G.obj = `Carry the power cell ${dirWord(LAY.cell, SKY)}. Find a way out to the sky.`; } }
   if (G.phase === 'carry') { G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 7; ventWave(7, ['larva', 'larva', 'larva', 'spitter']); }
-    if (inRoom(L, room('H6'), 0.8)) { G.phase = 'evac'; G.evacT = 22; G.waveT = 2; G.waveN = 0; talk('rask', 'Ship, this is Rask. Open sky, centre of the atrium. Twenty seconds, people. Nobody goes anywhere.'); } }
+    if (inRoom(L, room('H6'), 0.85) && !G.circleHint) { G.circleHint = 1; G.obj = 'Step into the landing circle to call the ship.'; say('rask', 'Open sky. I need to stand in the middle so the ship can find us.'); }
+    if (hyp(L.x - SKY[0], L.y - SKY[1]) < 120 && !L.down) { G.phase = 'evac'; G.evacT = 22; G.waveT = 2; G.waveN = 0; talk('rask', 'Ship, this is Rask. Open sky, centre of the atrium. Twenty seconds, people. Nobody goes anywhere.'); } }
+  if (G.phase === 'board') { const S = G.ship; G.shipGunT = (G.shipGunT || 0) - dt; if (G.shipGunT <= 0) { G.shipGunT = 0.5; let best = null, bd = 620; for (const e of G.enemies) { if (!valid(e) || e.type === 'guardian') continue; const d = hyp(e.x - S.x, e.y - S.y); if (d < bd && los(S.x, S.y - 100, e.x, e.y, false)) { bd = d; best = e; } } if (best) shipShot(best, G.waveN++); }
+    G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 6; ventWave(Math.random() < 0.5 ? 8 : 9, ['larva', 'larva', 'larva']); }
+    if (!L.down && Math.abs(L.x - S.x) < 34 && L.y > S.y + 92 && L.y < S.y + 185) { boardCine(); return; } }
   if (G.phase === 'evac') { G.evacT -= dt; G.prog = { v:1 - G.evacT / 22, label:`${Math.ceil(Math.max(0, G.evacT))} s` }; G.obj = 'Hold until the ship lands.'; G.waveT -= dt;
     if (G.waveT <= 0) { G.waveN++; G.waveT = 4.5; ventWave(G.waveN % 2 ? 8 : 9, G.waveN % 3 === 0 ? ['larva', 'larva', 'larva', 'spitter'] : ['larva', 'larva', 'larva', 'larva']); }
     if (G.evacT < 14 && !G.ram2) { G.ram2 = 1; ventWave(9, ['ram']); say(second(), 'Another big one!'); }
