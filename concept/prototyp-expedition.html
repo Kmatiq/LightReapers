@@ -327,7 +327,9 @@ function exitCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; const 
   for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.hp = m.max * 0.3; } }
   const crew = [...G.squad.filter(m => !m.dead), ...G.actors], used = []; crew.forEach((m, i) => { const g = clearSpot(m, S.x, S.y, i, used); if (g) m.goal = g; });
   say('rask', 'There she is! Clear the pad, she is coming down right here!');
-  G.enemies.filter(e => !e.dead && hyp(e.x - SKY[0], e.y - SKY[1]) < 900).forEach((e, i) => tl(0.4 + i * 0.14, 0.4 + i * 0.14, () => { if (e.dead) return; G.tracers.push({ x1:S.x + rnd(-20, 20), y1:S.y - 160, x2:e.x, y2:e.y, t:0.18 }); killE(e, null); sfx('mg', 0.8); }));
+  G.enemies.filter(e => !e.dead && hyp(e.x - SKY[0], e.y - SKY[1]) < 900).forEach((e, i) => { const at = 1.2 + Math.min(i * 0.12, 2.4); tl(at, at, () => { if (e.dead) return; const sc = 1 + S.alt * 0.55, side = i % 2 ? 1 : -1, nx = S.x + side * 9 * sc, ny = S.y - S.alt * 150 - 88 * sc;
+    G.tracers.push({ x1:nx, y1:ny, x2:e.x, y2:e.y, t:0.18 }); G.parts.push({ x:nx, y:ny, vx:0, vy:0, life:0.08, max:0.08, col:[255, 220, 150], t:'flash', s:20, a:Math.atan2(e.y - ny, e.x - nx) }); killE(e, null); sfx('mg', 0.8); }); });
+  G.camTY = SKY[1] - 70; tl(3.6, 3.6, () => { G.camTY = SKY[1] + 40; });
   tl(1.0, 4.2, (p, first) => { if (first) sfx('engine'); S.alt = 1.3 * (1 - easeOut(p)); S.eng = 1; if (p > 0.5 && Math.random() < 0.6) dust(S.x, S.y, 2); });
   tl(4.2, 4.2, () => { G.shake = 9; dust(S.x, S.y, 36); G.parts.push({ x:S.x, y:S.y, vx:0, vy:0, life:0.9, max:0.9, col:[230, 180, 140], t:'ring', s:150 }); sfx('big', 0.5); S.eng = 0.25; });
   tl(4.3, 4.8, p => { S.ramp = p; });
@@ -559,7 +561,12 @@ function update(dt){ const L = leader();
       if (m.cd <= 0 && !(G.phase === 'hack' && m.role === 'Technician' && hyp(m.x - HACK[0], m.y - HACK[1]) < 64 && Math.random() < 0.5)) {
         if (m.w.snipe) { if (Math.abs(adiff(m.aim, ta)) < 0.05) { m.cd = m.w.rate; m.aim = ta; snipe(m, ta, m.w.dmg, 3); } }
         else if (Math.abs(adiff(m.aim, ta)) < 0.25) { m.cd = m.w.rate; fire(m, m.aim, m.w, 's', m); sfx(REC[m.id].snd, 0.55); if (Math.random() < 0.35) eject(m); } } } }
-  for (const a of G.actors) if (a.follow) { const fx = L.x - Math.cos(L.aim) * 92, fy = L.y - Math.sin(L.aim) * 92; if (hyp(fx - a.x, fy - a.y) > 14) { const an = steer(a, fx, fy, 105, dt); if (an !== undefined) a.aim = an; } }
+  for (const a of G.actors) { if (!a.follow && a.id === 'berg' && hyp(L.x - a.x, L.y - a.y) < 170 && los(L.x, L.y, a.x, a.y, false)) { a.follow = true; say('berg', G.carry ? 'Right behind you!' : 'I am coming with you. Grab the cell, it is right there!'); }
+    if (!a.follow) continue; const fx = L.x - Math.cos(L.aim) * 92, fy = L.y - Math.sin(L.aim) * 92, dd = hyp(fx - a.x, fy - a.y);
+    if (dd > 14) { const x0 = a.x, y0 = a.y, an = steer(a, fx, fy, dd > 220 ? 150 : 115, dt); if (an !== undefined) a.aim = an;
+      // stuck against something: count it up, then nudge free; far behind and out of sight: catch up behind the leader
+      a.stuckT = hyp(a.x - x0, a.y - y0) < 0.5 ? (a.stuckT || 0) + dt : 0; if (a.stuckT > 1.2) { unstick(a); a.stuckT = 0; }
+      if (dd > 700) { a.farT = (a.farT || 0) + dt; const V = view(), sx = a.x * V.k + V.ox, sy = a.y * V.k + V.oy; if (a.farT > 4 && (sx < -60 || sy < -60 || sx > V.cw + 60 || sy > V.ch + 60)) for (let k = 0; k < 12; k++) { const g = L.aim + Math.PI + rnd(-1, 1), x = L.x + Math.cos(g) * 80, y = L.y + Math.sin(g) * 80; if (free(x, y, a.r) && los(L.x, L.y, x, y, false)) { a.x = x; a.y = y; a.farT = 0; break; } } } else a.farT = 0; } }
   // abilities
   for (const c of G.cones) { c.t -= dt; const m = c.m; if (m.down) c.t = 0; c.tgT -= dt;
     if (c.tgT <= 0) { c.tgT = 0.2; let best = null, bn = -1, bd = 1e9; for (const e of G.enemies) { if (!valid(e)) continue; const d = hyp(e.x - m.x, e.y - m.y); if (d > 560 || !los(m.x, m.y, e.x, e.y, false)) continue; let n = 0; for (const o of G.enemies) if (!o.dead && hyp(o.x - e.x, o.y - e.y) < 130) n++; if (n > bn || (n === bn && d < bd)) { bn = n; bd = d; best = e; } } c.goal = best ? Math.atan2(best.y - m.y, best.x - m.x) : null; }
