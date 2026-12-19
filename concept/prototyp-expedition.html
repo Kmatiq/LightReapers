@@ -70,6 +70,13 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
   <div class="row"><button class="btn ghost" id="quit" type="button">Abort mission</button><button class="btn ghost" id="autoBtn2" type="button" hidden>Auto-fire: off</button><button class="btn" id="resume" type="button">Resume</button></div>
 </div></div>
 
+<div class="ov" id="ewarn" hidden><div class="card" style="width:min(560px,100%)">
+  <p class="sub" style="color:#ff7ab0;letter-spacing:.08em;text-transform:uppercase;font-size:13px">Alarm from Earth</p>
+  <h1 style="font-size:clamp(22px,3vw,30px)">Earth is close to falling</h1>
+  <p class="sub">Earth's crust is below 25%. You can abort the expedition and fly home, or carry on.</p>
+  <div class="row"><button class="btn ghost" id="ewRelic" type="button">Use the relic (+30%)</button><button class="btn ghost" id="ewAbort" type="button">Abort the expedition</button><button class="btn" id="ewGo" type="button">Carry on</button></div>
+</div></div>
+
 <div class="ov" id="decode" hidden><div class="card">
   <p class="sub" style="color:var(--teal);letter-spacing:.08em;text-transform:uppercase;font-size:13px">The hall of carvings</p>
   <h1 style="font-size:clamp(22px,3vw,30px)">Decode the inscription</h1>
@@ -125,6 +132,13 @@ const SPD = { leader:110, squad:105, catchup:150, dash:380 };
 /* ---------- the temple: an outdoor landing site, halls with pillars, an atrium open to the sky ---------- */
 const MW = 4300, MH = 2400, CS = 10, GW = MW / CS, GH = MH / CS, MSC = 0.25;
 let ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS, LAY;
+const EMB = (() => { try { return new URLSearchParams(location.search); } catch (_) { return new URLSearchParams(''); } })(), EMBED = EMB.get('embed') === '1';
+const ROOMNAME = { OUT:'the landing site', H1:'the entry hall', H2a:'the colonnade', H2b:'the gallery', H3:'the crossing', H4:'the nest', H5:'the camp', I:'the hall of carvings', H6:'the atrium', X1:'a side chamber' };
+const roomName = o => { const R = ROOMS.find(r => inRoom(o, r, 1.02)); return R ? ROOMNAME[R.id] || '' : ''; };
+function postResult(kind){ if (!EMBED || G.posted) return; G.posted = true; const win = kind === 'done';
+  const d = { type:'lr-exp-end', n:1, kind, saarinen:win && !!G.saarMet, berg:win && G.actors.some(a => a.id === 'berg'), decoded:G.decoded, relic:!!G.relic, es:G.earth ? Math.max(0, G.earth.v) : 1, sh:G.earth ? Math.max(0, G.earth.sh) : 0,
+    squad:G.squad.slice(1).map(m => ({ id:m.id, dead:!!m.dead, down:!m.dead && !!(m.injured || m.down), kills:m.kills || 0, room:m.diedIn || '' })), kills:G.stats.kills, time:G.t };
+  try { parent.postMessage(d, '*'); } catch (_) {} }
 const GLYPH = { sky:'M6 27 Q20 5 34 27 M12 32 h.1 M20 35 h.1 M28 32 h.1', light:'M20 13 a7 7 0 1 0 .1 0 M20 3 v5 M20 32 v5 M3 20 h5 M32 20 h5 M8 8 l3.5 3.5 M28.5 28.5 L32 32 M32 8 l-3.5 3.5 M11.5 28.5 L8 32', take:'M8 31 H32 M11 31 L14 13 M18 31 L20 9 M24 31 L25 11 M29 31 L33 16', home:'M8 31 V18 L20 8 L32 18 V31 Z M17 31 V23 H23 V31', guardian:'M20 5 L35 32 H5 Z M20 18 a4 4 0 1 0 .1 0', gate:'M20 6 a14 14 0 1 0 .1 0 M20 13 a7 7 0 1 0 .1 0' };
 const GLYPH_V = { sky:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 3 m-3 0 l3 -3 M27 31 l3 3 m-3 0 l3 -3', light:'M20 14 a6 6 0 1 0 .1 0 M20 3 v7 M20 30 v7 M3 20 h7 M30 20 h7', take:'M9 29 Q20 37 31 29 M12 30 L13 14 M18 31 L19 9 M24 31 L26 11 M30 28 L36 19', home:'M8 31 V17 L20 7 L32 17 V31 M8 31 H32', guardian:'M20 5 L35 32 H5 Z', gate:'M20 6 a14 14 0 1 0 .1 0' };
 const GLYPH_EN = { sky:'sky', light:'light', take:'take', home:'home', guardian:'guardian', gate:'gate' }, ANSWER = ['sky', 'take', 'light'];
@@ -414,6 +428,7 @@ function start(ids){ audio(); let M = null; for (let k = 0; k < 5 && !M; k++) M 
     wpns:['carbine'], wpn:'carbine', ammo:{ carbine:30, shotgun:6, pistol:12, flamer:100, launcher:5, lance:4 }, relT:0, relMax:0, relTried:false, dashT:0, dashCd:0, dashV:[0, 0], flareCd:0, med:1, nadeCd:0, nades:[], hot:0,
     phase:'intro', obj:'Get inside the temple.', prog:null, hack:0, waveT:0, waveN:0, carry:false, evacT:0, revealT:0, map:false,
     ship:{ x:PAD[0], y:PAD[1], alt:1, ramp:0, vis:true, eng:1 }, tl:[], ct:0, cine:false, lb:0, fade:1, camTX:PAD[0], camTY:PAD[1],
+    earth:EMBED ? { v:clamp(+EMB.get('es') || 1, 0, 1), sh:+EMB.get('sh') || 0, rate:+EMB.get('siege') || 0.0014, warned:(+EMB.get('es') || 1) <= 0.25 } : null, endKind:null,
     camX:PAD[0], camY:PAD[1], shake:0, kick:0, hurtV:0, hitMark:0, killMark:0, hitStop:0, flowT:0, over:false, paused:false, said:{},
     stats:{ shots:0, hits:0, kills:0, mine:0, perfect:0, downs:0, nest:false }, visited:{ OUT:true }, thr:0, hbT:0, hbV:0, flashV:0, relFx:0 };
   for (let i = 0; i < 46; i++) G.motes.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), vx:rnd(-6, 6), vy:rnd(-6, 6), s:rnd(0.8, 2) });
@@ -467,7 +482,7 @@ function clearSpot(m, sx, sy, i, used){ const zone = (x, y) => Math.abs(x - sx) 
   for (let k = 0; k < 14; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.3; for (let d = 40; d < 360; d += 12) { const x = sx + Math.cos(a) * d, y = sy + Math.sin(a) * d; if (zone(x, y)) continue; const gx = x + Math.cos(a) * 26, gy = y + Math.sin(a) * 26;
       if (free(gx, gy, 16) && !used.some(([ux, uy]) => hyp(ux - gx, uy - gy) < 44)) { used.push([gx, gy]); return [gx, gy]; } break; } } return null; }
 function exitCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; const S = G.ship; S.vis = true; S.x = SKY[0]; S.y = SKY[1] - 30; S.alt = 1.3; S.ramp = 0; S.eng = 1; G.camTX = SKY[0]; G.camTY = SKY[1] + 40;
-  for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.hp = m.max * 0.3; } }
+  for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.injured = true; m.hp = m.max * 0.3; } }
   const crew = [...G.squad.filter(m => !m.dead), ...G.actors], used = []; crew.forEach((m, i) => { const g = clearSpot(m, S.x, S.y, i, used); if (g) m.goal = g; });
   say('rask', 'There she is! Clear the pad. She\'s coming in hot!');
   G.enemies.filter(e => !e.dead && hyp(e.x - SKY[0], e.y - SKY[1]) < 900).forEach((e, i) => { const at = 1.2 + Math.min(i * 0.12, 2.4); tl(at, at, () => { if (e.dead) return; const sc = 1 + S.alt * 0.55, side = i % 2 ? 1 : -1, nx = S.x + side * 9 * sc, ny = S.y - S.alt * 150 - 88 * sc;
@@ -482,7 +497,7 @@ function shipShot(e, i){ const S = G.ship, sc = 1 + S.alt * 0.55, side = i % 2 ?
   G.tracers.push({ x1:nx, y1:ny, x2:e.x, y2:e.y, t:0.18 }); G.parts.push({ x:nx, y:ny, vx:0, vy:0, life:0.08, max:0.08, col:[255, 220, 150], t:'flash', s:20, a:Math.atan2(e.y - ny, e.x - nx) }); killE(e, null); sfx('mg', 0.8); }
 /* you walk up the ramp; the rest of the crew follows you in, then she lifts */
 function boardCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; G.prog = null; if (G.actors.some(a => a.id === 'saarinen')) { say('saarinen', 'Captain... I haven\'t told Lind everything.'); tl(2.6, 2.6, () => say('rask', 'Not my problem. Though something tells me it\'s about to be.')); } const S = G.ship, L = leader(); for (const p of G.props) if (p.ship) p.alive = false; G.camTX = S.x; G.camTY = S.y + 60;
-  for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.hp = m.max * 0.3; } }
+  for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.injured = true; m.hp = m.max * 0.3; } }
   const crew = [L, ...G.squad.filter(m => !m.dead && m !== L), ...G.actors];
   G.enemies.filter(e => !e.dead && e.type !== 'guardian' && hyp(e.x - S.x, e.y - S.y) < 900).forEach((e, i) => { const at = 0.1 + Math.min(i * 0.1, 1.6); tl(at, at, () => { if (!e.dead) shipShot(e, i); }); });
   crew.forEach((m, i) => { if (hyp(m.x - S.x, m.y - S.y) > 520) { m.x = S.x + (i % 2 ? 70 : -70); m.y = S.y + 230; } tl(i * 0.45, i * 0.45, () => { if (m === L) { m.goal = [S.x, S.y + 86]; m.path = []; } else { m.goal = [S.x, S.y + 176]; m.path = [[S.x, S.y + 86]]; } m.board = true; }); });
@@ -704,7 +719,10 @@ function footstep(m, n){ const out = inRoom(m, ROOMS[0], 1.05), side = n % 2 ? 1
   if (m === G.squad[0]) sfx(out ? 'sand' : 'step', 0.9); else if (Math.random() < 0.25) sfxAt(out ? 'sand' : 'step', m.x, m.y, 0.35); }
 function update(dt){ const L = leader();
   if (G.dlgQ.length) { G.lb += ((G.cine ? 1 : 0) - G.lb) * Math.min(1, dt * 4); return; }
-  if (G.decOpen) return;
+  if (G.decOpen || G.earthOv) return;
+  if (G.earth && !G.cine && !G.over) { const E = G.earth; let d = E.rate * dt * rnd(0.4, 1.6); const a = Math.min(E.sh, d); E.sh -= a; d -= a; E.v -= d;
+    if (E.v <= 0.25 && !E.warned) { E.warned = true; G.earthOv = true; mouse.down = false; $('ewRelic').hidden = !G.relic; $('ewarn').hidden = false; return; }
+    if (E.v <= 0) { E.v = 0; G.endKind = 'earth'; end(false); return; } }
   G.t += dt;
   for (const g of G.gates) if (g.opening && g.open < 1) { g.open = Math.min(1, g.open + dt * 0.6); if (Math.random() < 0.4) dust(g.x, g.y + rnd(-80, 80), 1); }
   for (const g of G.gates) if (g.open > 0.6) for (const p of g.props) p.alive = false;
@@ -748,7 +766,7 @@ function update(dt){ const L = leader();
   for (const m of G.squad) { if (m.hurtT > 0) m.hurtT -= dt; if (m.dead) continue;
     if (m.down) { m.bleed -= dt; const helpers = G.squad.filter(o => o !== m && !o.down && !o.dead && hyp(o.x - m.x, o.y - m.y) < 52); const inField = G.fields.some(f => hyp(f.x - m.x, f.y - m.y) < f.r);
       if (helpers.length) { m.rev += dt * (inField ? 3 : helpers.some(o => o.id === 'hale') ? 1.5 : 1); if (m.rev >= 2.4) { m.down = false; m.hp = m.max * 0.4; m.rev = 0; ring(m.x, m.y, [120, 255, 170], 30); sfx('pick'); } } else m.rev = Math.max(0, m.rev - dt);
-      if (m.bleed <= 0) { if (m === L) { end(false); return; } m.dead = true; say('rask', `We lost ${m.name.split(' ')[0]}.`); } continue; }
+      if (m.bleed <= 0) { if (m === L) { G.endKind = 'leader'; end(false); return; } m.dead = true; m.diedIn = roomName(m); say('rask', `We lost ${m.name.split(' ')[0]}.`); } continue; }
     if (m === L) continue; m.abCd = Math.max(0, m.abCd - dt); m.cd -= dt;
     if (m.id === 'hale') { m.healT = (m.healT || 5) - dt; if (m.healT <= 0) { m.healT = 5; const lo = G.squad.filter(o => !o.down && !o.dead && o.hp < o.max * 0.8).sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; if (lo) { lo.hp = Math.min(lo.max, lo.hp + 12); ring(lo.x, lo.y, [120, 255, 170], 22); } } }
     const threats = G.enemies.filter(e => !e.dead && e.state !== 'sleep' && e.state !== 'dormant' && e.type !== 'hive' && hyp(e.x - L.x, e.y - L.y) < 460);
@@ -861,7 +879,7 @@ function updBullets(dt){ const L = leader();
       else for (const e of G.enemies) { if (e.dead || e.emerge > 0.2 || (b.hit && b.hit.has(e))) continue; if (hyp(e.x - b.x, e.y - b.y) < e.r + 3) { hitEnemy(e, b); if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = new Set())).add(e); } else b.life = 0; break; } } } }
   G.bullets = G.bullets.filter(b => b.life > 0); }
 function end(win){ if (G.over) return; G.over = true; mouse.down = false; const s = G.stats, L = leader(), fallen = G.squad.filter(m => m.dead), acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0, mm = Math.floor(G.t / 60), ss = Math.floor(G.t % 60);
-  $('endT').textContent = win ? 'You made it out' : 'The expedition fell'; $('endS').textContent = win ? 'The ship lifted out through the roof with the power cell aboard.' : L.down ? 'Rask fell, and nobody reached her in time.' : 'The squad fell.';
+  if (win) G.endKind = 'done'; if (EMBED) $('again').textContent = 'Back to Earth'; $('endT').textContent = win ? 'You made it out' : G.endKind === 'earth' ? 'Earth fell' : 'The expedition fell'; $('endS').textContent = win ? (G.saarMet ? 'The ship lifted out through the roof with Saarinen aboard.' : 'The ship lifted out through the roof.') : G.endKind === 'earth' ? 'Earth\'s crust gave way while the squad was underground.' : L.down ? 'Rask fell, and nobody reached her in time.' : 'The squad fell.';
   const li = [['', `Temple layout #${LAY.seed}`], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], [s.nest ? 'good' : '', s.nest ? 'The nest was destroyed' : 'The nest was left alone'], [G.map ? 'good' : '', G.map ? 'Saarinen\'s survey map was found' : 'Saarinen\'s survey map is still down there'], ...fallen.map(m => ['bad', `${m.name} died in the temple`]), [G.saarMet && win ? 'good' : '', G.saarMet ? 'Dr. Saarinen was brought home' : 'Dr. Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The inscription was decoded' : G.decoded === false ? 'The inscription was only photographed' : 'Nobody read the inscription'], [G.relic ? 'good' : '', G.relic ? 'The Martian shield generator was recovered' : 'The storeroom was left sealed'], ['', `Carved signs found: ${new Set(G.lex).size} of 6`]];
   $('endL').innerHTML = li.map(([c, t]) => `<li class="${c}">${t}</li>`).join(''); setTimeout(() => { $('end').hidden = false; $('again').focus(); }, win ? 400 : 1200); }
 
@@ -1103,7 +1121,7 @@ function hud(V){ const L = leader(), cw = V.cw, ch = V.ch, u = coarse ? clamp(Ma
     if (G.hbV > 0.02) { const g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(170,10,20,${(0.4 * G.hbV).toFixed(3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); }
     if (G.flashV > 0.01) { ctx.fillStyle = `rgba(235,220,255,${(G.flashV * 0.3).toFixed(3)})`; ctx.fillRect(0, 0, cw, ch); }
     // objective
-    ctx.font = '500 17px Rubik, system-ui, sans-serif'; const ow = clamp(ctx.measureText(G.obj).width + 34, 330, (cw * 0.5) / u); at(16, 16); panel(0, 0, ow, G.prog ? 84 : 66); txt(ctx, 'THE LANDING · PROTOTYPE', 16, 24, 12, '#ff8a3d', 700); ctx.font = '500 17px Rubik, system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText(G.obj, 16, 48, ow - 30);
+    ctx.font = '500 17px Rubik, system-ui, sans-serif'; const ow = clamp(ctx.measureText(G.obj).width + 34, 330, (cw * 0.5) / u); at(16, 16); panel(0, 0, ow, G.prog ? 84 : 66); txt(ctx, 'EXPEDITION 1 · THE LANDING', 16, 24, 12, '#ff8a3d', 700); if (G.earth) { const E = G.earth, c2 = E.v < 0.25 ? '#ff6a8a' : E.v < 0.5 ? '#ffb547' : '#7fd06a'; txt(ctx, `EARTH ${Math.round(E.v * 100)}%`, ow - 16, 24, 12, c2, 700, 'right'); } ctx.font = '500 17px Rubik, system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText(G.obj, 16, 48, ow - 30);
     if (G.prog) { rr(ctx, 16, 62, ow - 100, 8, 4); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); rr(ctx, 16, 62, (ow - 100) * clamp(G.prog.v, 0, 1), 8, 4); ctx.fillStyle = '#7fe8ff'; ctx.fill(); txt(ctx, G.prog.label, ow - 16, 71, 14, G.prog.label === 'paused' ? '#ff8a8a' : '#7fe8ff', 700, 'right'); }
     // radio barks
     if (R) { const rx = Math.max(16 + (ow + 12) * u, cw / 2 - 260 * u), w = Math.min(520, (cw - 222 * u - rx) / u), nl = lines(R.text, w - 78, 15).length; at(rx, 16); panel(0, 0, w, Math.max(64, 34 + nl * 18)); const P = thumb('p_' + R.who, 46, 46); if (P) ctx.drawImage(P, 8, 8, 46, 46);
@@ -1167,11 +1185,14 @@ $('go').addEventListener('click', () => { if (pick.length) start(pick.slice()); 
 function drawAuto(){ for (const id of ['autoBtn', 'autoBtn2']) { const b = $(id); b.hidden = !coarse; b.textContent = 'Auto-fire: ' + (autoTouch ? 'on' : 'off'); b.setAttribute('aria-pressed', String(autoTouch)); } }
 for (const id of ['autoBtn', 'autoBtn2']) $(id).addEventListener('click', () => { autoTouch = !autoTouch; try { localStorage.setItem('lr_autofire', autoTouch ? '1' : '0'); } catch (_) {} drawAuto(); });
 drawAuto();
-$('again').addEventListener('click', () => { $('end').hidden = true; G = null; $('menu').hidden = false; });
+$('again').addEventListener('click', () => { if (EMBED) { postResult(G.endKind || 'done'); return; } $('end').hidden = true; G = null; $('menu').hidden = false; });
+$('ewGo').addEventListener('click', () => { $('ewarn').hidden = true; G.earthOv = false; cv.focus(); });
+$('ewRelic').addEventListener('click', () => { G.earth.v = Math.min(1, G.earth.v + 0.3); G.relic = false; G.relicUsed = true; say('rask', 'Relic\'s away. Earth just got some breathing room.'); $('ewarn').hidden = true; G.earthOv = false; cv.focus(); });
+$('ewAbort').addEventListener('click', () => { $('ewarn').hidden = true; G.earthOv = false; postResult('abort'); });
 $('resume').addEventListener('click', () => setPause(false));
-$('quit').addEventListener('click', () => { $('pause').hidden = true; G = null; $('menu').hidden = false; });
+$('quit').addEventListener('click', () => { $('pause').hidden = true; if (EMBED) { postResult('abort'); return; } G = null; $('menu').hidden = false; });
 applyMap(genMap(1)); resize(); buildMap();
-for (const key in SRC) { const im = new Image(); im.onload = im.onerror = () => { left--; $('load').textContent = left ? `Loading images … ${Object.keys(SRC).length - left} of ${Object.keys(SRC).length}` : 'Ready. Choose two and land.'; if (!left) $('go').disabled = pick.length < 1; }; im.src = SRC[key]; IM[key] = im; }
+for (const key in SRC) { const im = new Image(); im.onload = im.onerror = () => { left--; $('load').textContent = left ? `Loading images … ${Object.keys(SRC).length - left} of ${Object.keys(SRC).length}` : 'Ready. Choose two and land.'; if (!left) { $('go').disabled = pick.length < 1; if (EMBED) { const sq = (EMB.get('squad') || '').split(',').filter(id => REC[id]).slice(0, 2); pick = sq; $('menu').hidden = true; start(sq); } } }; im.src = SRC[key]; IM[key] = im; }
 requestAnimationFrame(loop);
 window.__P = { get G(){ return G; }, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
 }

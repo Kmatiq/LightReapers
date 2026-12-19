@@ -5159,7 +5159,22 @@ function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''
   $('sqGo').textContent = n === 3 ? 'Land on Triton' : tr('Landa på Mars'); $('sqGo').disabled = true; buildEl.hidden = true; stage.classList.remove('building'); $('squad').hidden = false; }
 $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExpedition(sqPick.slice()); });
 $('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (expNum() === 3) { game.flags.exp3 = true; game.say('okoro', 'Then the archive stays frozen. We fight blind.'); } else if (expNum() === 2) { game.flags.exp2 = true; game.say('lind', 'Then the vault waits. We dance with what we brought.'); } else { game.flags.exp1 = true; game.say('lind', 'Then Saarinen sits tight a little longer. We need every warm body up here.'); } showBuild(lastSum); });
-function startExpedition(squad){ cv.style.cursor = 'none'; const ex = new Expedition(game, squad, expNum()); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
+/* Expedition 1 runs on the new expedition engine as its own page laid over the game; it hands the result back with postMessage */
+let expFrame = null;
+function startNewExp(squad){ const g = game; let pw = 0; for (const t of g.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (g.station) pw += 1.5;
+  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round) });
+  const page = /galaxy-defence-koncept\.html$/.test(location.pathname) ? 'prototyp-expedition.html' : 'prototyp.html';
+  g.phase = 'expedition'; g.exp = null; g.selSlot = null; g.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
+  expFrame = document.createElement('iframe'); expFrame.src = `${page}?${q}`; expFrame.title = 'Expedition'; expFrame.setAttribute('allow', 'autoplay; fullscreen'); expFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000';
+  document.body.appendChild(expFrame); setTimeout(() => { try { expFrame && expFrame.focus(); } catch (_) {} }, 300); if (Sound.master) Sound.master.gain.value = 0; }
+window.addEventListener('message', e => { const d = e.data; if (!expFrame || !d || d.type !== 'lr-exp-end' || e.source !== expFrame.contentWindow) return;
+  expFrame.remove(); expFrame = null; if (Sound.master) Sound.master.gain.value = Sound.on ? 0.55 : 0; endNewExp(d); });
+function endNewExp(d){ const g = game; g.es.hp = clamp(+d.es || 0, 0, 1) * g.es.max; if (d.sh != null) g.es.sh = Math.max(0, +d.sh || 0) * g.es.max;
+  const kind = d.kind === 'done' ? 'done' : d.kind === 'earth' ? 'earth' : d.kind === 'abort' ? 'abort' : 'leader';
+  const ex = { n:d.n || 1, kind, decoded:d.decoded, relic:!!d.relic, rescued:[...(d.saarinen ? ['saarinen'] : []), ...(d.berg ? ['berg'] : [])], roomAt:() => null,
+    squad:[{ id:'rask', name:'Vega Rask', down:kind === 'leader' }, ...(d.squad || []).map(m => { const R = RECRUITS[m.id] || {}; return { id:m.id, name:R.name || m.id, role:R.role || '', dead:!!m.dead, down:!!m.down, kills:m.kills || 0, diedIn:m.room || '' }; })] };
+  endExpedition(ex); }
+function startExpedition(squad){ if (expNum() === 1) { startNewExp(squad); return; } cv.style.cursor = 'none'; const ex = new Expedition(game, squad, expNum()); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   ex.onDecode = showDecode; ex.onWarn = showExpWarn; ex.onEnd = endExpedition; ex.onChoice = showChoice; ex.onMural = showMural; Sound.play('build'); stage.focus({ preventScroll:true }); }
 /* the inscription: match the wall's glyphs to the ones found on the way */
 const ANSWER = ['himmel', 'ta', 'ljus'], ANSWER2 = ['sadd', 'skord', 'glomma', 'hem', 'fly', 'barn'];
@@ -5455,7 +5470,7 @@ let last = performance.now(), frame = 0, perfEma = 0.016, slowT = 0, resEma = 0.
 /* music: CC0 tracks from OpenGameArt (see musik/CREDITS.txt), picked by what is happening and crossfaded */
 const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42,
   load(n){ if (this.buf[n] || this.loading[n] || !Sound.ac) return; this.loading[n] = 1; fetch(`musik/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => Sound.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[n] = b; }).catch(() => {}); },
-  want(){ if (typeof inS !== 'undefined' && inS) return null; const g = game; if (!g) return null; if (g.exp) return 'ruiner';
+  want(){ if (typeof inS !== 'undefined' && inS) return null; const g = game; if (!g) return null; if (expFrame) return null; if (g.exp) return 'ruiner';
     const ph = g.phase; if (ph === 'over' || ph === 'won' || ph === 'dying' || g.cropDel) return null; if (ph === 'build') return 'bygg';
     if (g.mode === 'surv') { if (g.finalOn) return 'skorden'; if (g.boss) return 'boss'; if (g.survCalm()) return 'bygg'; return 'strid'; }
     if (g.boss || g.horror) return 'boss'; return 'strid'; },
@@ -5464,6 +5479,7 @@ const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42,
       this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = true; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(Sound.master); src.start(t); this.nodes[w] = { src, g }; } }
     const n = this.cur && this.nodes[this.cur]; if (n) { const target = this.vol * (paused ? 0.35 : 1) * (dlgWrap && !dlgWrap.hidden ? 0.6 : 1); if (Math.abs(n.g.gain.value - target) > 0.02 && n.g.gain.value > 0.001) n.g.gain.setTargetAtTime(target, ac.currentTime, 0.3); } } };
 function loop(now){
+  if (expFrame) { last = now; requestAnimationFrame(loop); return; }
   const rawDt = Math.min(0.5, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, rawDt) || 0.016; last = now; frame++;
   if (BLOOM.on && game && visMain && frame > 90 && !document.hidden) { perfEma = perfEma * 0.95 + dt * 0.05; if (perfEma > 0.026) { if ((slowT += dt) > 2.5) BLOOM.on = false; } else slowT = 0; }
   if (game && visMain && frame > 120 && !document.hidden && !paused && RES > 0.56 && (!BLOOM.on || game.exp)) { resEma = resEma * 0.95 + rawDt * 0.05; if (resEma > 0.024) { if ((resT += rawDt) > 3) { RES = Math.max(0.55, RES - 0.15); resT = 0; resEma = 0.016; mainSize = sizeCanvas(cv, stage); } } else resT = 0; }

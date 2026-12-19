@@ -235,6 +235,8 @@ Story lines play at the start of each round.
 
 ## 5. Expedition 1: Saarinen's dig on Mars (end of Chapter 1, round 3)
 
+*The old version of Expedition 1. The game now uses The Landing as Expedition 1 (section 9); several of these lines live on there.*
+
 | # | Who | Line | Trigger |
 |---|---|---|---|
 | X1-01 | Rask | Touchdown. Pitch black. Lamps up. Whatever lives down here hates light. Probably. | Landing cut scene |
@@ -388,3 +390,22 @@ Story lines play at the start of each round.
 | L-43 | Volkova | radio | Lined up. Don't blink. | Volkova's ability |
 | L-44 | Second / Rask | radio | Rask is down! Get her up! / *(Name)* is down! Pick 'em up! | Someone goes down |
 | L-45 | Rask | radio | We lost *(name)*. | Someone bleeds out |
+| L-46 | Berg | pause | Hello? Are you real?! Keep the lamps on, they come out when it's dark! | Entering the camp (replaces L-28) |
+| L-47 | Rask | pause | Found one. Jonas Berg, Saarinen's grad student. Breathe, kid. Stay behind us. | Same scene |
+| L-48 | Berg | pause | Aino's deeper in, in the hall with the carvings. She wouldn't leave them. Her notes are in that tent. | Same scene |
+| L-49 | Berg | pause | The door to her hall died with our generator. That power cell by the tent could wake it. | Same scene |
+| L-50 | Rask | pause | Got the cell. Takes both hands, so I'm down to my pistol. Cover me to that dead door. | Picking up the power cell (replaces L-30) |
+| L-51 | Rask | pause | Cell's in. Door's waking up. Weapons back up, people. | The cell wakes the door to the hall of carvings |
+| L-52 | Rask | radio | Murals. Sweep your lights over them. Saarinen's gonna want every pixel. | Entering the gallery |
+| L-53 | Rask | radio | Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand. / Mural. People bowing to a bright circle. Same sign as the sun. Light, then. | Lighting a mural with the lamp |
+| L-54 | Rask | radio | A carved sign. Saarinen will know what it means. Grab every one you see. | First carved sign picked up |
+| L-55 | Osei | radio | Statues along the walls. Call me paranoid, but I don't like statues that watch me. | Entering the colonnade, if Osei is along |
+| L-56 | Sato | radio | Wait, they're not hunting us. They're scanning us. Almost like they're confused... like they recognise something. | The statue scans for the first time, if Sato is along |
+| L-57 | Sato / Rask | radio | Martian lock. Give me ten seconds to sweet-talk it. / Martian lock. Stay close, this one's gonna take a while. | Reaching the storeroom door |
+| L-58 | Sato / Rask | radio | Door's open. Told you. Ten seconds. / There. Storeroom's open. | The storeroom lock opens |
+| L-59 | Sato / Rask | radio | A Martian shield generator. If things go sideways up top, this could buy Earth some breathing room. | Picking up the relic |
+| L-60 | Saarinen | pause | Captain. You came. Look at the wall before you say a word. (then Rask: Lovely carvings, Doc…; Saarinen: I've been sitting here for three weeks…; Saarinen: It's ours.) | Entering the hall of carvings |
+| L-61 | Saarinen | pause | "They came from the sky and took the light from our people." Our people, Rask. They wrote it like they were us. / The guardians are waking up! I photographed the wall. We'll finish decoding at home! | Decoding solved / failed |
+| L-62 | Rask | pause | Roof's open next door. Saarinen, Berg, stay on me. We're getting picked up. | After the decoding |
+| L-63 | Saarinen, then Rask | radio | Captain... I haven't told Lind everything. / Not my problem. Though something tells me it's about to be. | Boarding the ship |
+| L-64 | Rask | radio | Relic's away. Earth just got some breathing room. | Using the relic at the Earth alarm |
