@@ -27,6 +27,16 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
 .rc small{color:var(--muted);font-size:13px;line-height:1.35}
 .rc[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,181,71,.25)}
 .rc:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.dec-wall{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:14px;border-radius:12px;background:radial-gradient(ellipse at center,rgba(127,232,255,.12),rgba(0,0,0,.25));border:1px solid rgba(127,232,255,.25)}
+.dec-wall.shake{animation:wshake .35s}@keyframes wshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gl{display:grid;gap:6px;justify-items:center;background:rgba(6,10,24,.7);border:1.5px solid rgba(127,232,255,.3);border-radius:10px;padding:8px 10px;color:#dffaff;cursor:pointer;font:inherit;min-width:92px}
+.gl svg{width:64px;height:64px;filter:drop-shadow(0 0 8px rgba(127,232,255,.7))}.gl span{font:600 14px 'Chakra Petch',system-ui,sans-serif;min-height:1.2em}
+.gl.sel{border-color:#7fe8ff;box-shadow:0 0 18px -4px #7fe8ff}.gl.lock{border-color:var(--gold)}.gl:focus-visible,.lx:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.dec-time{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}.dec-time i{display:block;height:100%;background:linear-gradient(90deg,#ff4f9a,#7fe8ff);transition:width .1s linear}
+.dec-lex{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lx{display:flex;gap:6px;align-items:center;background:#0f0b12;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;color:var(--ink);cursor:pointer;font:inherit;font-size:14px;min-height:36px}
+.lx svg{width:26px;height:26px}.lx.guess{opacity:.7;font-style:italic}
+.dec-msg{text-align:center;min-height:1.4em;margin:0;color:#7fe8ff}
 .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 20px;color:var(--muted);font-size:14px}
 .ctl b{color:var(--ink);font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.grow{flex:1}
@@ -52,12 +62,23 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
     <span><b>R</b> reload, then click fire in the gold zone</span><span><b>Space</b> frag grenade · <b>Shift</b> roll</span>
     <span><b>1 and 2</b> squad abilities</span><span><b>E</b> flare · <b>H</b> medkit · <b>Q</b> switch weapon · <b>P</b> pause</span>
   </div>
-  <div class="row"><span class="sub" id="load">Loading images …</span><span class="grow"></span><button class="btn ghost" id="mapBtn" type="button" aria-pressed="true">Map: new every run</button><button class="btn ghost" id="autoBtn" type="button" hidden>Auto-fire: off</button><button class="btn" id="go" type="button" disabled>Land</button></div>
+  <div class="row"><span class="sub" id="load">Loading images …</span><span class="grow"></span><button class="btn ghost" id="autoBtn" type="button" hidden>Auto-fire: off</button><button class="btn" id="go" type="button" disabled>Land</button></div>
 </div></div>
 
 <div class="ov" id="pause" hidden><div class="card">
   <h1>Paused</h1>
   <div class="row"><button class="btn ghost" id="quit" type="button">Abort mission</button><button class="btn ghost" id="autoBtn2" type="button" hidden>Auto-fire: off</button><button class="btn" id="resume" type="button">Resume</button></div>
+</div></div>
+
+<div class="ov" id="decode" hidden><div class="card">
+  <p class="sub" style="color:var(--teal);letter-spacing:.08em;text-transform:uppercase;font-size:13px">The hall of carvings</p>
+  <h1 style="font-size:clamp(22px,3vw,30px)">Decode the inscription</h1>
+  <p class="sub">Compare the signs on the wall with the signs you found. Pick a sign on the wall, then a meaning. The guardians wake when time runs out.</p>
+  <div class="dec-wall" id="decWall"></div>
+  <div class="dec-time"><i id="decTime"></i></div>
+  <div class="dec-lex" id="decLex"></div>
+  <p class="dec-msg" id="decMsg"></p>
+  <div class="row"><span></span><button class="btn" id="decGo" type="button">Decode</button></div>
 </div></div>
 
 <div class="ov" id="end" hidden><div class="card">
@@ -78,13 +99,13 @@ let autoTouch = false; try { autoTouch = localStorage.getItem('lr_autofire') ===
 const autoFire = () => !touch || autoTouch;
 
 /* ---------- art ---------- */
-const SRC = { floor:'exp/tile_floor.webp', flare:'exp/flare.webp', nade:'exp/nade.webp', gatehalf:'exp/gate_half.webp', vent:'exp/vent.webp', flamer:'exp/item_flamer.webp', brazier:'exp/prop_brazier.webp', turret_base:'exp/turret_base.webp', turret_gun:'exp/turret_gun.webp', ram:'exp/ram.webp', dropship:'exp/dropship.webp', ramp:'exp/dropship_ramp.webp', wall:'exp/tile_wall.webp', rask:'exp/top_rask.webp', osei:'exp/top_osei.webp', sato:'exp/top_sato.webp', hale:'exp/top_hale.webp', volkova:'exp/top_volkova.webp', berg:'exp/top_berg.webp',
+const SRC = { floor:'exp/tile_floor.webp', glyph:'exp/item_glyph.webp', relic:'exp/item_relic.webp', saarinen:'exp/top_saarinen.webp', p_saarinen:'portratt/saarinen.webp', mural:'exp/mural.webp', flare:'exp/flare.webp', nade:'exp/nade.webp', gatehalf:'exp/gate_half.webp', vent:'exp/vent.webp', flamer:'exp/item_flamer.webp', brazier:'exp/prop_brazier.webp', turret_base:'exp/turret_base.webp', turret_gun:'exp/turret_gun.webp', ram:'exp/ram.webp', dropship:'exp/dropship.webp', ramp:'exp/dropship_ramp.webp', wall:'exp/tile_wall.webp', rask:'exp/top_rask.webp', osei:'exp/top_osei.webp', sato:'exp/top_sato.webp', hale:'exp/top_hale.webp', volkova:'exp/top_volkova.webp', berg:'exp/top_berg.webp',
   larva:'exp/larva.webp', spitter:'exp/spitter.webp', hive:'exp/hive.webp', guardian:'exp/guardian.webp', crates:'exp/prop_crates.webp', rubble:'exp/prop_rubble.webp', rover:'exp/prop_rover.webp', pillar:'exp/prop_pillar.webp',
   column:'exp/prop_column.webp', tent:'exp/prop_tent.webp', console:'exp/prop_console.webp', statue:'exp/prop_statue.webp', cell:'exp/item_cell.webp', shotgun:'exp/item_shotgun.webp', lance:'exp/item_lance.webp', body:'exp/prop_body.webp', med:'exp/item_med.webp',
   p_rask:'portratt/rask.webp', p_osei:'portratt/osei.webp', p_sato:'portratt/sato.webp', p_hale:'portratt/hale.webp', p_volkova:'portratt/volkova.webp', p_berg:'portratt/berg.webp' };
 const IM = {}; let left = Object.keys(SRC).length;
 const ok = im => im && im.complete && im.naturalWidth > 0;
-const NAMES = { rask:'VEGA RASK', osei:'MALIK OSEI', sato:'KIRA SATO', hale:'LENA HALE', volkova:'NADIA VOLKOVA', berg:'JONAS BERG' };
+const NAMES = { rask:'VEGA RASK', osei:'MALIK OSEI', sato:'KIRA SATO', hale:'LENA HALE', volkova:'NADIA VOLKOVA', berg:'JONAS BERG', saarinen:'AINO SAARINEN' };
 
 /* ---------- the squad, weapons and enemies ---------- */
 const REC = {
@@ -103,31 +124,10 @@ const SPD = { leader:110, squad:105, catchup:150, dash:380 };
 
 /* ---------- the temple: an outdoor landing site, halls with pillars, an atrium open to the sky ---------- */
 const MW = 4300, MH = 2400, CS = 10, GW = MW / CS, GH = MH / CS, MSC = 0.25;
-const CLASSIC = { seed:0, ROOMS:[{ id:'OUT', x:450, y:1300, w:840, h:700, blob:true }, { id:'H1', x:1300, y:1300, w:640, h:560 }, { id:'H2a', x:2000, y:800, w:760, h:320 },
-  { id:'H2b', x:2000, y:1800, w:700, h:460 }, { id:'H3', x:2850, y:1300, w:780, h:700 }, { id:'H4', x:2850, y:470, w:600, h:360 },
-  { id:'H5', x:3650, y:1650, w:600, h:520 }, { id:'H6', x:3650, y:800, w:660, h:560 }],
-  CORR:[[820, 1210, 200, 180], [1210, 690, 200, 350], [1210, 690, 440, 200], [1210, 1560, 200, 360], [1210, 1720, 470, 200], [2350, 690, 350, 200], [2490, 690, 200, 300], [2320, 1710, 380, 200], [2490, 1610, 200, 310], [2750, 630, 200, 350], [3220, 1480, 160, 200], [3550, 1060, 200, 350]],
-  VENTS:[[1060, 1030, Math.PI / 2], [1520, 1572, -Math.PI / 2], [1850, 1582, Math.PI / 2], [2150, 2022, -Math.PI / 2], [2472, 1250, 0], [3080, 962, Math.PI / 2], [2700, 1642, -Math.PI / 2], [3942, 1720, Math.PI], [3332, 700, 0], [3972, 900, Math.PI]],
-  PROPS:[['rubble', 300, 1040, 26, 80, 0, 0], ['rubble', 620, 1500, 24, 74, 1, 0], ['rubble', 180, 1500, 28, 84, 2, 0], ['crates', 600, 1170, 30, 90, 0.3, 0], ['rover', 660, 1030, 50, 146, 0.6, 1],
-  ['pillar', 900, 1150, 40, 112, 0, 1], ['pillar', 900, 1450, 40, 112, 0, 1],
-  ['pillar', 1130, 1150, 30, 88, 0, 1], ['pillar', 1300, 1150, 30, 88, 0, 1], ['pillar', 1470, 1150, 30, 88, 0, 1], ['pillar', 1130, 1450, 30, 88, 0, 1], ['pillar', 1300, 1450, 30, 88, 0, 1], ['pillar', 1470, 1450, 30, 88, 0, 1],
-  ['statue', 1560, 1060, 26, 96, Math.PI, 1], ['statue', 1040, 1540, 26, 96, 0, 1], ['brazier', 1035, 1065, 16, 0, 0, 1], ['brazier', 1565, 1535, 16, 0, 0, 1],
-  ['pillar', 1720, 705, 26, 80, 0, 1], ['pillar', 1920, 705, 26, 80, 0, 1], ['pillar', 2120, 705, 26, 80, 0, 1], ['pillar', 2320, 705, 26, 80, 0, 1], ['pillar', 1720, 895, 26, 80, 0, 1], ['pillar', 1920, 895, 26, 80, 0, 1], ['pillar', 2320, 895, 26, 80, 0, 1],
-  ['brazier', 1655, 800, 16, 0, 0, 1], ['brazier', 2345, 800, 16, 0, 0, 1],
-  ['crates', 1850, 1740, 32, 96, 0.3, 0], ['crates', 2160, 1880, 32, 96, -0.4, 0], ['rubble', 2000, 1700, 26, 80, 0, 0], ['column', 1800, 1940, 22, 96, 1.2, 0], ['brazier', 1685, 1605, 16, 0, 0, 1], ['brazier', 2315, 1995, 16, 0, 0, 1],
-  ['pillar', 2600, 1100, 34, 96, 0, 1], ['pillar', 3100, 1100, 34, 96, 0, 1], ['pillar', 2600, 1500, 34, 96, 0, 1], ['pillar', 3100, 1500, 34, 96, 0, 1], ['crates', 2760, 1240, 32, 96, 0.2, 0], ['rubble', 2950, 1400, 28, 84, 0, 0], ['statue', 2850, 990, 26, 96, Math.PI / 2, 1], ['console', 3185, 1420, 20, 66, -0.9, 1],
-  ['brazier', 2505, 985, 16, 0, 0, 1], ['brazier', 3195, 985, 16, 0, 0, 1], ['brazier', 2505, 1615, 16, 0, 0, 1],
-  ['rubble', 2700, 560, 24, 74, 0, 0], ['column', 3020, 590, 22, 96, -0.6, 0],
-  ['tent', 3760, 1760, 46, 140, -0.2, 1], ['crates', 3500, 1540, 30, 90, 0.1, 0], ['crates', 3830, 1500, 30, 90, 0.5, 0], ['rubble', 3560, 1820, 26, 78, 0, 0], ['brazier', 3395, 1425, 16, 0, 0, 1], ['brazier', 3905, 1875, 16, 0, 0, 1],
-  ['rubble', 3440, 640, 30, 90, 0, 0], ['rubble', 3870, 980, 28, 84, 1, 0], ['rubble', 3480, 990, 24, 76, 2, 0], ['column', 3840, 610, 22, 96, 0.4, 0]],
-  HACK:[3130, 1450], PAD:[420, 1320], SKY:[3650, 790],
-  REMAINS:[{ x:1905, y:1990, a:2.4, im:'body', key:'r1', line:'One of Saarinen\'s crew. Helmet lamp\'s still burning.' }, { x:2960, y:600, a:0.8, im:'body', key:'r2', line:'They dragged this one straight into the nest.' }, { x:3600, y:1880, a:-1.2, im:'body', key:'r3', line:'Camp got hit hard. Not everyone made it out.' }],
-  oy:1300, out:[450, 1300], dir:[1, 0], gate0:[930, 1300, Math.PI / 2], h1in:[1110, 1300], side:'W', gate1:[3300, 1580, Math.PI / 2, 200], guard:[2120, 800, Math.PI], console:[3185, 1420], nest:[2850, 430], berg:[3820, 1700], cell:[3690, 1660], crossing:[2850, 1300],
-  sleepers:[[1820, 800], [2260, 810], [1760, 745], [1860, 860], [2250, 745], [2290, 860], [1310, 760], [1360, 820], [1300, 1840], [1360, 1790], [2600, 1790], [2560, 1840], [2700, 470], [2990, 470], [2850, 560], [3520, 720], [3780, 700], [3650, 960], [3480, 1660], [3600, 1500],
-    [1480, 1250], [1520, 1350], [1440, 1340], [1760, 1700], [2250, 1720], [2080, 1960], [2650, 1200], [3050, 1250], [2700, 1400], [3400, 760], [3900, 800], [3420, 1500], [3900, 1650]],
-  spitters:[[2240, 1960], [3880, 1580], [3460, 860]], hives:[[2680, 410], [3020, 410], [2850, 350]], h3:[[3000, 1150], [2700, 1480], [3080, 1420], [2900, 1580]],
-  items:[{ kind:'shotgun', x:2850, y:430 }, { kind:'map', x:2850, y:315 }, { kind:'med', x:2960, y:520 }, { kind:'med', x:2000, y:1920 }, { kind:'cell', x:3690, y:1660 }, { kind:'med', x:3440, y:1820 }, { kind:'flamer', x:2240, y:1640 }] };
-let ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS, LAY, mapMode = 'random'; try { if (localStorage.getItem('lr_mapmode') === 'classic') mapMode = 'classic'; } catch (_) {}
+let ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS, LAY;
+const GLYPH = { sky:'M6 27 Q20 5 34 27 M12 32 h.1 M20 35 h.1 M28 32 h.1', light:'M20 13 a7 7 0 1 0 .1 0 M20 3 v5 M20 32 v5 M3 20 h5 M32 20 h5 M8 8 l3.5 3.5 M28.5 28.5 L32 32 M32 8 l-3.5 3.5 M11.5 28.5 L8 32', take:'M8 31 H32 M11 31 L14 13 M18 31 L20 9 M24 31 L25 11 M29 31 L33 16', home:'M8 31 V18 L20 8 L32 18 V31 Z M17 31 V23 H23 V31', guardian:'M20 5 L35 32 H5 Z M20 18 a4 4 0 1 0 .1 0', gate:'M20 6 a14 14 0 1 0 .1 0 M20 13 a7 7 0 1 0 .1 0' };
+const GLYPH_V = { sky:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 3 m-3 0 l3 -3 M27 31 l3 3 m-3 0 l3 -3', light:'M20 14 a6 6 0 1 0 .1 0 M20 3 v7 M20 30 v7 M3 20 h7 M30 20 h7', take:'M9 29 Q20 37 31 29 M12 30 L13 14 M18 31 L19 9 M24 31 L26 11 M30 28 L36 19', home:'M8 31 V17 L20 7 L32 17 V31 M8 31 H32', guardian:'M20 5 L35 32 H5 Z', gate:'M20 6 a14 14 0 1 0 .1 0' };
+const GLYPH_EN = { sky:'sky', light:'light', take:'take', home:'home', guardian:'guardian', gate:'gate' }, ANSWER = ['sky', 'take', 'light'];
 const dirWord = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dx) > Math.abs(dy) * 1.3 ? (dx > 0 ? 'east' : 'west') : Math.abs(dy) > Math.abs(dx) * 1.3 ? (dy > 0 ? 'south' : 'north') : (dy > 0 ? 'south' : 'north') + (dx > 0 ? '-east' : '-west'); };
 function applyMap(M){ LAY = M; ({ ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS } = M); }
 /* ---------- a new temple every run: rooms on a 4 x 3 grid, the camp with the cell and the open atrium always at the far end ---------- */
@@ -137,19 +137,19 @@ function genMap(seed){
   for (let k = 0; k < 8; k++) r();
   for (let tries = 0; tries < 400; tries++) {
     // the landing site takes one edge of the 4 x 3 grid: west, east, north or south
-    const side0 = ['W', 'E', 'N', 'S'][Math.floor(r() * 4)], hzS = side0 === 'W' || side0 === 'E';
+    const side0 = ['W', 'E', 'W', 'E', 'W', 'E', 'W', 'E', 'N', 'N', 'N', 'N', 'N', 'N', 'S', 'S', 'S', 'S', 'S', 'S'][Math.floor(r() * 20)], hzS = side0 === 'W' || side0 === 'E';
     const inG = (c, w) => c >= 0 && c <= 3 && w >= 0 && w <= 2 && !(side0 === 'W' && c === 0) && !(side0 === 'E' && c === 3) && !(side0 === 'N' && w === 0) && !(side0 === 'S' && w === 2);
     const o0 = hzS ? Math.floor(r() * 3) : Math.floor(r() * 4), oSlot = side0 === 'W' ? [0, o0] : side0 === 'E' ? [3, o0] : side0 === 'N' ? [o0, 0] : [o0, 2];
     const D = side0 === 'W' ? [1, 0] : side0 === 'E' ? [-1, 0] : side0 === 'N' ? [0, 1] : [0, -1], dist = ([c, w]) => Math.abs(c - oSlot[0]) + Math.abs(w - oSlot[1]), dep = ([c, w]) => (c - oSlot[0]) * D[0] + (w - oSlot[1]) * D[1];
     const h1s = [oSlot[0] + D[0], oSlot[1] + D[1]], path = [h1s], used = new Set([key(...h1s)]);
-    while (path.length < 6) { const [c, w] = path[path.length - 1], nb = [[c + 1, w], [c, w - 1], [c, w + 1], [c - 1, w]].filter(([a, b]) => inG(a, b) && !used.has(key(a, b))); if (!nb.length) break;
+    while (path.length < 7) { const [c, w] = path[path.length - 1], nb = [[c + 1, w], [c, w - 1], [c, w + 1], [c - 1, w]].filter(([a, b]) => inG(a, b) && !used.has(key(a, b))); if (!nb.length) break;
       const wt = nb.map(q => dist(q) > dist([c, w]) ? 2 : dist(q) < dist([c, w]) ? 0.6 : 1.6); let t = r() * wt.reduce((x, y) => x + y), k = 0; while (t > wt[k]) { t -= wt[k]; k++; } path.push(nb[k]); used.add(key(...nb[k])); }
-    if (path.length < 6 || dist(path[4]) < 2 || dist(path[5]) < 3 || Math.max(dist(path[4]), dist(path[5])) < Math.max(...path.slice(0, 4).map(dist)) || (hzS && Math.max(dep(path[4]), dep(path[5])) < 3)) continue;
-    const side = []; for (const i of [3, 2, 1]) { const [c, w] = path[i]; for (const [a, b] of [[c, w - 1], [c, w + 1], [c + 1, w], [c - 1, w]]) if (inG(a, b) && !used.has(key(a, b)) && !side.some(q => q.c === a && q.w === b)) side.push({ c:a, w:b, par:i }); }
+    if (path.length < 7 || dist(path[5]) < 2 || dist(path[6]) < 3 || Math.max(dist(path[5]), dist(path[6])) < Math.max(...path.slice(0, 5).map(dist)) || (hzS && Math.max(dep(path[5]), dep(path[6])) < 3)) continue;
+    const side = []; for (const i of [3, 2, 1, 4]) { const [c, w] = path[i]; for (const [a, b] of [[c, w - 1], [c, w + 1], [c + 1, w], [c - 1, w]]) if (inG(a, b) && !used.has(key(a, b)) && !side.some(q => q.c === a && q.w === b)) side.push({ c:a, w:b, par:i }); }
     if (!side.length) continue;
-    const nestS = r() < 0.7 ? side[0] : pick(side), armS = side.find(q => q !== nestS && !(q.c === nestS.c && q.w === nestS.w)) || null;
+    const early = side.filter(q => q.par <= 3), nestS = early.length ? (r() < 0.7 ? early[0] : pick(early)) : side[0], armS = side.find(q => q !== nestS && !(q.c === nestS.c && q.w === nestS.w)) || null;
     // rooms
-    const roles = ['H1', ...(r() < 0.5 ? ['H2a', 'H2b'] : ['H2b', 'H2a']), 'H3', 'H5', 'H6'], rooms = [], byId = {}, ox0 = side0 === 'W' ? 450 : side0 === 'E' ? 3850 : CX[o0], oy = side0 === 'N' ? 440 : side0 === 'S' ? 1960 : CY[o0];
+    const roles = ['H1', ...(r() < 0.5 ? ['H2a', 'H2b'] : ['H2b', 'H2a']), 'H3', 'H5', 'I', 'H6'], rooms = [], byId = {}, ox0 = side0 === 'W' ? 450 : side0 === 'E' ? 3850 : CX[o0], oy = side0 === 'N' ? 440 : side0 === 'S' ? 1960 : CY[o0];
     const mk = (id, c, w, wd, ht, jx = 40, jy = 30) => { const q = { id, x:Math.round(CX[c] + R(-jx, jx)), y:Math.round(CY[w] + R(-jy, jy)), w:Math.round(wd), h:Math.round(ht), c, row:w, doors:[] }; rooms.push(q); byId[id] = q; return q; };
     const OUT = { id:'OUT', x:ox0, y:oy, w:840, h:700, blob:true, c:oSlot[0], row:oSlot[1], doors:[] }; rooms.push(OUT); byId.OUT = OUT;
     path.forEach(([c, w], i) => { const id = roles[i];
@@ -157,22 +157,23 @@ function genMap(seed){
       else if (id === 'H2a') { const p0 = path[i - 1], p1 = path[i + 1], hz = Math.abs(p0[0] - p1[0]) >= Math.abs(p0[1] - p1[1]); if (hz) mk(id, c, w, R(720, 800), R(360, 400)); else mk(id, c, w, R(400, 440), R(600, 640)); }
       else if (id === 'H3') mk(id, c, w, R(700, 800), R(560, 640));
       else if (id === 'H6') mk(id, c, w, R(620, 720), R(540, 620));
+      else if (id === 'I') mk(id, c, w, R(660, 780), R(520, 620));
       else mk(id, c, w, R(580, 760), R(460, 600)); });
-    mk('H4', nestS.c, nestS.w, R(560, 660), R(400, 460)); if (armS && r() < 0.85) mk('X1', armS.c, armS.w, R(480, 600), R(400, 500));
+    mk('H4', nestS.c, nestS.w, R(560, 660), R(400, 460)); if (armS) mk('X1', armS.c, armS.w, R(480, 600), R(400, 500));
     // corridors between neighbouring rooms
-    const CORR = [], links = []; let gate1 = null;
-    const link = (A, B, gate) => { let rect, door; const hz = A.c !== B.c, [P, Q] = hz ? (A.x < B.x ? [A, B] : [B, A]) : (A.y < B.y ? [A, B] : [B, A]);
+    const CORR = [], links = [], gates = {};
+    const link = (A, B, gname) => { let rect, door; const hz = A.c !== B.c, [P, Q] = hz ? (A.x < B.x ? [A, B] : [B, A]) : (A.y < B.y ? [A, B] : [B, A]);
       if (hz) { const lo = Math.max(P.y - P.h / 2, Q.y - Q.h / 2), hi = Math.min(P.y + P.h / 2, Q.y + Q.h / 2), cw = clamp(hi - lo - 120, 150, 200), yc = clamp((lo + hi) / 2, lo + 60 + cw / 2, hi - 60 - cw / 2), x0 = P.x + P.w / 2 - 20, x1 = Q.x - Q.w / 2 + 20;
         rect = [Math.round(x0), Math.round(yc - cw / 2), Math.round(x1 - x0), Math.round(cw)]; P.doors.push([P.x + P.w / 2, yc]); Q.doors.push([Q.x - Q.w / 2, yc]); door = { x:(x0 + x1) / 2, y:yc, a:Math.PI / 2, len:cw }; }
       else { const lo = Math.max(P.x - P.w / 2, Q.x - Q.w / 2), hi = Math.min(P.x + P.w / 2, Q.x + Q.w / 2), cw = clamp(hi - lo - 120, 150, 200), xc = clamp((lo + hi) / 2, lo + 60 + cw / 2, hi - 60 - cw / 2), y0 = P.y + P.h / 2 - 20, y1 = Q.y - Q.h / 2 + 20;
         rect = [Math.round(xc - cw / 2), Math.round(y0), Math.round(cw), Math.round(y1 - y0)]; P.doors.push([xc, P.y + P.h / 2]); Q.doors.push([xc, Q.y - Q.h / 2]); door = { x:xc, y:(y0 + y1) / 2, a:0, len:cw }; }
-      CORR.push(rect); links.push([A.id, B.id]); if (gate) gate1 = door; };
+      CORR.push(rect); links.push([A.id, B.id]); if (gname) gates[gname] = door; };
     // the way in: a straight corridor from the landing site to the first hall, with the stone gate half way
     const H1 = byId.H1, Vv = [-D[1], D[0]], oHalf = hzS ? 420 : 350, hHalf = hzS ? H1.w / 2 : H1.h / 2, o1 = (H1.x - ox0) * D[0] + (H1.y - oy) * D[1], tA = oHalf - 50, tB = o1 - hHalf + 20;
     const alg = t => [ox0 + D[0] * t, oy + D[1] * t], [ax, ay] = alg(tA), [bx, by] = alg(tB);
     CORR.push(hzS ? [Math.round(Math.min(ax, bx)), oy - 90, Math.round(Math.abs(bx - ax)), 180] : [ox0 - 90, Math.round(Math.min(ay, by)), 180, Math.round(Math.abs(by - ay))]);
     OUT.doors.push(alg(oHalf)); H1.doors.push(alg(o1 - hHalf)); const tG = (oHalf + o1 - hHalf) / 2, gate0 = [...alg(tG).map(Math.round), hzS ? Math.PI / 2 : 0], h1in = alg(o1 - hHalf - 30).map(Math.round);
-    for (let i = 0; i < 5; i++) link(byId[roles[i]], byId[roles[i + 1]], roles[i] === 'H3');
+    for (let i = 0; i < 6; i++) link(byId[roles[i]], byId[roles[i + 1]], roles[i] === 'H3' ? 'g1' : roles[i] === 'H5' ? 'g2' : null);
     link(byId[roles[nestS.par]], byId.H4); if (byId.X1) link(byId[roles[armS.par]], byId.X1);
     const a1 = path[1], a3 = path[3]; if (Math.abs(a1[0] - a3[0]) + Math.abs(a1[1] - a3[1]) === 1 && r() < 0.7) link(byId[roles[1]], byId[roles[3]]);
     // props, vents, sleepers
@@ -186,10 +187,23 @@ function genMap(seed){
         if (sd === 0) { x = q.x - q.w / 2 + t * q.w; y = q.y - q.h / 2 + 10; a = Math.PI / 2; } else if (sd === 1) { x = q.x - q.w / 2 + t * q.w; y = q.y + q.h / 2 - 10; a = -Math.PI / 2; } else if (sd === 2) { x = q.x - q.w / 2 + 10; y = q.y - q.h / 2 + t * q.h; a = 0; } else { x = q.x + q.w / 2 - 10; y = q.y - q.h / 2 + t * q.h; a = Math.PI; }
         if (q.doors.some(([dx, dy]) => hyp(dx - x, dy - y) < 190) || VENTS.some(([vx, vy]) => hyp(vx - x, vy - y) < 200)) continue; VENTS.push([Math.round(x), Math.round(y), a]); hard.push([x + Math.cos(a) * 40, y + Math.sin(a) * 40, 40]); return; }
       VENTS.push([Math.round(q.x), Math.round(q.y - q.h / 2 + 10), Math.PI / 2]); };
+    let store = null; const murals2 = [], wallSpot = (q, gap = 130, sides = [0, 1, 2, 3]) => { for (let k = 0; k < 80; k++) { const sd = sides[Math.floor(r() * sides.length)], t = R(0.25, 0.75); let x, y, a;
+        if (sd === 0) { x = q.x - q.w / 2 + t * q.w; y = q.y - q.h / 2 + 6; a = Math.PI / 2; } else if (sd === 1) { x = q.x - q.w / 2 + t * q.w; y = q.y + q.h / 2 - 6; a = -Math.PI / 2; } else if (sd === 2) { x = q.x - q.w / 2 + 6; y = q.y - q.h / 2 + t * q.h; a = 0; } else { x = q.x + q.w / 2 - 6; y = q.y - q.h / 2 + t * q.h; a = Math.PI; }
+        if (q.doors.some(([dx, dy]) => hyp(dx - x, dy - y) < gap) || VENTS.some(([vx, vy]) => hyp(vx - x, vy - y) < 140) || murals2.some(([mx, my]) => hyp(mx - x, my - y) < 220) || (store && hyp(store.x - x, store.y - y) < 300)) continue; murals2.push([x, y]); hard.push([x + Math.cos(a) * 40, y + Math.sin(a) * 40, 50]); return [Math.round(x), Math.round(y), a]; } return null; };
     const corners = (q, type, rr, size) => { for (const [sx, sy] of [[-1, -1], [1, 1], [1, -1], [-1, 1]]) put(type, q.x + sx * (q.w / 2 - rr - 40), q.y + sy * (q.h / 2 - rr - 40), rr, size, 0, 1, q); };
     const sleepers = [], spitters = [], sleep = (q, n, list) => { for (let i = 0; i < n; i++) { const p = any(q, 16); if (p) { list.push([Math.round(p[0]), Math.round(p[1])]); } } };
     const items = [], at = (q, kind, rr = 18) => { const p = any(q, rr); if (p) { items.push({ kind, x:Math.round(p[0]), y:Math.round(p[1]) }); hard.push([p[0], p[1], 20]); } return p; };
-    const ventOrder = { H1:2, H2b:2, H3:3, H5:1, H6:2 }, vIdx = {}; for (const id of ['H1', 'H2b', 'H3', 'H5', 'H6']) { vIdx[id] = VENTS.length; for (let i = 0; i < ventOrder[id]; i++) vent(byId[id]); }
+    const ventOrder = { H1:2, H2b:2, H3:3, H5:1, H6:2, I:2 }, vIdx = {}; for (const id of ['H1', 'H2b', 'H3', 'H5', 'H6', 'I']) { vIdx[id] = VENTS.length; for (let i = 0; i < ventOrder[id]; i++) vent(byId[id]); }
+    // the storeroom: a walled corner of a room behind a Martian door (relic and sun lance inside)
+    const SOLIDS = [];
+    for (const id of ['H5', 'H2b', 'H1', 'X1']) { const q = byId[id]; if (!q || store) continue; const L0 = q.x - q.w / 2, R0 = q.x + q.w / 2, T0 = q.y - q.h / 2, B0 = q.y + q.h / 2, aw = 220, ah = 190, cs = [[-1, -1], [1, -1], [-1, 1], [1, 1]].sort(() => r() - 0.5);
+      for (const [sx, sy] of cs) { const ax0 = sx < 0 ? L0 : R0 - aw, ax1 = ax0 + aw, ay0 = sy < 0 ? T0 : B0 - ah, ay1 = ay0 + ah, wx = sx < 0 ? ax1 : ax0 - 30, wy = sy < 0 ? ay1 : ay0 - 30;
+        const ex0 = Math.min(ax0, wx) - 50, ex1 = Math.max(ax1, wx + 30) + 50, ey0 = Math.min(ay0, wy) - 50, ey1 = Math.max(ay1, wy + 30) + 50, inX = (x, y) => x > ex0 && x < ex1 && y > ey0 && y < ey1;
+        if (q.doors.some(([dx, dy]) => inX(dx, dy)) || VENTS.some(([vx, vy]) => inX(vx, vy))) continue;
+        const yc = (ay0 + ay1) / 2, vy0 = Math.min(ay0, wy), vy1 = Math.max(ay1, wy + 30);
+        SOLIDS.push([wx, vy0, 30, yc - 55 - vy0], [wx, yc + 55, 30, vy1 - yc - 55], [Math.min(ax0, wx), wy, aw + 30, 30]);
+        store = { room:id, x:(ax0 + ax1) / 2, y:yc, gate:[Math.round(wx + 15), Math.round(yc), Math.PI / 2, 110] };
+        hard.push([store.x, store.y, Math.max(aw, ah) / 2 + 60], [wx + 15 - sx * 70, yc, 55]); break; } }
     // landing site
     { const ku = oHalf / 420, kv = (hzS ? 350 : 420) / 350, P2 = (u, v) => [ox0 + D[0] * u * ku + Vv[0] * v * kv, oy + D[1] * u * ku + Vv[1] * v * kv];
       for (const [t, u, v, rr, sz, an, hd] of [['rubble', -150, -260, 26, 80, 0, 0], ['rubble', 170, 200, 24, 74, 1, 0], ['rubble', -270, 200, 28, 84, 2, 0], ['crates', 150, -130, 30, 90, 0.3, 0], ['rover', 210, -270, 50, 146, 0.6, 1]]) put(t, ...P2(u, v), rr, sz, an, hd, OUT, true);
@@ -200,6 +214,11 @@ function genMap(seed){
     let guard; { const q = byId.H2a, hz = q.w > q.h, n = Math.max(3, Math.floor((hz ? q.w : q.h) / 200)); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; for (const sd of [-1, 1]) hz ? put('pillar', q.x + f * (q.w - 120), q.y + sd * q.h * 0.26, 26, 80, 0, 1, q) : put('pillar', q.x + sd * q.w * 0.26, q.y + f * (q.h - 120), 26, 80, 0, 1, q); }
       const prev = byId[roles[roles.indexOf('H2a') - 1]], ga = Math.atan2(prev.y - q.y, prev.x - q.x); guard = [q.x, q.y, Math.round(ga / (Math.PI / 2)) * Math.PI / 2]; hard.push([q.x, q.y, 50]);
       if (hz) { put('brazier', q.x - q.w / 2 + 40, q.y, 16, 0, 0, 1, q); put('brazier', q.x + q.w / 2 - 40, q.y, 16, 0, 0, 1, q); } else { put('brazier', q.x, q.y - q.h / 2 + 40, 16, 0, 0, 1, q); put('brazier', q.x, q.y + q.h / 2 - 40, 16, 0, 0, 1, q); } sleep(q, 6, sleepers); }
+    // H2b, the gallery: two murals on the walls, and vents
+    const murals = []; { const q = byId.H2b; for (const clue of ['take', 'light']) { const w = wallSpot(q); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue }); } }
+    // signs carved on tablets along the way; the inscription in the hall needs sky, take and light
+    const glyphAt = (q, key) => { const p = any(q, 16); if (p) { items.push({ kind:'glyph', key, x:Math.round(p[0]), y:Math.round(p[1]) }); hard.push([p[0], p[1], 20]); } };
+    glyphAt(H1, 'sky'); glyphAt(byId.H2b, 'light'); glyphAt(byId.H2b, 'take'); glyphAt(byId.H2a, 'guardian'); glyphAt(byId.H3, 'gate');
     // H2b, the vent hall
     { const q = byId.H2b; scatter(q, 'crates', 32, 96, 0); scatter(q, 'crates', 32, 96, 0); scatter(q, 'rubble', 26, 80, 0); scatter(q, 'column', 22, 96, 0); corners(q, 'brazier', 16, 0, 0.42); sleep(q, 4, sleepers); sleep(q, 1, spitters); }
     // H3, the crossing: the console sits beside the sealed gate to the camp
@@ -217,18 +236,28 @@ function genMap(seed){
       items.push({ kind:'shotgun', x:Math.round(bx + ux * 90), y:Math.round(by + uy * 90) }, { kind:'map', x:Math.round(bx - ux * 60), y:Math.round(by - uy * 60) }, { kind:'med', x:Math.round(bx + ux * 170 + px * 110), y:Math.round(by + uy * 170 + py * 110) });
       for (const it of items.slice(-3)) hard.push([it.x, it.y, 20]); scatter(q, 'rubble', 24, 74, 0); scatter(q, 'column', 22, 96, 0); sleep(q, 3, sleepers); }
     // H5, the camp: tent, the cell, Berg
-    let berg, cell; { const q = byId.H5, tx0 = q.x + R(-60, 60), ty0 = q.y + R(-40, 40); put('tent', tx0, ty0, 46, 140, R(-0.4, 0.4), 1, q, true); cell = [Math.round(tx0 - 70), Math.round(ty0 - 100)]; berg = [Math.round(tx0 + 60), Math.round(ty0 - 60)]; hard.push([cell[0], cell[1], 24], [berg[0], berg[1], 20]);
+    let berg, cell; { const q = byId.H5, away = store && store.room === 'H5' ? [Math.sign(q.x - store.x), Math.sign(q.y - store.y)] : [0, 0], tx0 = q.x + away[0] * 50 + R(-30, 30), ty0 = q.y + away[1] * 40 + R(-20, 20); put('tent', tx0, ty0, 46, 140, R(-0.4, 0.4), 1, q, true);
+      const ring = (rr, a0) => { for (let k = 0; k < 16; k++) { const a = a0 + k * TAU / 16, x = tx0 + Math.cos(a) * rr, y = ty0 + Math.sin(a) * rr; if (clear(q, x, y, 22, 80)) return [Math.round(x), Math.round(y)]; } return [Math.round(tx0), Math.round(ty0 + rr)]; };
+      cell = ring(110, -2.2); hard.push([cell[0], cell[1], 24]); berg = ring(100, -0.8); hard.push([berg[0], berg[1], 20]);
       items.push({ kind:'cell', x:cell[0], y:cell[1] }); scatter(q, 'crates', 30, 90, 0); scatter(q, 'crates', 30, 90, 0); scatter(q, 'rubble', 26, 78, 0); corners(q, 'brazier', 16, 0, 0.42); at(q, 'med'); sleep(q, 3, sleepers); sleep(q, 1, spitters); }
+    // I, the hall of carvings: the inscription covers the wall across from the door, Saarinen sits in front of it
+    let carve, saar, hallStatues = []; { const q = byId.I, [dx, dy] = q.doors.reduce((b, p) => hyp(p[0] - byId.H5.x, p[1] - byId.H5.y) < hyp(b[0] - byId.H5.x, b[1] - byId.H5.y) ? p : b), ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y);
+      let wx = q.x - ux * (q.w / 2 - 6), wy = q.y - uy * (q.h / 2 - 6), wa = Math.atan2(uy, ux), along = ux ? q.h : q.w;
+      if (q.doors.some(([ex, ey]) => hyp(ex - wx, ey - wy) < 200)) { const w = wallSpot(q, 200); if (w) { wx = w[0]; wy = w[1]; wa = w[2]; along = Math.abs(Math.cos(wa)) > 0.5 ? q.h : q.w; } }
+      const nx = Math.cos(wa), ny = Math.sin(wa); carve = { x:Math.round(wx), y:Math.round(wy), a:wa, len:Math.round(Math.min(460, along - 160)) }; hard.push([wx + nx * 60, wy + ny * 60, 90]);
+      saar = [Math.round(wx + nx * 110), Math.round(wy + ny * 110)]; hard.push([saar[0], saar[1], 30]);
+      for (const sd of [-1, 1]) { const sx = wx + nx * 70 - ny * sd * (carve.len / 2 + 50), sy = wy + ny * 70 + nx * sd * (carve.len / 2 + 50); if (put('statue', sx, sy, 26, 96, wa + Math.PI / 2, 1, q)) hallStatues.push([Math.round(sx), Math.round(sy)]); }
+      corners(q, 'brazier', 16, 0); for (const fx of [-0.25, 0.25]) put('pillar', q.x + (ux ? fx * q.w * 0.4 : fx * q.w), q.y + (uy ? fx * q.h * 0.4 : fx * q.h), 30, 88, 0, 1, q); scatter(q, 'rubble', 26, 80, 0); sleep(q, 3, sleepers); }
     // H6, the atrium: the roof is open; keep the middle clear for the ship
     { const q = byId.H6; hard.push([q.x, q.y + 40, 200]); for (const t of ['rubble', 'rubble', 'rubble', 'column']) scatter(q, t, t === 'column' ? 22 : 28, t === 'column' ? 96 : 86, 0); sleep(q, 4, sleepers); sleep(q, 1, spitters); }
     // weapons: the shotgun lies in the nest; the flamer and one more are somewhere on the way
-    const extra = 'lance', wRooms = [byId.X1, byId.H2b, byId.H3, byId.H2a].filter(Boolean); at(wRooms[0], 'flamer'); at(wRooms[1], extra); at(byId.H2b, 'med');
+    at(r() < 0.5 ? byId.H2b : byId.H3, 'flamer'); if (store) items.push({ kind:'relic', x:Math.round(store.x), y:Math.round(store.y - 40) }, { kind:'lance', x:Math.round(store.x), y:Math.round(store.y + 40) }); else { at(byId.H2a, 'lance'); at(byId.H4, 'relic'); } at(byId.H2b, 'med'); glyphAt(byId.H4, 'home');
     if (byId.X1) { const q = byId.X1; scatter(q, 'crates', 30, 90, 0); scatter(q, 'crates', 30, 90, 0); scatter(q, 'rubble', 26, 80, 0); scatter(q, 'column', 22, 96, 0); sleep(q, 3, sleepers); sleep(q, 1, spitters); }
     const remSpot = q => any(q, 20) || [q.x, q.y], r1 = remSpot(byId.H2b), r2 = remSpot(byId.H4), r3 = remSpot(byId.H5);
     const REMAINS = [{ x:Math.round(r1[0]), y:Math.round(r1[1]), a:2.4, im:'body', key:'r1', line:'One of Saarinen\'s crew. Helmet lamp\'s still burning.' }, { x:Math.round(r2[0]), y:Math.round(r2[1]), a:0.8, im:'body', key:'r2', line:'They dragged this one straight into the nest.' }, { x:Math.round(r3[0]), y:Math.round(r3[1]), a:-1.2, im:'body', key:'r3', line:'Camp got hit hard. Not everyone made it out.' }];
     const ROOMS = rooms.map(({ id, x, y, w, h, blob }) => blob ? { id, x, y, w, h, blob } : { id, x, y, w, h });
     const vents = {}; for (const id in vIdx) vents[id] = vIdx[id];
-    return { seed, ROOMS, CORR, VENTS, PROPS, HACK:hack, PAD:[Math.round(ox0 - D[0] * 30 + Vv[0] * 20), Math.round(oy - D[1] * 30 + Vv[1] * 20)], SKY:[byId.H6.x, byId.H6.y], REMAINS, oy, out:[ox0, oy], dir:D, gate0, h1in, side:side0, gate1:[Math.round(gate1.x), Math.round(gate1.y), gate1.a, Math.round(gate1.len)], guard, console:con, nest, berg, cell,
+    return { seed, ROOMS, CORR, VENTS, PROPS, HACK:hack, PAD:[Math.round(ox0 - D[0] * 30 + Vv[0] * 20), Math.round(oy - D[1] * 30 + Vv[1] * 20)], SKY:[byId.H6.x, byId.H6.y], REMAINS, oy, out:[ox0, oy], dir:D, gate0, h1in, side:side0, gate1:[Math.round(gates.g1.x), Math.round(gates.g1.y), gates.g1.a, Math.round(gates.g1.len)], gate2:[Math.round(gates.g2.x), Math.round(gates.g2.y), gates.g2.a, Math.round(gates.g2.len)], gate3:store ? store.gate : null, SOLIDS, storeRoom:store && store.room, murals, carve, saar, hallStatues, hallVents:vIdx.I, guard, console:con, nest, berg, cell,
       sleepers, spitters, hives, h3, items, links, crossing:[byId.H3.x, byId.H3.y] }; }
   return null; }
 
@@ -238,7 +267,7 @@ const SC = 50, SW = Math.ceil(MW / SC), SH = Math.ceil(MH / SC), seen = new Uint
 function hallPath(g, H, c = 56){ const l = H.x - H.w / 2, t = H.y - H.h / 2, r = H.x + H.w / 2, b = H.y + H.h / 2; g.beginPath(); g.moveTo(l + c, t); g.lineTo(r - c, t); g.lineTo(r, t + c); g.lineTo(r, b - c); g.lineTo(r - c, b); g.lineTo(l + c, b); g.lineTo(l, b - c); g.lineTo(l, t + c); g.closePath(); }
 function blobPath(g, R){ let seed = 5; const sr = () => (seed = seed * 16807 % 2147483647) / 2147483647, p1 = sr() * TAU, p2 = sr() * TAU; g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * TAU, f = 1 + 0.08 * Math.sin(a * 3 + p1) + 0.05 * Math.sin(a * 7 + p2); const x = R.x + Math.cos(a) * R.w / 2 * f, y = R.y + Math.sin(a) * R.h / 2 * f; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); }
 function buildMap(){ mask.width = outM.width = MW * MSC; mask.height = outM.height = MH * MSC; const g = mask.getContext('2d'); g.setTransform(MSC, 0, 0, MSC, 0, 0); g.fillStyle = '#fff';
-  for (const R of ROOMS) { R.blob ? blobPath(g, R) : hallPath(g, R); g.fill(); } for (const [x, y, w, h] of CORR) g.fillRect(x, y, w, h);
+  for (const R of ROOMS) { R.blob ? blobPath(g, R) : hallPath(g, R); g.fill(); } for (const [x, y, w, h] of CORR) g.fillRect(x, y, w, h); g.globalCompositeOperation = 'destination-out'; for (const [x, y, w, h] of (LAY.SOLIDS || [])) g.fillRect(x, y, w, h); g.globalCompositeOperation = 'source-over';
   const og = outM.getContext('2d'); og.setTransform(MSC, 0, 0, MSC, 0, 0); og.fillStyle = '#fff'; blobPath(og, ROOMS[0]); og.fill();
   const im = g.getImageData(0, 0, mask.width, mask.height).data; grid = new Uint8Array(GW * GH);
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) { const mx = Math.min(mask.width - 1, Math.floor((i * CS + CS / 2) * MSC)), my = Math.min(mask.height - 1, Math.floor((j * CS + CS / 2) * MSC)); grid[j * GW + i] = im[(my * mask.width + mx) * 4 + 3] > 127 ? 1 : 0; }
@@ -376,12 +405,12 @@ function music(dt){ if (!AC || !MST) return; const L = leader(); let th = 0; for
 let G = null, pick = ['osei', 'sato'];
 function mkMember(id, slot){ const R = REC[id]; return { id, slot, name:R.name, role:R.role, col:R.col, hp:R.hp, max:R.hp, x:0, y:0, r:14, aim:0, vx:0, vy:0, cd:0, down:false, dead:false, bleed:0, rev:0, abCd:0, cover:null, coverT:0, kills:0, hurtT:0, w:R.w, hidden:true }; }
 function mkGate(x, y, a, len, style){ const g = { x, y, a, len, open:0, style, props:[] }; for (let o = -len / 2 + 8; o <= len / 2 - 8; o += 16) { const p = { type:'gate', x:x + Math.cos(a) * o, y:y + Math.sin(a) * o, r:12, size:0, ang:0, hard:1, alive:true, gate:true }; g.props.push(p); G.props.push(p); } return g; }
-function start(ids){ audio(); let M = null; if (mapMode !== 'classic') for (let k = 0; k < 5 && !M; k++) M = genMap(window.__seed || Math.floor(Math.random() * 1e9) + 1); applyMap(M || CLASSIC); buildMap(); seen.fill(0); seenDirty = true; chunks.clear(); fgN = -1;
+function start(ids){ audio(); let M = null; for (let k = 0; k < 5 && !M; k++) M = genMap(k ? Math.floor(Math.random() * 1e9) + 1 : window.__seed || Math.floor(Math.random() * 1e9) + 1); applyMap(M); buildMap(); seen.fill(0); seenDirty = true; chunks.clear(); fgN = -1;
   const L = { id:'rask', slot:0, name:'Vega Rask', role:'Leader', col:'#ffb547', hp:170, max:170, x:PAD[0], y:PAD[1], r:14, aim:0, vx:0, vy:0, cd:0, down:false, dead:false, bleed:0, rev:0, hurtT:0, kills:0, hidden:true };
   const squad = [L, ...ids.map((id, i) => mkMember(id, i + 1))]; for (const m of squad) { m.x = PAD[0]; m.y = PAD[1]; }
   G = { t:0, squad, enemies:[], corpses:[], bullets:[], parts:[], decals:[], later:[], flares:[], pops:[], radio:[], dlgQ:[], cones:[], turrets:[], fields:[], beams:[], tracers:[], motes:[], stamps:[], sand:[], remains:REMAINS.map(r => ({ ...r })),
     props:PROPS.map(([type, x, y, r, size, ang, hard]) => ({ type, x, y, r, size, ang, hard, alive:true, ph:rnd(0, TAU) })), vents:VENTS.map(([x, y, a]) => ({ x, y, a, pulse:0 })),
-    items:LAY.items.map(it => ({ ...it })), actors:[],
+    items:LAY.items.map(it => ({ ...it })), actors:[], lex:[], clues:[], relic:false, decoded:null, murals:LAY.murals.map(m => ({ ...m })), lockP:0,
     wpns:['carbine'], wpn:'carbine', ammo:{ carbine:30, shotgun:6, pistol:12, flamer:100, launcher:5, lance:4 }, relT:0, relMax:0, relTried:false, dashT:0, dashCd:0, dashV:[0, 0], flareCd:0, med:1, nadeCd:0, nades:[], hot:0,
     phase:'intro', obj:'Get inside the temple.', prog:null, hack:0, waveT:0, waveN:0, carry:false, evacT:0, revealT:0, map:false,
     ship:{ x:PAD[0], y:PAD[1], alt:1, ramp:0, vis:true, eng:1 }, tl:[], ct:0, cine:false, lb:0, fade:1, camTX:PAD[0], camTY:PAD[1],
@@ -389,7 +418,7 @@ function start(ids){ audio(); let M = null; if (mapMode !== 'classic') for (let 
     stats:{ shots:0, hits:0, kills:0, mine:0, perfect:0, downs:0, nest:false }, visited:{ OUT:true }, thr:0, hbT:0, hbV:0, flashV:0, relFx:0 };
   for (let i = 0; i < 46; i++) G.motes.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), vx:rnd(-6, 6), vy:rnd(-6, 6), s:rnd(0.8, 2) });
   for (let i = 0; i < 26; i++) G.sand.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), l:rnd(14, 34), v:rnd(220, 380) });
-  G.gate0 = mkGate(LAY.gate0[0], LAY.gate0[1], LAY.gate0[2], 180, 'stone'); G.gate1 = mkGate(...LAY.gate1, 'metal');
+  G.gate0 = mkGate(LAY.gate0[0], LAY.gate0[1], LAY.gate0[2], 180, 'stone'); G.gate1 = mkGate(...LAY.gate1, 'metal'); G.gate2 = mkGate(...LAY.gate2, 'stone'); G.gate3 = LAY.gate3 ? mkGate(...LAY.gate3, 'stone') : null; G.gates = [G.gate0, G.gate1, G.gate2, G.gate3].filter(Boolean);
   const st = spawn('guardian', LAY.guard[0], LAY.guard[1], { state:'dormant', ang:LAY.guard[2] }); st.lit = 0;
   for (const [x, y] of LAY.sleepers) spawn('larva', x, y, { state:'sleep' });
   for (const [x, y] of LAY.spitters) spawn('spitter', x, y, { state:'sleep' });
@@ -452,7 +481,7 @@ function exitCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; const 
 function shipShot(e, i){ const S = G.ship, sc = 1 + S.alt * 0.55, side = i % 2 ? 1 : -1, nx = S.x + side * 9 * sc, ny = S.y - S.alt * 150 - 88 * sc;
   G.tracers.push({ x1:nx, y1:ny, x2:e.x, y2:e.y, t:0.18 }); G.parts.push({ x:nx, y:ny, vx:0, vy:0, life:0.08, max:0.08, col:[255, 220, 150], t:'flash', s:20, a:Math.atan2(e.y - ny, e.x - nx) }); killE(e, null); sfx('mg', 0.8); }
 /* you walk up the ramp; the rest of the crew follows you in, then she lifts */
-function boardCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; G.prog = null; const S = G.ship, L = leader(); for (const p of G.props) if (p.ship) p.alive = false; G.camTX = S.x; G.camTY = S.y + 60;
+function boardCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; G.prog = null; if (G.actors.some(a => a.id === 'saarinen')) { say('saarinen', 'Captain... I haven\'t told Lind everything.'); tl(2.6, 2.6, () => say('rask', 'Not my problem. Though something tells me it\'s about to be.')); } const S = G.ship, L = leader(); for (const p of G.props) if (p.ship) p.alive = false; G.camTX = S.x; G.camTY = S.y + 60;
   for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.hp = m.max * 0.3; } }
   const crew = [L, ...G.squad.filter(m => !m.dead && m !== L), ...G.actors];
   G.enemies.filter(e => !e.dead && e.type !== 'guardian' && hyp(e.x - S.x, e.y - S.y) < 900).forEach((e, i) => { const at = 0.1 + Math.min(i * 0.1, 1.6); tl(at, at, () => { if (!e.dead) shipShot(e, i); }); });
@@ -582,18 +611,44 @@ function killE(e, by){ if (e.dead) return; e.dead = true; G.stats.kills++; if (b
   if (G.cine) return;
   if (e.type === 'hive' && G.enemies.every(h => h.type !== 'hive' || h.dead)) { G.stats.nest = true; say('rask', 'Nest is clear. Looks like they were sitting on something.'); }
   if (e.type === 'guardian') say('rask', 'Statue\'s down. Who the hell built these things?'); }
-function wake(e){ if (e.type === 'guardian' && e.state === 'dormant') { e.state = 'scan'; e.t = 2.2; e.sa = e.ang; sfx('alarm'); sfxAt('hum', e.x, e.y); say('rask', 'It\'s awake! Break line of sight. Get behind a pillar!'); } else if (e.state === 'sleep') { e.state = 'move'; if (e.type === 'larva' && Math.random() < 0.4) sfxAt('chitter', e.x, e.y, 0.7); } }
+function wake(e){ if (e.type === 'guardian' && e.state === 'dormant') { e.state = 'scan'; e.t = 2.2; e.sa = e.ang; sfx('alarm'); sfxAt('hum', e.x, e.y); say('rask', 'It\'s awake! Break line of sight. Get behind a pillar!'); if (G.squad.some(m => m.id === 'sato' && !m.dead)) later(3.5, () => bark('scan', 'sato', 'Wait, they\'re not hunting us. They\'re scanning us. Almost like they\'re confused... like they recognise something.')); } else if (e.state === 'sleep') { e.state = 'move'; if (e.type === 'larva' && Math.random() < 0.4) sfxAt('chitter', e.x, e.y, 0.7); } }
+
+/* ---------- the inscription: match the wall's signs to the ones found on the way ---------- */
+let dec = null;
+const glyphSvg = (key, variant) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${variant ? GLYPH_V[key] : GLYPH[key]}" fill="none" stroke="currentColor" stroke-width="${variant ? 3.2 : 2.6}" stroke-linecap="round" stroke-linejoin="round"${variant ? ' transform="rotate(-7 20 20) translate(0 1)"' : ''}/></svg>`;
+function openDecode(){ G.decOpen = true; mouse.down = false; const A = ANSWER, lex = [...new Set(G.lex)], opts = [...new Set([...lex, ...A, 'gate', 'home'])], berg = G.actors.some(a => a.id === 'berg');
+  dec = { sel:0, fill:A.map(() => null), lock:A.map(() => false), time:45, max:45, done:false }; if (berg) { dec.fill[0] = 'sky'; dec.lock[0] = true; dec.sel = 1; }
+  const wall = $('decWall'); wall.innerHTML = ''; A.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gl'; b.innerHTML = glyphSvg(k, true) + '<span></span>'; b.addEventListener('click', () => { if (!dec.lock[i]) { dec.sel = i; drawDecode(); } }); wall.appendChild(b); });
+  const lx = $('decLex'); lx.innerHTML = ''; for (const k of opts) { const known = lex.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'lx' + (known ? '' : ' guess'); b.innerHTML = (known ? glyphSvg(k, false) : '') + `<span>${GLYPH_EN[k]}</span>`;
+    b.addEventListener('click', () => { if (dec.done || dec.lock[dec.sel]) return; dec.fill[dec.sel] = k; const nx = dec.fill.findIndex((f, j) => !f && !dec.lock[j]); if (nx >= 0) dec.sel = nx; drawDecode(); sfx('ui'); }); lx.appendChild(b); }
+  const hints = []; if (berg) hints.push('Berg recognises the first sign: sky.'); if (G.clues.includes('take')) hints.push('The gallery: the sign that looks like a grabbing hand means take.'); if (G.clues.includes('light')) hints.push('The gallery: the bright circle means light.');
+  if (!hints.length) hints.push('Signs with a picture are ones you found. The rest are guesses.');
+  $('decMsg').innerHTML = hints.map(h => `<span style="display:block">${h}</span>`).join(''); drawDecode(); $('decode').hidden = false;
+  clearInterval(dec.iv); dec.iv = setInterval(() => { if (!dec || dec.done || G.paused) return; dec.time -= 0.1; $('decTime').style.width = `${Math.max(0, dec.time / dec.max * 100)}%`; if (dec.time <= 0) closeDecode(false); }, 100); }
+function drawDecode(){ $('decWall').querySelectorAll('.gl').forEach((b, i) => { b.classList.toggle('sel', i === dec.sel && !dec.lock[i]); b.classList.toggle('lock', dec.lock[i]); b.querySelector('span').textContent = dec.fill[i] ? GLYPH_EN[dec.fill[i]] : '?'; }); }
+function closeDecode(ok){ if (!dec || dec.done) return; dec.done = true; clearInterval(dec.iv); $('decMsg').textContent = ok ? '"They came from the sky and took the light from our people."' : 'The guardians are waking!';
+  setTimeout(() => { $('decode').hidden = true; dec = null; decodeDone(ok); }, ok ? 1600 : 900); }
+$('decGo').addEventListener('click', () => { if (!dec || dec.done) return; if (dec.fill.some(f => !f)) { $('decMsg').textContent = 'Every sign needs a meaning.'; return; }
+  if (dec.fill.every((f, i) => f === ANSWER[i])) { sfx('level'); closeDecode(true); }
+  else { dec.time -= 12; const w = $('decWall'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); $('decMsg').textContent = 'Not quite. The guardians are stirring.'; sfx('alarm', 0.5); } });
+function decodeDone(ok){ G.decOpen = false; G.decoded = ok; const S = G.actors.find(a => a.id === 'saarinen');
+  if (ok) talk('saarinen', '"They came from the sky and took the light from our people." Our people, Rask. They wrote it like they were us.');
+  else { talk('saarinen', 'The guardians are waking up! I photographed the wall. We\'ll finish decoding at home!');
+    for (const [x, y] of LAY.hallStatues) { for (const p of G.props) if (p.type === 'statue' && hyp(p.x - x, p.y - y) < 4) p.alive = false; const e = spawn('guardian', x, y, { state:'dormant', ang:LAY.carve.a }); e.lit = 0; wake(e); } }
+  talk('rask', 'Roof\'s open next door. Saarinen, Berg, stay on me. We\'re getting picked up.');
+  if (S) S.follow = true; G.phase = 'tosky'; G.waveT = 5; G.waveN = 0; G.obj = 'Get everyone to the open sky next door and call the ship.'; }
 
 /* ---------- the script: rooms and objectives ---------- */
 function onEnter(id){
   if (id === 'H1') { later(5, () => ventWave(0, ['larva', 'larva', 'larva', 'larva'])); later(16, () => ventWave(1, ['larva', 'larva', 'larva', 'larva'])); later(27, () => { ventWave(0, ['larva', 'larva', 'spitter']); ventWave(1, ['larva', 'larva', 'spitter']); }); later(40, () => ventWave(0, ['larva', 'larva', 'larva', 'spitter'])); }
+  if (id === 'H2a' && G.squad.some(m => m.id === 'osei' && !m.dead)) later(6, () => say('osei', 'Statues along the walls. Call me paranoid, but I don\'t like statues that watch me.'));
   if (id === 'H2a') talk('rask', 'Hold up. Statue in the colonnade. Don\'t shine your lamp on it unless you want a fight. If it wakes, wait for its eye to glow gold.');
-  if (id === 'H2b') { say(second(), 'Vents on both sides. About to get real cosy in here.'); ventWave(2, ['larva', 'larva', 'larva', 'larva']); ventWave(3, ['larva', 'larva', 'larva']); later(12, () => { ventWave(2, ['larva', 'larva', 'larva']); ventWave(3, ['larva', 'spitter']); }); later(24, () => { ventWave(2, ['larva', 'larva', 'spitter']); ventWave(3, ['larva', 'larva', 'larva']); }); }
+  if (id === 'H2b') { say(second(), 'Vents on both sides. About to get real cosy in here.'); later(4, () => say('rask', 'Murals. Sweep your lights over them. Saarinen\'s gonna want every pixel.')); G.obj = 'Light the murals with your lamp. Pick up the carved signs.'; ventWave(2, ['larva', 'larva', 'larva', 'larva']); ventWave(3, ['larva', 'larva', 'larva']); later(12, () => { ventWave(2, ['larva', 'larva', 'larva']); ventWave(3, ['larva', 'spitter']); }); later(24, () => { ventWave(2, ['larva', 'larva', 'spitter']); ventWave(3, ['larva', 'larva', 'larva']); }); }
   if (id === 'H3') { for (const [x, y] of LAY.h3) spawn('spitter', x, y, { tag:'H3' }); later(1, () => ventWave(4, ['larva', 'larva', 'larva', 'larva'], 'H3')); later(7, () => ventWave(6, ['larva', 'larva', 'larva', 'larva'], 'H3')); G.h3 = G.t + 9;
     say('rask', `The crossing. Sealed gate to the ${dirWord(LAY.crossing, LAY.gate1)}. Clear the room!`); G.obj = 'Clear the crossing, then go to the sealed gate.'; }
   if (id === 'H4') say('rask', 'Three hives. Burn \'em out before they bury us in larvae.');
-  if (id === 'H5') { ventWave(7, ['larva', 'larva', 'larva', 'larva', 'spitter']); later(3, () => { G.actors.push({ id:'berg', x:LAY.berg[0], y:LAY.berg[1], aim:Math.PI, follow:false, r:12 }); talk('berg', 'Are you real?! Power cell\'s by the tent. Grab it, and please grab me too!'); }); G.obj = 'Find the power cell by the tent.'; }
-  if (id === 'H6' && !G.carry) { G.obj = 'The atrium. The ship can land here. Get the cell first.'; say('rask', 'Open sky! Roof\'s gone. The ship can pick us up right here.'); } }
+  if (id === 'H5') { ventWave(7, ['larva', 'larva', 'larva', 'larva', 'spitter']); later(3, () => { G.actors.push({ id:'berg', x:LAY.berg[0], y:LAY.berg[1], aim:Math.PI, follow:false, r:12 }); talk('berg', 'Hello? Are you real?! Keep the lamps on, they come out when it\'s dark!'); talk('rask', 'Found one. Jonas Berg, Saarinen\'s grad student. Breathe, kid. Stay behind us.'); talk('berg', 'Aino\'s deeper in, in the hall with the carvings. She wouldn\'t leave them. Her notes are in that tent.'); talk('berg', 'The door to her hall died with our generator. That power cell by the tent could wake it.'); }); G.obj = 'Take the power cell by the tent.'; }
+}
 function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said && hyp(r.x - L.x, r.y - L.y) < 160) { r.said = 1; say(r.key === 'r1' ? second() : 'rask', r.line); }
   for (const R of ROOMS) if (!G.visited[R.id] && inRoom(L, R, 0.85)) { G.visited[R.id] = true; onEnter(R.id); if (G.cine || G.dlgQ.length) return; }
   if (G.phase === 'land' && G.visited.H3 && G.h3 && G.t > G.h3) { const atGate = Math.min(hyp(L.x - HACK[0], L.y - HACK[1]), hyp(L.x - LAY.gate1[0], L.y - LAY.gate1[1])) < 140, clear = !G.enemies.some(e => e.tag === 'H3' && !e.dead);
@@ -613,9 +668,25 @@ function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said 
     if (PICKLINE[it.kind]) { if (!G.wpns.includes(it.kind)) G.wpns.push(it.kind); if (!G.carry) { G.wpn = it.kind; G.relT = 0; } say('rask', PICKLINE[it.kind]); if (G.wpns.length === 3) later(4.5, () => bark('swapq', 'rask', touch ? 'Tap Swap to switch guns.' : 'Q swaps weapons.')); }
     if (it.kind === 'map') { G.map = true; seen.fill(1); seenDirty = true; talk('rask', 'Saarinen\'s survey map! Whole temple\'s lit up now.'); }
     if (it.kind === 'med') { G.med++; pop(it.x, it.y - 30, '+1 medkit', '#9fefc0'); }
-    if (it.kind === 'cell') { G.carry = true; G.wpn = 'pistol'; G.relT = 0; G.phase = 'carry'; G.waveT = 8; const b = G.actors.find(a => a.id === 'berg'); if (b) b.follow = true;
-      talk('rask', `Got the cell. Takes both hands, so I'm down to my pistol. Cover me. Roof's caved in somewhere ${dirWord(LAY.cell, SKY)} of here. The ship can pull us out there.`); G.obj = `Carry the power cell ${dirWord(LAY.cell, SKY)}. Find a way out to the sky.`; } }
+    if (it.kind === 'cell') { G.carry = true; G.wpnWas = G.wpn; G.wpn = 'pistol'; G.relT = 0; G.phase = 'carry'; G.waveT = 8; const b = G.actors.find(a => a.id === 'berg'); if (b) b.follow = true;
+      talk('rask', 'Got the cell. Takes both hands, so I\'m down to my pistol. Cover me to that dead door.'); G.obj = 'Carry the power cell to the dead door of the hall of carvings.'; }
+    if (it.kind === 'glyph') { G.lex.push(it.key); pop(it.x, it.y - 30, `New sign: ${GLYPH_EN[it.key]}`, '#7fe8ff'); sfx('level', 0.4); if (G.lex.length === 1) say('rask', 'A carved sign. Saarinen will know what it means. Grab every one you see.'); }
+    if (it.kind === 'relic') { G.relic = true; say(tech() ? 'sato' : 'rask', 'A Martian shield generator. If things go sideways up top, this could buy Earth some breathing room.'); } }
+  // murals: light them with the lamp to learn what a sign means
+  for (const mu of G.murals) if (!mu.got && hyp(mu.x - L.x, mu.y - L.y) < 330 && inCone(mu.x, mu.y, 330) && !L.down) { mu.got = true; G.clues.push(mu.clue); sfx('level', 0.5);
+    say('rask', mu.clue === 'take' ? 'Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand.' : 'Mural. People bowing to a bright circle. Same sign as the sun. Light, then.'); pop(mu.x, mu.y, mu.clue === 'take' ? 'Clue: take' : 'Clue: light', '#7fe8ff'); }
+  // the storeroom: a Martian lock, quick for Sato, slow for anyone else
+  if (G.gate3 && !G.gate3.opening && !['hack', 'evac', 'board', 'out'].includes(G.phase)) { const near = hyp(L.x - G.gate3.x, L.y - G.gate3.y) < 120 && !L.down, T = tech();
+    if (near) { if (!G.lockSaid) { G.lockSaid = 1; say(T ? 'sato' : 'rask', T ? 'Martian lock. Give me ten seconds to sweet-talk it.' : 'Martian lock. Stay close, this one\'s gonna take a while.'); } G.lockP += dt / (T ? 4 : 12); G.prog = { v:G.lockP, label:'Opening the lock' }; G.lockProg = 1;
+      if (G.lockP >= 1) { G.gate3.opening = true; sfx('door'); G.prog = null; G.lockProg = 0; say(T ? 'sato' : 'rask', T ? 'Door\'s open. Told you. Ten seconds.' : 'There. Storeroom\'s open.'); } }
+    else if (G.lockProg) { G.lockProg = 0; G.prog = null; } }
   if (G.phase === 'carry') { G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 7; ventWave(7, ['larva', 'larva', 'larva', 'spitter']); }
+    if (hyp(L.x - G.gate2.x, L.y - G.gate2.y) < 130 && !L.down) { G.carry = false; G.wpn = G.wpnWas || 'carbine'; G.relT = 0; G.phase = 'hall'; G.gate2.opening = true; sfx('door'); G.shake = 6; G.obj = 'Find Saarinen in the hall of carvings.';
+      pan(G.gate2.x, G.gate2.y, 1.2, () => talk('rask', 'Cell\'s in. Door\'s waking up. Weapons back up, people.')); return; } }
+  if (G.phase === 'hall' && !G.saarMet && inRoom(L, room('I'), 0.7)) { G.saarMet = 1; G.actors.push({ id:'saarinen', x:LAY.saar[0], y:LAY.saar[1], aim:LAY.carve.a + Math.PI, follow:false, r:12 });
+    pan(LAY.saar[0], LAY.saar[1], 2.2, () => { talk('saarinen', 'Captain. You came. Look at the wall before you say a word.'); talk('rask', 'Lovely carvings, Doc. Five stars. Can we go now?'); talk('saarinen', 'I\'ve been sitting here for three weeks. Compare these glyphs with the ones you passed on the way in. Don\'t you see? This isn\'t an alien language.'); talk('saarinen', 'It\'s ours.'); }); return; }
+  if (G.phase === 'hall' && G.saarMet === 1 && !G.cine && !G.dlgQ.length) { G.saarMet = 2; openDecode(); return; }
+  if (G.phase === 'tosky') { G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 8; ventWave(LAY.hallVents + (G.waveN++ % 2), ['larva', 'larva', 'larva', 'spitter']); }
     if (inRoom(L, room('H6'), 0.85) && !G.circleHint) { G.circleHint = 1; G.obj = 'Step into the landing circle to call the ship.'; say('rask', 'Open sky. Need to stand dead centre so the pilot spots us.'); }
     if (hyp(L.x - SKY[0], L.y - SKY[1]) < 120 && !L.down) { G.phase = 'evac'; G.evacT = 22; G.waveT = 2; G.waveN = 0; talk('rask', 'Dropship, this is Rask. Centre of the atrium, open sky. Twenty seconds, squad. Nobody wanders off.'); } }
   if (G.phase === 'board') { const S = G.ship; G.shipGunT = (G.shipGunT || 0) - dt; if (G.shipGunT <= 0) { G.shipGunT = 0.5; let best = null, bd = 620; for (const e of G.enemies) { if (!valid(e) || e.type === 'guardian') continue; const d = hyp(e.x - S.x, e.y - S.y); if (d < bd && los(S.x, S.y - 100, e.x, e.y, false)) { bd = d; best = e; } } if (best) shipShot(best, G.waveN++); }
@@ -633,9 +704,10 @@ function footstep(m, n){ const out = inRoom(m, ROOMS[0], 1.05), side = n % 2 ? 1
   if (m === G.squad[0]) sfx(out ? 'sand' : 'step', 0.9); else if (Math.random() < 0.25) sfxAt(out ? 'sand' : 'step', m.x, m.y, 0.35); }
 function update(dt){ const L = leader();
   if (G.dlgQ.length) { G.lb += ((G.cine ? 1 : 0) - G.lb) * Math.min(1, dt * 4); return; }
+  if (G.decOpen) return;
   G.t += dt;
-  for (const g of [G.gate0, G.gate1]) if (g.opening && g.open < 1) { g.open = Math.min(1, g.open + dt * 0.6); if (Math.random() < 0.4) dust(g.x, g.y + rnd(-80, 80), 1); }
-  for (const g of [G.gate0, G.gate1]) if (g.open > 0.6) for (const p of g.props) p.alive = false;
+  for (const g of G.gates) if (g.opening && g.open < 1) { g.open = Math.min(1, g.open + dt * 0.6); if (Math.random() < 0.4) dust(g.x, g.y + rnd(-80, 80), 1); }
+  for (const g of G.gates) if (g.open > 0.6) for (const p of g.props) p.alive = false;
   for (const c of G.corpses) { c.t += dt; if (c.t < 0.4) { c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= Math.pow(0.02, dt); c.vy *= Math.pow(0.02, dt); c.ang += c.spin * dt; } } G.corpses = G.corpses.filter(c => c.t < 40);
   for (const p of G.parts) { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t !== 'ember' && p.t !== 'spore') { p.vx *= Math.pow(0.05, dt); p.vy *= Math.pow(0.05, dt); } if (p.vr) p.s += p.vr * dt;
     if (p.life <= 0) { if (p.t === 'case') { stamp({ t:'shell', x:p.x, y:p.y, a:p.s, r:3 }); if (Math.random() < 0.5) sfxAt('shell', p.x, p.y, 0.6); } else if (p.t === 'drop' && Math.random() < 0.5) stamp({ t:'drop', x:p.x, y:p.y, r:p.s, c:p.c }); else if (p.t === 'gib') stamp({ t:'chunk', x:p.x, y:p.y, r:p.r2, a:p.s, c:p.c }); } }
@@ -702,7 +774,7 @@ function update(dt){ const L = leader();
         if (m.w.snipe) { if (Math.abs(adiff(m.aim, ta)) < 0.05) { m.cd = m.w.rate; m.aim = ta; snipe(m, ta, m.w.dmg, 3); } }
         else if (Math.abs(adiff(m.aim, ta)) < 0.25) { m.cd = m.w.rate; fire(m, m.aim, m.w, 's', m); sfx(REC[m.id].snd, 0.55); if (Math.random() < 0.35) eject(m); } } } }
   for (const a of G.actors) { if (!a.follow && a.id === 'berg' && hyp(L.x - a.x, L.y - a.y) < 170 && los(L.x, L.y, a.x, a.y, false)) { a.follow = true; say('berg', G.carry ? 'Right behind you!' : 'I\'m with you! The cell\'s right there!'); }
-    if (!a.follow) continue; const fx = L.x - Math.cos(L.aim) * 92, fy = L.y - Math.sin(L.aim) * 92, dd = hyp(fx - a.x, fy - a.y);
+    if (!a.follow) continue; const ai = G.actors.indexOf(a), side = ai % 2 ? 36 : -36, fx = L.x - Math.cos(L.aim) * (92 + ai * 30) - Math.sin(L.aim) * side, fy = L.y - Math.sin(L.aim) * (92 + ai * 30) + Math.cos(L.aim) * side, dd = hyp(fx - a.x, fy - a.y);
     if (dd > 14) { const x0 = a.x, y0 = a.y, an = steer(a, fx, fy, dd > 220 ? 150 : 115, dt); if (an !== undefined) a.aim = an;
       // stuck against something: count it up, then nudge free; far behind and out of sight: catch up behind the leader
       a.stuckT = hyp(a.x - x0, a.y - y0) < 0.5 ? (a.stuckT || 0) + dt : 0; if (a.stuckT > 1.2) { unstick(a); a.stuckT = 0; }
@@ -790,7 +862,7 @@ function updBullets(dt){ const L = leader();
   G.bullets = G.bullets.filter(b => b.life > 0); }
 function end(win){ if (G.over) return; G.over = true; mouse.down = false; const s = G.stats, L = leader(), fallen = G.squad.filter(m => m.dead), acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0, mm = Math.floor(G.t / 60), ss = Math.floor(G.t % 60);
   $('endT').textContent = win ? 'You made it out' : 'The expedition fell'; $('endS').textContent = win ? 'The ship lifted out through the roof with the power cell aboard.' : L.down ? 'Rask fell, and nobody reached her in time.' : 'The squad fell.';
-  const li = [['', LAY.seed ? `Temple layout #${LAY.seed}` : 'The classic temple'], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], [s.nest ? 'good' : '', s.nest ? 'The nest was destroyed' : 'The nest was left alone'], [G.map ? 'good' : '', G.map ? 'Saarinen\'s survey map was found' : 'Saarinen\'s survey map is still down there'], ...fallen.map(m => ['bad', `${m.name} died in the temple`]), [G.carry && win ? 'good' : '', G.carry ? 'The power cell was saved' : 'The power cell was left behind']];
+  const li = [['', `Temple layout #${LAY.seed}`], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], [s.nest ? 'good' : '', s.nest ? 'The nest was destroyed' : 'The nest was left alone'], [G.map ? 'good' : '', G.map ? 'Saarinen\'s survey map was found' : 'Saarinen\'s survey map is still down there'], ...fallen.map(m => ['bad', `${m.name} died in the temple`]), [G.saarMet && win ? 'good' : '', G.saarMet ? 'Dr. Saarinen was brought home' : 'Dr. Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The inscription was decoded' : G.decoded === false ? 'The inscription was only photographed' : 'Nobody read the inscription'], [G.relic ? 'good' : '', G.relic ? 'The Martian shield generator was recovered' : 'The storeroom was left sealed'], ['', `Carved signs found: ${new Set(G.lex).size} of 6`]];
   $('endL').innerHTML = li.map(([c, t]) => `<li class="${c}">${t}</li>`).join(''); setTimeout(() => { $('end').hidden = false; $('again').focus(); }, win ? 400 : 1200); }
 
 /* ---------- drawing ---------- */
@@ -907,8 +979,12 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
     else drawDecal(ctx, d, d.g !== undefined ? easeOut(Math.min(1, d.g)) : 1); }
   ctx.strokeStyle = 'rgba(70,227,200,.3)'; ctx.lineWidth = 4; ctx.setLineDash([16, 12]); if (near(PAD[0], PAD[1], 200)) { ctx.beginPath(); ctx.arc(PAD[0], PAD[1], 110, 0, TAU); ctx.stroke(); } if (near(SKY[0], SKY[1], 200)) { ctx.beginPath(); ctx.arc(SKY[0], SKY[1], 120, 0, TAU); ctx.stroke(); } ctx.setLineDash([]);
   for (const v of G.vents) { if (!near(v.x, v.y)) continue; if (ok(IM.vent)) { spr(IM.vent, v.x, v.y, 84, v.a + Math.PI / 2, 1, true); if (v.pulse > 0) { ctx.strokeStyle = `rgba(255,79,154,${0.6 * Math.min(1, v.pulse)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(v.x, v.y, 30 + 8 * Math.sin(G.t * 10), 0, TAU); ctx.stroke(); } continue; } ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.a + Math.PI / 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0, 4, 48, 28, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#0a0306'; ctx.beginPath(); ctx.ellipse(0, 0, 38, 20, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#3a1c14'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = `rgba(255,79,154,${0.25 + 0.6 * Math.min(1, v.pulse)})`; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
-  for (const g of [G.gate0, G.gate1]) if (g.open < 1) drawGate(g);
-  for (const it of G.items) { if (it.got || !near(it.x, it.y)) continue; const by = Math.sin(t * 3 + it.x) * 3; ctx.globalCompositeOperation = 'lighter'; glow(ctx, it.x, it.y + by, 34, it.kind === 'cell' ? '255,181,71' : it.kind === 'med' ? '120,255,170' : it.kind === 'map' ? '127,232,255' : '255,210,140', 0.5); ctx.globalCompositeOperation = 'source-over';
+  if (ok(IM.mural)) { const mw = IM.mural.naturalWidth, mh = IM.mural.naturalHeight;
+    for (const mu of G.murals) { if (!near(mu.x, mu.y, 200)) continue; ctx.save(); ctx.translate(mu.x + Math.cos(mu.a) * 26, mu.y + Math.sin(mu.a) * 26); ctx.rotate(mu.a - Math.PI / 2); ctx.globalAlpha = mu.got ? 1 : 0.8; ctx.drawImage(IM.mural, -85, -26, 170, 170 * mh / mw * 0.6); ctx.restore(); if (mu.got) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, mu.x + Math.cos(mu.a) * 30, mu.y + Math.sin(mu.a) * 30, 70, '127,232,255', 0.25 + 0.1 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over'; } }
+    const C = LAY.carve; if (near(C.x, C.y, 400)) { ctx.save(); ctx.translate(C.x + Math.cos(C.a) * 34, C.y + Math.sin(C.a) * 34); ctx.rotate(C.a - Math.PI / 2); for (const sx of [-1, 1]) ctx.drawImage(IM.mural, sx < 0 ? -C.len / 2 : 0, -34, C.len / 2, 68); ctx.restore();
+      ctx.globalCompositeOperation = 'lighter'; glow(ctx, C.x + Math.cos(C.a) * 40, C.y + Math.sin(C.a) * 40, C.len * 0.6, '127,232,255', (G.decoded ? 0.4 : 0.22) + 0.08 * Math.sin(t * 1.6)); ctx.globalCompositeOperation = 'source-over'; } }
+  for (const g of G.gates) if (g.open < 1) drawGate(g);
+  for (const it of G.items) { if (it.got || !near(it.x, it.y)) continue; const by = Math.sin(t * 3 + it.x) * 3; ctx.globalCompositeOperation = 'lighter'; glow(ctx, it.x, it.y + by, 34, it.kind === 'cell' ? '255,181,71' : it.kind === 'med' ? '120,255,170' : it.kind === 'map' || it.kind === 'glyph' || it.kind === 'relic' ? '127,232,255' : '255,210,140', 0.5); ctx.globalCompositeOperation = 'source-over';
     if (it.kind === 'map') { ctx.save(); ctx.translate(it.x, it.y + by); ctx.rotate(-0.3); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(-15, -11, 30, 22); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 2; ctx.strokeRect(-15, -11, 30, 22); ctx.strokeStyle = 'rgba(120,70,40,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-2, -4); ctx.lineTo(-2, 5); ctx.lineTo(9, 5); ctx.moveTo(4, -7); ctx.lineTo(4, -1); ctx.stroke(); ctx.restore(); }
     else if ((it.kind === 'flamer' && !ok(IM.flamer)) || it.kind === 'launcher') drawWpnIcon(it.kind, it.x, it.y + by);
     else spr(IM[it.kind], it.x, it.y + by, it.kind === 'shotgun' || it.kind === 'lance' || it.kind === 'flamer' ? 60 : 38, it.kind === 'shotgun' || it.kind === 'lance' || it.kind === 'flamer' ? 0.9 : 0, 1, false); }
@@ -939,7 +1015,7 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
     else { ctx.fillStyle = '#2b2a36'; ctx.beginPath(); ctx.arc(tu.x, tu.y, 17, 0, TAU); ctx.fill(); ctx.save(); ctx.translate(tu.x, tu.y); ctx.rotate(tu.a); ctx.fillStyle = '#5a5868'; ctx.fillRect(0, -4, 28, 8); ctx.restore(); }
     ctx.strokeStyle = 'rgba(255,122,198,.75)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(tu.x, tu.y, 37, -Math.PI / 2, -Math.PI / 2 + TAU * tu.t / 12); ctx.stroke(); }
   if (G.ship.vis) drawRamp(G.ship);
-  for (const a of G.actors) if (!a.hidden) person(a, IM.berg, 52);
+  for (const a of G.actors) if (!a.hidden) person(a, IM[a.id] && ok(IM[a.id]) ? IM[a.id] : IM.berg, 52);
   for (const m of G.squad) { if (m.hidden) continue; if (m.dead) { spr(IM[m.id], m.x, m.y, 54, m.aim + Math.PI / 2 + 1.3, 0.45); continue; }
     if (m.down) { spr(IM[m.id], m.x, m.y, 54, m.aim + Math.PI / 2, 0.55); ctx.strokeStyle = 'rgba(255,90,90,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(m.x, m.y, 30, -Math.PI / 2, -Math.PI / 2 + TAU * m.bleed / (m === L ? 14 : 20)); ctx.stroke(); if (m.rev > 0) { ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(m.x, m.y, 38, -Math.PI / 2, -Math.PI / 2 + TAU * m.rev / 2.4); ctx.stroke(); } continue; }
     if (m === L && G.carry) { ctx.fillStyle = '#ffb547'; ctx.fillRect(m.x - 10 - Math.cos(m.aim) * 16, m.y - 6 - Math.sin(m.aim) * 16, 20, 12); }
@@ -980,7 +1056,7 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
   for (const e of G.enemies) if (e.type === 'hive') hole(e.x, e.y, 110, 0.35 + 0.2 * Math.sin(t * 4)); else if (e.type === 'guardian' && e.state === 'scan') hole(e.x, e.y, 80, 0.5);
   for (const p of G.parts) if (p.t === 'flash') hole(p.x, p.y, p.s * 6, 0.6 * p.life / p.max);
   for (const tr of G.tracers) hole(tr.x2, tr.y2, 90, tr.t / 0.18); for (const b of G.bullets) if (b.flame && b.dist < 120) hole(b.x, b.y, 80, 0.25);
-  for (const g of [G.gate0, G.gate1]) if (g.opening && g.open < 1) hole(g.x, g.y, 160, 0.6);
+  for (const g of G.gates) if (g.opening && g.open < 1) hole(g.x, g.y, 160, 0.6);
   for (const r of G.remains) if (near(r.x, r.y, 200)) hole(r.x + Math.cos(r.a) * 30, r.y + Math.sin(r.a) * 30, 90, 0.5 * (r.fl ?? 0.8));
   fg.setTransform(1, 0, 0, 1, 0, 0); fg.globalCompositeOperation = 'source-over'; fg.globalAlpha = 1; fg.drawImage(vig(FW, FH), 0, 0);
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(fog, 0, 0, W, H); world(ctx);
@@ -1035,7 +1111,7 @@ function hud(V){ const L = leader(), cw = V.cw, ch = V.ch, u = coarse ? clamp(Ma
     // the map shows only what the squad has seen
     if (seenDirty) composeMini(); at(cw - 16 * u - 190 * u, 16); panel(0, 0, 190, 124); ctx.save(); const ms = 174 / MW; ctx.translate(8, 8 + (108 - MH * ms) / 2); ctx.drawImage(miniC, 0, 0, MW * ms, MH * ms);
     for (const e of G.enemies) if (!e.dead && e.state !== 'dormant' && e.state !== 'sleep' && hyp(e.x - L.x, e.y - L.y) < 700) { ctx.fillStyle = '#ff4f9a'; ctx.fillRect(e.x * ms - 1.5, e.y * ms - 1.5, 3, 3); }
-    const goal = G.phase === 'land' ? LAY.crossing : G.phase === 'hack' ? HACK : G.phase === 'camp' ? LAY.cell : SKY; if (isSeen(goal[0], goal[1])) { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(goal[0] * ms, goal[1] * ms, 5 + Math.sin(t * 5), 0, TAU); ctx.stroke(); }
+    const goal = G.phase === 'land' ? LAY.crossing : G.phase === 'hack' ? HACK : G.phase === 'camp' ? LAY.cell : G.phase === 'carry' ? [G.gate2.x, G.gate2.y] : G.phase === 'hall' ? LAY.saar : SKY; if (isSeen(goal[0], goal[1])) { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(goal[0] * ms, goal[1] * ms, 5 + Math.sin(t * 5), 0, TAU); ctx.stroke(); }
     for (const m of G.squad) if (!m.dead && !m.hidden) { ctx.fillStyle = m === L ? '#ffd27a' : m.col; ctx.beginPath(); ctx.arc(m.x * ms, m.y * ms, m === L ? 3.5 : 2.5, 0, TAU); ctx.fill(); } ctx.restore();
     // ammo
     const w = LW[G.wpn], am = G.ammo[G.wpn], AW = coarse ? 196 : 260, BW = AW - 34; at(16, ch - 16 * u - 104 * u); panel(0, 0, AW, 104); txt(ctx, String(am), 18, 56, 44, am <= w.mag * 0.25 ? '#ff8a8a' : '#ffd27a', 700); txt(ctx, `/ ${w.mag}`, 18 + ctx.measureText(String(am)).width + 8, 56, 18, '#b9ada4', 600);
@@ -1088,17 +1164,15 @@ function drawPick(){ $('pick').innerHTML = Object.entries(REC).map(([id, r]) => 
 drawPick();
 if (coarse) $('ctl').innerHTML = '<span><b>Left thumb</b> move</span><span><b>Right thumb</b> aim and fire</span><span><b>Portraits</b> squad abilities, Vega throws a grenade</span><span><b>Reloading</b> tap fire in the gold zone</span><span><b>Buttons</b> flare, medkit, reload</span>';
 $('go').addEventListener('click', () => { if (pick.length) start(pick.slice()); });
-function drawMapBtn(){ const b = $('mapBtn'); b.textContent = mapMode === 'classic' ? 'Map: classic temple' : 'Map: new every run'; b.setAttribute('aria-pressed', String(mapMode !== 'classic')); }
-$('mapBtn').addEventListener('click', () => { mapMode = mapMode === 'classic' ? 'random' : 'classic'; try { localStorage.setItem('lr_mapmode', mapMode); } catch (_) {} drawMapBtn(); }); drawMapBtn();
 function drawAuto(){ for (const id of ['autoBtn', 'autoBtn2']) { const b = $(id); b.hidden = !coarse; b.textContent = 'Auto-fire: ' + (autoTouch ? 'on' : 'off'); b.setAttribute('aria-pressed', String(autoTouch)); } }
 for (const id of ['autoBtn', 'autoBtn2']) $(id).addEventListener('click', () => { autoTouch = !autoTouch; try { localStorage.setItem('lr_autofire', autoTouch ? '1' : '0'); } catch (_) {} drawAuto(); });
 drawAuto();
 $('again').addEventListener('click', () => { $('end').hidden = true; G = null; $('menu').hidden = false; });
 $('resume').addEventListener('click', () => setPause(false));
 $('quit').addEventListener('click', () => { $('pause').hidden = true; G = null; $('menu').hidden = false; });
-applyMap(CLASSIC); resize(); buildMap();
+applyMap(genMap(1)); resize(); buildMap();
 for (const key in SRC) { const im = new Image(); im.onload = im.onerror = () => { left--; $('load').textContent = left ? `Loading images … ${Object.keys(SRC).length - left} of ${Object.keys(SRC).length}` : 'Ready. Choose two and land.'; if (!left) $('go').disabled = pick.length < 1; }; im.src = SRC[key]; IM[key] = im; }
 requestAnimationFrame(loop);
-window.__P = { get G(){ return G; }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
+window.__P = { get G(){ return G; }, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
 }
 </script>
