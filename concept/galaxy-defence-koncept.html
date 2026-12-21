@@ -5159,10 +5159,10 @@ function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''
   $('sqGo').textContent = n === 3 ? 'Land on Triton' : tr('Landa på Mars'); $('sqGo').disabled = true; buildEl.hidden = true; stage.classList.remove('building'); $('squad').hidden = false; }
 $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExpedition(sqPick.slice()); });
 $('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (expNum() === 3) { game.flags.exp3 = true; game.say('okoro', 'Then the archive stays frozen. We fight blind.'); } else if (expNum() === 2) { game.flags.exp2 = true; game.say('lind', 'Then the vault waits. We dance with what we brought.'); } else { game.flags.exp1 = true; game.say('lind', 'Then Saarinen sits tight a little longer. We need every warm body up here.'); } showBuild(lastSum); });
-/* Expedition 1 runs on the new expedition engine as its own page laid over the game; it hands the result back with postMessage */
+/* Expeditions 1 and 2 run on the new expedition engine as its own page laid over the game; it hands the result back with postMessage */
 let expFrame = null;
 function startNewExp(squad){ const g = game; let pw = 0; for (const t of g.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (g.station) pw += 1.5;
-  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round) });
+  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round), saar:g.flags.saarinenSaved ? '1' : '0', fallen:(g.fallen || []).length ? g.fallen[g.fallen.length - 1].name.split(' ')[0] : '' });
   const page = /galaxy-defence-koncept\.html$/.test(location.pathname) ? 'prototyp-expedition.html' : 'prototyp.html';
   g.phase = 'expedition'; g.exp = null; g.selSlot = null; g.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   expFrame = document.createElement('iframe'); expFrame.src = `${page}?${q}`; expFrame.title = 'Expedition'; expFrame.setAttribute('allow', 'autoplay; fullscreen'); expFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000';
@@ -5171,10 +5171,10 @@ window.addEventListener('message', e => { const d = e.data; if (!expFrame || !d 
   expFrame.remove(); expFrame = null; if (Sound.master) Sound.master.gain.value = Sound.on ? 0.55 : 0; endNewExp(d); });
 function endNewExp(d){ const g = game; g.es.hp = clamp(+d.es || 0, 0, 1) * g.es.max; if (d.sh != null) g.es.sh = Math.max(0, +d.sh || 0) * g.es.max;
   const kind = d.kind === 'done' ? 'done' : d.kind === 'earth' ? 'earth' : d.kind === 'abort' ? 'abort' : 'leader';
-  const ex = { n:d.n || 1, kind, decoded:d.decoded, relic:!!d.relic, rescued:[...(d.saarinen ? ['saarinen'] : []), ...(d.berg ? ['berg'] : [])], roomAt:() => null,
+  const ex = { n:d.n || 1, kind, decoded:d.decoded, relic:!!d.relic, sigil:!!d.sigil, stays:!!d.stays, rescued:[...(d.saarinen ? ['saarinen'] : []), ...(d.berg ? ['berg'] : [])], roomAt:() => null,
     squad:[{ id:'rask', name:'Vega Rask', down:kind === 'leader' }, ...(d.squad || []).map(m => { const R = RECRUITS[m.id] || {}; return { id:m.id, name:R.name || m.id, role:R.role || '', dead:!!m.dead, down:!!m.down, kills:m.kills || 0, diedIn:m.room || '' }; })] };
   endExpedition(ex); }
-function startExpedition(squad){ if (expNum() === 1) { startNewExp(squad); return; } cv.style.cursor = 'none'; const ex = new Expedition(game, squad, expNum()); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
+function startExpedition(squad){ if (expNum() === 1 || expNum() === 2) { startNewExp(squad); return; } cv.style.cursor = 'none'; const ex = new Expedition(game, squad, expNum()); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   ex.onDecode = showDecode; ex.onWarn = showExpWarn; ex.onEnd = endExpedition; ex.onChoice = showChoice; ex.onMural = showMural; Sound.play('build'); stage.focus({ preventScroll:true }); }
 /* the inscription: match the wall's glyphs to the ones found on the way */
 const ANSWER = ['himmel', 'ta', 'ljus'], ANSWER2 = ['sadd', 'skord', 'glomma', 'hem', 'fly', 'barn'];

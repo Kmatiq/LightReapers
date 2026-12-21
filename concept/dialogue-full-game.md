@@ -409,3 +409,34 @@ Story lines play at the start of each round.
 | L-62 | Rask | pause | Roof's open next door. Saarinen, Berg, stay on me. We're getting picked up. | After the decoding |
 | L-63 | Saarinen, then Rask | radio | Captain... I haven't told Lind everything. / Not my problem. Though something tells me it's about to be. | Boarding the ship |
 | L-64 | Rask | radio | Relic's away. Earth just got some breathing room. | Using the relic at the Earth alarm |
+
+## 10. The Vault on the new expedition engine (replaces section 6 in play)
+
+Expedition 2 now runs on The Landing engine. The room order is always the same (shaft, wells, tunnels, hangar, guardian hall, vault, open sky), but the map and the landing side are random. Shared lines (Earth alarm, pickup, boarding, barks) are the same as in section 9.
+
+| # | Who | Type | Line | Trigger |
+|---|---|---|---|---|
+| V-01 | Rask | pause | Second time's the charm. This time we go all the way to the bottom. | The squad has walked down the ramp |
+| V-02 | Saarinen | pause | The vault's right under the hall, and this way's the only way in. Lamps up. Nobody's walked down here in seventy thousand years. | After V-01, if Saarinen was rescued in Expedition 1 |
+| V-03 | Rask | pause | Saarinen's beacon is pinging from deeper down. She went in alone. Of course she did. | After V-01, if Saarinen was not rescued |
+| V-04 | Rask | pause | Something's already scraping inside the walls. Weapons up! | Stepping into the shaft; the game starts |
+| V-05 | Sato (Technician) or Rask | radio | These wells are machines, and they're still live! Give me a second at each one and I'll light 'em up. / Two ancient machines and a jammed door. Guess we're cranking them up by hand. This is gonna take a minute. | Entering the well chamber |
+| V-06 | Sato or Rask | radio | Working on it. Keep the larvae off me! / Cranking it by hand. Cover me, this is slow. | Standing at a well |
+| V-07 | Rask | radio | Both wells are shining. The door's moving. Let's go. | Both wells lit |
+| V-08 | Rask | radio | Those aren't larvae. They've got guns, and they don't care about the light. | Entering the tunnels (first reapers) |
+| V-09 | Second | radio | They light up right before they fire. Get behind something when they do! | Shortly after V-08, once |
+| V-10 | Berg or Rask | radio | A burial chamber. They laid their dead facing the sky. | Entering the side room |
+| V-11 | Rask, Berg/Saarinen, Osei/Rask | pause | Cradles. Massive ones. Something huge used to park here. / Ships. They fled from here. And look at the mural. The planet they're flying toward. It's blue. / ... It's Earth. | Entering the hangar (camera pans) |
+| V-12 | Saarinen, then Rask | pause | Captain. I knew Lind would send you eventually. I've been pinned down by that guardian for two days. It won't let anyone past. / You're coming with us. And this time, you walk behind me. | In the hangar, if Saarinen was not rescued in Expedition 1 |
+| V-13 | Rask, then Saarinen | pause | Yeah, that's definitely not a statue. / The glyph on its chest! It only shows it when it stops to scan. Hit it with your light, maybe it'll recognise us! | Entering the guardian hall (colossus) |
+| V-14 | Berg or Rask, then Saarinen | pause | It's kneeling! That sign on its chest... it's the same one from the mural. "Children." / It wasn't guarding the vault from us. It was guarding it for us. | The colossus kneels |
+| V-15 | Rask | radio | Vault door's open. Let's see what it was guarding. | Guardian hall cleared after the kneel |
+| V-16 | Echo, then Saarinen | pause | If you hear this, they have returned. And if you understand my voice, you are our children. / We surrendered our memories so you could live unfound. We did not sow you. They did. But we chose that you would be free. / There's more on the wall behind it. Cover me, Captain. | Entering the vault |
+| V-17 | Saarinen, Rask, Saarinen | pause | "They sowed us to harvest us. We forgot our home to flee. Our children shall never remember, so that they are never found." / So we wiped our own slate clean. Just to survive. / And I reminded them where we are. | Second decoding solved |
+| V-18 | Saarinen | pause | I can't crack the rest, and the guardians are waking! Doesn't matter. I know what's in here. That's enough. | Second decoding failed (vault guardians wake) |
+| V-19 | Saarinen, Saarinen, Rask | pause | The Tharsis seal. It can shut the gate for good, but it has to be tuned from down here while the gate's open. Someone has to stay. / I'll stay. I know the language. I'm the one who opened it. / Three in, three out. That's the rule. | After the decoding; the choice opens |
+| V-20 | Saarinen | pause | Go, Rask. And tell Lind... no. I'll tell him myself, when it's time. | Choice: Saarinen stays |
+| V-21 | Rask, then Saarinen | pause | You're coming home. We'll find another way. We always do. / Then the seal won't be fully tuned, and the gate won't shut all the way. I hope you know what you're doing. | Choice: everyone comes home |
+| V-22 | Rask | radio | Extraction's on approach! Hold the perimeter. Here comes the welcome committee! | After the choice |
+| V-23 | Berg | bark | Light! Over there! | Berg throws his flare (Lantern ability) |
+| V-24 | Saarinen, then Rask | radio | The seal's singing, Rask. Now I'm the one singing. Go! / Grabbing everything I can carry. The vault'll have to wait. / Everybody on! Let's get out of this tomb. | Boarding the ship (stays / comes home) |

@@ -62,7 +62,7 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
     <span><b>R</b> reload, then click fire in the gold zone</span><span><b>Space</b> frag grenade · <b>Shift</b> roll</span>
     <span><b>1 and 2</b> squad abilities</span><span><b>E</b> flare · <b>H</b> medkit · <b>Q</b> switch weapon · <b>P</b> pause</span>
   </div>
-  <div class="row"><span class="sub" id="load">Loading images …</span><span class="grow"></span><button class="btn ghost" id="autoBtn" type="button" hidden>Auto-fire: off</button><button class="btn" id="go" type="button" disabled>Land</button></div>
+  <div class="row"><span class="sub" id="load">Loading images …</span><span class="grow"></span><button class="btn ghost" id="misBtn" type="button">Mission: The Landing</button><button class="btn ghost" id="autoBtn" type="button" hidden>Auto-fire: off</button><button class="btn" id="go" type="button" disabled>Land</button></div>
 </div></div>
 
 <div class="ov" id="pause" hidden><div class="card">
@@ -77,8 +77,15 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
   <div class="row"><button class="btn ghost" id="ewRelic" type="button">Use the relic (+30%)</button><button class="btn ghost" id="ewAbort" type="button">Abort the expedition</button><button class="btn" id="ewGo" type="button">Carry on</button></div>
 </div></div>
 
+<div class="ov" id="choice" hidden><div class="card" style="width:min(620px,100%)">
+  <p class="sub" style="color:var(--gold);letter-spacing:.08em;text-transform:uppercase;font-size:13px">The Tharsis seal</p>
+  <h1 style="font-size:clamp(22px,3vw,30px)">Saarinen wants to stay</h1>
+  <p class="sub">The seal can only be fully tuned from down here, while the gate is open. If she stays, the gate closes for good. If she comes home, it only almost closes.</p>
+  <div class="row"><button class="btn ghost" id="chCome" type="button">Bring her home</button><button class="btn" id="chStay" type="button">Let her stay</button></div>
+</div></div>
+
 <div class="ov" id="decode" hidden><div class="card">
-  <p class="sub" style="color:var(--teal);letter-spacing:.08em;text-transform:uppercase;font-size:13px">The hall of carvings</p>
+  <p class="sub" id="decEye" style="color:var(--teal);letter-spacing:.08em;text-transform:uppercase;font-size:13px">The hall of carvings</p>
   <h1 style="font-size:clamp(22px,3vw,30px)">Decode the inscription</h1>
   <p class="sub">Compare the signs on the wall with the signs you found. Pick a sign on the wall, then a meaning. The guardians wake when time runs out.</p>
   <div class="dec-wall" id="decWall"></div>
@@ -106,46 +113,49 @@ let autoTouch = false; try { autoTouch = localStorage.getItem('lr_autofire') ===
 const autoFire = () => !touch || autoTouch;
 
 /* ---------- art ---------- */
-const SRC = { floor:'exp/tile_floor.webp', glyph:'exp/item_glyph.webp', relic:'exp/item_relic.webp', saarinen:'exp/top_saarinen.webp', p_saarinen:'portratt/saarinen.webp', mural:'exp/mural.webp', flare:'exp/flare.webp', nade:'exp/nade.webp', gatehalf:'exp/gate_half.webp', vent:'exp/vent.webp', flamer:'exp/item_flamer.webp', brazier:'exp/prop_brazier.webp', turret_base:'exp/turret_base.webp', turret_gun:'exp/turret_gun.webp', ram:'exp/ram.webp', dropship:'exp/dropship.webp', ramp:'exp/dropship_ramp.webp', wall:'exp/tile_wall.webp', rask:'exp/top_rask.webp', osei:'exp/top_osei.webp', sato:'exp/top_sato.webp', hale:'exp/top_hale.webp', volkova:'exp/top_volkova.webp', berg:'exp/top_berg.webp',
+const SRC = { floor:'exp/tile_floor.webp', reaper:'exp/reaper.webp', colossus:'exp/colossus.webp', well:'exp/prop_well.webp', echo:'exp/prop_echo.webp', cradle:'exp/prop_cradle.webp', mural2:'exp/mural2.webp', p_novak:'portratt/novak.webp', p_mendez:'portratt/mendez.webp', p_okafor:'portratt/okafor.webp', p_lund:'portratt/lund.webp', p_echo:'exp/prop_echo.webp', glyph:'exp/item_glyph.webp', relic:'exp/item_relic.webp', saarinen:'exp/top_saarinen.webp', p_saarinen:'portratt/saarinen.webp', mural:'exp/mural.webp', flare:'exp/flare.webp', nade:'exp/nade.webp', gatehalf:'exp/gate_half.webp', vent:'exp/vent.webp', flamer:'exp/item_flamer.webp', brazier:'exp/prop_brazier.webp', turret_base:'exp/turret_base.webp', turret_gun:'exp/turret_gun.webp', ram:'exp/ram.webp', dropship:'exp/dropship.webp', ramp:'exp/dropship_ramp.webp', wall:'exp/tile_wall.webp', rask:'exp/top_rask.webp', osei:'exp/top_osei.webp', sato:'exp/top_sato.webp', hale:'exp/top_hale.webp', volkova:'exp/top_volkova.webp', berg:'exp/top_berg.webp',
   larva:'exp/larva.webp', spitter:'exp/spitter.webp', hive:'exp/hive.webp', guardian:'exp/guardian.webp', crates:'exp/prop_crates.webp', rubble:'exp/prop_rubble.webp', rover:'exp/prop_rover.webp', pillar:'exp/prop_pillar.webp',
   column:'exp/prop_column.webp', tent:'exp/prop_tent.webp', console:'exp/prop_console.webp', statue:'exp/prop_statue.webp', cell:'exp/item_cell.webp', shotgun:'exp/item_shotgun.webp', lance:'exp/item_lance.webp', body:'exp/prop_body.webp', med:'exp/item_med.webp',
   p_rask:'portratt/rask.webp', p_osei:'portratt/osei.webp', p_sato:'portratt/sato.webp', p_hale:'portratt/hale.webp', p_volkova:'portratt/volkova.webp', p_berg:'portratt/berg.webp' };
 const IM = {}; let left = Object.keys(SRC).length;
 const ok = im => im && im.complete && im.naturalWidth > 0;
-const NAMES = { rask:'VEGA RASK', osei:'MALIK OSEI', sato:'KIRA SATO', hale:'LENA HALE', volkova:'NADIA VOLKOVA', berg:'JONAS BERG', saarinen:'AINO SAARINEN' };
+const NAMES = { rask:'VEGA RASK', osei:'MALIK OSEI', sato:'KIRA SATO', hale:'LENA HALE', volkova:'NADIA VOLKOVA', berg:'JONAS BERG', saarinen:'AINO SAARINEN', novak:'TOMAS NOVAK', mendez:'ANA MENDEZ', okafor:'DANIEL OKAFOR', lund:'ELSA LUND', echo:'THE ECHO' };
+const spk = w => { const m = G && G.squad && G.squad.find(q => q.id === w && q.pid && !q.dead); return m ? m.pid : w; };
 
 /* ---------- the squad, weapons and enemies ---------- */
 const REC = {
   osei:{ name:'Malik Osei', role:'Soldier', col:'#7fd06a', hp:210, w:{ rate:0.1, dmg:6, spread:0.09, sp:950, range:540 }, ab:'Suppress', cd:16, txt:'Suppressing fire: four seconds of lead into the thickest knot of enemies. Larvae caught in it slow down and cannot leap.', snd:'mg' },
   sato:{ name:'Kira Sato', role:'Technician', col:'#ff7ac6', hp:130, w:{ rate:0.12, dmg:6, spread:0.07, sp:950, range:500 }, ab:'Turret', cd:20, txt:'Turret: a gun that fires on its own for 12 seconds. She also opens sealed gates fastest.', snd:'smg' },
   hale:{ name:'Lena Hale', role:'Medic', col:'#7fe8ff', hp:130, w:{ rate:0.36, dmg:12, spread:0.03, sp:1000, range:540 }, ab:'Heal field', cd:22, txt:'Heal field: heals everyone inside it and gets the fallen up three times as fast.', snd:'pistol' },
+  berg:{ name:'Jonas Berg', role:'Archaeologist', col:'#ffd27a', hp:110, w:{ rate:0.45, dmg:16, spread:0.03, sp:1000, range:520 }, ab:'Lantern', cd:16, txt:'Lantern: throws a burning flare where you aim. He reads Martian signs, so one sign in the inscription is always known.', snd:'pistol' },
   volkova:{ name:'Nadia Volkova', role:'Sniper', col:'#c4a8ff', hp:115, w:{ rate:1.3, dmg:60, range:860, snipe:true }, ab:'Pierce', cd:10, txt:'Piercing shot: lines up as many enemies as she can and puts one round through all of them. She never misses.', snd:'sniper' } };
 const LW = { carbine:{ name:'Carbine', mag:30, rate:0.11, dmg:11, spread:0.035, sp:1050, range:720, rel:1.6 }, shotgun:{ name:'Shotgun', mag:6, rate:0.65, dmg:9, n:7, spread:0.2, sp:880, range:340, rel:1.9, knock:34 },
   pistol:{ name:'Pistol', mag:12, rate:0.24, dmg:15, spread:0.02, sp:1000, range:620, rel:1.1 },
   flamer:{ name:'Flamer', mag:100, rate:0.04, dmg:3.2, spread:0.16, sp:520, range:250, rel:2.0, flame:true, knock:1 },
   lance:{ name:'Sun lance', mag:4, rate:0.85, dmg:130, spread:0, sp:0, range:1000, rel:2.0, beam:true } };
 const PICKLINE = { shotgun:'Shotgun. Now we\'re talking.', flamer:'Flamethrower! Short range, big attitude. Let\'s see how they like fire.', lance:'Martian sun lance. Cuts straight through a whole line of \'em.' };
-const ED = { larva:{ hp:55, r:12, sp:58, size:60 }, spitter:{ hp:150, r:17, sp:36, size:82 }, hive:{ hp:560, r:32, sp:0, size:122 }, guardian:{ hp:2400, r:26, sp:30, size:104 }, ram:{ hp:760, r:28, sp:36, size:118 } };
-const VALUE = { ram:5, spitter:3, hive:2, larva:1, guardian:0.3 };
+const ED = { reaper:{ hp:190, r:15, sp:50, size:86 }, colossus:{ hp:1e9, r:38, sp:26, size:176 }, larva:{ hp:55, r:12, sp:58, size:60 }, spitter:{ hp:150, r:17, sp:36, size:82 }, hive:{ hp:560, r:32, sp:0, size:122 }, guardian:{ hp:2400, r:26, sp:30, size:104 }, ram:{ hp:760, r:28, sp:36, size:118 } };
+const VALUE = { ram:5, spitter:3, hive:2, larva:1, guardian:0.3, reaper:3, colossus:1 };
 const SPD = { leader:110, squad:105, catchup:150, dash:380 };
 
 /* ---------- the temple: an outdoor landing site, halls with pillars, an atrium open to the sky ---------- */
 const MW = 4300, MH = 2400, CS = 10, GW = MW / CS, GH = MH / CS, MSC = 0.25;
 let ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS, LAY;
+let MISSION = 1;
 const EMB = (() => { try { return new URLSearchParams(location.search); } catch (_) { return new URLSearchParams(''); } })(), EMBED = EMB.get('embed') === '1';
 const ROOMNAME = { OUT:'the landing site', H1:'the entry hall', H2a:'the colonnade', H2b:'the gallery', H3:'the crossing', H4:'the nest', H5:'the camp', I:'the hall of carvings', H6:'the atrium', X1:'a side chamber' };
 const roomName = o => { const R = ROOMS.find(r => inRoom(o, r, 1.02)); return R ? ROOMNAME[R.id] || '' : ''; };
 function postResult(kind){ if (!EMBED || G.posted) return; G.posted = true; const win = kind === 'done';
-  const d = { type:'lr-exp-end', n:1, kind, saarinen:win && !!G.saarMet, berg:win && G.actors.some(a => a.id === 'berg'), decoded:G.decoded, relic:!!G.relic, es:G.earth ? Math.max(0, G.earth.v) : 1, sh:G.earth ? Math.max(0, G.earth.sh) : 0,
+  const d = { type:'lr-exp-end', n:LAY.mission, kind, sigil:win && !!G.sigil, stays:!!G.stays, saarinen:win && (LAY.mission === 2 ? !!G.saarFound && !G.stays : !!G.saarMet), berg:win && G.actors.some(a => a.id === 'berg'), decoded:G.decoded, relic:!!G.relic, es:G.earth ? Math.max(0, G.earth.v) : 1, sh:G.earth ? Math.max(0, G.earth.sh) : 0,
     squad:G.squad.slice(1).map(m => ({ id:m.id, dead:!!m.dead, down:!m.dead && !!(m.injured || m.down), kills:m.kills || 0, room:m.diedIn || '' })), kills:G.stats.kills, time:G.t };
   try { parent.postMessage(d, '*'); } catch (_) {} }
-const GLYPH = { sky:'M6 27 Q20 5 34 27 M12 32 h.1 M20 35 h.1 M28 32 h.1', light:'M20 13 a7 7 0 1 0 .1 0 M20 3 v5 M20 32 v5 M3 20 h5 M32 20 h5 M8 8 l3.5 3.5 M28.5 28.5 L32 32 M32 8 l-3.5 3.5 M11.5 28.5 L8 32', take:'M8 31 H32 M11 31 L14 13 M18 31 L20 9 M24 31 L25 11 M29 31 L33 16', home:'M8 31 V18 L20 8 L32 18 V31 Z M17 31 V23 H23 V31', guardian:'M20 5 L35 32 H5 Z M20 18 a4 4 0 1 0 .1 0', gate:'M20 6 a14 14 0 1 0 .1 0 M20 13 a7 7 0 1 0 .1 0' };
-const GLYPH_V = { sky:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 3 m-3 0 l3 -3 M27 31 l3 3 m-3 0 l3 -3', light:'M20 14 a6 6 0 1 0 .1 0 M20 3 v7 M20 30 v7 M3 20 h7 M30 20 h7', take:'M9 29 Q20 37 31 29 M12 30 L13 14 M18 31 L19 9 M24 31 L26 11 M30 28 L36 19', home:'M8 31 V17 L20 7 L32 17 V31 M8 31 H32', guardian:'M20 5 L35 32 H5 Z', gate:'M20 6 a14 14 0 1 0 .1 0' };
-const GLYPH_EN = { sky:'sky', light:'light', take:'take', home:'home', guardian:'guardian', gate:'gate' }, ANSWER = ['sky', 'take', 'light'];
+const GLYPH = { sky:'M6 27 Q20 5 34 27 M12 32 h.1 M20 35 h.1 M28 32 h.1', light:'M20 13 a7 7 0 1 0 .1 0 M20 3 v5 M20 32 v5 M3 20 h5 M32 20 h5 M8 8 l3.5 3.5 M28.5 28.5 L32 32 M32 8 l-3.5 3.5 M11.5 28.5 L8 32', take:'M8 31 H32 M11 31 L14 13 M18 31 L20 9 M24 31 L25 11 M29 31 L33 16', home:'M8 31 V18 L20 8 L32 18 V31 Z M17 31 V23 H23 V31', guardian:'M20 5 L35 32 H5 Z M20 18 a4 4 0 1 0 .1 0', gate:'M20 6 a14 14 0 1 0 .1 0 M20 13 a7 7 0 1 0 .1 0', sowing:'M7 11 Q20 5 33 11 M14 17 h.1 M21 21 h.1 M27 16 h.1 M17 27 h.1 M24 29 h.1 M6 34 H34', harvest:'M9 33 L19 23 M19 23 Q13 7 33 7 Q22 11 23 21', forget:'M5 20 Q20 8 35 20 Q20 32 5 20 M8 33 L32 7', flee:'M8 32 L30 10 M18 10 H30 V22 M7 22 L13 28', children:'M14 11 a4 4 0 1 0 .1 0 M14 15 V30 M8 21 H20 M28 21 a3 3 0 1 0 .1 0 M28 24 V33 M24 28 H32' };
+const GLYPH_V = { sky:'M5 25 Q20 2 35 25 M10 31 l3 3 m-3 0 l3 -3 M18.5 34 l3 3 m-3 0 l3 -3 M27 31 l3 3 m-3 0 l3 -3', light:'M20 14 a6 6 0 1 0 .1 0 M20 3 v7 M20 30 v7 M3 20 h7 M30 20 h7', take:'M9 29 Q20 37 31 29 M12 30 L13 14 M18 31 L19 9 M24 31 L26 11 M30 28 L36 19', home:'M8 31 V17 L20 7 L32 17 V31 M8 31 H32', guardian:'M20 5 L35 32 H5 Z', gate:'M20 6 a14 14 0 1 0 .1 0', sowing:'M6 12 Q20 3 34 12 M13 18 l2 2 M20 22 l2 2 M27 17 l2 2 M16 28 l2 2 M24 30 l2 2 M5 35 Q20 31 35 35', harvest:'M8 34 L19 23 M19 23 Q12 6 34 8', forget:'M5 20 Q20 9 35 20 Q20 31 5 20 M20 20 h.1 M7 34 L33 6', flee:'M7 33 Q16 20 31 9 M20 8 L31 9 L30 20', children:'M14 11 a5 5 0 1 0 .1 0 M14 16 V31 M28 22 a3 3 0 1 0 .1 0 M28 25 V33 M14 22 Q21 18 28 27' };
+const GLYPH_EN = { sky:'sky', light:'light', take:'take', home:'home', guardian:'guardian', gate:'gate', sowing:'sowing', harvest:'harvest', forget:'forget', flee:'flee', children:'children' }, ANSWER = ['sky', 'take', 'light'], ANSWER2 = ['sowing', 'harvest', 'forget', 'home', 'flee', 'children'];
 const dirWord = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; return Math.abs(dx) > Math.abs(dy) * 1.3 ? (dx > 0 ? 'east' : 'west') : Math.abs(dy) > Math.abs(dx) * 1.3 ? (dy > 0 ? 'south' : 'north') : (dy > 0 ? 'south' : 'north') + (dx > 0 ? '-east' : '-west'); };
 function applyMap(M){ LAY = M; ({ ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS } = M); }
 /* ---------- a new temple every run: rooms on a 4 x 3 grid, the camp with the cell and the open atrium always at the far end ---------- */
-function genMap(seed){
+function genMap(seed, MIS = 1){
   let s = (Math.imul(seed | 0, 2654435761 | 0) >>> 0) % 2147483646 + 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647, R = (a, b) => a + r() * (b - a), pick = a => a[Math.floor(r() * a.length)];
   const CX = [450, 1450, 2550, 3650], CY = [440, 1200, 1960], key = (c, w) => c + ',' + w;
   for (let k = 0; k < 8; k++) r();
@@ -163,7 +173,7 @@ function genMap(seed){
     if (!side.length) continue;
     const early = side.filter(q => q.par <= 3), nestS = early.length ? (r() < 0.7 ? early[0] : pick(early)) : side[0], armS = side.find(q => q !== nestS && !(q.c === nestS.c && q.w === nestS.w)) || null;
     // rooms
-    const roles = ['H1', ...(r() < 0.5 ? ['H2a', 'H2b'] : ['H2b', 'H2a']), 'H3', 'H5', 'I', 'H6'], rooms = [], byId = {}, ox0 = side0 === 'W' ? 450 : side0 === 'E' ? 3850 : CX[o0], oy = side0 === 'N' ? 440 : side0 === 'S' ? 1960 : CY[o0];
+    const roles = MIS === 2 ? ['H1', 'W', 'C', 'D', 'E', 'F', 'H6'] : ['H1', ...(r() < 0.5 ? ['H2a', 'H2b'] : ['H2b', 'H2a']), 'H3', 'H5', 'I', 'H6'], sideId = MIS === 2 ? 'B' : 'H4', rooms = [], byId = {}, ox0 = side0 === 'W' ? 450 : side0 === 'E' ? 3850 : CX[o0], oy = side0 === 'N' ? 440 : side0 === 'S' ? 1960 : CY[o0];
     const mk = (id, c, w, wd, ht, jx = 40, jy = 30) => { const q = { id, x:Math.round(CX[c] + R(-jx, jx)), y:Math.round(CY[w] + R(-jy, jy)), w:Math.round(wd), h:Math.round(ht), c, row:w, doors:[] }; rooms.push(q); byId[id] = q; return q; };
     const OUT = { id:'OUT', x:ox0, y:oy, w:840, h:700, blob:true, c:oSlot[0], row:oSlot[1], doors:[] }; rooms.push(OUT); byId.OUT = OUT;
     path.forEach(([c, w], i) => { const id = roles[i];
@@ -172,8 +182,10 @@ function genMap(seed){
       else if (id === 'H3') mk(id, c, w, R(700, 800), R(560, 640));
       else if (id === 'H6') mk(id, c, w, R(620, 720), R(540, 620));
       else if (id === 'I') mk(id, c, w, R(660, 780), R(520, 620));
+      else if (id === 'D' || id === 'E') mk(id, c, w, R(720, 800), R(560, 640));
+      else if (id === 'F') mk(id, c, w, R(620, 720), R(520, 600));
       else mk(id, c, w, R(580, 760), R(460, 600)); });
-    mk('H4', nestS.c, nestS.w, R(560, 660), R(400, 460)); if (armS) mk('X1', armS.c, armS.w, R(480, 600), R(400, 500));
+    mk(sideId, nestS.c, nestS.w, R(560, 660), R(400, 460)); if (armS) mk('X1', armS.c, armS.w, R(480, 600), R(400, 500));
     // corridors between neighbouring rooms
     const CORR = [], links = [], gates = {};
     const link = (A, B, gname) => { let rect, door; const hz = A.c !== B.c, [P, Q] = hz ? (A.x < B.x ? [A, B] : [B, A]) : (A.y < B.y ? [A, B] : [B, A]);
@@ -187,9 +199,9 @@ function genMap(seed){
     const alg = t => [ox0 + D[0] * t, oy + D[1] * t], [ax, ay] = alg(tA), [bx, by] = alg(tB);
     CORR.push(hzS ? [Math.round(Math.min(ax, bx)), oy - 90, Math.round(Math.abs(bx - ax)), 180] : [ox0 - 90, Math.round(Math.min(ay, by)), 180, Math.round(Math.abs(by - ay))]);
     OUT.doors.push(alg(oHalf)); H1.doors.push(alg(o1 - hHalf)); const tG = (oHalf + o1 - hHalf) / 2, gate0 = [...alg(tG).map(Math.round), hzS ? Math.PI / 2 : 0], h1in = alg(o1 - hHalf - 30).map(Math.round);
-    for (let i = 0; i < 6; i++) link(byId[roles[i]], byId[roles[i + 1]], roles[i] === 'H3' ? 'g1' : roles[i] === 'H5' ? 'g2' : null);
-    link(byId[roles[nestS.par]], byId.H4); if (byId.X1) link(byId[roles[armS.par]], byId.X1);
-    const a1 = path[1], a3 = path[3]; if (Math.abs(a1[0] - a3[0]) + Math.abs(a1[1] - a3[1]) === 1 && r() < 0.7) link(byId[roles[1]], byId[roles[3]]);
+    for (let i = 0; i < 6; i++) link(byId[roles[i]], byId[roles[i + 1]], roles[i] === 'H3' || roles[i] === 'W' ? 'g1' : roles[i] === 'H5' || roles[i] === 'E' ? 'g2' : null);
+    link(byId[roles[nestS.par]], byId[sideId]); if (byId.X1) link(byId[roles[armS.par]], byId.X1);
+    const a1 = path[1], a3 = path[3]; if (MIS === 1 && Math.abs(a1[0] - a3[0]) + Math.abs(a1[1] - a3[1]) === 1 && r() < 0.7) link(byId[roles[1]], byId[roles[3]]);
     // props, vents, sleepers
     const PROPS = [], VENTS = [], spots = [], hard = [];
     const inside = (q, x, y, m) => Math.abs(x - q.x) < q.w / 2 - m && Math.abs(y - q.y) < q.h / 2 - m;
@@ -207,10 +219,10 @@ function genMap(seed){
     const corners = (q, type, rr, size) => { for (const [sx, sy] of [[-1, -1], [1, 1], [1, -1], [-1, 1]]) put(type, q.x + sx * (q.w / 2 - rr - 40), q.y + sy * (q.h / 2 - rr - 40), rr, size, 0, 1, q); };
     const sleepers = [], spitters = [], sleep = (q, n, list) => { for (let i = 0; i < n; i++) { const p = any(q, 16); if (p) { list.push([Math.round(p[0]), Math.round(p[1])]); } } };
     const items = [], at = (q, kind, rr = 18) => { const p = any(q, rr); if (p) { items.push({ kind, x:Math.round(p[0]), y:Math.round(p[1]) }); hard.push([p[0], p[1], 20]); } return p; };
-    const ventOrder = { H1:2, H2b:2, H3:3, H5:1, H6:2, I:2 }, vIdx = {}; for (const id of ['H1', 'H2b', 'H3', 'H5', 'H6', 'I']) { vIdx[id] = VENTS.length; for (let i = 0; i < ventOrder[id]; i++) vent(byId[id]); }
+    const ventOrder = MIS === 2 ? { H1:2, W:2, C:2, D:2, E:2, F:2, H6:2 } : { H1:2, H2b:2, H3:3, H5:1, H6:2, I:2 }, vIdx = {}; for (const id of Object.keys(ventOrder)) { vIdx[id] = VENTS.length; for (let i = 0; i < ventOrder[id]; i++) vent(byId[id]); }
     // the storeroom: a walled corner of a room behind a Martian door (relic and sun lance inside)
     const SOLIDS = [];
-    for (const id of ['H5', 'H2b', 'H1', 'X1']) { const q = byId[id]; if (!q || store) continue; const L0 = q.x - q.w / 2, R0 = q.x + q.w / 2, T0 = q.y - q.h / 2, B0 = q.y + q.h / 2, aw = 220, ah = 190, cs = [[-1, -1], [1, -1], [-1, 1], [1, 1]].sort(() => r() - 0.5);
+    for (const id of MIS === 1 ? ['H5', 'H2b', 'H1', 'X1'] : []) { const q = byId[id]; if (!q || store) continue; const L0 = q.x - q.w / 2, R0 = q.x + q.w / 2, T0 = q.y - q.h / 2, B0 = q.y + q.h / 2, aw = 220, ah = 190, cs = [[-1, -1], [1, -1], [-1, 1], [1, 1]].sort(() => r() - 0.5);
       for (const [sx, sy] of cs) { const ax0 = sx < 0 ? L0 : R0 - aw, ax1 = ax0 + aw, ay0 = sy < 0 ? T0 : B0 - ah, ay1 = ay0 + ah, wx = sx < 0 ? ax1 : ax0 - 30, wy = sy < 0 ? ay1 : ay0 - 30;
         const ex0 = Math.min(ax0, wx) - 50, ex1 = Math.max(ax1, wx + 30) + 50, ey0 = Math.min(ay0, wy) - 50, ey1 = Math.max(ay1, wy + 30) + 50, inX = (x, y) => x > ex0 && x < ex1 && y > ey0 && y < ey1;
         if (q.doors.some(([dx, dy]) => inX(dx, dy)) || VENTS.some(([vx, vy]) => inX(vx, vy))) continue;
@@ -224,55 +236,85 @@ function genMap(seed){
       for (const v of [-150, 150]) put('pillar', ...alg(oHalf + 30).map((q, i) => q + Vv[i] * v), 40, 112, 0, 1, OUT, true); }
     // H1, the entry hall: two rows of pillars
     { const q = H1; for (const fx of [-0.27, 0, 0.27]) for (const fy of [-0.27, 0.27]) put('pillar', q.x + fx * q.w, q.y + fy * q.h, 30, 88, 0, 1, q); put('statue', q.x + q.w * 0.4, q.y - q.h * 0.4, 26, 96, Math.PI, 1, q); put('statue', q.x - q.w * 0.4, q.y + q.h * 0.4, 26, 96, 0, 1, q); corners(q, 'brazier', 16, 0, 0.42); sleep(q, 3, sleepers); }
+    let guard = null, con = null, hack = null, nest = null, hives = [], berg = null, cell = null, carve = null, saar = null, hallStatues = [], REMAINS = [], V2 = {};
+    const murals = [], h3 = [], glyphAt = (q, key) => { const p = any(q, 16); if (p) { items.push({ kind:'glyph', key, x:Math.round(p[0]), y:Math.round(p[1]) }); hard.push([p[0], p[1], 20]); } };
+    if (MIS === 1) {
     // H2a, the colonnade with the statue guardian
-    let guard; { const q = byId.H2a, hz = q.w > q.h, n = Math.max(3, Math.floor((hz ? q.w : q.h) / 200)); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; for (const sd of [-1, 1]) hz ? put('pillar', q.x + f * (q.w - 120), q.y + sd * q.h * 0.26, 26, 80, 0, 1, q) : put('pillar', q.x + sd * q.w * 0.26, q.y + f * (q.h - 120), 26, 80, 0, 1, q); }
+    { const q = byId.H2a, hz = q.w > q.h, n = Math.max(3, Math.floor((hz ? q.w : q.h) / 200)); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n - 0.5; for (const sd of [-1, 1]) hz ? put('pillar', q.x + f * (q.w - 120), q.y + sd * q.h * 0.26, 26, 80, 0, 1, q) : put('pillar', q.x + sd * q.w * 0.26, q.y + f * (q.h - 120), 26, 80, 0, 1, q); }
       const prev = byId[roles[roles.indexOf('H2a') - 1]], ga = Math.atan2(prev.y - q.y, prev.x - q.x); guard = [q.x, q.y, Math.round(ga / (Math.PI / 2)) * Math.PI / 2]; hard.push([q.x, q.y, 50]);
       if (hz) { put('brazier', q.x - q.w / 2 + 40, q.y, 16, 0, 0, 1, q); put('brazier', q.x + q.w / 2 - 40, q.y, 16, 0, 0, 1, q); } else { put('brazier', q.x, q.y - q.h / 2 + 40, 16, 0, 0, 1, q); put('brazier', q.x, q.y + q.h / 2 - 40, 16, 0, 0, 1, q); } sleep(q, 6, sleepers); }
     // H2b, the gallery: two murals on the walls, and vents
-    const murals = []; { const q = byId.H2b; for (const clue of ['take', 'light']) { const w = wallSpot(q); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue }); } }
+    { const q = byId.H2b; for (const clue of ['take', 'light']) { const w = wallSpot(q); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue }); } }
     // signs carved on tablets along the way; the inscription in the hall needs sky, take and light
-    const glyphAt = (q, key) => { const p = any(q, 16); if (p) { items.push({ kind:'glyph', key, x:Math.round(p[0]), y:Math.round(p[1]) }); hard.push([p[0], p[1], 20]); } };
     glyphAt(H1, 'sky'); glyphAt(byId.H2b, 'light'); glyphAt(byId.H2b, 'take'); glyphAt(byId.H2a, 'guardian'); glyphAt(byId.H3, 'gate');
     // H2b, the vent hall
     { const q = byId.H2b; scatter(q, 'crates', 32, 96, 0); scatter(q, 'crates', 32, 96, 0); scatter(q, 'rubble', 26, 80, 0); scatter(q, 'column', 22, 96, 0); corners(q, 'brazier', 16, 0, 0.42); sleep(q, 4, sleepers); sleep(q, 1, spitters); }
     // H3, the crossing: the console sits beside the sealed gate to the camp
-    let con, hack; { const q = byId.H3; const H5 = byId.H5, gd = q.doors.reduce((b, p) => hyp(p[0] - H5.x, p[1] - H5.y) < hyp(b[0] - H5.x, b[1] - H5.y) ? p : b);
+    { const q = byId.H3; const H5 = byId.H5, gd = q.doors.reduce((b, p) => hyp(p[0] - H5.x, p[1] - H5.y) < hyp(b[0] - H5.x, b[1] - H5.y) ? p : b);
       const nx = Math.sign(q.x - gd[0]) * (Math.abs(q.x - gd[0]) > q.w / 2 - 5 ? 1 : 0), ny = Math.sign(q.y - gd[1]) * (Math.abs(q.y - gd[1]) > q.h / 2 - 5 ? 1 : 0), tx = -ny, ty = nx;
       for (const sd of [1, -1]) { const cx = gd[0] + nx * 55 + tx * sd * 160, cy = gd[1] + ny * 55 + ty * sd * 160; if (inside(q, cx, cy, 50)) { con = [Math.round(cx), Math.round(cy)]; hack = [Math.round(cx + nx * 55 - tx * sd * 30), Math.round(cy + ny * 55 - ty * sd * 30)]; break; } }
       if (!con) { con = [Math.round(gd[0] + nx * 70), Math.round(gd[1] + ny * 70 + 120)]; hack = [con[0] + nx * 55, con[1] + ny * 55]; }
       put('console', con[0], con[1], 20, 66, Math.atan2(q.y - con[1], q.x - con[0]) - Math.PI / 2, 1, q, true); hard.push([hack[0], hack[1], 70]);
       for (const [fx, fy] of [[-0.32, -0.29], [0.32, -0.29], [-0.32, 0.29], [0.32, 0.29]]) put('pillar', q.x + fx * q.w, q.y + fy * q.h, 34, 96, 0, 1, q);
       scatter(q, 'crates', 32, 96, 0); scatter(q, 'rubble', 28, 84, 0); const st = any(q, 26, 0); if (st) put('statue', st[0], st[1], 26, 96, Math.atan2(q.y - st[1], q.x - st[0]) + Math.PI / 2, 1, q, true); corners(q, 'brazier', 16, 0, 0.44); sleep(q, 4, sleepers); }
-    const h3 = []; sleep(byId.H3, 4, h3);
+    sleep(byId.H3, 4, h3);
     // H4, the nest: three pods against the far wall
-    let nest, hives; { const q = byId.H4, [dx, dy] = q.doors[0], ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y), along = ux ? q.w / 2 : q.h / 2, bx = q.x - ux * (along - 100), by = q.y - uy * (along - 100);
+    { const q = byId.H4, [dx, dy] = q.doors[0], ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y), along = ux ? q.w / 2 : q.h / 2, bx = q.x - ux * (along - 100), by = q.y - uy * (along - 100);
       nest = [Math.round(bx + ux * 20), Math.round(by + uy * 20)]; const px = -uy, py = ux; hives = [[bx + px * 160, by + py * 160], [bx - px * 160, by - py * 160], [bx - ux * 20, by - uy * 20]].map(([x, y]) => [Math.round(x), Math.round(y)]); for (const [x, y] of hives) hard.push([x, y, 40]);
       items.push({ kind:'shotgun', x:Math.round(bx + ux * 90), y:Math.round(by + uy * 90) }, { kind:'map', x:Math.round(bx - ux * 60), y:Math.round(by - uy * 60) }, { kind:'med', x:Math.round(bx + ux * 170 + px * 110), y:Math.round(by + uy * 170 + py * 110) });
       for (const it of items.slice(-3)) hard.push([it.x, it.y, 20]); scatter(q, 'rubble', 24, 74, 0); scatter(q, 'column', 22, 96, 0); sleep(q, 3, sleepers); }
     // H5, the camp: tent, the cell, Berg
-    let berg, cell; { const q = byId.H5, away = store && store.room === 'H5' ? [Math.sign(q.x - store.x), Math.sign(q.y - store.y)] : [0, 0], tx0 = q.x + away[0] * 50 + R(-30, 30), ty0 = q.y + away[1] * 40 + R(-20, 20); put('tent', tx0, ty0, 46, 140, R(-0.4, 0.4), 1, q, true);
+    { const q = byId.H5, away = store && store.room === 'H5' ? [Math.sign(q.x - store.x), Math.sign(q.y - store.y)] : [0, 0], tx0 = q.x + away[0] * 50 + R(-30, 30), ty0 = q.y + away[1] * 40 + R(-20, 20); put('tent', tx0, ty0, 46, 140, R(-0.4, 0.4), 1, q, true);
       const ring = (rr, a0) => { for (let k = 0; k < 16; k++) { const a = a0 + k * TAU / 16, x = tx0 + Math.cos(a) * rr, y = ty0 + Math.sin(a) * rr; if (clear(q, x, y, 22, 80)) return [Math.round(x), Math.round(y)]; } return [Math.round(tx0), Math.round(ty0 + rr)]; };
       cell = ring(110, -2.2); hard.push([cell[0], cell[1], 24]); berg = ring(100, -0.8); hard.push([berg[0], berg[1], 20]);
       items.push({ kind:'cell', x:cell[0], y:cell[1] }); scatter(q, 'crates', 30, 90, 0); scatter(q, 'crates', 30, 90, 0); scatter(q, 'rubble', 26, 78, 0); corners(q, 'brazier', 16, 0, 0.42); at(q, 'med'); sleep(q, 3, sleepers); sleep(q, 1, spitters); }
     // I, the hall of carvings: the inscription covers the wall across from the door, Saarinen sits in front of it
-    let carve, saar, hallStatues = []; { const q = byId.I, [dx, dy] = q.doors.reduce((b, p) => hyp(p[0] - byId.H5.x, p[1] - byId.H5.y) < hyp(b[0] - byId.H5.x, b[1] - byId.H5.y) ? p : b), ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y);
+    { const q = byId.I, [dx, dy] = q.doors.reduce((b, p) => hyp(p[0] - byId.H5.x, p[1] - byId.H5.y) < hyp(b[0] - byId.H5.x, b[1] - byId.H5.y) ? p : b), ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y);
       let wx = q.x - ux * (q.w / 2 - 6), wy = q.y - uy * (q.h / 2 - 6), wa = Math.atan2(uy, ux), along = ux ? q.h : q.w;
       if (q.doors.some(([ex, ey]) => hyp(ex - wx, ey - wy) < 200)) { const w = wallSpot(q, 200); if (w) { wx = w[0]; wy = w[1]; wa = w[2]; along = Math.abs(Math.cos(wa)) > 0.5 ? q.h : q.w; } }
       const nx = Math.cos(wa), ny = Math.sin(wa); carve = { x:Math.round(wx), y:Math.round(wy), a:wa, len:Math.round(Math.min(460, along - 160)) }; hard.push([wx + nx * 60, wy + ny * 60, 90]);
       saar = [Math.round(wx + nx * 110), Math.round(wy + ny * 110)]; hard.push([saar[0], saar[1], 30]);
       for (const sd of [-1, 1]) { const sx = wx + nx * 70 - ny * sd * (carve.len / 2 + 50), sy = wy + ny * 70 + nx * sd * (carve.len / 2 + 50); if (put('statue', sx, sy, 26, 96, wa + Math.PI / 2, 1, q)) hallStatues.push([Math.round(sx), Math.round(sy)]); }
       corners(q, 'brazier', 16, 0); for (const fx of [-0.25, 0.25]) put('pillar', q.x + (ux ? fx * q.w * 0.4 : fx * q.w), q.y + (uy ? fx * q.h * 0.4 : fx * q.h), 30, 88, 0, 1, q); scatter(q, 'rubble', 26, 80, 0); sleep(q, 3, sleepers); }
+    } else {
+    // ---- the Vault ----
+    glyphAt(H1, 'home');
+    // W, the light wells: two old machines that open the way east
+    { const q = byId.W, hz = q.w >= q.h; V2.wells = []; for (const sd of [-1, 1]) { let x = q.x + (hz ? sd * q.w * 0.25 : 0), y = q.y + (hz ? 0 : sd * q.h * 0.25); if (!clear(q, x, y, 40)) { const p = any(q, 40); if (p) [x, y] = p; } put('well', x, y, 34, 104, 0, 1, q, true); V2.wells.push([Math.round(x), Math.round(y)]); }
+      const w = wallSpot(q); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue:'sowing' }); corners(q, 'brazier', 16, 0); scatter(q, 'rubble', 26, 80, 0); sleep(q, 3, sleepers); }
+    // C, the Harvesters' tunnels: soldiers with guns, a pod, the second mural
+    V2.reapers = []; { const q = byId.C; const w = wallSpot(q); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue:'harvest' }); for (const t of ['rubble', 'rubble', 'column', 'column']) scatter(q, t, t === 'column' ? 24 : 30, t === 'column' ? 100 : 90, 0);
+      const hp = any(q, 34); if (hp) { V2.hive = [Math.round(hp[0]), Math.round(hp[1])]; hard.push([hp[0], hp[1], 40]); } sleep(q, 2, V2.reapers); glyphAt(q, 'sowing'); glyphAt(q, 'harvest'); at(q, 'lance'); sleep(q, 3, sleepers); }
+    // D, the ark hangar: three empty cradles, the mural of the flight, and Saarinen if she came down alone
+    { const q = byId.D, hz = q.w >= q.h; for (const k of [-1, 0, 1]) put('cradle', q.x + (hz ? k * q.w * 0.26 : 0), q.y + (hz ? 0 : k * q.h * 0.26), 40, 300, hz ? 0 : Math.PI / 2, 0, q, true);
+      for (const [clue, crop] of [['flee', [0.05, 0.47]], ['children', [0.53, 0.97]]]) { const w = wallSpot(q, 130); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue, art:'mural2', crop }); }
+      const sp = any(q, 24); V2.saarD = sp ? [Math.round(sp[0]), Math.round(sp[1])] : [q.x, q.y + 120]; hard.push([V2.saarD[0], V2.saarD[1], 30]); glyphAt(q, 'flee'); at(q, 'med'); scatter(q, 'crates', 30, 90, 0); sleep(q, 4, sleepers); sleep(q, 1, spitters); }
+    // E, the guardian's hall: the colossus waits in the middle
+    { const q = byId.E; V2.colossus = [q.x, q.y]; hard.push([q.x, q.y, 90]); for (const [fx, fy] of [[-0.32, -0.3], [0.32, -0.3], [-0.32, 0.3], [0.32, 0.3]]) put('pillar', q.x + fx * q.w, q.y + fy * q.h, 32, 92, 0, 1, q);
+      corners(q, 'brazier', 16, 0); glyphAt(q, 'guardian'); at(q, 'med'); }
+    // F, the vault: the Echo's pedestal, and the seal
+    { const q = byId.F; V2.echo = [q.x, q.y]; put('echo', q.x, q.y, 30, 92, 0, 1, q, true); hard.push([q.x, q.y, 80]); for (const sd of [-1, 1]) put('console', q.x + sd * q.w * 0.28, q.y - q.h * 0.25, 20, 66, 0, 1, q);
+      corners(q, 'brazier', 16, 0); const [dx, dy] = q.doors[0]; V2.vaultGuards = [-1, 1].map(sd => { const nx = Math.sign(q.x - dx) * (Math.abs(q.x - dx) > q.w / 2 - 5 ? 1 : 0), ny = nx ? 0 : Math.sign(q.y - dy); return [Math.round(dx + nx * 120 - ny * sd * 130), Math.round(dy + ny * 120 + nx * sd * 130)]; }); }
+    // B, the burial chamber (side room): they buried their dead facing the sky
+    { const q = byId.B; put('statue', q.x - q.w * 0.3, q.y, 26, 96, Math.PI / 2, 1, q); put('statue', q.x + q.w * 0.3, q.y, 26, 96, -Math.PI / 2, 1, q); const hp = any(q, 34); if (hp) { V2.hive2 = [Math.round(hp[0]), Math.round(hp[1])]; hard.push([hp[0], hp[1], 40]); } glyphAt(q, 'forget'); glyphAt(q, 'gate'); at(q, 'med'); sleep(q, 3, sleepers); }
+    at(r() < 0.5 ? byId.C : byId.D, 'flamer');
+    if (byId.X1) { const q = byId.X1; scatter(q, 'crates', 30, 90, 0); scatter(q, 'rubble', 26, 80, 0); at(q, 'med'); sleep(q, 3, sleepers); sleep(q, 1, spitters); }
+    const rs = q => any(q, 20) || [q.x, q.y], b1 = rs(byId.C), b2 = rs(byId.B);
+    REMAINS = [{ x:Math.round(b1[0]), y:Math.round(b1[1]), a:1.1, im:'body', key:'r1', line:'Another one of Saarinen\'s people. Made it this far on their own.' }, { x:Math.round(b2[0]), y:Math.round(b2[1]), a:-0.7, im:'body', key:'r2', line:'Somebody hid in here. It didn\'t help.' }];
+    }
     // H6, the atrium: the roof is open; keep the middle clear for the ship
     { const q = byId.H6; hard.push([q.x, q.y + 40, 200]); for (const t of ['rubble', 'rubble', 'rubble', 'column']) scatter(q, t, t === 'column' ? 22 : 28, t === 'column' ? 96 : 86, 0); sleep(q, 4, sleepers); sleep(q, 1, spitters); }
+    if (MIS === 1) {
     // weapons: the shotgun lies in the nest; the flamer and one more are somewhere on the way
     at(r() < 0.5 ? byId.H2b : byId.H3, 'flamer'); if (store) items.push({ kind:'relic', x:Math.round(store.x), y:Math.round(store.y - 40) }, { kind:'lance', x:Math.round(store.x), y:Math.round(store.y + 40) }); else { at(byId.H2a, 'lance'); at(byId.H4, 'relic'); } at(byId.H2b, 'med'); glyphAt(byId.H4, 'home');
     if (byId.X1) { const q = byId.X1; scatter(q, 'crates', 30, 90, 0); scatter(q, 'crates', 30, 90, 0); scatter(q, 'rubble', 26, 80, 0); scatter(q, 'column', 22, 96, 0); sleep(q, 3, sleepers); sleep(q, 1, spitters); }
     const remSpot = q => any(q, 20) || [q.x, q.y], r1 = remSpot(byId.H2b), r2 = remSpot(byId.H4), r3 = remSpot(byId.H5);
-    const REMAINS = [{ x:Math.round(r1[0]), y:Math.round(r1[1]), a:2.4, im:'body', key:'r1', line:'One of Saarinen\'s crew. Helmet lamp\'s still burning.' }, { x:Math.round(r2[0]), y:Math.round(r2[1]), a:0.8, im:'body', key:'r2', line:'They dragged this one straight into the nest.' }, { x:Math.round(r3[0]), y:Math.round(r3[1]), a:-1.2, im:'body', key:'r3', line:'Camp got hit hard. Not everyone made it out.' }];
+    REMAINS = [{ x:Math.round(r1[0]), y:Math.round(r1[1]), a:2.4, im:'body', key:'r1', line:'One of Saarinen\'s crew. Helmet lamp\'s still burning.' }, { x:Math.round(r2[0]), y:Math.round(r2[1]), a:0.8, im:'body', key:'r2', line:'They dragged this one straight into the nest.' }, { x:Math.round(r3[0]), y:Math.round(r3[1]), a:-1.2, im:'body', key:'r3', line:'Camp got hit hard. Not everyone made it out.' }];
+    }
     const ROOMS = rooms.map(({ id, x, y, w, h, blob }) => blob ? { id, x, y, w, h, blob } : { id, x, y, w, h });
     const vents = {}; for (const id in vIdx) vents[id] = vIdx[id];
     return { seed, ROOMS, CORR, VENTS, PROPS, HACK:hack, PAD:[Math.round(ox0 - D[0] * 30 + Vv[0] * 20), Math.round(oy - D[1] * 30 + Vv[1] * 20)], SKY:[byId.H6.x, byId.H6.y], REMAINS, oy, out:[ox0, oy], dir:D, gate0, h1in, side:side0, gate1:[Math.round(gates.g1.x), Math.round(gates.g1.y), gates.g1.a, Math.round(gates.g1.len)], gate2:[Math.round(gates.g2.x), Math.round(gates.g2.y), gates.g2.a, Math.round(gates.g2.len)], gate3:store ? store.gate : null, SOLIDS, storeRoom:store && store.room, murals, carve, saar, hallStatues, hallVents:vIdx.I, guard, console:con, nest, berg, cell,
-      sleepers, spitters, hives, h3, items, links, crossing:[byId.H3.x, byId.H3.y] }; }
+      sleepers, spitters, hives, h3, items, links, crossing:byId.H3 ? [byId.H3.x, byId.H3.y] : null, mission:MIS, vIdx, V2 }; }
   return null; }
 
 const DECOR = []; let RUNES = [];
@@ -296,11 +338,11 @@ function buildMap(){ mask.width = outM.width = MW * MSC; mask.height = outM.heig
 function buildDecor(){ DECOR.length = 0; let sd = 11; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647, R = (a, b) => a + r() * (b - a);
   const creep = (x, y, rad, n) => { const b = [], v = []; for (let i = 0; i < n; i++) { const a = r() * TAU, d = Math.sqrt(r()) * rad; b.push([x + Math.cos(a) * d, y + Math.sin(a) * d, R(rad * 0.25, rad * 0.55)]); } for (let i = 0; i < n; i++) v.push([x, y, r() * TAU, R(rad * 0.6, rad * 1.5), R(-0.6, 0.6)]); DECOR.push({ t:'creep', x, y, r:rad * 1.7, b, v }); };
   for (const [x, y, a] of VENTS) creep(x + Math.cos(a) * 22, y + Math.sin(a) * 22, 62, 7);
-  creep(LAY.nest[0], LAY.nest[1], 190, 18); for (const [x, y] of LAY.hives) creep(x, y, 90, 8);
+  if (LAY.nest) creep(LAY.nest[0], LAY.nest[1], 190, 18); for (const [x, y] of LAY.hives) creep(x, y, 90, 8); if (LAY.V2) for (const h of [LAY.V2.hive, LAY.V2.hive2]) if (h) creep(h[0], h[1], 150, 14);
   for (let i = 0; i < 90; i++) { const R0 = ROOMS[1 + (i % (ROOMS.length - 1))]; let x = R(R0.x - R0.w / 2, R0.x + R0.w / 2), y = R(R0.y - R0.h / 2, R0.y + R0.h / 2); if (!walk(x, y)) continue; const pts = [[x, y]]; let a = r() * TAU; for (let k = 0; k < 7; k++) { a += R(-0.7, 0.7); x += Math.cos(a) * R(12, 30); y += Math.sin(a) * R(12, 30); if (!walk(x, y)) break; pts.push([x, y]); } if (pts.length > 2) DECOR.push({ t:'crack', x:pts[0][0], y:pts[0][1], r:220, pts }); }
   for (let i = 0; i < 18; i++) { const D = LAY.dir, u = Math.pow(r(), 1.6) * 380, v = R(-150, 150), x = LAY.gate0[0] + D[0] * (10 + u) - D[1] * v, y = LAY.gate0[1] + D[1] * (10 + u) + D[0] * v; if (walk(x, y)) DECOR.push({ t:'sand', x, y, r:R(30, 70), a:clamp(1 - u / 400, 0.15, 1) * 0.6 }); }
   for (let i = 0; i < 16; i++) { const a = r() * TAU, d = Math.sqrt(r()) * 240, x = SKY[0] + Math.cos(a) * d, y = SKY[1] + Math.sin(a) * d; if (walk(x, y)) DECOR.push({ t:'sand', x, y, r:R(30, 80), a:0.45 }); }
-  for (const id of ['H1', 'H2a', 'H2b', 'H3', 'H6']) { const R0 = ROOMS.find(q => q.id === id), l = R0.x - R0.w / 2, tp = R0.y - R0.h / 2, rt = R0.x + R0.w / 2, bt = R0.y + R0.h / 2;
+  for (const id of LAY.mission === 2 ? ['H1', 'W', 'D', 'E', 'F', 'H6'] : ['H1', 'H2a', 'H2b', 'H3', 'H6']) { const R0 = ROOMS.find(q => q.id === id), l = R0.x - R0.w / 2, tp = R0.y - R0.h / 2, rt = R0.x + R0.w / 2, bt = R0.y + R0.h / 2;
     const put = (x, y, ox, oy) => { if (walk(x, y) && !walk(x + ox, y + oy)) DECOR.push({ t:'rune', x, y, r:14, v:Math.floor(r() * 10), room:id }); };
     for (let x = l + 90; x < rt - 80; x += 150) { put(x, tp + 16, 0, -30); put(x, bt - 16, 0, 30); } for (let y = tp + 90; y < bt - 80; y += 150) { put(l + 16, y, -30, 0); put(rt - 16, y, 30, 0); } }
   RUNES = DECOR.filter(d => d.t === 'rune'); }
@@ -417,15 +459,16 @@ function music(dt){ if (!AC || !MST) return; const L = leader(); let th = 0; for
 
 /* ---------- game state ---------- */
 let G = null, pick = ['osei', 'sato'];
-function mkMember(id, slot){ const R = REC[id]; return { id, slot, name:R.name, role:R.role, col:R.col, hp:R.hp, max:R.hp, x:0, y:0, r:14, aim:0, vx:0, vy:0, cd:0, down:false, dead:false, bleed:0, rev:0, abCd:0, cover:null, coverT:0, kills:0, hurtT:0, w:R.w, hidden:true }; }
+const ALIAS = { novak:['osei', 'Tomas Novak', 160], mendez:['sato', 'Ana Mendez', 100], okafor:['hale', 'Daniel Okafor', 100], lund:['volkova', 'Elsa Lund', 95] };
+function mkMember(pid, slot){ const al = ALIAS[pid], id = al ? al[0] : pid, R = REC[id]; return { id, pid:al ? pid : null, slot, name:al ? al[1] : R.name, role:R.role, col:R.col, hp:al ? al[2] : R.hp, max:al ? al[2] : R.hp, x:0, y:0, r:14, aim:0, vx:0, vy:0, cd:0, down:false, dead:false, bleed:0, rev:0, abCd:0, cover:null, coverT:0, kills:0, hurtT:0, w:R.w, hidden:true }; }
 function mkGate(x, y, a, len, style){ const g = { x, y, a, len, open:0, style, props:[] }; for (let o = -len / 2 + 8; o <= len / 2 - 8; o += 16) { const p = { type:'gate', x:x + Math.cos(a) * o, y:y + Math.sin(a) * o, r:12, size:0, ang:0, hard:1, alive:true, gate:true }; g.props.push(p); G.props.push(p); } return g; }
-function start(ids){ audio(); let M = null; for (let k = 0; k < 5 && !M; k++) M = genMap(k ? Math.floor(Math.random() * 1e9) + 1 : window.__seed || Math.floor(Math.random() * 1e9) + 1); applyMap(M); buildMap(); seen.fill(0); seenDirty = true; chunks.clear(); fgN = -1;
+function start(ids){ audio(); let M = null; if (EMBED) MISSION = clamp(+EMB.get('n') || 1, 1, 2); for (let k = 0; k < 5 && !M; k++) M = genMap(k ? Math.floor(Math.random() * 1e9) + 1 : window.__seed || Math.floor(Math.random() * 1e9) + 1, MISSION); applyMap(M); buildMap(); seen.fill(0); seenDirty = true; chunks.clear(); fgN = -1;
   const L = { id:'rask', slot:0, name:'Vega Rask', role:'Leader', col:'#ffb547', hp:170, max:170, x:PAD[0], y:PAD[1], r:14, aim:0, vx:0, vy:0, cd:0, down:false, dead:false, bleed:0, rev:0, hurtT:0, kills:0, hidden:true };
   const squad = [L, ...ids.map((id, i) => mkMember(id, i + 1))]; for (const m of squad) { m.x = PAD[0]; m.y = PAD[1]; }
   G = { t:0, squad, enemies:[], corpses:[], bullets:[], parts:[], decals:[], later:[], flares:[], pops:[], radio:[], dlgQ:[], cones:[], turrets:[], fields:[], beams:[], tracers:[], motes:[], stamps:[], sand:[], remains:REMAINS.map(r => ({ ...r })),
     props:PROPS.map(([type, x, y, r, size, ang, hard]) => ({ type, x, y, r, size, ang, hard, alive:true, ph:rnd(0, TAU) })), vents:VENTS.map(([x, y, a]) => ({ x, y, a, pulse:0 })),
     items:LAY.items.map(it => ({ ...it })), actors:[], lex:[], clues:[], relic:false, decoded:null, murals:LAY.murals.map(m => ({ ...m })), lockP:0,
-    wpns:['carbine'], wpn:'carbine', ammo:{ carbine:30, shotgun:6, pistol:12, flamer:100, launcher:5, lance:4 }, relT:0, relMax:0, relTried:false, dashT:0, dashCd:0, dashV:[0, 0], flareCd:0, med:1, nadeCd:0, nades:[], hot:0,
+    wpns:LAY.mission === 2 ? ['carbine', 'shotgun'] : ['carbine'], wpn:'carbine', ammo:{ carbine:30, shotgun:6, pistol:12, flamer:100, launcher:5, lance:4 }, relT:0, relMax:0, relTried:false, dashT:0, dashCd:0, dashV:[0, 0], flareCd:0, med:1, nadeCd:0, nades:[], hot:0,
     phase:'intro', obj:'Get inside the temple.', prog:null, hack:0, waveT:0, waveN:0, carry:false, evacT:0, revealT:0, map:false,
     ship:{ x:PAD[0], y:PAD[1], alt:1, ramp:0, vis:true, eng:1 }, tl:[], ct:0, cine:false, lb:0, fade:1, camTX:PAD[0], camTY:PAD[1],
     earth:EMBED ? { v:clamp(+EMB.get('es') || 1, 0, 1), sh:+EMB.get('sh') || 0, rate:+EMB.get('siege') || 0.0014, warned:(+EMB.get('es') || 1) <= 0.25 } : null, endKind:null,
@@ -434,7 +477,9 @@ function start(ids){ audio(); let M = null; for (let k = 0; k < 5 && !M; k++) M 
   for (let i = 0; i < 46; i++) G.motes.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), vx:rnd(-6, 6), vy:rnd(-6, 6), s:rnd(0.8, 2) });
   for (let i = 0; i < 26; i++) G.sand.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), l:rnd(14, 34), v:rnd(220, 380) });
   G.gate0 = mkGate(LAY.gate0[0], LAY.gate0[1], LAY.gate0[2], 180, 'stone'); G.gate1 = mkGate(...LAY.gate1, 'metal'); G.gate2 = mkGate(...LAY.gate2, 'stone'); G.gate3 = LAY.gate3 ? mkGate(...LAY.gate3, 'stone') : null; G.gates = [G.gate0, G.gate1, G.gate2, G.gate3].filter(Boolean);
-  const st = spawn('guardian', LAY.guard[0], LAY.guard[1], { state:'dormant', ang:LAY.guard[2] }); st.lit = 0;
+  if (LAY.guard) { const st = spawn('guardian', LAY.guard[0], LAY.guard[1], { state:'dormant', ang:LAY.guard[2] }); st.lit = 0; }
+  if (LAY.mission === 2) { const V = LAY.V2; G.wells = V.wells.map(([x, y]) => ({ x, y, p:0, on:false })); for (const [x, y] of V.reapers) spawn('reaper', x, y, { state:'sleep' }); for (const h of [V.hive, V.hive2]) if (h) { const e = spawn('hive', h[0], h[1], { state:'hive' }); e.t = rnd(3, 6); }
+    const c = spawn('colossus', V.colossus[0], V.colossus[1], { state:'dormant', ang:0 }); Object.assign(c, { read:0, need:3, pause:3, scan:0, stCd:2 }); G.colossus = c; }
   for (const [x, y] of LAY.sleepers) spawn('larva', x, y, { state:'sleep' });
   for (const [x, y] of LAY.spitters) spawn('spitter', x, y, { state:'sleep' });
   for (const [x, y] of LAY.hives) { const h = spawn('hive', x, y, { state:'hive' }); h.t = rnd(3, 6); }
@@ -467,15 +512,16 @@ function introCine(){ G.cine = true; G.tl = []; G.ct = 0; const S = G.ship, sq =
   tl(3.4, 3.4, () => { G.shake = 10; dust(S.x, S.y, 40); G.parts.push({ x:S.x, y:S.y, vx:0, vy:0, life:0.9, max:0.9, col:[230, 180, 140], t:'ring', s:150 }); sfx('big', 0.6); S.eng = 0.25; });
   tl(3.7, 4.3, p => { S.ramp = p; });
   sq.forEach((m, i) => tl(4.3 + i * 0.55, 4.3 + i * 0.55, () => { m.hidden = false; m.x = S.x; m.y = S.y + 88; m.aim = Math.PI / 2; const D = LAY.dir, lead = i === 0 ? 30 : 0; m.goal = [S.x, S.y + 172]; m.path = [D[1] > 0 ? [S.x + (i - 1) * 46, S.y + 290 + lead] : [S.x + (D[0] < 0 ? -1 : 1) * (150 + lead), S.y + 40 + (i - 1) * 46]]; }));
-  tl(5.8, 5.8, () => talk('rask', `Boots on Martian dirt. Temple's due ${dirWord(PAD, LAY.gate0)}. Stay tight, lamps forward.`));
+  const M2 = LAY.mission === 2, withA = M2 && EMB.get('saar') === '1', fallenN = M2 ? EMB.get('fallen') : '';
+  tl(5.8, 5.8, () => talk('rask', M2 ? 'Second time\'s the charm. This time we go all the way to the bottom.' : `Boots on Martian dirt. Temple's due ${dirWord(PAD, LAY.gate0)}. Stay tight, lamps forward.`));
   tl(6.4, 6.9, p => { S.ramp = 1 - p; });
   tl(6.9, 9.6, (p, first) => { if (first) sfx('engine', 0.7); S.alt = easeIn(p) * 1.3; S.y = PAD[1] - p * p * 520; S.x = PAD[0] - LAY.dir[0] * p * p * 300; S.eng = 1; if (p >= 1) S.vis = false; });
   tl(6.0, 6.0, () => { const D = LAY.dir, g = LAY.gate0; G.camTX = g[0] - D[0] * 150; G.camTY = g[1] - D[1] * 150; sq.forEach((m, i) => { const back = 140 + (i ? 50 : 0), side = i === 0 ? 0 : i === 1 ? -46 : 46; m.goal = [g[0] - D[0] * back - D[1] * side, g[1] - D[1] * back + D[0] * side]; }); });
   tl(8.6, 10.2, (p, first) => { if (first) { sfx('door'); G.shake = 6; } G.gate0.open = easeOut(p); if (Math.random() < 0.5) dust(LAY.gate0[0] + (LAY.dir[0] ? rnd(-10, 10) : rnd(-90, 90)), LAY.gate0[1] + (LAY.dir[0] ? rnd(-90, 90) : rnd(-10, 10)), 1); });
-  tl(9.2, 9.2, () => talk(second(), 'It\'s moving. Nobody\'s cracked this gate in seventy thousand years.'));
+  tl(9.2, 9.2, () => M2 ? (withA ? talk('saarinen', 'The vault\'s right under the hall, and this way\'s the only way in. Lamps up. Nobody\'s walked down here in seventy thousand years.') : talk('rask', 'Saarinen\'s beacon is pinging from deeper down. She went in alone. Of course she did.')) : talk(second(), 'It\'s moving. Nobody\'s cracked this gate in seventy thousand years.'));
   tl(10.2, 10.2, () => { const D = LAY.dir, h = LAY.h1in; G.camTX = h[0] + D[0] * 20; G.camTY = h[1] + D[1] * 20; sq.forEach((m, i) => { const back = i ? 60 : 0, side = i === 0 ? 0 : i === 1 ? -50 : 50; m.goal = [h[0] - D[0] * back - D[1] * side, h[1] - D[1] * back + D[0] * side]; }); });
-  tl(12.0, 12.0, () => talk('rask', 'Stay sharp. Something\'s living in these walls.'));
-  tl(12.6, 12.6, () => { endCine(); G.phase = 'land'; G.visited.H1 = true; G.obj = 'Push deeper in and find the crossing.'; onEnter('H1'); }); }
+  tl(12.0, 12.0, () => { if (M2 && fallenN) talk('rask', `${fallenN} should've been here.`); talk('rask', M2 ? 'Something\'s already scraping inside the walls. Weapons up!' : 'Stay sharp. Something\'s living in these walls.'); });
+  tl(12.6, 12.6, () => { endCine(); G.phase = 'land'; G.visited.H1 = true; G.obj = M2 ? 'Find the way down to the vault.' : 'Push deeper in and find the crossing.'; if (withA) { const L = leader(); G.actors.push({ id:'saarinen', x:L.x - 40, y:L.y + 30, aim:0, follow:true, r:12 }); G.saarWith = true; } onEnter('H1'); }); }
 /* before the pickup lands, anyone standing where the ship will touch down moves out of the way */
 function clearSpot(m, sx, sy, i, used){ const zone = (x, y) => Math.abs(x - sx) < 100 && y > sy - 125 && y < sy + 190; if (!zone(m.x, m.y)) return null;
   const a0 = hyp(m.x - sx, m.y - sy) > 24 ? Math.atan2(m.y - sy, m.x - sx) : [0, Math.PI, -0.5, Math.PI + 0.5, 0.5][i % 5];
@@ -496,9 +542,10 @@ function exitCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; const 
 function shipShot(e, i){ const S = G.ship, sc = 1 + S.alt * 0.55, side = i % 2 ? 1 : -1, nx = S.x + side * 9 * sc, ny = S.y - S.alt * 150 - 88 * sc;
   G.tracers.push({ x1:nx, y1:ny, x2:e.x, y2:e.y, t:0.18 }); G.parts.push({ x:nx, y:ny, vx:0, vy:0, life:0.08, max:0.08, col:[255, 220, 150], t:'flash', s:20, a:Math.atan2(e.y - ny, e.x - nx) }); killE(e, null); sfx('mg', 0.8); }
 /* you walk up the ramp; the rest of the crew follows you in, then she lifts */
-function boardCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; G.prog = null; if (G.actors.some(a => a.id === 'saarinen')) { say('saarinen', 'Captain... I haven\'t told Lind everything.'); tl(2.6, 2.6, () => say('rask', 'Not my problem. Though something tells me it\'s about to be.')); } const S = G.ship, L = leader(); for (const p of G.props) if (p.ship) p.alive = false; G.camTX = S.x; G.camTY = S.y + 60;
+function boardCine(){ G.cine = true; G.tl = []; G.ct = 0; G.phase = 'out'; G.prog = null; if (LAY.mission === 2) { say('saarinen', G.stays ? 'The seal\'s singing, Rask. Now I\'m the one singing. Go!' : 'Grabbing everything I can carry. The vault\'ll have to wait.'); tl(2.6, 2.6, () => say('rask', 'Everybody on! Let\'s get out of this tomb.')); }
+  else if (G.actors.some(a => a.id === 'saarinen')) { say('saarinen', 'Captain... I haven\'t told Lind everything.'); tl(2.6, 2.6, () => say('rask', 'Not my problem. Though something tells me it\'s about to be.')); } const S = G.ship, L = leader(); for (const p of G.props) if (p.ship) p.alive = false; G.camTX = S.x; G.camTY = S.y + 60;
   for (const m of G.squad) { m.goal = null; if (m.down && !m.dead) { m.down = false; m.injured = true; m.hp = m.max * 0.3; } }
-  const crew = [L, ...G.squad.filter(m => !m.dead && m !== L), ...G.actors];
+  const crew = [L, ...G.squad.filter(m => !m.dead && m !== L), ...G.actors.filter(a => !a.stays)];
   G.enemies.filter(e => !e.dead && e.type !== 'guardian' && hyp(e.x - S.x, e.y - S.y) < 900).forEach((e, i) => { const at = 0.1 + Math.min(i * 0.1, 1.6); tl(at, at, () => { if (!e.dead) shipShot(e, i); }); });
   crew.forEach((m, i) => { if (hyp(m.x - S.x, m.y - S.y) > 520) { m.x = S.x + (i % 2 ? 70 : -70); m.y = S.y + 230; } tl(i * 0.45, i * 0.45, () => { if (m === L) { m.goal = [S.x, S.y + 86]; m.path = []; } else { m.goal = [S.x, S.y + 176]; m.path = [[S.x, S.y + 86]]; } m.board = true; }); });
   const T = crew.length * 0.45 + 2.6;
@@ -541,7 +588,7 @@ function tryPerfect(){ const L = leader(); if (!G || G.relT <= 0 || G.relTried |
   else { G.relT += 0.35; G.relMax += 0.35; G.relTried = true; G.relFx = -0.45; pop(L.x, L.y - 40, 'JAMMED', '#ff8a8a'); sfx('miss'); } }
 function boom(x, y, dmg = 150, R = 130){ G.shake = Math.max(G.shake, 14); G.hitStop = Math.max(G.hitStop, 0.05); sfx('big', 1.2); sfx('shotgun', 0.8);
   for (const e of G.enemies) { if (e.dead) continue; const d = hyp(e.x - x, e.y - y); if (d > R + e.r) continue; const f = 1 - Math.max(0, d - e.r) / R, a = Math.atan2(e.y - y, e.x - x); if (e.state === 'sleep' || e.state === 'dormant') wake(e);
-    e.hp -= dmg * f * (e.type === 'guardian' ? (e.state === 'scan' ? 1.5 : 0.4) : e.type === 'ram' ? (e.state === 'stun' ? 2 : 1) : 1); e.flash = 0.12; e.lkx = Math.cos(a); e.lky = Math.sin(a);
+    e.hp -= dmg * f * (e.type === 'colossus' ? 0 : e.type === 'guardian' ? (e.state === 'scan' ? 1.5 : 0.4) : e.type === 'ram' ? (e.state === 'stun' ? 2 : 1) : 1); e.flash = 0.12; e.lkx = Math.cos(a); e.lky = Math.sin(a);
     if (e.type === 'larva' || e.type === 'spitter') { e.kx += Math.cos(a) * 520 * f; e.ky += Math.sin(a) * 520 * f; if (e.state === 'wind' || e.state === 'lunge') { e.state = 'rest'; e.t = 1.2; } }
     if (e.hp <= 0) killE(e, leader()); }
   G.parts.push({ x, y, vx:0, vy:0, life:0.18, max:0.18, col:[255, 220, 150], t:'flash', s:60 }); ring(x, y, [255, 190, 120], 90); burst(x, y, [255, 190, 110], 26, 420); dust(x, y, 14);
@@ -552,7 +599,7 @@ function spray(e, b){ const a0 = Math.atan2(b.vy, b.vx); for (let i = 0; i < 2; 
 function impact(b, prop){ if (b.own === 'fx' && Math.random() < 0.7) return; const bx = b.x - b.vx * 0.012, by = b.y - b.vy * 0.012; G.parts.push({ x:bx, y:by, vx:-b.vx * 0.04 + rnd(-20, 20), vy:-b.vy * 0.04 + rnd(-20, 20), life:0.5, max:0.5, col:[150, 104, 80], t:'smoke', s:rnd(4, 8) });
   if (!prop && Math.random() < 0.35) stamp({ t:'scorch', x:bx, y:by, r:rnd(6, 11) }); if (Math.random() < 0.1) sfxAt('ric', bx, by, 0.5); }
 function puddle(x, y, r, life){ G.decals.push({ t:'puddle', x, y, r, life }); sfxAt('sizzle', x, y, 0.8); }
-const valid = e => !e.dead && e.emerge <= 0.2 && e.state !== 'dormant' && e.state !== 'sleep';
+const valid = e => !e.dead && e.emerge <= 0.2 && e.state !== 'dormant' && e.state !== 'sleep' && e.type !== 'colossus';
 function lineHits(x, y, a, len){ const c = Math.cos(a), s = Math.sin(a); return G.enemies.filter(e => { if (e.dead || e.emerge > 0.2) return false; const ex = e.x - x, ey = e.y - y, al = ex * c + ey * s; return al > 0 && al < len && Math.abs(-ex * s + ey * c) < e.r + 6; }).sort((p, q) => ((p.x - x) * c + (p.y - y) * s) - ((q.x - x) * c + (q.y - y) * s)); }
 function wallLen(x, y, a, max){ let len = 0; for (; len < max; len += 8) if (!walk(x + Math.cos(a) * len, y + Math.sin(a) * len)) break; return len; }
 function snipe(m, a, dmg, maxHits){ const len = wallLen(m.x, m.y, a, 1200), hits = lineHits(m.x, m.y, a, len).slice(0, maxHits), c = Math.cos(a), s = Math.sin(a);
@@ -576,6 +623,7 @@ function act(a, i){ if (!G || G.over || G.paused || G.cine || G.dlgQ.length) ret
     if (m.id === 'osei') { G.cones.push({ m, a:Math.atan2(T[1] - m.y, T[0] - m.x), t:4, tgT:0 }); say('osei', 'Suppressing fire! Keep your heads down!'); }
     else if (m.id === 'sato') { let x = clamp(T[0], L.x - 260, L.x + 260), y = clamp(T[1], L.y - 260, L.y + 260); if (!free(x, y, 16)) { x = m.x; y = m.y; } G.turrets.push({ x, y, t:12, cd:0, a:0 }); say('sato', 'Turret\'s hot. If it moves, it gets shot.'); }
     else if (m.id === 'hale') { G.fields.push({ x:m.x, y:m.y, t:6, r:130 }); say('hale', 'Into the field, everyone. Patch up!'); }
+    else if (m.id === 'berg') { let fx = m.x, fy = m.y; for (let k = 1; k <= 24; k++) { const x = m.x + (T[0] - m.x) * k / 24, y = m.y + (T[1] - m.y) * k / 24; if (!walk(x, y)) break; fx = x; fy = y; } G.flares.push({ x:fx, y:fy, t:10, fly:0.35, x0:m.x, y0:m.y }); sfx('flare'); say('berg', 'Light! Over there!'); }
     else if (m.id === 'volkova') { const ba = bestLine(m, 1000); G.beams.push({ m, a:ba ?? Math.atan2(T[1] - m.y, T[0] - m.x), t:0.6, fired:false, f:0 }); say('volkova', 'Lined up. Don\'t blink.'); }
     sfx(m.id === 'sato' ? 'turret' : m.id === 'hale' ? 'heal' : 'pick', 0.8); } }
 function aimPoint(maxD){ const L = leader(); if (mouse.in && !touch) { const v = view(); const wx = (mouse.x - v.ox) / v.k, wy = (mouse.y - v.oy) / v.k, d = hyp(wx - L.x, wy - L.y) || 1, m = Math.min(d, maxD); return [L.x + (wx - L.x) / d * m, L.y + (wy - L.y) / d * m]; } return [L.x + Math.cos(L.aim) * maxD * 0.6, L.y + Math.sin(L.aim) * maxD * 0.6]; }
@@ -605,7 +653,8 @@ function fire(from, a, w, own, by){ const ign = new Set(G.props.filter(p => p.al
   if (own !== 'e') { G.parts.push({ x:from.x + Math.cos(a) * 30, y:from.y + Math.sin(a) * 30, vx:0, vy:0, life:0.06, max:0.06, col:[255, 214, 140], t:'flash', s:w.n ? 22 : 14, a }); if (by) by.recoil = w.n ? 6 : 2.5; } }
 function hurt(m, d){ const L = leader(); if (m.down || m.dead || G.cine) return; if (m === L && G.dashT > 0) return; m.hp -= d; m.hurtT = 0.25; if (m === L) { G.hurtV = Math.min(1, G.hurtV + d / 40); G.shake = Math.max(G.shake, 6); sfx('hurt'); }
   if (m.hp <= 0) { m.hp = 0; m.down = true; m.bleed = m === L ? 14 : 20; m.rev = 0; G.stats.downs++; say(m === L ? second() : 'rask', m === L ? 'Rask is down! Get her up!' : `${m.name.split(' ')[0]} is down! Pick \'em up!`); burst(m.x, m.y, [255, 80, 80], 10); } }
-function dmgMul(e, b){ if (e.type === 'guardian') { if (e.state === 'scan') return 1.5; if (e.state !== 'dormant') { bark('stone', 'rask', 'We\'re just chipping stone! Wait for the gold eye!'); if (!b.flame) sfx('ric', 0.3); } return e.state === 'dormant' ? 1 : 0.3; }
+function dmgMul(e, b){ if (e.type === 'colossus') { if (!b.flame) { burst(b.x, b.y, [200, 240, 255], 2, 120); sfx('ric', 0.25); } bark('colossus', 'rask', 'Bullets just bounce off! Light its chest when it opens!'); return 0; }
+  if (e.type === 'guardian') { if (e.state === 'scan') return 1.5; if (e.state !== 'dormant') { bark('stone', 'rask', 'We\'re just chipping stone! Wait for the gold eye!'); if (!b.flame) sfx('ric', 0.3); } return e.state === 'dormant' ? 1 : 0.3; }
   if (e.type === 'ram') { if (e.state === 'stun') return 2; const inc = Math.atan2(-b.vy, -b.vx); if (Math.abs(adiff(e.ang, inc)) < 1.0) { if (!b.flame) { burst(b.x, b.y, [255, 210, 122], 3, 160); sfx('ric'); } bark('plate', 'rask', 'Front\'s solid armour! Bait it into a wall, then light up its back!'); return 0.18; } return 1.4; }
   return 1; }
 function hitEnemy(e, b){ const k = dmgMul(e, b); e.hp -= b.dmg * k; e.flash = 0.07; if (e.state === 'sleep' || e.state === 'dormant') wake(e);
@@ -631,30 +680,77 @@ function wake(e){ if (e.type === 'guardian' && e.state === 'dormant') { e.state 
 /* ---------- the inscription: match the wall's signs to the ones found on the way ---------- */
 let dec = null;
 const glyphSvg = (key, variant) => `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${variant ? GLYPH_V[key] : GLYPH[key]}" fill="none" stroke="currentColor" stroke-width="${variant ? 3.2 : 2.6}" stroke-linecap="round" stroke-linejoin="round"${variant ? ' transform="rotate(-7 20 20) translate(0 1)"' : ''}/></svg>`;
-function openDecode(){ G.decOpen = true; mouse.down = false; const A = ANSWER, lex = [...new Set(G.lex)], opts = [...new Set([...lex, ...A, 'gate', 'home'])], berg = G.actors.some(a => a.id === 'berg');
-  dec = { sel:0, fill:A.map(() => null), lock:A.map(() => false), time:45, max:45, done:false }; if (berg) { dec.fill[0] = 'sky'; dec.lock[0] = true; dec.sel = 1; }
+function openDecode(){ G.decOpen = true; mouse.down = false; const two = LAY.mission === 2, A = two ? ANSWER2 : ANSWER, lex = [...new Set(G.lex)], opts = [...new Set([...lex, ...A, 'gate', 'home', ...(two ? ['guardian', 'light'] : [])])], berg = G.actors.some(a => a.id === 'berg') || G.squad.some(m => m.id === 'berg' && !m.dead);
+  dec = { sel:0, fill:A.map(() => null), lock:A.map(() => false), time:two ? 65 : 45, max:two ? 65 : 45, done:false }; if (two) { dec.fill[3] = 'home'; dec.lock[3] = true; } if (berg) { dec.fill[0] = A[0]; dec.lock[0] = true; } dec.sel = dec.lock.findIndex(l => !l); $('decEye').textContent = two ? 'The vault' : 'The hall of carvings';
   const wall = $('decWall'); wall.innerHTML = ''; A.forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gl'; b.innerHTML = glyphSvg(k, true) + '<span></span>'; b.addEventListener('click', () => { if (!dec.lock[i]) { dec.sel = i; drawDecode(); } }); wall.appendChild(b); });
   const lx = $('decLex'); lx.innerHTML = ''; for (const k of opts) { const known = lex.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'lx' + (known ? '' : ' guess'); b.innerHTML = (known ? glyphSvg(k, false) : '') + `<span>${GLYPH_EN[k]}</span>`;
     b.addEventListener('click', () => { if (dec.done || dec.lock[dec.sel]) return; dec.fill[dec.sel] = k; const nx = dec.fill.findIndex((f, j) => !f && !dec.lock[j]); if (nx >= 0) dec.sel = nx; drawDecode(); sfx('ui'); }); lx.appendChild(b); }
-  const hints = []; if (berg) hints.push('Berg recognises the first sign: sky.'); if (G.clues.includes('take')) hints.push('The gallery: the sign that looks like a grabbing hand means take.'); if (G.clues.includes('light')) hints.push('The gallery: the bright circle means light.');
+  const hints = []; if (two) { if (berg) hints.push('Berg recognises the first sign: sowing.'); hints.push('Saarinen recognises home from the hall of carvings.'); const H2 = { sowing:'The light wells: falling seeds mean sowing.', harvest:'The tunnels: the sickle means harvest.', flee:'The hangar: the arrow pointing away means flee.', children:'The hangar: the small figure beside the big one means children.' }; for (const c of G.clues) if (H2[c]) hints.push(H2[c]); }
+  else if (berg) hints.push('Berg recognises the first sign: sky.'); if (!two && G.clues.includes('take')) hints.push('The gallery: the sign that looks like a grabbing hand means take.'); if (!two && G.clues.includes('light')) hints.push('The gallery: the bright circle means light.');
   if (!hints.length) hints.push('Signs with a picture are ones you found. The rest are guesses.');
   $('decMsg').innerHTML = hints.map(h => `<span style="display:block">${h}</span>`).join(''); drawDecode(); $('decode').hidden = false;
   clearInterval(dec.iv); dec.iv = setInterval(() => { if (!dec || dec.done || G.paused) return; dec.time -= 0.1; $('decTime').style.width = `${Math.max(0, dec.time / dec.max * 100)}%`; if (dec.time <= 0) closeDecode(false); }, 100); }
 function drawDecode(){ $('decWall').querySelectorAll('.gl').forEach((b, i) => { b.classList.toggle('sel', i === dec.sel && !dec.lock[i]); b.classList.toggle('lock', dec.lock[i]); b.querySelector('span').textContent = dec.fill[i] ? GLYPH_EN[dec.fill[i]] : '?'; }); }
-function closeDecode(ok){ if (!dec || dec.done) return; dec.done = true; clearInterval(dec.iv); $('decMsg').textContent = ok ? '"They came from the sky and took the light from our people."' : 'The guardians are waking!';
+function closeDecode(ok){ if (!dec || dec.done) return; dec.done = true; clearInterval(dec.iv); $('decMsg').textContent = ok ? (LAY.mission === 2 ? '"They sowed us to harvest us. We forgot our home to flee."' : '"They came from the sky and took the light from our people."') : 'The guardians are waking!';
   setTimeout(() => { $('decode').hidden = true; dec = null; decodeDone(ok); }, ok ? 1600 : 900); }
 $('decGo').addEventListener('click', () => { if (!dec || dec.done) return; if (dec.fill.some(f => !f)) { $('decMsg').textContent = 'Every sign needs a meaning.'; return; }
-  if (dec.fill.every((f, i) => f === ANSWER[i])) { sfx('level'); closeDecode(true); }
+  if (dec.fill.every((f, i) => f === (LAY.mission === 2 ? ANSWER2 : ANSWER)[i])) { sfx('level'); closeDecode(true); }
   else { dec.time -= 12; const w = $('decWall'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); $('decMsg').textContent = 'Not quite. The guardians are stirring.'; sfx('alarm', 0.5); } });
-function decodeDone(ok){ G.decOpen = false; G.decoded = ok; const S = G.actors.find(a => a.id === 'saarinen');
+function decodeDone(ok){ if (LAY.mission === 2) { decodeDone2(ok); return; } G.decOpen = false; G.decoded = ok; const S = G.actors.find(a => a.id === 'saarinen');
   if (ok) talk('saarinen', '"They came from the sky and took the light from our people." Our people, Rask. They wrote it like they were us.');
   else { talk('saarinen', 'The guardians are waking up! I photographed the wall. We\'ll finish decoding at home!');
     for (const [x, y] of LAY.hallStatues) { for (const p of G.props) if (p.type === 'statue' && hyp(p.x - x, p.y - y) < 4) p.alive = false; const e = spawn('guardian', x, y, { state:'dormant', ang:LAY.carve.a }); e.lit = 0; wake(e); } }
   talk('rask', 'Roof\'s open next door. Saarinen, Berg, stay on me. We\'re getting picked up.');
   if (S) S.follow = true; G.phase = 'tosky'; G.waveT = 5; G.waveN = 0; G.obj = 'Get everyone to the open sky next door and call the ship.'; }
 
+/* ---------- the Vault (expedition 2) ---------- */
+const hasSq = id => G.squad.some(m => m.id === id && !m.dead && !m.down), saarHere = () => G.actors.some(a => a.id === 'saarinen');
+function onEnter2(id){ const L = leader();
+  if (id === 'H1') { later(5, () => ventWave(0, ['larva', 'larva', 'larva', 'larva'])); later(18, () => ventWave(1, ['larva', 'larva', 'spitter'])); }
+  if (id === 'W') { G.phase = 'wells'; G.waveT = 6; G.obj = 'Start both light wells. Stand next to them until they shine.';
+    if (hasSq('sato')) say('sato', 'These wells are machines, and they\'re still live! Give me a second at each one and I\'ll light \'em up.'); else say('rask', 'Two ancient machines and a jammed door. Guess we\'re cranking them up by hand. This is gonna take a minute.'); }
+  if (id === 'C') { ventWave(LAY.vIdx.C, ['larva', 'larva', 'larva', 'reaper']); later(12, () => ventWave(LAY.vIdx.C + 1, ['larva', 'larva', 'reaper'])); say('rask', 'Those aren\'t larvae. They\'ve got guns, and they don\'t care about the light.'); later(3, () => bark('reapTip', second(), 'They light up right before they fire. Get behind something when they do!')); }
+  if (id === 'B') say(hasSq('berg') ? 'berg' : 'rask', 'A burial chamber. They laid their dead facing the sky.');
+  if (id === 'D') { const V = LAY.V2, R = room('D'); pan(R.x, R.y, 2.4, () => { talk('rask', 'Cradles. Massive ones. Something huge used to park here.');
+      if (hasSq('berg') || saarHere()) talk(hasSq('berg') ? 'berg' : 'saarinen', 'Ships. They fled from here. And look at the mural. The planet they\'re flying toward. It\'s blue.');
+      talk(hasSq('osei') ? 'osei' : 'rask', '... It\'s Earth.');
+      if (!saarHere()) { G.actors.push({ id:'saarinen', x:V.saarD[0], y:V.saarD[1], aim:Math.atan2(L.y - V.saarD[1], L.x - V.saarD[0]), follow:false, r:12 }); G.saarFound = true;
+        talk('saarinen', 'Captain. I knew Lind would send you eventually. I\'ve been pinned down by that guardian for two days. It won\'t let anyone past.'); talk('rask', 'You\'re coming with us. And this time, you walk behind me.'); later(0.5, () => { const a = G.actors.find(q => q.id === 'saarinen'); if (a) a.follow = true; }); } });
+    G.obj = 'Find the guardian\'s hall.'; later(9, () => ventWave(LAY.vIdx.D, ['larva', 'larva', 'larva', 'spitter'])); later(20, () => ventWave(LAY.vIdx.D + 1, ['larva', 'larva', 'reaper'])); }
+  if (id === 'E') { const c = G.colossus; G.phase = 'colossus'; G.obj = 'Shine your lamp on the colossus\'s chest when it stops to scan.';
+    pan(c.x, c.y, 1.8, () => { talk('rask', 'Yeah, that\'s definitely not a statue.'); talk('saarinen', 'The glyph on its chest! It only shows it when it stops to scan. Hit it with your light, maybe it\'ll recognise us!'); later(0.3, () => { c.state = 'move'; c.pause = 2.5; sfx('alarm', 0.5); }); }); }
+  if (id === 'F' && !G.vaultMet) { G.vaultMet = 1; G.echoOn = G.t; const V = LAY.V2; sfx('level', 0.6);
+    pan(V.echo[0], V.echo[1], 2.4, () => { talk('echo', 'If you hear this, they have returned. And if you understand my voice, you are our children.'); talk('echo', 'We surrendered our memories so you could live unfound. We did not sow you. They did. But we chose that you would be free.'); talk('saarinen', 'There\'s more on the wall behind it. Cover me, Captain.'); }); } }
+function kneel(e){ e.state = 'kneel'; e.scan = 0; e.stomp = 0; G.kneeled = true; G.shake = 12; sfx('level'); ring(e.x, e.y, [127, 232, 255], 160); G.items.push({ kind:'glyph', key:'children', x:Math.round(e.x - 80), y:Math.round(e.y + 50) });
+  G.obj = 'The colossus kneels. Clear the hall and the vault will open.'; pan(e.x, e.y, 1.6, () => { talk(hasSq('berg') ? 'berg' : 'rask', 'It\'s kneeling! That sign on its chest... it\'s the same one from the mural. "Children."'); if (saarHere()) talk('saarinen', 'It wasn\'t guarding the vault from us. It was guarding it for us.'); }); }
+function script2(dt){ const L = leader();
+  if (G.phase === 'wells') { let lit = 0, near = null;
+    for (const w of G.wells) { if (w.on) { lit++; continue; } const ms = G.squad.filter(m => !m.down && !m.dead && !m.hidden && hyp(m.x - w.x, m.y - w.y) < 90);
+      if (ms.length) { near = w; w.p += dt / (ms.some(m => m.role === 'Technician') ? 4 : 10); if (Math.random() < dt * 10) burst(w.x + rnd(-16, 16), w.y + rnd(-16, 16), [255, 220, 150], 1, 60);
+        if (!w.said) { w.said = 1; say(ms.some(m => m.role === 'Technician') ? 'sato' : 'rask', ms.some(m => m.role === 'Technician') ? 'Working on it. Keep the larvae off me!' : 'Cranking it by hand. Cover me, this is slow.'); }
+        if (w.p >= 1) { w.on = true; lit++; sfx('level'); ring(w.x, w.y, [255, 220, 150], 120); G.shake = Math.max(G.shake, 3); pop(w.x, w.y - 40, `Light well ${G.wells.filter(q => q.on).length} of 2`, '#ffd27a'); } }
+      else w.p = Math.max(0, w.p - dt * 0.05); }
+    if (inRoom(L, room('W'), 1.1)) { G.prog = { v:(G.wells.reduce((a, w) => a + (w.on ? 1 : w.p), 0)) / G.wells.length, label:`${lit} of 2 wells` }; G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 7; G.waveN = (G.waveN || 0) + 1; ventWave(LAY.vIdx.W + (G.waveN % 2), lit ? ['larva', 'larva', 'reaper'] : ['larva', 'larva', 'larva']); } } else if (G.prog && G.prog.label.includes('wells')) G.prog = null;
+    if (lit >= 2) { G.phase = 'deep'; G.prog = null; G.gate1.opening = true; sfx('door'); G.shake = 6; G.obj = 'The way is open. Push on through the tunnels.'; say('rask', 'Both wells are shining. The door\'s moving. Let\'s go.'); } }
+  if (G.phase === 'colossus' && !G.kneeled && G.colossus.state !== 'dormant') { G.waveT = (G.waveT || 8) - dt; if (G.waveT <= 0) { G.waveT = 11; G.waveN = (G.waveN || 0) + 1; ventWave(LAY.vIdx.E + (G.waveN % 2), G.waveN % 3 ? ['larva', 'larva', 'larva'] : ['larva', 'reaper']); } }
+  if (G.kneeled && !G.gate2.opening && !G.enemies.some(e => valid(e) && inRoom(e, room('E'), 1.05))) { G.gate2.opening = true; G.phase = 'vault'; sfx('door'); G.shake = 6; G.obj = 'Into the vault.'; say('rask', 'Vault door\'s open. Let\'s see what it was guarding.'); }
+  if (G.vaultMet === 1 && !G.cine && !G.dlgQ.length) { G.vaultMet = 2; openDecode(); return true; }
+  if (G.sealWait && !G.cine && !G.dlgQ.length) { G.sealWait = false; G.choiceOpen = true; mouse.down = false; $('choice').hidden = false; return true; }
+  return false; }
+function decodeDone2(ok){ G.decOpen = false; G.decoded = ok; const V = LAY.V2;
+  if (ok) { talk('saarinen', '"They sowed us to harvest us. We forgot our home to flee. Our children shall never remember, so that they are never found."'); talk('rask', 'So we wiped our own slate clean. Just to survive.'); talk('saarinen', 'And I reminded them where we are.'); }
+  else { talk('saarinen', 'I can\'t crack the rest, and the guardians are waking! Doesn\'t matter. I know what\'s in here. That\'s enough.'); for (const [x, y] of V.vaultGuards) { const e = spawn('guardian', x, y, { state:'dormant', ang:0 }); e.lit = 0; wake(e); } }
+  G.sigil = true; ring(V.echo[0], V.echo[1], [255, 220, 150], 140); G.shake = Math.max(G.shake, 5);
+  talk('saarinen', 'The Tharsis seal. It can shut the gate for good, but it has to be tuned from down here while the gate\'s open. Someone has to stay.'); talk('saarinen', 'I\'ll stay. I know the language. I\'m the one who opened it.'); talk('rask', 'Three in, three out. That\'s the rule.'); G.sealWait = true; }
+function chooseSeal(stay){ $('choice').hidden = true; G.choiceOpen = false; G.stays = !!stay; const a = G.actors.find(q => q.id === 'saarinen'), V = LAY.V2;
+  if (a && stay) { a.follow = false; a.stays = true; a.x = V.echo[0] + 50; a.y = V.echo[1] + 30; }
+  if (stay) talk('saarinen', 'Go, Rask. And tell Lind... no. I\'ll tell him myself, when it\'s time.'); else { talk('rask', 'You\'re coming home. We\'ll find another way. We always do.'); talk('saarinen', 'Then the seal won\'t be fully tuned, and the gate won\'t shut all the way. I hope you know what you\'re doing.'); }
+  later(1, () => say('rask', 'Extraction\'s on approach! Hold the perimeter. Here comes the welcome committee!')); G.phase = 'tosky'; G.waveT = 5; G.waveN = 0; G.obj = 'Get to the open sky next door and call the ship.'; cv.focus(); }
+$('chStay').addEventListener('click', () => chooseSeal(true)); $('chCome').addEventListener('click', () => chooseSeal(false));
+
 /* ---------- the script: rooms and objectives ---------- */
 function onEnter(id){
+  if (LAY.mission === 2) { onEnter2(id); return; }
   if (id === 'H1') { later(5, () => ventWave(0, ['larva', 'larva', 'larva', 'larva'])); later(16, () => ventWave(1, ['larva', 'larva', 'larva', 'larva'])); later(27, () => { ventWave(0, ['larva', 'larva', 'spitter']); ventWave(1, ['larva', 'larva', 'spitter']); }); later(40, () => ventWave(0, ['larva', 'larva', 'larva', 'spitter'])); }
   if (id === 'H2a' && G.squad.some(m => m.id === 'osei' && !m.dead)) later(6, () => say('osei', 'Statues along the walls. Call me paranoid, but I don\'t like statues that watch me.'));
   if (id === 'H2a') talk('rask', 'Hold up. Statue in the colonnade. Don\'t shine your lamp on it unless you want a fight. If it wakes, wait for its eye to glow gold.');
@@ -664,7 +760,7 @@ function onEnter(id){
   if (id === 'H4') say('rask', 'Three hives. Burn \'em out before they bury us in larvae.');
   if (id === 'H5') { ventWave(7, ['larva', 'larva', 'larva', 'larva', 'spitter']); later(3, () => { G.actors.push({ id:'berg', x:LAY.berg[0], y:LAY.berg[1], aim:Math.PI, follow:false, r:12 }); talk('berg', 'Hello? Are you real?! Keep the lamps on, they come out when it\'s dark!'); talk('rask', 'Found one. Jonas Berg, Saarinen\'s grad student. Breathe, kid. Stay behind us.'); talk('berg', 'Aino\'s deeper in, in the hall with the carvings. She wouldn\'t leave them. Her notes are in that tent.'); talk('berg', 'The door to her hall died with our generator. That power cell by the tent could wake it.'); }); G.obj = 'Take the power cell by the tent.'; }
 }
-function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said && hyp(r.x - L.x, r.y - L.y) < 160) { r.said = 1; say(r.key === 'r1' ? second() : 'rask', r.line); }
+function script(dt){ const L = leader(); if (LAY.mission === 2 && script2(dt)) return; for (const r of G.remains) if (!r.said && hyp(r.x - L.x, r.y - L.y) < 160) { r.said = 1; say(r.key === 'r1' ? second() : 'rask', r.line); }
   for (const R of ROOMS) if (!G.visited[R.id] && inRoom(L, R, 0.85)) { G.visited[R.id] = true; onEnter(R.id); if (G.cine || G.dlgQ.length) return; }
   if (G.phase === 'land' && G.visited.H3 && G.h3 && G.t > G.h3) { const atGate = Math.min(hyp(L.x - HACK[0], L.y - HACK[1]), hyp(L.x - LAY.gate1[0], L.y - LAY.gate1[1])) < 140, clear = !G.enemies.some(e => e.tag === 'H3' && !e.dead);
     if (clear && !atGate && !G.h3clr) { G.h3clr = 1; G.obj = 'The crossing is clear. Go to the console beside the sealed gate.'; }
@@ -689,7 +785,7 @@ function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said 
     if (it.kind === 'relic') { G.relic = true; say(tech() ? 'sato' : 'rask', 'A Martian shield generator. If things go sideways up top, this could buy Earth some breathing room.'); } }
   // murals: light them with the lamp to learn what a sign means
   for (const mu of G.murals) if (!mu.got && hyp(mu.x - L.x, mu.y - L.y) < 330 && inCone(mu.x, mu.y, 330) && !L.down) { mu.got = true; G.clues.push(mu.clue); sfx('level', 0.5);
-    say('rask', mu.clue === 'take' ? 'Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand.' : 'Mural. People bowing to a bright circle. Same sign as the sun. Light, then.'); pop(mu.x, mu.y, mu.clue === 'take' ? 'Clue: take' : 'Clue: light', '#7fe8ff'); }
+    say('rask', { take:'Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand.', light:'Mural. People bowing to a bright circle. Same sign as the sun. Light, then.', sowing:'Mural. Hands scattering seeds over an empty planet. The sign next to it is falling seeds.', harvest:'Mural. Tall figures cutting light out of a sun. That sign looks like a sickle.', flee:'Mural. Long ships lifting off while a city burns. The sign under it is an arrow pointing away.', children:'Mural. A blue planet, and small figures held in big hands. The sign is a small figure next to a big one.' }[mu.clue]); pop(mu.x, mu.y, `Clue: ${mu.clue}`, '#7fe8ff'); }
   // the storeroom: a Martian lock, quick for Sato, slow for anyone else
   if (G.gate3 && !G.gate3.opening && !['hack', 'evac', 'board', 'out'].includes(G.phase)) { const near = hyp(L.x - G.gate3.x, L.y - G.gate3.y) < 120 && !L.down, T = tech();
     if (near) { if (!G.lockSaid) { G.lockSaid = 1; say(T ? 'sato' : 'rask', T ? 'Martian lock. Give me ten seconds to sweet-talk it.' : 'Martian lock. Stay close, this one\'s gonna take a while.'); } G.lockP += dt / (T ? 4 : 12); G.prog = { v:G.lockP, label:'Opening the lock' }; G.lockProg = 1;
@@ -701,7 +797,7 @@ function script(dt){ const L = leader(); for (const r of G.remains) if (!r.said 
   if (G.phase === 'hall' && !G.saarMet && inRoom(L, room('I'), 0.7)) { G.saarMet = 1; G.actors.push({ id:'saarinen', x:LAY.saar[0], y:LAY.saar[1], aim:LAY.carve.a + Math.PI, follow:false, r:12 });
     pan(LAY.saar[0], LAY.saar[1], 2.2, () => { talk('saarinen', 'Captain. You came. Look at the wall before you say a word.'); talk('rask', 'Lovely carvings, Doc. Five stars. Can we go now?'); talk('saarinen', 'I\'ve been sitting here for three weeks. Compare these glyphs with the ones you passed on the way in. Don\'t you see? This isn\'t an alien language.'); talk('saarinen', 'It\'s ours.'); }); return; }
   if (G.phase === 'hall' && G.saarMet === 1 && !G.cine && !G.dlgQ.length) { G.saarMet = 2; openDecode(); return; }
-  if (G.phase === 'tosky') { G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 8; ventWave(LAY.hallVents + (G.waveN++ % 2), ['larva', 'larva', 'larva', 'spitter']); }
+  if (G.phase === 'tosky') { G.waveT -= dt; if (G.waveT <= 0) { G.waveT = 8; ventWave((LAY.mission === 2 ? LAY.vIdx.F : LAY.hallVents) + (G.waveN++ % 2), LAY.mission === 2 && G.waveN % 3 === 0 ? ['larva', 'larva', 'reaper'] : ['larva', 'larva', 'larva', 'spitter']); }
     if (inRoom(L, room('H6'), 0.85) && !G.circleHint) { G.circleHint = 1; G.obj = 'Step into the landing circle to call the ship.'; say('rask', 'Open sky. Need to stand dead centre so the pilot spots us.'); }
     if (hyp(L.x - SKY[0], L.y - SKY[1]) < 120 && !L.down) { G.phase = 'evac'; G.evacT = 22; G.waveT = 2; G.waveN = 0; talk('rask', 'Dropship, this is Rask. Centre of the atrium, open sky. Twenty seconds, squad. Nobody wanders off.'); } }
   if (G.phase === 'board') { const S = G.ship; G.shipGunT = (G.shipGunT || 0) - dt; if (G.shipGunT <= 0) { G.shipGunT = 0.5; let best = null, bd = 620; for (const e of G.enemies) { if (!valid(e) || e.type === 'guardian') continue; const d = hyp(e.x - S.x, e.y - S.y); if (d < bd && los(S.x, S.y - 100, e.x, e.y, false)) { bd = d; best = e; } } if (best) shipShot(best, G.waveN++); }
@@ -719,7 +815,7 @@ function footstep(m, n){ const out = inRoom(m, ROOMS[0], 1.05), side = n % 2 ? 1
   if (m === G.squad[0]) sfx(out ? 'sand' : 'step', 0.9); else if (Math.random() < 0.25) sfxAt(out ? 'sand' : 'step', m.x, m.y, 0.35); }
 function update(dt){ const L = leader();
   if (G.dlgQ.length) { G.lb += ((G.cine ? 1 : 0) - G.lb) * Math.min(1, dt * 4); return; }
-  if (G.decOpen || G.earthOv) return;
+  if (G.decOpen || G.earthOv || G.choiceOpen) return;
   if (G.earth && !G.cine && !G.over) { const E = G.earth; let d = E.rate * dt * rnd(0.4, 1.6); const a = Math.min(E.sh, d); E.sh -= a; d -= a; E.v -= d;
     if (E.v <= 0.25 && !E.warned) { E.warned = true; G.earthOv = true; mouse.down = false; $('ewRelic').hidden = !G.relic; $('ewarn').hidden = false; return; }
     if (E.v <= 0) { E.v = 0; G.endKind = 'earth'; end(false); return; } }
@@ -773,6 +869,7 @@ function update(dt){ const L = leader();
     const downed = G.squad.find(o => o !== m && o.down && !o.dead && hyp(o.x - m.x, o.y - m.y) < 800); let gx, gy;
     if (downed && !threats.some(e => hyp(e.x - m.x, e.y - m.y) < 120)) { gx = downed.x; gy = downed.y; }
     else if (G.phase === 'hack' && m.role === 'Technician') { gx = HACK[0]; gy = HACK[1]; }
+    else if (G.phase === 'wells' && m.role === 'Technician' && inRoom(L, room('W'), 1.1) && G.wells.some(w => !w.on)) { const w = G.wells.filter(q => !q.on).sort((a, b) => hyp(a.x - m.x, a.y - m.y) - hyp(b.x - m.x, b.y - m.y))[0]; gx = w.x + 46; gy = w.y + 20; }
     else { const fa = L.aim + Math.PI + (m.slot === 1 ? -0.7 : 0.7), fx = L.x + Math.cos(fa) * 58, fy = L.y + Math.sin(fa) * 58; gx = fx; gy = fy;
       if (threats.length) { m.coverT -= dt; if (m.coverT <= 0) { m.coverT = 0.7; let cx = 0, cy = 0; for (const e of threats) { cx += e.x; cy += e.y; } cx /= threats.length; cy /= threats.length; let best = null, bd = 1e9;
           for (const p of G.props) { if (!p.alive || p.gate || hyp(p.x - L.x, p.y - L.y) > 240) continue; if (G.squad.some(o => o !== m && o.cover === p)) continue; const d0 = hyp(p.x - cx, p.y - cy) || 1, px = p.x + (p.x - cx) / d0 * (p.r + m.r + 8), py = p.y + (p.y - cy) / d0 * (p.r + m.r + 8); if (!free(px, py, m.r)) continue; const d = hyp(px - m.x, py - m.y); if (d < bd) { bd = d; best = { p, x:px, y:py }; } }
@@ -833,6 +930,7 @@ function updEnemy(e, dt){ const L = leader(); e.flash -= dt; e.slow -= dt; e.sup
   const tg = target(e); if (!tg) return; const dx = tg.x - e.x, dy = tg.y - e.y, d = hyp(dx, dy) || 1, sl = e.slow > 0 ? 0.45 : 1, sp = ED[e.type].sp * sl;
   if (e.type === 'larva') {
     if (e.state === 'sleep') { if (G.squad.some(m => !m.down && !m.hidden && hyp(m.x - e.x, m.y - e.y) < 230)) wake(e); return; }
+    if (G.wells && !(e.flee > 0)) for (const w of G.wells) if (w.on && hyp(e.x - w.x, e.y - w.y) < 170) { e.flee = 1.2; e.fx = w.x; e.fy = w.y; }
     if (e.flee > 0) { e.flee -= dt; const a = Math.atan2(e.y - e.fy, e.x - e.fx); move(e, Math.cos(a) * sp * dt, Math.sin(a) * sp * dt); e.ang = a; return; }
     if (e.state === 'wind') { e.t -= dt; e.ang = e.la; if (e.t <= 0) { e.state = 'lunge'; e.t = 0.3; e.hit = new Set(); sfxAt('screech', e.x, e.y, 0.9); } return; }
     if (e.state === 'lunge') { e.t -= dt; const x0 = e.x, y0 = e.y; move(e, Math.cos(e.la) * 430 * dt, Math.sin(e.la) * 430 * dt); for (const m of G.squad) if (!m.down && !m.dead && !e.hit.has(m) && hyp(m.x - e.x, m.y - e.y) < e.r + m.r + 4) { e.hit.add(m); hurt(m, 12); }
@@ -855,6 +953,18 @@ function updEnemy(e, dt){ const L = leader(); e.flash -= dt; e.slow -= dt; e.sup
         if (hits.length) { const h = hits[0], a = Math.atan2(h.y - e.y, h.x - e.x); for (const o of [-0.14, 0, 0.14]) fire(e, a + o, { dmg:17, spread:0, sp:280, range:620, col:[127, 232, 255], wd:7 }, 'e', null); sfx('bolt'); e.state = 'walk'; e.t = 3.2; }
         else { e.state = 'walk'; e.t = 2.0; pop(e.x, e.y - 60, '?', '#7fe8ff'); } } return; }
     e.t -= dt; const a = steer(e, tg.x, tg.y, sp, dt); if (a !== undefined) e.ang += adiff(e.ang, a) * Math.min(1, dt * 2); if (Math.random() < dt * 3) dust(e.x, e.y + 20, 1); e.gs = (e.gs || 0) - dt; if (e.gs <= 0) { e.gs = 0.55; sfxAt('grind', e.x, e.y); } if (e.t <= 0) { e.state = 'scan'; e.t = 2.2; e.sa = e.ang; sfxAt('hum', e.x, e.y); } return; }
+  if (e.type === 'reaper') { if (e.state === 'sleep') { if (G.squad.some(m => !m.down && !m.hidden && hyp(m.x - e.x, m.y - e.y) < 300)) wake(e); return; } e.cd -= dt; e.ang = Math.atan2(dy, dx);
+    if (e.state === 'burst') { e.t -= dt; if (e.t <= 0) { e.n--; e.t = 0.15; fire(e, e.ang, { dmg:9, spread:0.07, sp:420, range:620, col:[255, 120, 210], wd:4 }, 'e', null); sfxAt('bolt', e.x, e.y, 0.5); if (e.n <= 0) { e.state = 'move'; e.cd = rnd(2.2, 3.2); } } return; }
+    if (e.state === 'wind') { e.t -= dt; if (e.t <= 0) { e.state = 'burst'; e.n = 3; e.t = 0; } return; }
+    const vis = los(e.x, e.y, tg.x, tg.y, true), want = !vis || d > 300 ? 1 : d < 190 ? -1 : 0, side = Math.sin(e.wob * 0.7) > 0 ? 1 : -1;
+    if (want === 1) steer(e, tg.x, tg.y, sp, dt); else move(e, (Math.cos(e.ang) * want - Math.sin(e.ang) * side * 0.6) * sp * dt, (Math.sin(e.ang) * want + Math.cos(e.ang) * side * 0.6) * sp * dt);
+    if (vis && d < 460 && e.cd <= 0 && e.supp <= 0) { e.state = 'wind'; e.t = 0.7; } return; }
+  if (e.type === 'colossus') { if (e.state === 'dormant' || e.state === 'kneel') return; e.ang += adiff(e.ang, Math.atan2(dy, dx)) * Math.min(1, dt * (e.scan > 0 ? 0.5 : 1.4));
+    if (e.stomp > 0) { e.stomp -= dt; if (e.stomp <= 0) { G.shake = Math.max(G.shake, 10); sfx('big', 0.7); ring(e.x, e.y, [127, 232, 255], 140); dust(e.x, e.y, 14); for (const m of G.squad) if (!m.down && !m.dead && hyp(m.x - e.x, m.y - e.y) < 150 && !(m === L && G.dashT > 0)) { hurt(m, 26); const a = Math.atan2(m.y - e.y, m.x - e.x); for (let i = 0; i < 6; i++) move(m, Math.cos(a) * 12, Math.sin(a) * 12); } } return; }
+    if (e.scan > 0) { e.scan -= dt; if (!L.down && inCone(e.x, e.y, 400) && los(L.x, L.y, e.x, e.y, true)) { e.read += dt; if (Math.random() < dt * 14) burst(e.x, e.y, [127, 232, 255], 1, 90); if (e.read >= e.need) { kneel(e); return; } } if (e.scan <= 0) e.pause = rnd(4.5, 6); return; }
+    e.pause -= dt; if (e.pause <= 0) { e.scan = 2.6; sfx('alarm', 0.35); bark('chest', 'saarinen', 'The chest is opening! Light it up, now!'); return; }
+    e.stCd -= dt; if (d < 130 && e.stCd <= 0) { e.stomp = 0.8; e.stCd = 3.2; sfxAt('growl', e.x, e.y); return; }
+    const a = steer(e, tg.x, tg.y, sp, dt); if (Math.random() < dt * 4) dust(e.x, e.y + 30, 1); e.gs = (e.gs || 0) - dt; if (e.gs <= 0) { e.gs = 0.7; sfxAt('grind', e.x, e.y); } return; }
   if (e.type === 'ram') {
     if (e.state === 'stun') { e.t -= dt; if (Math.random() < dt * 8) burst(e.x, e.y - 20, [255, 230, 150], 1, 80); if (e.t <= 0) { e.state = 'move'; e.cd = 6; } return; }
     if (e.state === 'rest') { e.t -= dt; if (e.t <= 0) { e.state = 'move'; e.cd = 5; } return; }
@@ -879,8 +989,9 @@ function updBullets(dt){ const L = leader();
       else for (const e of G.enemies) { if (e.dead || e.emerge > 0.2 || (b.hit && b.hit.has(e))) continue; if (hyp(e.x - b.x, e.y - b.y) < e.r + 3) { hitEnemy(e, b); if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = new Set())).add(e); } else b.life = 0; break; } } } }
   G.bullets = G.bullets.filter(b => b.life > 0); }
 function end(win){ if (G.over) return; G.over = true; mouse.down = false; const s = G.stats, L = leader(), fallen = G.squad.filter(m => m.dead), acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0, mm = Math.floor(G.t / 60), ss = Math.floor(G.t % 60);
-  if (win) G.endKind = 'done'; if (EMBED) $('again').textContent = 'Back to Earth'; $('endT').textContent = win ? 'You made it out' : G.endKind === 'earth' ? 'Earth fell' : 'The expedition fell'; $('endS').textContent = win ? (G.saarMet ? 'The ship lifted out through the roof with Saarinen aboard.' : 'The ship lifted out through the roof.') : G.endKind === 'earth' ? 'Earth\'s crust gave way while the squad was underground.' : L.down ? 'Rask fell, and nobody reached her in time.' : 'The squad fell.';
-  const li = [['', `Temple layout #${LAY.seed}`], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], [s.nest ? 'good' : '', s.nest ? 'The nest was destroyed' : 'The nest was left alone'], [G.map ? 'good' : '', G.map ? 'Saarinen\'s survey map was found' : 'Saarinen\'s survey map is still down there'], ...fallen.map(m => ['bad', `${m.name} died in the temple`]), [G.saarMet && win ? 'good' : '', G.saarMet ? 'Dr. Saarinen was brought home' : 'Dr. Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The inscription was decoded' : G.decoded === false ? 'The inscription was only photographed' : 'Nobody read the inscription'], [G.relic ? 'good' : '', G.relic ? 'The Martian shield generator was recovered' : 'The storeroom was left sealed'], ['', `Carved signs found: ${new Set(G.lex).size} of 6`]];
+  if (win) G.endKind = 'done'; if (EMBED) $('again').textContent = 'Back to Earth'; $('endT').textContent = win ? 'You made it out' : G.endKind === 'earth' ? 'Earth fell' : 'The expedition fell'; $('endS').textContent = win ? (LAY.mission === 2 ? (G.stays ? 'The ship lifted out. Saarinen stayed behind with the seal.' : 'The ship lifted out through the roof.') : G.saarMet ? 'The ship lifted out through the roof with Saarinen aboard.' : 'The ship lifted out through the roof.') : G.endKind === 'earth' ? 'Earth\'s crust gave way while the squad was underground.' : L.down ? 'Rask fell, and nobody reached her in time.' : 'The squad fell.';
+  const li = [['', `Temple layout #${LAY.seed}`], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], [s.nest ? 'good' : '', s.nest ? 'The nest was destroyed' : 'The nest was left alone'], [G.map ? 'good' : '', G.map ? 'Saarinen\'s survey map was found' : 'Saarinen\'s survey map is still down there'], ...fallen.map(m => ['bad', `${m.name} died in the temple`]), ...(LAY.mission === 2 ? [[G.sigil && win ? 'good' : 'bad', G.sigil ? 'The Tharsis seal was found' : 'The seal is still in the vault'], ['', G.stays ? 'Saarinen stayed in the vault to tune the seal' : saarHere() && win ? 'Saarinen came home' : 'Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The Echo\'s inscription was decoded' : 'The Echo\'s inscription was not decoded'], ['', `Carved signs found: ${new Set(G.lex).size} of 7`]]
+      : [[G.saarMet && win ? 'good' : '', G.saarMet ? 'Dr. Saarinen was brought home' : 'Dr. Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The inscription was decoded' : G.decoded === false ? 'The inscription was only photographed' : 'Nobody read the inscription'], [G.relic ? 'good' : '', G.relic ? 'The Martian shield generator was recovered' : 'The storeroom was left sealed'], ['', `Carved signs found: ${new Set(G.lex).size} of 6`]])];
   $('endL').innerHTML = li.map(([c, t]) => `<li class="${c}">${t}</li>`).join(''); setTimeout(() => { $('end').hidden = false; $('again').focus(); }, win ? 400 : 1200); }
 
 /* ---------- drawing ---------- */
@@ -998,8 +1109,8 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
   ctx.strokeStyle = 'rgba(70,227,200,.3)'; ctx.lineWidth = 4; ctx.setLineDash([16, 12]); if (near(PAD[0], PAD[1], 200)) { ctx.beginPath(); ctx.arc(PAD[0], PAD[1], 110, 0, TAU); ctx.stroke(); } if (near(SKY[0], SKY[1], 200)) { ctx.beginPath(); ctx.arc(SKY[0], SKY[1], 120, 0, TAU); ctx.stroke(); } ctx.setLineDash([]);
   for (const v of G.vents) { if (!near(v.x, v.y)) continue; if (ok(IM.vent)) { spr(IM.vent, v.x, v.y, 84, v.a + Math.PI / 2, 1, true); if (v.pulse > 0) { ctx.strokeStyle = `rgba(255,79,154,${0.6 * Math.min(1, v.pulse)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(v.x, v.y, 30 + 8 * Math.sin(G.t * 10), 0, TAU); ctx.stroke(); } continue; } ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.a + Math.PI / 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0, 4, 48, 28, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#0a0306'; ctx.beginPath(); ctx.ellipse(0, 0, 38, 20, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#3a1c14'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = `rgba(255,79,154,${0.25 + 0.6 * Math.min(1, v.pulse)})`; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
   if (ok(IM.mural)) { const mw = IM.mural.naturalWidth, mh = IM.mural.naturalHeight;
-    for (const mu of G.murals) { if (!near(mu.x, mu.y, 200)) continue; ctx.save(); ctx.translate(mu.x + Math.cos(mu.a) * 26, mu.y + Math.sin(mu.a) * 26); ctx.rotate(mu.a - Math.PI / 2); ctx.globalAlpha = mu.got ? 1 : 0.8; ctx.drawImage(IM.mural, -85, -26, 170, 170 * mh / mw * 0.6); ctx.restore(); if (mu.got) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, mu.x + Math.cos(mu.a) * 30, mu.y + Math.sin(mu.a) * 30, 70, '127,232,255', 0.25 + 0.1 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over'; } }
-    const C = LAY.carve; if (near(C.x, C.y, 400)) { ctx.save(); ctx.translate(C.x + Math.cos(C.a) * 34, C.y + Math.sin(C.a) * 34); ctx.rotate(C.a - Math.PI / 2); for (const sx of [-1, 1]) ctx.drawImage(IM.mural, sx < 0 ? -C.len / 2 : 0, -34, C.len / 2, 68); ctx.restore();
+    for (const mu of G.murals) { if (!near(mu.x, mu.y, 200)) continue; ctx.save(); ctx.translate(mu.x + Math.cos(mu.a) * 26, mu.y + Math.sin(mu.a) * 26); ctx.rotate(mu.a - Math.PI / 2); ctx.globalAlpha = mu.got ? 1 : 0.8; if (mu.art === 'mural2' && ok(IM.mural2)) { const W2 = IM.mural2.naturalWidth, H2 = IM.mural2.naturalHeight, c0 = mu.crop[0] * W2, cw2 = (mu.crop[1] - mu.crop[0]) * W2; ctx.drawImage(IM.mural2, c0, 0, cw2, H2, -90, -30, 180, 180 * H2 / cw2 * 0.6); } else ctx.drawImage(IM.mural, -85, -26, 170, 170 * mh / mw * 0.6); ctx.restore(); if (mu.got) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, mu.x + Math.cos(mu.a) * 30, mu.y + Math.sin(mu.a) * 30, 70, '127,232,255', 0.25 + 0.1 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over'; } }
+    const C = LAY.carve; if (C && near(C.x, C.y, 400)) { ctx.save(); ctx.translate(C.x + Math.cos(C.a) * 34, C.y + Math.sin(C.a) * 34); ctx.rotate(C.a - Math.PI / 2); for (const sx of [-1, 1]) ctx.drawImage(IM.mural, sx < 0 ? -C.len / 2 : 0, -34, C.len / 2, 68); ctx.restore();
       ctx.globalCompositeOperation = 'lighter'; glow(ctx, C.x + Math.cos(C.a) * 40, C.y + Math.sin(C.a) * 40, C.len * 0.6, '127,232,255', (G.decoded ? 0.4 : 0.22) + 0.08 * Math.sin(t * 1.6)); ctx.globalCompositeOperation = 'source-over'; } }
   for (const g of G.gates) if (g.open < 1) drawGate(g);
   for (const it of G.items) { if (it.got || !near(it.x, it.y)) continue; const by = Math.sin(t * 3 + it.x) * 3; ctx.globalCompositeOperation = 'lighter'; glow(ctx, it.x, it.y + by, 34, it.kind === 'cell' ? '255,181,71' : it.kind === 'med' ? '120,255,170' : it.kind === 'map' || it.kind === 'glyph' || it.kind === 'relic' ? '127,232,255' : '255,210,140', 0.5); ctx.globalCompositeOperation = 'source-over';
@@ -1054,6 +1165,15 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
   if (!L.down && !L.hidden && !G.cine) { const gr = ctx.createRadialGradient(L.x, L.y, 20, L.x, L.y, 560); gr.addColorStop(0, 'rgba(255,230,190,.09)'); gr.addColorStop(1, 'rgba(255,230,190,0)'); ctx.fillStyle = gr; wedge(ctx, L.x, L.y, L.aim, 560, 0.42); ctx.fill(); }
   ctx.globalCompositeOperation = 'lighter'; for (const b of G.bullets) if (b.flame) { const q = b.dist / b.range; glow(ctx, b.x, b.y, 16 + q * 40, q < 0.25 ? '255,200,120' : q < 0.65 ? '255,120,40' : '190,60,25', (1 - q) * 0.45 + 0.08); if (q < 0.6) glow(ctx, b.x, b.y, 7 + q * 12, '255,240,200', (0.6 - q) * 0.9); } ctx.globalCompositeOperation = 'source-over';
   for (const b of G.bullets) { if (b.flame) continue; const sp = hyp(b.vx, b.vy) || 1, tl2 = b.own === 'e' ? 6 : 26; ctx.strokeStyle = `rgba(${b.col.join(',')},${b.own === 'fx' ? 0.5 : 0.95})`; ctx.lineWidth = b.wd * (b.own === 'e' ? 1.4 : 1); ctx.beginPath(); ctx.moveTo(b.x - b.vx / sp * tl2, b.y - b.vy / sp * tl2); ctx.lineTo(b.x, b.y); ctx.stroke(); if (b.own === 'e') glow(ctx, b.x, b.y, b.wd * 3, b.col.join(','), 0.8); }
+  if (G.wells) { ctx.globalCompositeOperation = 'lighter'; for (const w of G.wells) { if (!near(w.x, w.y, 200)) continue; if (w.on) { glow(ctx, w.x, w.y, 150, '255,210,140', 0.5 + 0.08 * Math.sin(t * 3)); glow(ctx, w.x, w.y, 40, '255,245,210', 0.9); } else if (w.p > 0) glow(ctx, w.x, w.y, 30 + 60 * w.p, '255,210,140', 0.35 + 0.4 * w.p); } ctx.globalCompositeOperation = 'source-over';
+    for (const w of G.wells) if (!w.on && w.p > 0 && near(w.x, w.y, 100)) { ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(w.x, w.y, 62, -Math.PI / 2, -Math.PI / 2 + TAU * w.p); ctx.stroke(); } }
+  ctx.globalCompositeOperation = 'lighter';
+  for (const e of G.enemies) { if (e.dead || !near(e.x, e.y, 120)) continue;
+    if (e.type === 'reaper' && e.state === 'wind') glow(ctx, e.x, e.y, 46 + 10 * Math.sin(t * 40), '255,110,210', 0.9);
+    if (e.type === 'colossus') { if (e.scan > 0) { glow(ctx, e.x, e.y, 70 + 8 * Math.sin(t * 12), '127,232,255', 0.85); glow(ctx, e.x, e.y, 22, '230,255,255', 1); } if (e.state === 'kneel') glow(ctx, e.x, e.y, 90, '127,232,255', 0.3 + 0.1 * Math.sin(t * 2)); if (e.stomp > 0) glow(ctx, e.x, e.y, 150 * (1 - e.stomp / 0.8), '127,232,255', 0.4); } }
+  if (G.echoOn != null && LAY.V2 && near(LAY.V2.echo[0], LAY.V2.echo[1], 300)) { const [ex2, ey2] = LAY.V2.echo, k2 = Math.min(1, (G.t - G.echoOn) / 1.5), fl = 0.75 + 0.25 * Math.sin(t * 23) * Math.sin(t * 7); glow(ctx, ex2, ey2, 120 * k2, '127,232,255', 0.45 * k2 * fl); glow(ctx, ex2, ey2 - 10, 34 * k2, '200,250,255', 0.9 * k2 * fl); if (G.sigil) glow(ctx, ex2, ey2, 60, '255,220,150', 0.7); }
+  ctx.globalCompositeOperation = 'source-over';
+  for (const e of G.enemies) if (e.type === 'colossus' && e.scan > 0 && e.read > 0 && near(e.x, e.y, 100)) { ctx.strokeStyle = '#7fe8ff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(e.x, e.y, 96, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, e.read / e.need)); ctx.stroke(); }
   for (const tr of G.tracers) { const a = tr.t / 0.18, col = tr.col || '255,220,160'; ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = (tr.w || 3) * (0.5 + a); ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke(); glow(ctx, tr.x2, tr.y2, 30, col, a); }
   for (const p of G.parts) { const f = p.life / p.max; if (p.t === 'spark') { ctx.strokeStyle = `rgba(${p.col.join(',')},${f})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke(); }
     else if (p.t === 'flash') { glow(ctx, p.x, p.y, p.s * 2.4, p.col.join(','), f); if (p.a !== undefined) flashShape(p, f); } else if (p.t === 'ring') { ctx.strokeStyle = `rgba(${p.col.join(',')},${f})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (1.6 - f), 0, TAU); ctx.stroke(); }
@@ -1073,7 +1193,7 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
   for (const v of G.vents) hole(v.x, v.y, 100, 0.25 + 0.5 * Math.min(1, v.pulse)); for (const it of G.items) if (!it.got) hole(it.x, it.y, 60, 0.6);
   for (const e of G.enemies) if (e.type === 'hive') hole(e.x, e.y, 110, 0.35 + 0.2 * Math.sin(t * 4)); else if (e.type === 'guardian' && e.state === 'scan') hole(e.x, e.y, 80, 0.5);
   for (const p of G.parts) if (p.t === 'flash') hole(p.x, p.y, p.s * 6, 0.6 * p.life / p.max);
-  for (const tr of G.tracers) hole(tr.x2, tr.y2, 90, tr.t / 0.18); for (const b of G.bullets) if (b.flame && b.dist < 120) hole(b.x, b.y, 80, 0.25);
+  for (const tr of G.tracers) hole(tr.x2, tr.y2, 90, tr.t / 0.18); if (G.wells) for (const w of G.wells) if (w.on) hole(w.x, w.y, 230, 0.9); if (G.echoOn != null && LAY.V2) hole(LAY.V2.echo[0], LAY.V2.echo[1], 220, 0.7); for (const b of G.bullets) if (b.flame && b.dist < 120) hole(b.x, b.y, 80, 0.25);
   for (const g of G.gates) if (g.opening && g.open < 1) hole(g.x, g.y, 160, 0.6);
   for (const r of G.remains) if (near(r.x, r.y, 200)) hole(r.x + Math.cos(r.a) * 30, r.y + Math.sin(r.a) * 30, 90, 0.5 * (r.fl ?? 0.8));
   fg.setTransform(1, 0, 0, 1, 0, 0); fg.globalCompositeOperation = 'source-over'; fg.globalAlpha = 1; fg.drawImage(vig(FW, FH), 0, 0);
@@ -1088,7 +1208,7 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
   for (const v of G.vents) if (v.pulse > 0) glow(ctx, v.x, v.y, 100, '255,79,154', 0.45 * Math.min(1, v.pulse) * (0.6 + 0.4 * Math.sin(t * 10)));
   for (const fl of G.flares) { const P = flarePos(fl), fx = ok(IM.flare) ? P[3] : P[0], fy = ok(IM.flare) ? P[4] : P[1], fa = Math.min(1, fl.t / 1.5); glow(ctx, fx, fy, 80 * fa, '255,90,50', 0.55 * fa); glow(ctx, fx, fy, 14, '255,210,160', fa); }
   for (const e of G.enemies) { if (e.type === 'guardian') { const sc = e.state === 'scan'; glow(ctx, e.x + Math.cos(e.ang) * 10, e.y + Math.sin(e.ang) * 10, sc ? 22 : 10, sc ? '255,210,122' : '127,232,255', sc ? 0.95 : 0.4); continue; } if (e.type === 'hive' || !near(e.x, e.y)) continue;
-    const lit = (!L.down && inCone(e.x, e.y, 600)) || G.squad.some(m => !m.dead && !m.hidden && hyp(m.x - e.x, m.y - e.y) < 150) || inRoom(e, ROOMS[0]) || hyp(e.x - SKY[0], e.y - SKY[1]) < 320 || G.props.some(p => p.type === 'brazier' && hyp(p.x - e.x, p.y - e.y) < 200); if (lit) continue;
+    const lit = e.type === 'colossus' || (!L.down && inCone(e.x, e.y, 600)) || G.squad.some(m => !m.dead && !m.hidden && hyp(m.x - e.x, m.y - e.y) < 150) || inRoom(e, ROOMS[0]) || hyp(e.x - SKY[0], e.y - SKY[1]) < 320 || G.props.some(p => p.type === 'brazier' && hyp(p.x - e.x, p.y - e.y) < 200); if (lit) continue;
     for (const s of [-1, 1]) glow(ctx, e.x + Math.cos(e.ang) * e.r * 0.6 - Math.sin(e.ang) * s * 4, e.y + Math.sin(e.ang) * e.r * 0.6 + Math.cos(e.ang) * s * 4, 5, '255,79,154', 0.8); }
   if (near(SKY[0], SKY[1], 600)) shafts(t);
   const gAw = G.enemies.some(e => e.type === 'guardian' && e.state !== 'dormant'); for (const d of RUNES) if (near(d.x, d.y, 30)) glow(ctx, d.x, d.y, 18, '127,232,255', (gAw && d.room === 'H2a' ? 0.55 : 0.14) + 0.07 * Math.sin(t * 1.3 + d.x * 0.05));
@@ -1121,15 +1241,15 @@ function hud(V){ const L = leader(), cw = V.cw, ch = V.ch, u = coarse ? clamp(Ma
     if (G.hbV > 0.02) { const g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.7); g.addColorStop(0, 'rgba(255,0,0,0)'); g.addColorStop(1, `rgba(170,10,20,${(0.4 * G.hbV).toFixed(3)})`); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); }
     if (G.flashV > 0.01) { ctx.fillStyle = `rgba(235,220,255,${(G.flashV * 0.3).toFixed(3)})`; ctx.fillRect(0, 0, cw, ch); }
     // objective
-    ctx.font = '500 17px Rubik, system-ui, sans-serif'; const ow = clamp(ctx.measureText(G.obj).width + 34, 330, (cw * 0.5) / u); at(16, 16); panel(0, 0, ow, G.prog ? 84 : 66); txt(ctx, 'EXPEDITION 1 · THE LANDING', 16, 24, 12, '#ff8a3d', 700); if (G.earth) { const E = G.earth, c2 = E.v < 0.25 ? '#ff6a8a' : E.v < 0.5 ? '#ffb547' : '#7fd06a'; txt(ctx, `EARTH ${Math.round(E.v * 100)}%`, ow - 16, 24, 12, c2, 700, 'right'); } ctx.font = '500 17px Rubik, system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText(G.obj, 16, 48, ow - 30);
+    ctx.font = '500 17px Rubik, system-ui, sans-serif'; const ow = clamp(ctx.measureText(G.obj).width + 34, 330, (cw * 0.5) / u); at(16, 16); panel(0, 0, ow, G.prog ? 84 : 66); txt(ctx, LAY.mission === 2 ? 'EXPEDITION 2 · THE VAULT' : 'EXPEDITION 1 · THE LANDING', 16, 24, 12, '#ff8a3d', 700); if (G.earth) { const E = G.earth, c2 = E.v < 0.25 ? '#ff6a8a' : E.v < 0.5 ? '#ffb547' : '#7fd06a'; txt(ctx, `EARTH ${Math.round(E.v * 100)}%`, ow - 16, 24, 12, c2, 700, 'right'); } ctx.font = '500 17px Rubik, system-ui, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText(G.obj, 16, 48, ow - 30);
     if (G.prog) { rr(ctx, 16, 62, ow - 100, 8, 4); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); rr(ctx, 16, 62, (ow - 100) * clamp(G.prog.v, 0, 1), 8, 4); ctx.fillStyle = '#7fe8ff'; ctx.fill(); txt(ctx, G.prog.label, ow - 16, 71, 14, G.prog.label === 'paused' ? '#ff8a8a' : '#7fe8ff', 700, 'right'); }
     // radio barks
-    if (R) { const rx = Math.max(16 + (ow + 12) * u, cw / 2 - 260 * u), w = Math.min(520, (cw - 222 * u - rx) / u), nl = lines(R.text, w - 78, 15).length; at(rx, 16); panel(0, 0, w, Math.max(64, 34 + nl * 18)); const P = thumb('p_' + R.who, 46, 46); if (P) ctx.drawImage(P, 8, 8, 46, 46);
-      txt(ctx, NAMES[R.who] || '', 66, 24, 11, '#ffb547', 700); wrap(R.text, 66, 44, w - 78, 15, 18); }
+    if (R) { const rx = Math.max(16 + (ow + 12) * u, cw / 2 - 260 * u), w = Math.min(520, (cw - 222 * u - rx) / u), nl = lines(R.text, w - 78, 15).length; at(rx, 16); panel(0, 0, w, Math.max(64, 34 + nl * 18)); const P = thumb('p_' + spk(R.who), 46, 46); if (P) ctx.drawImage(P, 8, 8, 46, 46);
+      txt(ctx, NAMES[spk(R.who)] || '', 66, 24, 11, '#ffb547', 700); wrap(R.text, 66, 44, w - 78, 15, 18); }
     // the map shows only what the squad has seen
     if (seenDirty) composeMini(); at(cw - 16 * u - 190 * u, 16); panel(0, 0, 190, 124); ctx.save(); const ms = 174 / MW; ctx.translate(8, 8 + (108 - MH * ms) / 2); ctx.drawImage(miniC, 0, 0, MW * ms, MH * ms);
     for (const e of G.enemies) if (!e.dead && e.state !== 'dormant' && e.state !== 'sleep' && hyp(e.x - L.x, e.y - L.y) < 700) { ctx.fillStyle = '#ff4f9a'; ctx.fillRect(e.x * ms - 1.5, e.y * ms - 1.5, 3, 3); }
-    const goal = G.phase === 'land' ? LAY.crossing : G.phase === 'hack' ? HACK : G.phase === 'camp' ? LAY.cell : G.phase === 'carry' ? [G.gate2.x, G.gate2.y] : G.phase === 'hall' ? LAY.saar : SKY; if (isSeen(goal[0], goal[1])) { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(goal[0] * ms, goal[1] * ms, 5 + Math.sin(t * 5), 0, TAU); ctx.stroke(); }
+    const goal = G.phase === 'land' ? (LAY.mission === 2 ? [room('W').x, room('W').y] : LAY.crossing) : G.phase === 'hack' ? HACK : G.phase === 'camp' ? LAY.cell : G.phase === 'carry' ? [G.gate2.x, G.gate2.y] : G.phase === 'hall' ? LAY.saar : G.phase === 'wells' ? (G.wells.find(w => !w.on) ? [G.wells.find(w => !w.on).x, G.wells.find(w => !w.on).y] : SKY) : G.phase === 'deep' || G.phase === 'colossus' ? [room('E').x, room('E').y] : G.phase === 'vault' ? LAY.V2.echo : SKY; if (isSeen(goal[0], goal[1])) { ctx.strokeStyle = '#46e3c8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(goal[0] * ms, goal[1] * ms, 5 + Math.sin(t * 5), 0, TAU); ctx.stroke(); }
     for (const m of G.squad) if (!m.dead && !m.hidden) { ctx.fillStyle = m === L ? '#ffd27a' : m.col; ctx.beginPath(); ctx.arc(m.x * ms, m.y * ms, m === L ? 3.5 : 2.5, 0, TAU); ctx.fill(); } ctx.restore();
     // ammo
     const w = LW[G.wpn], am = G.ammo[G.wpn], AW = coarse ? 196 : 260, BW = AW - 34; at(16, ch - 16 * u - 104 * u); panel(0, 0, AW, 104); txt(ctx, String(am), 18, 56, 44, am <= w.mag * 0.25 ? '#ff8a8a' : '#ffd27a', 700); txt(ctx, `/ ${w.mag}`, 18 + ctx.measureText(String(am)).width + 8, 56, 18, '#b9ada4', 600);
@@ -1157,11 +1277,11 @@ function hud(V){ const L = leader(), cw = V.cw, ch = V.ch, u = coarse ? clamp(Ma
       if (G.hitMark > 0 || G.killMark > 0) { const s = G.killMark > 0 ? 12 : 8; ctx.strokeStyle = G.killMark > 0 ? '#ff4f6a' : '#ffffff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x - s / 2, y - s / 2); ctx.moveTo(x + s, y - s); ctx.lineTo(x + s / 2, y - s / 2); ctx.moveTo(x - s, y + s); ctx.lineTo(x - s / 2, y + s / 2); ctx.moveTo(x + s, y + s); ctx.lineTo(x + s / 2, y + s / 2); ctx.stroke(); }
       if (G.relT > 0) { ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, sp + 14, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - G.relT / G.relMax)); ctx.stroke(); } }
     if (touch) { for (const s of [stickL, stickR]) if (s) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.ox, s.oy, 60, 0, TAU); ctx.stroke(); ctx.fillStyle = 'rgba(255,181,71,.5)'; ctx.beginPath(); ctx.arc(s.ox + s.dx * 60, s.oy + s.dy * 60, 22, 0, TAU); ctx.fill(); } } }
-  if (G.cine && R && !D) { const w = Math.min(560, cw / u - 40), nl = lines(R.text, w - 78, 15).length, ph = Math.max(62, 34 + nl * 18); at(cw / 2 - w * u / 2, ch - ch * 0.11 * G.lb - (ph + 18) * u); panel(0, 0, w, ph); const P = thumb('p_' + R.who, 46, 46); if (P) ctx.drawImage(P, 8, 8, 46, 46); txt(ctx, NAMES[R.who] || '', 66, 24, 11, '#ffb547', 700); wrap(R.text, 66, 44, w - 78, 15, 18); }
+  if (G.cine && R && !D) { const w = Math.min(560, cw / u - 40), nl = lines(R.text, w - 78, 15).length, ph = Math.max(62, 34 + nl * 18); at(cw / 2 - w * u / 2, ch - ch * 0.11 * G.lb - (ph + 18) * u); panel(0, 0, w, ph); const P = thumb('p_' + spk(R.who), 46, 46); if (P) ctx.drawImage(P, 8, 8, 46, 46); txt(ctx, NAMES[spk(R.who)] || '', 66, 24, 11, '#ffb547', 700); wrap(R.text, 66, 44, w - 78, 15, 18); }
   // story dialogue: the game waits for a click
   if (D) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (!G.cine) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, cw, ch); }
     const w = Math.min(760, cw / u - 32), nl = lines(D.text, w - 130, 18).length, ph = Math.max(112, 62 + nl * 25); at(cw / 2 - w * u / 2, ch - (G.cine ? ch * 0.11 * G.lb : 0) - (ph + 22) * u); panel(0, 0, w, ph); rr(ctx, 0, 0, w, ph, 12); ctx.strokeStyle = 'rgba(255,181,71,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
-    const P = thumb('p_' + D.who, 84, 84); if (P) ctx.drawImage(P, 14, 14, 84, 84); txt(ctx, NAMES[D.who] || '', 114, 34, 13, '#ffb547', 700); wrap(D.text, 114, 62, w - 130, 18, 25);
+    const P = thumb('p_' + spk(D.who), 84, 84); if (P) ctx.drawImage(P, 14, 14, 84, 84); txt(ctx, NAMES[spk(D.who)] || '', 114, 34, 13, '#ffb547', 700); wrap(D.text, 114, 62, w - 130, 18, 25);
     ctx.globalAlpha = 0.65 + 0.35 * Math.sin(performance.now() / 300); txt(ctx, coarse || touch ? 'Tap to continue ▸' : 'Click or Space to continue ▸', w - 16, ph - 12, 13, '#d9cfc7', 600, 'right'); ctx.globalAlpha = 1; }
   if (G.cine && G.phase !== 'out' && G.ct > 0.3) { const bw = 112, bh = 38, bx = cw - 16 - bw * u, by = Math.max(10, ch * 0.11 * G.lb / 2 - bh * u / 2); at(bx, by); rr(ctx, 0, 0, bw, bh, 10); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.stroke(); txt(ctx, coarse ? 'Skip ▸' : 'Esc · Skip', bw / 2, 25, 14, '#f3eee8', 700, 'center'); skipBtn = { x:bx, y:by, w:bw * u, h:bh * u }; } }
 function wrap(s, x, y, maxW, size, lh){ const ls = lines(s, maxW, size); ctx.fillStyle = '#f3eee8'; ctx.textAlign = 'left'; ls.forEach((l, i) => ctx.fillText(l, x, y + i * lh)); }
@@ -1182,6 +1302,7 @@ function drawPick(){ $('pick').innerHTML = Object.entries(REC).map(([id, r]) => 
 drawPick();
 if (coarse) $('ctl').innerHTML = '<span><b>Left thumb</b> move</span><span><b>Right thumb</b> aim and fire</span><span><b>Portraits</b> squad abilities, Vega throws a grenade</span><span><b>Reloading</b> tap fire in the gold zone</span><span><b>Buttons</b> flare, medkit, reload</span>';
 $('go').addEventListener('click', () => { if (pick.length) start(pick.slice()); });
+$('misBtn').addEventListener('click', () => { MISSION = MISSION === 1 ? 2 : 1; $('misBtn').textContent = MISSION === 2 ? 'Mission: The Vault' : 'Mission: The Landing'; sfx('ui'); });
 function drawAuto(){ for (const id of ['autoBtn', 'autoBtn2']) { const b = $(id); b.hidden = !coarse; b.textContent = 'Auto-fire: ' + (autoTouch ? 'on' : 'off'); b.setAttribute('aria-pressed', String(autoTouch)); } }
 for (const id of ['autoBtn', 'autoBtn2']) $(id).addEventListener('click', () => { autoTouch = !autoTouch; try { localStorage.setItem('lr_autofire', autoTouch ? '1' : '0'); } catch (_) {} drawAuto(); });
 drawAuto();
@@ -1194,6 +1315,6 @@ $('quit').addEventListener('click', () => { $('pause').hidden = true; if (EMBED)
 applyMap(genMap(1)); resize(); buildMap();
 for (const key in SRC) { const im = new Image(); im.onload = im.onerror = () => { left--; $('load').textContent = left ? `Loading images … ${Object.keys(SRC).length - left} of ${Object.keys(SRC).length}` : 'Ready. Choose two and land.'; if (!left) { $('go').disabled = pick.length < 1; if (EMBED) { const sq = (EMB.get('squad') || '').split(',').filter(id => REC[id]).slice(0, 2); pick = sq; $('menu').hidden = true; start(sq); } } }; im.src = SRC[key]; IM[key] = im; }
 requestAnimationFrame(loop);
-window.__P = { get G(){ return G; }, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
+window.__P = { get G(){ return G; }, setMission(n){ MISSION = n; }, chooseSeal, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
 }
 </script>
