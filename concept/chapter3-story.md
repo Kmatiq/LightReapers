@@ -28,7 +28,7 @@ Earth wins its freedom in the Compact's own court, but the Sowers walk out of th
 
 # Part 1: the end of Chapter 2 (rounds 10–12)
 
-Chapter 2 now stops after round 9. These three rounds finish it.
+**Built into the game (December 2026).** The exact lines are in `dialogue-full-game.md`, C2-50 to C2-68. Two things grew while building: refusing the Court after round 6 also counts as evidence ("PROPERTY CANNOT REFUSE"), so the case can be won without Triton, and a Sower's beam is cut by flying through it.
 
 | Round | What happens |
 |---|---|

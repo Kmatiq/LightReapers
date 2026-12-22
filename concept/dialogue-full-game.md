@@ -216,6 +216,25 @@ Story lines play at the start of each round.
 | C2-26 | Clerk | «THE JURY HAS BEEN EMPANELLED.» | Round 8 |
 | C2-27 | Juno Rask | Twelve of them, flying in a circle, shielding each other. Totally fair. Crack one and the rest are naked. | Round 8 |
 | C2-28 | MIMER | The inner ring. Mars, Earth, Venus, Mercury. Nowhere left to fall back to. | Round 9 |
+| C2-50 | Clerk, Okoro | «THE COURT WILL NOW HEAR THE DEFENCE. THE DEFENCE HAS ONE ROUND.» / One round to argue for everyone alive. Fine. MIMER, open the file. *(if MIMER was handed over: "…Fine. I'll read it out myself.")* | Round 10 |
+| C2-51 | MIMER | Exhibit: a courier record, never delivered. The first harvest of Sowing Seven was never filed. | Round 10, if you took the courier core on Triton |
+| C2-52 | MIMER | Exhibit: the archive's own docket. It says the harvest happened, and that nobody filed it. | Round 10, if you copied the archive on Triton |
+| C2-53 | MIMER | Exhibit: the record of our contempt. They asked us to hand someone over. We said no. | Round 10, if you refused the Court after round 6 |
+| C2-54 | Juno Rask | If a Scribe finishes a seal, that evidence is gone. So let's not let them finish. | Round 10, with evidence |
+| C2-55 | MIMER | We have no evidence. We have a hundred years of not dying. I'll try to make that sound like a legal argument. | Round 10, without evidence |
+| C2-56 | Clerk, Juno Rask | «THE EXHIBIT IS STRUCK FROM THE RECORD.» / They're shredding the evidence. In open court. Smith, keep those Scribes off our stations! | Round 10, the first time a Scribe destroys a station |
+| C2-57 | MIMER, Juno Rask | New contact. Not a Court ship. Long, pale, with a lamp at the prow. / I know that shape. It's in the old Mars murals. The tall ones, with the seeds. | Round 11 |
+| C2-58 | Signal, Vael | ▚ THE CROP ▞ IS SPEAKING ▚ IN OUR COURT ▞ / «THE SOWERS ATTEND AS THE INJURED PARTY. THEY ARE NOT PERMITTED TO ACT.» | Round 11 |
+| C2-59 | Okoro, MIMER | It's draining our station. They're not even pretending to wait for the verdict. / The beam is just light. Put yourself in it, and it breaks. | The first time a Sower drains a station |
+| C2-60 | Clerk, Okoro | «FINAL HEARING. THE COURT IS PRESENT IN FULL.» / All of them, then. Hold until they have to give us an answer. | Round 12 |
+| C2-61 | Vael, Okoro, Vael | «FOR THE RECORD. WHY DO YOU DEFEND WORLDS YOU HAVE ALREADY LOST?» / Because they were ours. Not yours. Not theirs. Ours. / «ENTERED.» | Halfway through round 12 |
+| C2-62 | Clerk | «THE HEARING IS CLOSED. THE BENCH WILL RULE.» | You survive round 12 |
+| C2-63 | Vael | «THE FIRST HARVEST OF SOWING SEVEN WAS NEVER FILED. A CLAIM THAT WAS NEVER FILED CANNOT BE COLLECTED.» | Verdict, with evidence from Triton |
+| C2-64 | Vael | «THE RECORD ALSO SHOWS A REFUSAL. PROPERTY CANNOT REFUSE.» *(if it is the only evidence: «THE DEFENDANT WAS ORDERED TO COMPLY, AND REFUSED. PROPERTY CANNOT REFUSE. THEREFORE THE DEFENDANT IS NOT PROPERTY.»)* | Verdict, if you refused the Court |
+| C2-65 | Vael, Clerk, Juno Rask, MIMER | «THE CLAIM IS VOID.» / «SOWING SEVEN IS RELEASED FROM THE COMPACT.» / Did we just win a lawsuit against God? / Against a committee, technically. It's more impressive. | Verdict: released (any evidence left) |
+| C2-66 | Vael, Vael, Okoro | «THE COURT CANNOT RULE ON A RECORD IT DOES NOT HAVE. THE MATTER IS ADJOURNED.» / «...I DISSENT.» / Adjourned isn't free. But they're leaving. I'll take leaving. | Verdict: adjourned (no evidence left) |
+| C2-67 | MIMER, Signal, Vael | The pale ships are turning away from the Court. All of them, at once. / ▚ THE LAW ▞ IS FOR ▚ THOSE WHO NEED IT ▞ / «THE SOWERS HAVE LEFT THE COMPACT. THEY ARE NO LONGER BOUND BY IT.» | After both verdicts |
+| C2-68 | Okoro, Juno Rask | So the only thing holding them back was the paperwork. *(if released: "And we just won the paperwork.")* / Somebody check on Mars. | Last lines of Chapter 2 |
 
 ### Chapter 2 events
 | # | Who | Line | Trigger |
@@ -229,7 +248,6 @@ Story lines play at the start of each round.
 | C2-46 | Clerk | «THE COURT ACCEPTS. THE MATTER OF THE DEFENDANT IS ADJOURNED, NOT CLOSED.» | End-of-act choice: you surrender the worlds |
 | C2-47 | Clerk | «CONTEMPT OF COURT IS ENTERED INTO THE RECORD.» | End-of-act choice: you defy the court |
 | C2-48 | Okoro | Good. Make sure they spell it right. | After C2-47 |
-| C2-49 | MIMER | That's the end of the prototype. Don't worry. The Court has plenty more to say. | You finish the last Chapter 2 round |
 
 ---
 
