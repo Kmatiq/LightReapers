@@ -187,8 +187,7 @@ Back on the new expedition engine: the Mars temple and the Vault, a hundred year
 ### Round 6 · Filing
 - Juno's idea, using the Compact's own law: if the Sowers left the Compact, every claim they hold is void too. Every stored crop belongs to no one.
 - **Juno:** We beat them with paperwork once. Let's file some more.
-- Vael files the appeal for Sowing Four, in Earth's name. The Court is silent. Then one Court ship, an Usher, joins your defence line. Nobody ordered it.
-- **Gameplay:** your first allied Court unit.
+- Vael files the appeal for Sowing Four, in Earth's name. The Court is silent. But if Earth won the verdict, a single Court ship stops at the edge of the system and just watches. It is the first sign of the escort that comes in round 10.
 
 ### Round 7 · The lanterns lead home
 - The lantern drones stop looking at stations and start flying back toward one point past Neptune. MIMER follows them.
@@ -254,11 +253,13 @@ This is the one big choice of Chapter 3.
 
 ## The endings
 
-The two big choices in Chapter 3: the Granary (release or take) and Saarinen (key or voice). The ending depends most on the Granary.
+The ending depends on one choice: the Granary (release or take).
 
 **Ending A · Lightreapers** (you released Sowing Four)
 - **Okoro:** We didn't use them. They came anyway.
 - **Vael:** «THE COMPACT HAS TWELVE SOWINGS ON RECORD. FOUR ARE GONE. SEVEN ARE STILL OWNED.»
+- **Juno:** Owned by who? The Sowers walked out.
+- **Vael:** «EACH SOWING HAS A SOWER OF ITS OWN. THEY HAVE NOT BEEN TOLD. OR THEY HAVE NOT LISTENED.»
 - **Juno:** Then we file seven more appeals.
 - **Last line, MIMER:** Filing. Estimated wait: four hundred years. I've cleared my calendar.
 
@@ -288,3 +289,90 @@ The two big choices in Chapter 3: the Granary (release or take) and Saarinen (ke
 3. Expedition 4 shuts the Mars gate for good (with Saarinen's goodbye, if she stayed).
 4. Vael's docket leads to the Granary, where Sowing Four is stored. Expedition 5: release them or take their light.
 5. The Sower comes in person. Earth wins either way. The ending says what kind of people won.
+
+---
+
+# Part 3: The Appeals (the campaign after the story)
+
+Seven sowings are still owned. Earth goes to each of them. Every appeal is a short episode that stands on its own, so there is no long plot to keep track of.
+
+**How an episode works**
+1. **Arrival:** a new world to defend, 3 rounds, with one new rule.
+2. **Expedition:** the squad lands to find a witness, someone who can speak for their own people.
+3. **The appeal:** the witness answers one question from Vael: «DO YOU WISH TO BE RELEASED?» Earth can carry the paper, but it cannot sign it for them.
+
+- The first six can be played in any order. The seventh opens when the other six are done.
+- It works after both endings. After *Lightreapers* it is a promise. After *The Reapers* it is Okoro's way of paying something back.
+- Each released sowing sends one thing home with you: a new station, ability or squad member.
+
+**The docket.** Twelve sowings. Seven is us. One, Four, Nine and Twelve are gone. Two, Three, Five, Six, Eight, Ten and Eleven are still owned.
+
+| Episode | Sowing | In one line | New rule in play | What you bring home |
+|---|---|---|---|---|
+| 1 | Two · The Choir | A crystal people with one shared mind | They grow tougher against the damage you use most | A crystal station that adapts to its attackers |
+| 2 | Three · The Faithful | They worship the Sowers and fight you for coming | You must win without killing the locals | A healer from the temple for the squad |
+| 3 | Five · The Deep | An ocean people under a roof of ice | Light barely reaches. Sound shows the enemy | Sonar that reveals hidden waves |
+| 4 | Six · The Empty World | Nobody is left, but the machines still harvest | The enemy never stops on its own. You shut it down piece by piece | Repair machines for your stations |
+| 5 | Eight · The Young | They have just discovered fire | Protect them without being seen | Nothing. That is the point |
+| 6 | Ten · The Keepers | They guard the gates and think we stole ours | The gates switch direction in the middle of a round | Control of the jump gates |
+| 7 | Eleven · The Harvest | They freed themselves, by harvesting others | They fly ships like yours and use your own tactics | The last signature |
+
+### 1 · Sowing Two: The Choir
+- **The world:** a planet of singing crystal. When one of them is hurt, all of them feel it.
+- **The expedition:** crystal caves where every sound carries. Fire the same gun too long and the walls harden against it, so the squad has to keep switching weapons.
+- **The turn:** the Choir cannot answer Vael's question, because it has no word for "you", only "we". Mira finds one crystal that broke off and has been singing alone.
+- **The witness:** I did not know it was lonely until there was someone to tell.
+
+### 2 · Sowing Three: The Faithful
+- **The world:** golden temples, all built facing the sky the Sowers will return from.
+- **The expedition:** a pilgrimage road. Frost, shields and stuns instead of bullets. Every local you kill makes the witness less willing to speak.
+- **The turn:** the high priest has known the truth for years. She kept quiet because a harvest you pray for hurts less than one you don't.
+- **Juno:** You could have told them.
+- **The witness:** And given them what instead? You had better have an answer. I am about to need it.
+
+### 3 · Sowing Five: The Deep
+- **The world:** a black ocean under kilometres of ice. They have never seen a star.
+- **The expedition:** flooded tunnels, almost dark. Sound pulses show enemies for a moment, and show the enemy where you are.
+- **The turn:** they think the Sowers' beam is the sunrise from their oldest stories. The squad has to tell them it isn't, and then cut a hole in the ice so they can see a real one.
+- **The witness:** It is smaller than we thought. We will take it.
+
+### 4 · Sowing Six: The Empty World
+- **The world:** endless tended fields and not a single person. The harvest took everyone long ago, and the machines were never told to stop.
+- **The expedition:** a clean, bright, silent harvest station. The machines greet the squad politely and log them as "late".
+- **The turn:** there is no one left to sign. MIMER finds one machine that has been filing a complaint every day for nine thousand years, in the farmers' names.
+- **Vael:** «THE WITNESS IS A MACHINE.»
+- **MIMER:** Careful how you finish that sentence, Judge.
+
+### 5 · Sowing Eight: The Young
+- **The world:** green, new, full of small fires at night. Their first harvest is thousands of years away, but the Sower is already watching.
+- **The expedition:** a night forest. Stay out of the firelight. If they see you, you become their gods, and you have done what the Sowers did.
+- **The turn:** they are too young to understand the question, so nobody can sign. Okoro refuses to sign for them, even though it would be so easy.
+- **Okoro:** Leave it open. They'll answer when they can read it. We'll guard the door until then.
+- **Last picture:** a child has drawn a small light on a cave wall. It is the Sunsmith. Someone saw you after all.
+
+### 6 · Sowing Ten: The Keepers
+- **The world:** not a planet but a ring of gates between dead stars. The Keepers bought their lives by looking after the Sowers' doors.
+- **The expedition:** walkways between gates, where a door leads somewhere new each time you use it.
+- **The turn:** their records say the gate on Mars was stolen. Juno tells them what it really was, and what it cost to close. If Saarinen closed it herself, the Keepers already know her voice: they heard the gate sing.
+- **The witness:** We kept every door but our own.
+
+### 7 · Sowing Eleven: The Harvest
+- **The world:** rich, bright, free, and lit by jars. Sowing Eleven beat its Sower generations ago by taking the light of its neighbours. Sowings One, Nine and Twelve are in those jars.
+- **The expedition:** a beautiful city. The jars from the Granary again, but this time they are street lamps.
+- **The turn:** they are what Earth could have become. After *Lightreapers*, they cannot understand why you let Sowing Four go. After *The Reapers*, they greet you as equals, and that is worse.
+- **Eleven:** You had the jars in your hands. You know how warm they are.
+- **The witness:** a lamplighter who has started putting the lamps out, one each night, and saying sorry to every one.
+
+### Last stop: Sowing Four
+A short scene with no fighting. The Sunsmith flies to the world Sowing Four came from.
+- **After *Lightreapers*:** the river of light is already there, settling over the empty cities. One window lights up. Then another.
+- **After *The Reapers*:** the squad carries the empty jars home and sets them down in rows. Juno reads out the scratching from the cell on Triton, so that someone finally says where they are.
+
+**The last lines of the whole game**
+- **Clerk:** «THE COMPACT HAS NO SOWINGS ON RECORD.»
+- **MIMER:** The queue's empty. First time in seventy thousand years. What do we do now?
+- **Juno:** Leave a light on.
+
+### Building it
+- One episode at a time. Each needs one enemy set, one look for the expedition engine, one mural and about four story pages.
+- Suggested order: The Choir first (its new rule is the clearest), then The Deep, The Empty World, The Faithful, The Keepers, The Young and The Harvest.
