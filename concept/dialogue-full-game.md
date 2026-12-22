@@ -440,3 +440,43 @@ Expedition 2 now runs on The Landing engine. The room order is always the same (
 | V-22 | Rask | radio | Extraction's on approach! Hold the perimeter. Here comes the welcome committee! | After the choice |
 | V-23 | Berg | bark | Light! Over there! | Berg throws his flare (Lantern ability) |
 | V-24 | Saarinen, then Rask | radio | The seal's singing, Rask. Now I'm the one singing. Go! / Grabbing everything I can carry. The vault'll have to wait. / Everybody on! Let's get out of this tomb. | Boarding the ship (stays / comes home) |
+
+## 11. Triton on the new expedition engine (replaces section 7 in play)
+
+Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave, prism cave, crash site, beacon spire, frost court, archive, ice shaft. Side rooms: the frozen armoury (frost projector) and, on some maps, the holding cells (the seal). If MIMER is gone, Okoro speaks MIMER's lines. Shared lines (Earth alarm, pickup, ship) are the same as in section 9.
+
+| # | Who | Type | Line | Trigger |
+|---|---|---|---|---|
+| T-01 | Juno Rask | pause | Triton. Minus two-thirty-five. The courier went down somewhere in these caves, and the archive's buried right under it. | The squad has walked down the ramp |
+| T-02 | MIMER | pause | Court troops ahead. Not Harvester larvae. Their own muscle: Ushers, Notaries, and Marshals. They don't flinch at light. | The Court door opens |
+| T-03 | MIMER | pause | Good news: the ice bends light. Hit the big crystals with your lamp and they'll bounce it for you. Also, watch the clear ice, it's slick. | Stepping inside |
+| T-04 | Juno Rask | pause | [Name] should've been here. / Great-grandma did this on Mars with a flashlight. How hard can it be? | Same; the first part only if someone has fallen |
+| T-05 | Second | radio | Careful, clear ice! You'll slide right past it. | First time on slick ice |
+| T-06 | Juno Rask | radio | Look at that. The whole cave's a giant lens. Light up the crystals and we melt that ice wall to the [direction]. | Entering the prism cave |
+| T-07 | Juno Rask | radio | The crystal catches the light and throws it on. One more. | First crystal lit |
+| T-08 | Juno Rask | radio | Both crystals are blazing. The beams burn anything that walks into them. | Second crystal lit; the ice wall melts |
+| T-09 | Juno Rask | pause | There's the courier. And a beacon spitting out Ushers. Kill the beacon first. | Entering the crash site (camera pans to the pod) |
+| T-10 | Juno Rask | radio | Beacon's down. That's one less doorbell. | A beacon is destroyed |
+| T-11 | Juno Rask, Clerk, MIMER | pause | Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. / «COURIER NINE TO THE BENCH. THE RECORD OF SOWING SEVEN IS INCOMPLETE. THE FIRST HARVEST WAS NEVER FILED.» / If the first harvest was never filed, the Court's claim has a massive loophole. That's hard evidence, Captain, and their retrieval team just dropped in to bury it. | Picking up the courier core; the retrieval team arrives |
+| T-12 | Juno Rask | radio | A Court armoury. Notaries guarding the door, which means whatever's inside is fun. | Entering the frozen armoury |
+| T-13 | Juno Rask | radio | Court frost projector. Freezes whatever it tags, and frozen things shatter nicely. | Picking up the frost projector |
+| T-14 | Juno Rask | radio | Frozen solid! Shatter it! | First enemy frozen |
+| T-15 | Juno Rask | radio | Holding cells. Empty, but somebody dropped their seal on the way out. | Entering the holding cells |
+| T-16 | Juno Rask | radio | A Court seal. Somebody important lost this. Pocketing it. | Picking up the seal |
+| T-17 | Juno Rask | radio | Beacon spire and two Marshals. Their shields eat everything from the front, so flank 'em. | Entering the beacon spire |
+| T-18 | Juno Rask | radio | That shield eats everything from the front! Flank it, or freeze it! | First hit on a Marshal's shield |
+| T-19 | Clerk, Juno Rask, MIMER | pause | «THE ARCHIVIST WILL SEE YOUR CREDENTIALS.» / Here's my credentials. / That shield eats bullets for breakfast. The centre crystal splits light four ways. Drag it into the beams. | Entering the frost court (the Archivist wakes) |
+| T-20 | Juno Rask | radio | The crystal's shining four ways. Pull it into the light! | Centre crystal lit |
+| T-21 | MIMER | radio | Bullets are bouncing right off. Lure it into the crystal beams to burn that shield! | Shooting the Archivist while its shield is up |
+| T-22 | Second | radio | Its shield's burning off! Hit it now! | The Archivist walks into a beam (first time) |
+| T-23 | Clerk | radio | «THE ARCHIVIST CALLS THE USHERS.» / «ORDER IN THE COURT.» | The Archivist at two-thirds and one-third health |
+| T-24 | Juno Rask | pause | Archivist is down. Archive gate's popping open. | The Archivist is destroyed |
+| T-25 | Clerk | pause | «ARCHIVE OF THE BENCH, OUTER STATION. ACCESS: COURT PERSONNEL ONLY.» | Entering the archive |
+| T-26 | Juno Rask | pause | Got the Archivist's seal. That oughta count as ID. MIMER, start copying. / Congrats, we're Court personnel now. MIMER, start copying. | Same (with / without the seal) |
+| T-27 | MIMER | pause | The seal unlocks everything. This'll be quick. Keep them off my back for a moment. / Copying. It's a big file. Keep them off the stacks. | Same; the hold-out starts (26 s with the seal, 40 s without) |
+| T-28 | MIMER | radio | Copy's paused! I need you in the archive, Captain! | The captain leaves the archive during the copy |
+| T-29 | Juno Rask | radio | They're pouring in from every side! Hold on! | 8 seconds left on the copy |
+| T-30 | MIMER, then Juno Rask | pause | Copy's done. Everything they know about us, we know too. / Shaft's open to the sky next door. Everybody up, we're getting picked up. | The copy finishes |
+| T-31 | Juno Rask | pause | Dropship, this is Rask. Bottom of the ice shaft, open sky. Twenty seconds, squad. Nobody wanders off. | Stepping into the landing circle |
+| T-32 | Second | radio | The captain's down! Get Rask up! | The captain goes down |
+| T-33 | Juno Rask | radio | Everyone aboard. Leave 'em the ice. | Walking up the ramp |

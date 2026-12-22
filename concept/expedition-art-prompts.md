@@ -121,6 +121,120 @@ an empty ancient launch cradle for a long spaceship, seen from directly above, t
 a long ancient carved stone relief seen straight from the front, red-brown stone, long slender ships lifting from cradles while a city burns behind them, the ships fly toward a small blue planet, small figures held in large hands, faint cyan glow in the carvings, flat lighting
 ```
 
+## New for Expedition 3: Triton (December 2026)
+Triton now runs on the new expedition engine. Everything below is drawn in code until your image arrives: the Court's own troops, the ice crystals, the courier pod and the archive. Use the shared top-down style and the green background further down. Send them as PNG with the file names below. The floor and walls are the Mars tiles tinted blue, so no new tiles are needed.
+
+| Priority | File | What it is | Where it is seen |
+|---|---|---|---|
+| 1 | `usher.png` | Usher, the Court's fast melee trooper | everywhere, the common enemy on Triton |
+| 1 | `notary.png` | Notary, ranged Court clerk with a floating ledger | armoury, archive hold-out |
+| 1 | `marshal.png` | Marshal, heavy Court soldier with a tower shield in front | beacon spire, crash site |
+| 1 | `archivist.png` | the Archivist, the boss | the frost court |
+| 1 | `beacon.png` | Court beacon that calls Ushers | crash site, beacon spire |
+| 2 | `prop_prism.png` | big light crystal that splits the lamp into beams | prism cave (2), frost court (1) |
+| 2 | `prop_ice.png` | cluster of ice crystals, cover | every room |
+| 2 | `prop_pod.png` | the crashed courier pod, tall | crash site |
+| 2 | `prop_stack.png` | a Court record stack | the archive, holding cells |
+| 3 | `prop_shard.png` | small ice shards | scattered |
+| 3 | `item_core.png` | the courier core | next to the pod |
+| 3 | `item_seal.png` | the Archivist's seal | holding cells or armoury |
+| 3 | `item_cryo.png` | the frost projector | the armoury |
+| 3 | `vent_court.png` | Court drop hatch in the wall | where waves come out |
+
+**Usher** (`usher.png`)
+```
+a slender robed alien court guard seen from above, long hooded cloak of pale slate grey with dark folds, a polished gold collar ring around the shoulders, a smooth dark helmet with one narrow glowing pale-gold visor slit at the front, two thin arms holding a short gold-tipped staff along the body, elegant and cold, like a bailiff of a cosmic court
+```
+
+**Notary** (`notary.png`)
+```
+a robed alien court scribe seen from above, wide heavy robes of pale slate grey with a gold sash, a smooth dark helmet with a glowing pale-gold visor, a flat stone tablet floating just in front of it covered in thin glowing cyan glyph lines, its hands raised toward the tablet
+```
+
+**Marshal** (`marshal.png`)
+```
+a heavily armoured alien court soldier seen from above, bulky grey plate armour with gold trim, a huge curved gold tower shield held in front covering the whole front half like a crescent, a carved emblem on the shield, a dark helmet with a glowing pale-gold visor behind the shield
+```
+*Tip:* like the ram, the shield is the point: bullets bounce off it from the front, so it must read clearly as one big gold crescent at the top of the image.
+
+**The Archivist** (`archivist.png`)
+```
+a towering alien court archivist seen from above, a wide hexagonal robe of dark slate and gold, a pale smooth mask-like face with a glowing gold visor slit, four heavy floating ledgers orbiting it at the corners, each with glowing cyan text, a thin gold halo ring around the whole body, regal and ancient
+```
+
+**Beacon** (`beacon.png`)
+```
+an alien court signal beacon seen from directly above, an octagonal dark stone and metal base with a gold rim, four short fins pointing outwards, a bright glowing gold-white orb in the middle, engraved rings around the orb, symmetrical
+```
+
+**Light crystal** (`prop_prism.png`)
+```
+a single huge octagonal ice crystal seen from directly above, clear pale blue ice with sharp facets radiating from a brilliant white core, thin white edge highlights, translucent, symmetrical, like a giant gemstone lens
+```
+
+**Ice cluster** (`prop_ice.png`)
+```
+a cluster of six long hexagonal ice crystals growing out from one point, seen from directly above, pale blue to white, translucent with sharp facets and white edge highlights, frosted base
+```
+
+**Courier pod** (`prop_pod.png`), tall image, about 1:2
+```
+a crashed alien courier capsule seen from directly above, long rounded ivory-white hull with gold bands, a jagged black crack along the side, a glowing cyan core visible through the crack, scorched patches, frost on the hull
+```
+
+**Record stack** (`prop_stack.png`), wide image, about 3:2
+```
+a low alien archive cabinet seen from directly above, dark slate stone block with a gold frame, rows of small square glowing slots in cyan and pale gold, ancient and orderly
+```
+
+**Small shards** (`prop_shard.png`)
+```
+three small jagged ice shards seen from above, pale blue, translucent, sharp
+```
+
+**Courier core** (`item_core.png`)
+```
+a small glowing cube of pale blue crystal seen from above, gold corner caps, bright white light inside
+```
+
+**Archivist's seal** (`item_seal.png`)
+```
+a heavy round gold seal seen from above, engraved with concentric rings and three lines, worn and ancient
+```
+
+**Frost projector** (`item_cryo.png`), tall image like the other guns
+```
+a sci-fi alien frost thrower seen from above, long dark grey body with a gold grip, two pale blue coolant tanks on the sides, a frosted nozzle at the top, frost crystals on the barrel
+```
+
+**Court drop hatch** (`vent_court.png`)
+```
+an alien hatch set into an ice wall seen from above, oval opening of dark metal with a gold rim and three gold bars across it, frost around the edges
+```
+
+### Chapter 2 squad portraits (5:6)
+The great-grandchildren of the Mars squad. Until there is a portrait they show initials. Use the shared portrait style at the bottom of this file. Save as `portratt/<name>.png`.
+
+**Kade Osei** (`kade.png`), soldier
+```
+a Ghanaian man in his early 30s, great-grandson of a veteran soldier, broad shoulders, short black hair with a fade, calm confident eyes, dark green and grey armour with a worn heavy machine gun strap, a family dog tag around his neck
+```
+
+**Mira Sato** (`mira.png`), technician
+```
+a Japanese woman in her late 20s, sharp focused eyes, black hair in a short asymmetric cut with one pink streak, purple and grey tech armour with glowing pink circuit lines, a small holographic visor over one eye
+```
+
+**Ruth Hale** (`ruth.png`), medic
+```
+an English woman in her early 30s, warm but tired eyes, light blond hair pulled back, white and grey medical armour with a cyan cross, a small scar on her chin
+```
+
+**Ivo Volkova** (`ivo.png`), sniper
+```
+a Russian man in his late 20s, lean face, pale grey eyes, dark hair under a grey hood, dark grey camouflage armour, a long rifle scope over his shoulder
+```
+
 ## New recruits who replace the fallen (portraits, 5:6)
 They show up in the squad picker when someone dies. Until there is a portrait they show initials. Use the shared portrait style at the bottom of this file. Save as `portratt/<name>.png`.
 
