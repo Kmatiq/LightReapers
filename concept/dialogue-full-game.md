@@ -448,8 +448,8 @@ Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave,
 | # | Who | Type | Line | Trigger |
 |---|---|---|---|---|
 | T-01 | Juno Rask | pause | Triton. Minus two-thirty-five. The courier went down somewhere in these caves, and the archive's buried right under it. | The squad has walked down the ramp |
-| T-02 | MIMER | pause | Court troops ahead. Not Harvester larvae. Their own muscle: Ushers, Notaries, and Marshals. They don't flinch at light. | The Court door opens |
-| T-03 | MIMER | pause | Good news: the ice bends light. Hit the big crystals with your lamp and they'll bounce it for you. Also, watch the clear ice, it's slick. | Stepping inside |
+| T-02 | MIMER | pause | Court troops ahead. Not Harvester larvae. Their own muscle: Ushers, Notaries and Marshals. Your lamps won't scare these off. | The Court door opens |
+| T-03 | MIMER | pause | But the ice down here is full of lens crystals. Hold a lamp on one and it focuses the light into a beam hot enough to burn through Court armour. And watch the clear ice, it's slick. | Stepping inside |
 | T-04 | Juno Rask | pause | [Name] should've been here. / Great-grandma did this on Mars with a flashlight. How hard can it be? | Same; the first part only if someone has fallen |
 | T-05 | Second | radio | Careful, clear ice! You'll slide right past it. | First time on slick ice |
 | T-06 | Juno Rask | radio | Look at that. The whole cave's a giant lens. Light up the crystals and we melt that ice wall to the [direction]. | Entering the prism cave |
@@ -457,7 +457,7 @@ Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave,
 | T-08 | Juno Rask | radio | Both crystals are blazing. The beams burn anything that walks into them. | Second crystal lit; the ice wall melts |
 | T-09 | Juno Rask | pause | There's the courier. And a beacon spitting out Ushers. Kill the beacon first. | Entering the crash site (camera pans to the pod) |
 | T-10 | Juno Rask | radio | Beacon's down. That's one less doorbell. | A beacon is destroyed |
-| T-11 | Juno Rask, Clerk, MIMER | pause | Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. / «COURIER NINE TO THE BENCH. THE RECORD OF SOWING SEVEN IS INCOMPLETE. THE FIRST HARVEST WAS NEVER FILED.» / If the first harvest was never filed, the Court's claim has a massive loophole. That's hard evidence, Captain, and their retrieval team just dropped in to bury it. | Picking up the courier core; the retrieval team arrives |
+| T-11 | Juno Rask, MIMER | pause | (after the Court record S-13 has been read) Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. And they wanted to change it first. / If the first harvest was never filed, the Court's claim has a massive loophole. That's hard evidence, Captain, and their retrieval team just dropped in to bury it. | Picking up the courier core; the retrieval team arrives |
 | T-12 | Juno Rask | radio | A Court armoury. Notaries guarding the door, which means whatever's inside is fun. | Entering the frozen armoury |
 | T-13 | Juno Rask | radio | Court frost projector. Freezes whatever it tags, and frozen things shatter nicely. | Picking up the frost projector |
 | T-14 | Juno Rask | radio | Frozen solid! Shatter it! | First enemy frozen |
@@ -476,7 +476,32 @@ Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave,
 | T-27 | MIMER | pause | The seal unlocks everything. This'll be quick. Keep them off my back for a moment. / Copying. It's a big file. Keep them off the stacks. | Same; the hold-out starts (26 s with the seal, 40 s without) |
 | T-28 | MIMER | radio | Copy's paused! I need you in the archive, Captain! | The captain leaves the archive during the copy |
 | T-29 | Juno Rask | radio | They're pouring in from every side! Hold on! | 8 seconds left on the copy |
-| T-30 | MIMER, then Juno Rask | pause | Copy's done. Everything they know about us, we know too. / Shaft's open to the sky next door. Everybody up, we're getting picked up. | The copy finishes |
+| T-30 | MIMER, then Juno Rask | pause | Copy's done. Everything they know about us, we know too. Including that. / Ripe. Like we're fruit. Shaft's open to the sky next door. Everybody up, we're getting picked up. | The copy finishes, after the docket S-16 has been read |
+| T-34 | Juno Rask | radio | A Court relief. Seven judges and a lot of chained-up planets. / Another relief. Looks like a contract signing. Guess who wasn't invited. | The lamp finds a relief in the frost court / the archive |
+| T-35 | Juno Rask | radio | Everything we find goes in the journal. P opens it. | After the first story page (all expeditions) |
 | T-31 | Juno Rask | pause | Dropship, this is Rask. Bottom of the ice shaft, open sky. Twenty seconds, squad. Nobody wanders off. | Stepping into the landing circle |
 | T-32 | Second | radio | The captain's down! Get Rask up! | The captain goes down |
 | T-33 | Juno Rask | radio | Everyone aboard. Leave 'em the ice. | Walking up the ramp |
+
+## 12. Story pages (all expeditions)
+
+Opened over the screen when the lamp finds a mural or the squad picks up a letter, a log or a record. The game pauses. Everything found is kept in the journal in the pause menu, and the end screen counts them. Art goes in `lore/<id>.png` (see the art prompts).
+
+| # | Id | Kind | Where | Title | Text |
+|---|---|---|---|---|---|
+| S-01 | m_take | Mural | Exp 1, the gallery | The taking | Hands reach down out of a black sky and close around the sun. Below them, people kneel in rows, every face turned up. Nobody is running. |
+| S-02 | m_light | Mural | Exp 1, the gallery | The bright circle | A circle of gold leaf, worn down to bare stone in the middle where hands have touched it. Around it, small figures carry the light away in bowls, one bowl each, toward a door in the ground. |
+| S-03 | e1_r1 | Field log | Exp 1, beside a body in the gallery | Field log, Dr. Petra Ekdahl | Day 19. Aino says the gallery murals are a sequence, left to right, like a comic strip. I think she's right. Something moves behind the east wall at night. Jonas taped his torch to his helmet and won't take it off. I'm starting to see why. The things in the vents hate the light. Keep it on. Keep it on. |
+| S-04 | e1_r2 | Note | Exp 1, the nest | A torn page | they took Marcus into the wall. we heard him for an hour. spare lamp batteries are in the third crate from the left. if you are reading this do not go deeper do not |
+| S-05 | e1_r3 | Note | Exp 1, the camp | Pinned to the tent | Jonas, I've gone into the hall of carvings. The door died with the generator, but the cell by the tent can wake it. Don't come after me alone. If anyone from Earth turns up, give them this and tell Lind I was right. The writing on these walls is ours. Aino |
+| S-06 | m_sowing | Mural | Exp 2, the light wells | The sowing | Tall figures walk across an empty world and scatter seeds from their sleeves. Where the seeds land, small people stand up out of the dirt. The tall figures never look down. |
+| S-07 | m_harvest | Mural | Exp 2, the tunnels | The harvest | The same tall figures, later. They hold long curved blades against the sun and cut the light from it in strips. The small people stand in a field with their mouths open. The light goes into the blades, not into them. |
+| S-08 | m_flee | Mural | Exp 2, the hangar | The flight | Long ships rise out of a burning city, a lamp at every prow. The painter left one ship on the ground, dark, with its door open. |
+| S-09 | m_children | Mural | Exp 2, the hangar | The children | A blue world, painted with crushed stone that still shines. Big hands hold small figures out toward it, gently, like setting down something that might break. Carved small underneath: the sign for children. |
+| S-10 | e2_r1 | Field log | Exp 2, the tunnels | Field log, Dr. Sami Haddad | Aino went ahead to find the vault. I stayed to map the tunnels. That was a mistake. These things don't run from the lamps like the small ones upstairs. They have guns. Real guns, grown out of their arms. Two shells left and a lot of tunnel. If you're from Earth: the vault is real. She was right about all of it. |
+| S-11 | e2_r2 | Carving | Exp 2, the burial chamber | Scratched into a coffin lid | Under the old signs, someone has cut new letters with a knife: I HID WITH THE DEAD. THEY WERE KINDER. 14 DAYS. NO FOOD. TELL MY MOTHER. R. K. |
+| S-12 | e3_pilot | Court record | Triton, the crash site | Flight recorder, courier nine | DESCENT VECTOR LOST. HULL BREACHED. CARGO INTACT. THE CARGO IS MORE IMPORTANT THAN THE COURIER. THE CARGO IS MORE IMPORTANT THAN THE COURIER. THE CARGO IS |
+| S-13 | e3_record | Court record | Triton, picking up the courier core | Court record, courier nine | COURIER NINE TO THE BENCH. MATTER: SOWING SEVEN. LOCAL NAME: EARTH. THE RECORD OF SOWING SEVEN IS INCOMPLETE. THE FIRST HARVEST WAS NEVER FILED. WITHOUT THE FIRST FILING, NO LATER HARVEST MAY BE CLAIMED. REQUEST: AMEND THE RECORD BEFORE THE HEARING. THE SEAL OF THE ARCHIVIST IS REQUIRED. |
+| S-14 | e3_cell | Carving | Triton, the holding cells (or the armoury) | Scratches on a cell wall | Not Court writing. Uneven, cut with something blunt. MIMER translates: "We were Sowing Four. We filed every harvest on time. We paid what they asked. Ask them where we are now." |
+| S-15 | m_bench / m_compact | Court relief | Triton, the frost court / the archive | The Bench / The Compact | Seven judges carved in a row, faces smooth, no eyes. Each holds a ledger open. Below them, small round worlds hang on chains like fruit. One chain has been cut. / A long table of light. On one side, the tall sowers from the Martian murals. On the other, the judges. Between them lies a single document, signed at the bottom for every world in the sky, by someone who was never there. |
+| S-16 | e3_docket | Court record | Triton, when the copy finishes | Docket: Sowing Seven | SOWING SEVEN. SEEDED: 71,400 LOCAL YEARS AGO. FIRST HARVEST: CONDUCTED. NOT FILED. SECOND HARVEST: PENDING. STATUS: RIPE. NOTE OF THE ARCHIVIST: THE CHILDREN HAVE FOUND THE MARTIAN RECORDS. EXPEDITE. |

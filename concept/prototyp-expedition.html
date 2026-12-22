@@ -2,7 +2,7 @@
 <meta name="claude:search" content="A playable top-down squad shooter prototype set in an ancient temple under Mars: a dropship lands outside, the squad walks in, and you aim and fire yourself, reload with a timed button, dodge-roll and call squad abilities while larvae, acid spitters, a stone guardian statue and a charging armoured beast attack. Story dialogue pauses the game, the map is revealed as you explore, and it ends with a pickup through a collapsed roof. Twin-stick shooter in the style of a squad action game.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Rubik:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Chakra+Petch:wght@600;700&family=Rubik:wght@400;500;600&display=swap">
 <style>
 /* VOICE occasion: the game itself, one dark Mars world
    IDEA a playable slice of the finished expedition
@@ -45,6 +45,22 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
 .btn.ghost{background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 #endL{margin:0;padding-left:20px;display:grid;gap:4px}
+/* the story viewer: murals, letters, logs and Court records open over the game */
+#lore{background:rgba(4,3,8,.86);z-index:3}
+.lorecard{width:min(920px,100%);gap:12px;background:#120e15}
+.lore-eye{color:var(--gold);letter-spacing:.1em;text-transform:uppercase;font:600 13px 'Chakra Petch',system-ui,sans-serif;margin:0}
+.lore-art{border-radius:12px;overflow:hidden;background:#07060a;display:grid;place-items:center;max-height:min(54vh,520px)}
+.lore-art img{width:100%;max-height:min(54vh,520px);object-fit:cover;display:block}
+.lore-art.mural img{filter:sepia(.25) contrast(1.05) brightness(.95)}
+.lore-relief{width:100%;aspect-ratio:16/7;background:radial-gradient(ellipse at 50% 40%,#3a3f4e,#14161d 70%);border:3px solid #c9a24a;border-radius:10px;display:grid;place-items:center;color:rgba(255,226,160,.6);font:600 14px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+.lore-text{margin:0;white-space:pre-line;font-size:clamp(16px,2vw,18px);line-height:1.6;max-width:68ch}
+.lore-text.mural{color:#e6dccf;font-style:italic}
+.lore-text.paper{background:linear-gradient(#efe4c8,#e3d3ad);color:#2a2018;font:500 clamp(22px,2.6vw,27px)/1.35 Caveat,cursive;padding:20px 24px;border-radius:4px;transform:rotate(-.6deg);box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:none}
+.lore-text.log{background:#07161b;border:1px solid rgba(70,227,200,.35);color:#bff5ea;padding:18px 20px;border-radius:10px;font-family:'Chakra Petch',system-ui,sans-serif;max-width:none}
+.lore-text.record{background:#0b0a08;border:2px solid #c9a24a;color:#ffd98f;padding:20px 22px;border-radius:6px;font:600 clamp(15px,1.8vw,17px)/1.7 'Chakra Petch',system-ui,sans-serif;letter-spacing:.06em;max-width:none}
+.lore-text.carving{background:linear-gradient(135deg,#2a2c33,#17181d);color:#d8dbe2;padding:18px 20px;border-radius:8px;font-family:'Chakra Petch',system-ui,sans-serif;letter-spacing:.03em;max-width:none}
+.lore-list{display:grid;gap:8px}.lore-list button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:#0f0b12;border:1px solid var(--line)}
+.lore-list button:focus-visible{outline:2px solid var(--teal)}.lore-list small{color:var(--muted)}
 #endL .bad{color:#ff8a8a}
 #endL .good{color:#9fefc0}
 @media(pointer:coarse){.sub{font-size:17px}.rc b{font-size:18px}.rc small{font-size:15px}.ctl{font-size:16px}.btn{font-size:19px;padding:14px 26px}}
@@ -67,7 +83,7 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
 
 <div class="ov" id="pause" hidden><div class="card">
   <h1>Paused</h1>
-  <div class="row"><button class="btn ghost" id="quit" type="button">Abort mission</button><button class="btn ghost" id="autoBtn2" type="button" hidden>Auto-fire: off</button><button class="btn" id="resume" type="button">Resume</button></div>
+  <div class="row"><button class="btn ghost" id="quit" type="button">Abort mission</button><button class="btn ghost" id="jrnBtn" type="button">Journal</button><button class="btn ghost" id="autoBtn2" type="button" hidden>Auto-fire: off</button><button class="btn" id="resume" type="button">Resume</button></div>
 </div></div>
 
 <div class="ov" id="ewarn" hidden><div class="card" style="width:min(560px,100%)">
@@ -93,6 +109,15 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
   <div class="dec-lex" id="decLex"></div>
   <p class="dec-msg" id="decMsg"></p>
   <div class="row"><span></span><button class="btn" id="decGo" type="button">Decode</button></div>
+</div></div>
+
+<div class="ov" id="lore" hidden><div class="card lorecard" role="dialog" aria-labelledby="loreT">
+  <p class="lore-eye" id="loreEye"></p>
+  <h1 id="loreT" style="font-size:clamp(22px,3vw,30px)"></h1>
+  <div class="lore-art" id="loreArt"></div>
+  <p class="lore-text" id="loreX"></p>
+  <div class="lore-list" id="loreList" hidden></div>
+  <div class="row"><span class="sub" id="loreN"></span><button class="btn" id="loreGo" type="button">Continue</button></div>
 </div></div>
 
 <div class="ov" id="end" hidden><div class="card">
@@ -139,6 +164,7 @@ function makeArt(){ const cnv = (w, h, f) => { const c = document.createElement(
     const gr = g.createRadialGradient(80, 150, 2, 80, 150, 30); gr.addColorStop(0, 'rgba(200,245,255,1)'); gr.addColorStop(1, 'rgba(80,180,240,0)'); g.fillStyle = gr; g.fillRect(40, 110, 80, 80); });
   IM.stack = cnv(256, 180, (g) => { g.fillStyle = '#171b25'; rr(g, 16, 16, 224, 148, 10); g.fill(); g.strokeStyle = '#c9a24a'; g.lineWidth = 5; g.stroke(); for (let row = 0; row < 4; row++) for (let col = 0; col < 7; col++) { g.fillStyle = (row * 7 + col) % 3 ? 'rgba(143,216,255,.55)' : 'rgba(255,214,130,.55)'; g.fillRect(34 + col * 28, 34 + row * 32, 18, 18); } });
   IM.core = cnv(96, 96, (g) => { g.translate(48, 48); g.rotate(Math.PI / 4); const gr = g.createLinearGradient(-26, -26, 26, 26); gr.addColorStop(0, '#f4fdff'); gr.addColorStop(1, '#4aa8e0'); g.fillStyle = gr; g.fillRect(-26, -26, 52, 52); g.strokeStyle = '#c9a24a'; g.lineWidth = 4; g.strokeRect(-26, -26, 52, 52); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-8, -8, 16, 16); });
+  IM.note = cnv(96, 96, (g) => { g.translate(48, 48); g.rotate(-0.25); g.fillStyle = '#e9dcbc'; g.fillRect(-24, -30, 48, 60); g.strokeStyle = 'rgba(60,40,20,.55)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-17, -20 + i * 8); g.lineTo(i === 5 ? 2 : 17, -20 + i * 8); g.stroke(); } g.fillStyle = 'rgba(120,30,20,.5)'; g.beginPath(); g.arc(14, 20, 5, 0, TAU); g.fill(); });
   IM.seal = cnv(96, 96, (g) => { g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(48, 48, 38, 0, TAU); g.fill(); g.strokeStyle = '#6a4e1a'; g.lineWidth = 4; g.stroke(); g.beginPath(); g.arc(48, 48, 26, 0, TAU); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(48, 28); g.lineTo(48, 68); g.moveTo(30, 40); g.lineTo(66, 40); g.moveTo(34, 60); g.lineTo(62, 60); g.stroke(); });
   IM.cryo = cnv(80, 220, (g) => { g.fillStyle = '#3c4656'; rr(g, 28, 10, 24, 150, 8); g.fill(); g.fillStyle = '#9fd8f4'; for (const x of [8, 52]) { rr(g, x, 90, 20, 100, 8); g.fill(); } g.fillStyle = '#e8f6ff'; g.fillRect(12, 96, 4, 80); g.fillRect(56, 96, 4, 80); g.fillStyle = '#c9a24a'; g.fillRect(24, 150, 32, 14); g.fillStyle = '#bfefff'; g.beginPath(); g.arc(40, 12, 9, 0, TAU); g.fill(); });
   // the Court: robed, gold-trimmed, a visor that glows where an eye should be. Sprites face up
@@ -182,8 +208,9 @@ let ROOMS, CORR, VENTS, PROPS, HACK, PAD, SKY, REMAINS, LAY;
 let MISSION = 1, ICE = false;
 const EMB = (() => { try { return new URLSearchParams(location.search); } catch (_) { return new URLSearchParams(''); } })(), EMBED = EMB.get('embed') === '1';
 const ROOMNAME3 = { OUT:'the landing ice', H1:'the ice cave', B:'the prism cave', C:'the crash site', H:'the beacon spire', F:'the frost court', D:'the archive', H6:'the ice shaft', E:'the frozen armoury', X1:'the holding cells' };
+const ROOMNAME2 = { OUT:'the landing site', H1:'the shaft', W:'the light wells', C:'the tunnels', D:'the hangar', E:'the guardian\'s hall', F:'the vault', H6:'the open roof', B:'the burial chamber', X1:'a side chamber' };
 const ROOMNAME = { OUT:'the landing site', H1:'the entry hall', H2a:'the colonnade', H2b:'the gallery', H3:'the crossing', H4:'the nest', H5:'the camp', I:'the hall of carvings', H6:'the atrium', X1:'a side chamber' };
-const roomName = o => { const R = ROOMS.find(r => inRoom(o, r, 1.02)); return R ? (LAY.mission === 3 ? ROOMNAME3 : ROOMNAME)[R.id] || '' : ''; };
+const roomName = o => { const R = ROOMS.find(r => inRoom(o, r, 1.02)); return R ? [ROOMNAME, ROOMNAME, ROOMNAME2, ROOMNAME3][LAY.mission][R.id] || '' : ''; };
 function postResult(kind){ if (!EMBED || G.posted) return; G.posted = true; const win = kind === 'done';
   const d = { type:'lr-exp-end', n:LAY.mission, kind, sigil:win && !!G.sigil, stays:!!G.stays, saarinen:win && (LAY.mission === 2 ? !!G.saarFound && !G.stays : !!G.saarMet), berg:win && G.actors.some(a => a.id === 'berg'), decoded:G.decoded, relic:!!G.relic, core:win && !!G.core, bossDead:!!G.bossDead, seal:!!G.seal, copied:!!G.copied, es:G.earth ? Math.max(0, G.earth.v) : 1, sh:G.earth ? Math.max(0, G.earth.sh) : 0,
     squad:G.squad.slice(1).map(m => ({ id:m.pid || m.id, dead:!!m.dead, down:!m.dead && !!(m.injured || m.down), kills:m.kills || 0, room:m.diedIn || '' })), kills:G.stats.kills, time:G.t };
@@ -326,18 +353,18 @@ function genMap(seed, MIS = 1){
     // C, the crash site: the courier pod, its core, and a beacon calling Ushers
     { const q = byId.C, pp = any(q, 50) || [q.x, q.y]; put('pod', pp[0], pp[1], 40, 170, R(0, TAU), 1, q, true); V3.pod = [Math.round(pp[0]), Math.round(pp[1])];
       let cx = 0, cy = 0, okc = false; for (let k = 0; k < 16 && !okc; k++) { const a = k * TAU / 16; cx = pp[0] + Math.cos(a) * 84; cy = pp[1] + Math.sin(a) * 84; okc = clear(q, cx, cy, 18); } if (!okc) { const p = any(q, 18); if (p) [cx, cy] = p; } items.push({ kind:'core', x:Math.round(cx), y:Math.round(cy) }); hard.push([cx, cy, 24]);
-      const bp = any(q, 34); if (bp) { V3.beacons.push([Math.round(bp[0]), Math.round(bp[1])]); hard.push([bp[0], bp[1], 50]); } scatter(q, 'ice', 26, 84, 0); scatter(q, 'shard', 18, 58, 0); scatter(q, 'shard', 18, 58, 0); at(q, 'med'); slick(q, 1); sleep(q, 2, sleepers); }
+      const bp = any(q, 34); if (bp) { V3.beacons.push([Math.round(bp[0]), Math.round(bp[1])]); hard.push([bp[0], bp[1], 50]); } scatter(q, 'ice', 26, 84, 0); scatter(q, 'shard', 18, 58, 0); scatter(q, 'shard', 18, 58, 0); at(q, 'med'); if (at(q, 'note')) items[items.length - 1].lore = 'e3_pilot'; slick(q, 1); sleep(q, 2, sleepers); }
     // H, the beacon spire: a second beacon and two Marshals
     { const q = byId.H, bp = any(q, 34); if (bp) { V3.beacons.push([Math.round(bp[0]), Math.round(bp[1])]); hard.push([bp[0], bp[1], 50]); } scatter(q, 'ice', 26, 84, 0); scatter(q, 'ice', 26, 84, 0); scatter(q, 'crates', 30, 90, 0); sleep(q, 2, V3.marshals); sleep(q, 2, sleepers); at(q, 'med'); corners(q, 'brazier', 16, 0); }
     // F, the frost court: the centre crystal splits light four ways; the Archivist waits across from the door
     { const q = byId.F; put('prism', q.x, q.y, 30, 124, 0, 1, q, true); hard.push([q.x, q.y, 100]); V3.centre = [q.x, q.y]; for (const [fx, fy] of [[-0.33, -0.3], [0.33, -0.3], [-0.33, 0.3], [0.33, 0.3]]) put('ice', q.x + fx * q.w, q.y + fy * q.h, 28, 92, R(0, TAU), 1, q);
-      const [dx, dy] = q.doors[0], ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y); V3.arch = [Math.round(q.x - ux * q.w * 0.27), Math.round(q.y - uy * q.h * 0.27)]; hard.push([V3.arch[0], V3.arch[1], 60]); corners(q, 'brazier', 16, 0); slick(q, 2); }
+      const [dx, dy] = q.doors[0], ux = Math.abs(dx - q.x) > q.w / 2 - 5 ? Math.sign(dx - q.x) : 0, uy = ux ? 0 : Math.sign(dy - q.y); V3.arch = [Math.round(q.x - ux * q.w * 0.27), Math.round(q.y - uy * q.h * 0.27)]; hard.push([V3.arch[0], V3.arch[1], 60]); corners(q, 'brazier', 16, 0); slick(q, 2); const w = wallSpot(q, 160); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue:'bench', art:'relief' }); }
     // D, the Court archive: record stacks and the console MIMER copies from
-    { const q = byId.D; for (const [fx, fy] of [[-0.25, -0.26], [0.25, -0.26], [-0.25, 0.26], [0.25, 0.26]]) put('stack', q.x + fx * q.w, q.y + fy * q.h, 30, 104, 0, 1, q); put('console', q.x, q.y, 22, 70, 0, 1, q, true); hard.push([q.x, q.y, 60]); V3.copy = [q.x, q.y]; corners(q, 'brazier', 16, 0); }
+    { const q = byId.D; for (const [fx, fy] of [[-0.25, -0.26], [0.25, -0.26], [-0.25, 0.26], [0.25, 0.26]]) put('stack', q.x + fx * q.w, q.y + fy * q.h, 30, 104, 0, 1, q); put('console', q.x, q.y, 22, 70, 0, 1, q, true); hard.push([q.x, q.y, 60]); V3.copy = [q.x, q.y]; corners(q, 'brazier', 16, 0); const w = wallSpot(q, 160); if (w) murals.push({ x:w[0], y:w[1], a:w[2], clue:'compact', art:'relief' }); }
     // E, the frozen armoury (side room): the frost projector, guarded by Notaries
     { const q = byId.E; at(q, 'cryo', 22); scatter(q, 'crates', 30, 90, 0); scatter(q, 'crates', 30, 90, 0); scatter(q, 'ice', 26, 84, 0); at(q, 'med'); sleep(q, 2, spitters); corners(q, 'brazier', 16, 0); }
     // X1, the holding cells: the Archivist's seal (in the armoury if there is no cell block)
-    if (byId.X1) { const q = byId.X1; scatter(q, 'stack', 26, 90, 0); scatter(q, 'stack', 26, 90, 0); at(q, 'seal'); at(q, 'med'); sleep(q, 3, sleepers); } else at(byId.E, 'seal');
+    if (byId.X1) { const q = byId.X1; scatter(q, 'stack', 26, 90, 0); scatter(q, 'stack', 26, 90, 0); at(q, 'seal'); at(q, 'med'); sleep(q, 3, sleepers); } else at(byId.E, 'seal'); if (at(byId.X1 || byId.E, 'note')) items[items.length - 1].lore = 'e3_cell';
     } else {
     // ---- the Vault ----
     glyphAt(H1, 'home');
@@ -546,6 +573,8 @@ function start(ids){ audio(); let M = null; if (EMBED) MISSION = clamp(+EMB.get(
   for (let i = 0; i < 46; i++) G.motes.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), vx:rnd(-6, 6), vy:rnd(-6, 6), s:rnd(0.8, 2) });
   for (let i = 0; i < 26; i++) G.sand.push({ x:PAD[0] + rnd(-600, 600), y:PAD[1] + rnd(-400, 400), l:rnd(14, 34), v:rnd(220, 380) });
   G.gate0 = mkGate(LAY.gate0[0], LAY.gate0[1], LAY.gate0[2], 180, M3 ? 'court' : 'stone'); G.gate1 = mkGate(...LAY.gate1, M3 ? 'ice' : 'metal'); G.gate2 = mkGate(...LAY.gate2, M3 ? 'court' : 'stone'); G.gate3 = LAY.gate3 ? mkGate(...LAY.gate3, 'stone') : null; G.gates = [G.gate0, G.gate1, G.gate2, G.gate3].filter(Boolean);
+  for (const r of LAY.REMAINS) { let nx = r.x, ny = r.y; for (let k = 0; k < 12; k++) { const a = r.a + Math.PI + k * TAU / 12, x = r.x + Math.cos(a) * 46, y = r.y + Math.sin(a) * 46; if (free(x, y, 16)) { nx = x; ny = y; break; } } G.items.push({ kind:'note', lore:`e${LAY.mission}_${r.key}`, x:Math.round(nx), y:Math.round(ny) }); }
+  G.lore = []; G.loreTotal = G.murals.length + G.items.filter(i => i.kind === 'note').length + (M3 ? 2 : 0);
   if (LAY.guard) { const st = spawn('guardian', LAY.guard[0], LAY.guard[1], { state:'dormant', ang:LAY.guard[2] }); st.lit = 0; }
   if (LAY.mission === 2) { const V = LAY.V2; G.wells = V.wells.map(([x, y]) => ({ x, y, p:0, on:false })); for (const [x, y] of V.reapers) spawn('reaper', x, y, { state:'sleep' }); for (const h of [V.hive, V.hive2]) if (h) { const e = spawn('hive', h[0], h[1], { state:'hive' }); e.t = rnd(3, 6); }
     const c = spawn('colossus', V.colossus[0], V.colossus[1], { state:'dormant', ang:0 }); Object.assign(c, { read:0, need:3, pause:3, scan:0, stCd:2 }); G.colossus = c; }
@@ -590,9 +619,9 @@ function introCine(){ G.cine = true; G.tl = []; G.ct = 0; const S = G.ship, sq =
   tl(6.9, 9.6, (p, first) => { if (first) sfx('engine', 0.7); S.alt = easeIn(p) * 1.3; S.y = PAD[1] - p * p * 520; S.x = PAD[0] - LAY.dir[0] * p * p * 300; S.eng = 1; if (p >= 1) S.vis = false; });
   tl(6.0, 6.0, () => { const D = LAY.dir, g = LAY.gate0; G.camTX = g[0] - D[0] * 150; G.camTY = g[1] - D[1] * 150; sq.forEach((m, i) => { const back = 140 + (i ? 50 : 0), side = i === 0 ? 0 : i === 1 ? -46 : 46; m.goal = [g[0] - D[0] * back - D[1] * side, g[1] - D[1] * back + D[0] * side]; }); });
   tl(8.6, 10.2, (p, first) => { if (first) { sfx('door'); G.shake = 6; } G.gate0.open = easeOut(p); if (Math.random() < 0.5) dust(LAY.gate0[0] + (LAY.dir[0] ? rnd(-10, 10) : rnd(-90, 90)), LAY.gate0[1] + (LAY.dir[0] ? rnd(-90, 90) : rnd(-10, 10)), 1); });
-  tl(9.2, 9.2, () => M3 ? talk('mimer', 'Court troops ahead. Not Harvester larvae. Their own muscle: Ushers, Notaries, and Marshals. They don\'t flinch at light.') : M2 ? (withA ? talk('saarinen', 'The vault\'s right under the hall, and this way\'s the only way in. Lamps up. Nobody\'s walked down here in seventy thousand years.') : talk('rask', 'Saarinen\'s beacon is pinging from deeper down. She went in alone. Of course she did.')) : talk(second(), 'It\'s moving. Nobody\'s cracked this gate in seventy thousand years.'));
+  tl(9.2, 9.2, () => M3 ? talk('mimer', 'Court troops ahead. Not Harvester larvae. Their own muscle: Ushers, Notaries and Marshals. Your lamps won\'t scare these off.') : M2 ? (withA ? talk('saarinen', 'The vault\'s right under the hall, and this way\'s the only way in. Lamps up. Nobody\'s walked down here in seventy thousand years.') : talk('rask', 'Saarinen\'s beacon is pinging from deeper down. She went in alone. Of course she did.')) : talk(second(), 'It\'s moving. Nobody\'s cracked this gate in seventy thousand years.'));
   tl(10.2, 10.2, () => { const D = LAY.dir, h = LAY.h1in; G.camTX = h[0] + D[0] * 20; G.camTY = h[1] + D[1] * 20; sq.forEach((m, i) => { const back = i ? 60 : 0, side = i === 0 ? 0 : i === 1 ? -50 : 50; m.goal = [h[0] - D[0] * back - D[1] * side, h[1] - D[1] * back + D[0] * side]; }); });
-  tl(12.0, 12.0, () => { if (M3) { talk('mimer', 'Good news: the ice bends light. Hit the big crystals with your lamp and they\'ll bounce it for you. Also, watch the clear ice, it\'s slick.'); if (fallenN) talk('rask', `${fallenN} should've been here.`); talk('rask', 'Great-grandma did this on Mars with a flashlight. How hard can it be?'); return; } if (M2 && fallenN) talk('rask', `${fallenN} should've been here.`); talk('rask', M2 ? 'Something\'s already scraping inside the walls. Weapons up!' : 'Stay sharp. Something\'s living in these walls.'); });
+  tl(12.0, 12.0, () => { if (M3) { talk('mimer', 'But the ice down here is full of lens crystals. Hold a lamp on one and it focuses the light into a beam hot enough to burn through Court armour. And watch the clear ice, it\'s slick.'); if (fallenN) talk('rask', `${fallenN} should've been here.`); talk('rask', 'Great-grandma did this on Mars with a flashlight. How hard can it be?'); return; } if (M2 && fallenN) talk('rask', `${fallenN} should've been here.`); talk('rask', M2 ? 'Something\'s already scraping inside the walls. Weapons up!' : 'Stay sharp. Something\'s living in these walls.'); });
   tl(12.6, 12.6, () => { endCine(); G.phase = 'land'; G.visited.H1 = true; G.obj = M3 ? 'Find the courier pod and the archive under the ice.' : M2 ? 'Find the way down to the vault.' : 'Push deeper in and find the crossing.'; if (withA) { const L = leader(); G.actors.push({ id:'saarinen', x:L.x - 40, y:L.y + 30, aim:0, follow:true, r:12 }); G.saarWith = true; } onEnter('H1'); }); }
 /* before the pickup lands, anyone standing where the ship will touch down moves out of the way */
 function clearSpot(m, sx, sy, i, used){ const zone = (x, y) => Math.abs(x - sx) < 100 && y > sy - 125 && y < sy + 190; if (!zone(m.x, m.y)) return null;
@@ -632,7 +661,7 @@ function dust(x, y, n){ for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v =
 
 /* ---------- input ---------- */
 const keys = {}, mouse = { x:0, y:0, in:false, down:false }; let touch = coarse, stickL = null, stickR = null, btns = [], skipBtn = null;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (!G || G.over) return;
+addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (!G || G.over) return; if (!$('lore').hidden) { if (k === ' ' || k === 'enter' || k === 'escape' || k === 'e') { e.preventDefault(); $('loreGo').click(); } return; }
   if (G.dlgQ.length) { if (k === 'escape' && G.cine) { e.preventDefault(); skipCine(); } else if (k === ' ' || k === 'enter' || k === 'e' || k === 'escape') { e.preventDefault(); advance(); } return; }
   if (G.cine) { if (k === 'escape' || k === ' ' || k === 'enter') { e.preventDefault(); skipCine(); } return; }
   if (k === 'p' || k === 'escape') { setPause(!G.paused); return; } if (G.paused) return; keys[k] = true;
@@ -849,7 +878,7 @@ function onEnter3(id){ const L = leader(); if (G.cine && ['C', 'F', 'D'].include
       talk('mimer', G.seal ? 'The seal unlocks everything. This\'ll be quick. Keep them off my back for a moment.' : 'Copying. It\'s a big file. Keep them off the stacks.');
       later(0.2, () => { G.phase = 'copy'; G.copyT = G.copyMax = (G.seal ? 26 : 40) * (tech() ? 0.85 : 1); G.copyP = 0; G.waveT = 1.5; G.waveN = 0; G.rush = false; sfx('alarm', 0.5); G.obj = 'Guard the archive while the copy runs. Stay in the room.'; }); }); } }
 function bossDown(e){ G.bossDead = true; if (!G.gate2.opening) { G.gate2.opening = true; sfx('door'); } G.obj = 'Into the archive.'; pan(G.gate2.x, G.gate2.y, 1.4, () => talk('rask', 'Archivist is down. Archive gate\'s popping open.')); }
-function podRead(){ const V = LAY.V3; G.core = true; pan(V.pod[0], V.pod[1], 1.6, () => { talk('rask', 'Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench.'); talk('clerk', '«COURIER NINE TO THE BENCH. THE RECORD OF SOWING SEVEN IS INCOMPLETE. THE FIRST HARVEST WAS NEVER FILED.»');
+function podRead(){ const V = LAY.V3; G.core = true; pan(V.pod[0], V.pod[1], 1.6, () => { talk('rask', 'Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. And they wanted to change it first.');
     talk('mimer', 'If the first harvest was never filed, the Court\'s claim has a massive loophole. That\'s hard evidence, Captain, and their retrieval team just dropped in to bury it.'); later(0.4, () => { G.shake = 6; sfx('alarm', 0.6); ventWave(LAY.vIdx.C, ['reaper', 'larva', 'larva']); ventWave(LAY.vIdx.C + 1, ['spitter', 'spitter', 'larva']); }); }); G.obj = 'Push on toward the frost court.'; }
 function script3(dt){ const L = leader();
   // the crystals: hold the lamp (or a flare) on one until it catches
@@ -868,9 +897,45 @@ function script3(dt){ const L = leader();
     if (!inside) { G.outT = (G.outT || 0) + dt; if (G.outT > 3) { G.outT = -5; say('mimer', 'Copy\'s paused! I need you in the archive, Captain!'); } } else G.outT = 0;
     G.waveT -= dt; if (G.waveT <= 0) { const q = G.copyP; G.waveT = 5.5 - 2.5 * q; G.waveN++; ventWave(LAY.vIdx.D + (G.waveN % 2), q < 0.45 ? ['larva', 'larva', 'spitter'] : G.waveN % 3 ? ['larva', 'larva', 'reaper'] : ['larva', 'spitter', 'spitter']); }
     if (!G.rush && G.copyT <= 8) { G.rush = true; G.shake = Math.max(G.shake, 6); sfx('alarm', 0.6); say('rask', 'They\'re pouring in from every side! Hold on!'); ventWave(LAY.vIdx.D, ['larva', 'larva', 'reaper']); ventWave(LAY.vIdx.D + 1, ['larva', 'larva', 'spitter']); }
-    if (G.copyT <= 0) { G.copied = true; G.prog = null; sfx('level'); talk('mimer', 'Copy\'s done. Everything they know about us, we know too.'); talk('rask', 'Shaft\'s open to the sky next door. Everybody up, we\'re getting picked up.');
+    if (G.copyT <= 0) { G.copied = true; G.prog = null; sfx('level'); openLore('e3_docket', () => { talk('mimer', 'Copy\'s done. Everything they know about us, we know too. Including that.'); talk('rask', 'Ripe. Like we\'re fruit. Shaft\'s open to the sky next door. Everybody up, we\'re getting picked up.'); });
       G.phase = 'tosky'; G.waveT = 5; G.waveN = 0; G.obj = 'Get to the ice shaft and call the ship.'; return true; } }
   return false; }
+
+/* ---------- the story viewer: murals, letters, logs and Court records ---------- */
+/* painted art goes in lore/<id>.webp; list an id here once its file exists. Until then each entry uses its stand-in */
+const LORE_ART = new Set([]);
+const LORE = {
+  m_take:{ kind:'mural', title:'The taking', fall:['exp/mural.webp', '20% 50%'], text:'Hands reach down out of a black sky and close around the sun. Below them, people kneel in rows, every face turned up. Nobody is running.' },
+  m_light:{ kind:'mural', title:'The bright circle', fall:['exp/mural.webp', '80% 50%'], text:'A circle of gold leaf, worn down to bare stone in the middle where hands have touched it. Around it, small figures carry the light away in bowls, one bowl each, toward a door in the ground.' },
+  m_sowing:{ kind:'mural', title:'The sowing', fall:['exp/mural.webp', '30% 50%'], text:'Tall figures walk across an empty world and scatter seeds from their sleeves. Where the seeds land, small people stand up out of the dirt. The tall figures never look down.' },
+  m_harvest:{ kind:'mural', title:'The harvest', fall:['exp/mural.webp', '70% 50%'], text:'The same tall figures, later. They hold long curved blades against the sun and cut the light from it in strips. The small people stand in a field with their mouths open. The light goes into the blades, not into them.' },
+  m_flee:{ kind:'mural', title:'The flight', fall:['exp/mural2.webp', '10% 50%'], text:'Long ships rise out of a burning city, a lamp at every prow. The painter left one ship on the ground, dark, with its door open.' },
+  m_children:{ kind:'mural', title:'The children', fall:['exp/mural2.webp', '90% 50%'], text:'A blue world, painted with crushed stone that still shines. Big hands hold small figures out toward it, gently, like setting down something that might break. Carved small underneath: the sign for children.' },
+  m_bench:{ kind:'relief', title:'The Bench', text:'Seven judges carved in a row, faces smooth, no eyes. Each holds a ledger open. Below them, small round worlds hang on chains like fruit. One chain has been cut.' },
+  m_compact:{ kind:'relief', title:'The Compact', text:'A long table of light. On one side, the tall sowers from the Martian murals. On the other, the judges. Between them lies a single document, signed at the bottom for every world in the sky, by someone who was never there.' },
+  e1_r1:{ kind:'log', title:'Field log, Dr. Petra Ekdahl', text:'Day 19.\nAino says the gallery murals are a sequence, left to right, like a comic strip. I think she\'s right.\nSomething moves behind the east wall at night. Jonas taped his torch to his helmet and won\'t take it off. I\'m starting to see why. The things in the vents hate the light.\nKeep it on. Keep it on.' },
+  e1_r2:{ kind:'paper', title:'A torn page', text:'they took Marcus into the wall. we heard him for an hour.\nspare lamp batteries are in the third crate from the left.\nif you are reading this do not go deeper do not' },
+  e1_r3:{ kind:'paper', title:'Pinned to the tent', text:'Jonas,\nI\'ve gone into the hall of carvings. The door died with the generator, but the cell by the tent can wake it. Don\'t come after me alone.\nIf anyone from Earth turns up, give them this and tell Lind I was right. The writing on these walls is ours.\nAino' },
+  e2_r1:{ kind:'log', title:'Field log, Dr. Sami Haddad', text:'Aino went ahead to find the vault. I stayed to map the tunnels. That was a mistake.\nThese things don\'t run from the lamps like the small ones upstairs. They have guns. Real guns, grown out of their arms.\nTwo shells left and a lot of tunnel.\nIf you\'re from Earth: the vault is real. She was right about all of it.' },
+  e2_r2:{ kind:'carving', title:'Scratched into a coffin lid', text:'Under the old signs, someone has cut new letters with a knife:\nI HID WITH THE DEAD. THEY WERE KINDER.\n14 DAYS. NO FOOD.\nTELL MY MOTHER.\nR. K.' },
+  e3_record:{ kind:'record', title:'Court record, courier nine', text:'COURIER NINE TO THE BENCH.\nMATTER: SOWING SEVEN. LOCAL NAME: EARTH.\nTHE RECORD OF SOWING SEVEN IS INCOMPLETE.\nTHE FIRST HARVEST WAS NEVER FILED.\nWITHOUT THE FIRST FILING, NO LATER HARVEST MAY BE CLAIMED.\nREQUEST: AMEND THE RECORD BEFORE THE HEARING.\nTHE SEAL OF THE ARCHIVIST IS REQUIRED.' },
+  e3_pilot:{ kind:'record', title:'Flight recorder, courier nine', text:'DESCENT VECTOR LOST.\nHULL BREACHED. CARGO INTACT.\nTHE CARGO IS MORE IMPORTANT THAN THE COURIER.\nTHE CARGO IS MORE IMPORTANT THAN THE COURIER.\nTHE CARGO IS' },
+  e3_cell:{ kind:'carving', title:'Scratches on a cell wall', text:'Not Court writing. Uneven, cut with something blunt. MIMER translates:\n"We were Sowing Four. We filed every harvest on time. We paid what they asked.\nAsk them where we are now."' },
+  e3_docket:{ kind:'record', title:'Docket: Sowing Seven', text:'SOWING SEVEN.\nSEEDED: 71,400 LOCAL YEARS AGO.\nFIRST HARVEST: CONDUCTED. NOT FILED.\nSECOND HARVEST: PENDING.\nSTATUS: RIPE.\nNOTE OF THE ARCHIVIST: THE CHILDREN HAVE FOUND THE MARTIAN RECORDS. EXPEDITE.' } };
+const LORE_KIND = { mural:'Mural', relief:'Court relief', log:'Field log', paper:'Note', carving:'Carving', record:'Court record' };
+let loreAfter = null;
+function showLore(id){ const E = LORE[id], art = $('loreArt'); $('loreList').hidden = true; $('loreX').hidden = false; $('loreEye').textContent = `${LORE_KIND[E.kind]} · ${E.place || roomName(leader()) || ['', 'the temple', 'the vault', 'Triton'][LAY.mission]}`; $('loreT').textContent = E.title;
+  art.className = 'lore-art' + (E.kind === 'mural' ? ' mural' : ''); art.innerHTML = ''; art.hidden = false;
+  if (LORE_ART.has(id)) art.innerHTML = `<img src="lore/${id}.webp" alt="">`; else if (E.fall) art.innerHTML = `<img src="${E.fall[0]}" alt="" style="object-position:${E.fall[1]};aspect-ratio:16/7">`; else if (E.kind === 'relief') art.innerHTML = '<div class="lore-relief">Relief</div>'; else art.hidden = true;
+  const x = $('loreX'); x.className = 'lore-text ' + E.kind; x.textContent = E.text; $('loreN').textContent = G ? `Story found: ${G.lore.length} of ${G.loreTotal}` : ''; }
+function openLore(id, after){ if (!LORE[id]) { if (after) after(); return; } if (!G.lore.includes(id)) G.lore.push(id); LORE[id].place = LORE[id].place || roomName(leader()); G.loreOpen = true; loreAfter = after || null; mouse.down = false; $('loreGo').dataset.back = ''; showLore(id); $('loreGo').textContent = 'Continue'; $('lore').hidden = false; sfx('ui'); setTimeout(() => $('loreGo').focus(), 30); }
+function closeLore(){ if ($('lore').hidden) return; $('lore').hidden = true; if (G) { G.loreOpen = false; const f = loreAfter; loreAfter = null; if (f) f(); } cv.focus(); }
+function openJournal(){ const L = $('loreList'); $('loreEye').textContent = 'Journal'; $('loreT').textContent = 'What the squad has found'; $('loreArt').hidden = true; $('loreX').hidden = true; L.hidden = false;
+  L.innerHTML = G.lore.length ? G.lore.map(id => `<button type="button" data-id="${id}"><b>${LORE[id].title}</b><small>${LORE_KIND[LORE[id].kind]} · ${LORE[id].place || ''}</small></button>`).join('') : '<p class="sub">Nothing yet. Light the murals and pick up what the last people down here left behind.</p>';
+  for (const b of L.querySelectorAll('button')) b.addEventListener('click', () => { showLore(b.dataset.id); $('loreGo').textContent = 'Back'; loreAfter = null; $('loreGo').dataset.back = '1'; });
+  $('loreN').textContent = `Story found: ${G.lore.length} of ${G.loreTotal}`; $('loreGo').textContent = 'Close'; $('loreGo').dataset.back = ''; $('pause').hidden = true; $('lore').hidden = false; }
+$('loreGo').addEventListener('click', () => { if ($('loreGo').dataset.back === '1') { $('loreGo').dataset.back = ''; openJournal(); return; } if (G && G.paused) { $('lore').hidden = true; $('pause').hidden = false; return; } closeLore(); });
+$('jrnBtn').addEventListener('click', () => { if (G) openJournal(); });
 
 /* ---------- the script: rooms and objectives ---------- */
 function onEnter(id){
@@ -906,12 +971,13 @@ function script(dt){ const L = leader(); if (LAY.mission === 2 && script2(dt)) r
     if (it.kind === 'cell') { G.carry = true; G.wpnWas = G.wpn; G.wpn = 'pistol'; G.relT = 0; G.phase = 'carry'; G.waveT = 8; const b = G.actors.find(a => a.id === 'berg'); if (b) b.follow = true;
       talk('rask', 'Got the cell. Takes both hands, so I\'m down to my pistol. Cover me to that dead door.'); G.obj = 'Carry the power cell to the dead door of the hall of carvings.'; }
     if (it.kind === 'glyph') { G.lex.push(it.key); pop(it.x, it.y - 30, `New sign: ${GLYPH_EN[it.key]}`, '#7fe8ff'); sfx('level', 0.4); if (G.lex.length === 1) say('rask', 'A carved sign. Saarinen will know what it means. Grab every one you see.'); }
-    if (it.kind === 'core') podRead();
+    if (it.kind === 'note') openLore(it.lore, () => { if (G.lore.length === 1) bark('jrn', 'rask', touch ? 'Everything we find goes in the journal. It\'s in the pause menu.' : 'Everything we find goes in the journal. P opens it.'); });
+    if (it.kind === 'core') openLore('e3_record', podRead);
     if (it.kind === 'seal') { G.seal = true; pop(it.x, it.y - 30, 'The Archivist\'s seal', '#ffd27a'); say('rask', 'A Court seal. Somebody important lost this. Pocketing it.'); }
     if (it.kind === 'relic') { G.relic = true; say(tech() ? 'sato' : 'rask', 'A Martian shield generator. If things go sideways up top, this could buy Earth some breathing room.'); } }
   // murals: light them with the lamp to learn what a sign means
   for (const mu of G.murals) if (!mu.got && hyp(mu.x - L.x, mu.y - L.y) < 330 && inCone(mu.x, mu.y, 330) && !L.down) { mu.got = true; G.clues.push(mu.clue); sfx('level', 0.5);
-    say('rask', { take:'Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand.', light:'Mural. People bowing to a bright circle. Same sign as the sun. Light, then.', sowing:'Mural. Hands scattering seeds over an empty planet. The sign next to it is falling seeds.', harvest:'Mural. Tall figures cutting light out of a sun. That sign looks like a sickle.', flee:'Mural. Long ships lifting off while a city burns. The sign under it is an arrow pointing away.', children:'Mural. A blue planet, and small figures held in big hands. The sign is a small figure next to a big one.' }[mu.clue]); pop(mu.x, mu.y, `Clue: ${mu.clue}`, '#7fe8ff'); }
+    say('rask', { take:'Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand.', light:'Mural. People bowing to a bright circle. Same sign as the sun. Light, then.', sowing:'Mural. Hands scattering seeds over an empty planet. The sign next to it is falling seeds.', harvest:'Mural. Tall figures cutting light out of a sun. That sign looks like a sickle.', bench:'A Court relief. Seven judges and a lot of chained-up planets.', compact:'Another relief. Looks like a contract signing. Guess who wasn\'t invited.', flee:'Mural. Long ships lifting off while a city burns. The sign under it is an arrow pointing away.', children:'Mural. A blue planet, and small figures held in big hands. The sign is a small figure next to a big one.' }[mu.clue]); if (LAY.mission !== 3) pop(mu.x, mu.y, `Clue: ${mu.clue}`, '#7fe8ff'); openLore('m_' + mu.clue); break; }
   // the storeroom: a Martian lock, quick for Sato, slow for anyone else
   if (G.gate3 && !G.gate3.opening && !['hack', 'evac', 'board', 'out'].includes(G.phase)) { const near = hyp(L.x - G.gate3.x, L.y - G.gate3.y) < 120 && !L.down, T = tech();
     if (near) { if (!G.lockSaid) { G.lockSaid = 1; say(T ? 'sato' : 'rask', T ? 'Martian lock. Give me ten seconds to sweet-talk it.' : 'Martian lock. Stay close, this one\'s gonna take a while.'); } G.lockP += dt / (T ? 4 : 12); G.prog = { v:G.lockP, label:'Opening the lock' }; G.lockProg = 1;
@@ -941,7 +1007,7 @@ function footstep(m, n){ const out = inRoom(m, ROOMS[0], 1.05), side = n % 2 ? 1
   if (m === G.squad[0]) sfx(out ? 'sand' : 'step', 0.9); else if (Math.random() < 0.25) sfxAt(out ? 'sand' : 'step', m.x, m.y, 0.35); }
 function update(dt){ const L = leader();
   if (G.dlgQ.length) { G.lb += ((G.cine ? 1 : 0) - G.lb) * Math.min(1, dt * 4); return; }
-  if (G.decOpen || G.earthOv || G.choiceOpen) return;
+  if (G.decOpen || G.earthOv || G.choiceOpen || G.loreOpen) return;
   if (G.earth && !G.cine && !G.over) { const E = G.earth; let d = E.rate * dt * rnd(0.4, 1.6); const a = Math.min(E.sh, d); E.sh -= a; d -= a; E.v -= d;
     if (E.v <= 0.25 && !E.warned) { E.warned = true; G.earthOv = true; mouse.down = false; $('ewRelic').hidden = !G.relic; $('ewarn').hidden = false; return; }
     if (E.v <= 0) { E.v = 0; G.endKind = 'earth'; end(false); return; } }
@@ -1126,6 +1192,7 @@ function end(win){ if (G.over) return; G.over = true; mouse.down = false; const 
   const li = M3 ? [['', `Cave layout #${LAY.seed}`], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], ...fallen.map(m => ['bad', `${m.name} died on Triton`]),
       [G.core ? 'good' : 'bad', G.core ? 'The courier core was recovered' : 'The courier pod was left on the ice'], [G.bossDead ? 'good' : '', G.bossDead ? 'The Archivist was destroyed' : 'The Archivist still stands'], [G.seal ? 'good' : '', G.seal ? 'The Archivist\'s seal was found' : 'The seal was never found'], [G.copied ? 'good' : 'bad', G.copied ? 'The archive was copied' : 'The archive was not copied']] : [['', `Temple layout #${LAY.seed}`], ['', `Time: ${mm} min ${String(ss).padStart(2, '0')} s`], ['', `Kills: ${s.kills}, ${s.mine} of them yours`], ['', `Accuracy: ${acc}%`], [s.perfect ? 'good' : '', `Perfect reloads: ${s.perfect}`], [s.downs ? 'bad' : 'good', `Times someone went down: ${s.downs}`], [s.nest ? 'good' : '', s.nest ? 'The nest was destroyed' : 'The nest was left alone'], [G.map ? 'good' : '', G.map ? 'Saarinen\'s survey map was found' : 'Saarinen\'s survey map is still down there'], ...fallen.map(m => ['bad', `${m.name} died in the temple`]), ...(LAY.mission === 2 ? [[G.sigil && win ? 'good' : 'bad', G.sigil ? 'The Tharsis seal was found' : 'The seal is still in the vault'], ['', G.stays ? 'Saarinen stayed in the vault to tune the seal' : saarHere() && win ? 'Saarinen came home' : 'Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The Echo\'s inscription was decoded' : 'The Echo\'s inscription was not decoded'], ['', `Carved signs found: ${new Set(G.lex).size} of 7`]]
       : [[G.saarMet && win ? 'good' : '', G.saarMet ? 'Dr. Saarinen was brought home' : 'Dr. Saarinen is still down there'], [G.decoded ? 'good' : '', G.decoded ? 'The inscription was decoded' : G.decoded === false ? 'The inscription was only photographed' : 'Nobody read the inscription'], [G.relic ? 'good' : '', G.relic ? 'The Martian shield generator was recovered' : 'The storeroom was left sealed'], ['', `Carved signs found: ${new Set(G.lex).size} of 6`]])];
+  li.push([G.lore.length ? 'good' : '', `Story found: ${G.lore.length} of ${G.loreTotal}`]);
   $('endL').innerHTML = li.map(([c, t]) => `<li class="${c}">${t}</li>`).join(''); setTimeout(() => { $('end').hidden = false; $('again').focus(); }, win ? 400 : 1200); }
 
 /* ---------- drawing ---------- */
@@ -1256,11 +1323,13 @@ function render(){ const V = view(), W = cv.width, H = cv.height, L = leader(), 
   ctx.strokeStyle = 'rgba(70,227,200,.3)'; ctx.lineWidth = 4; ctx.setLineDash([16, 12]); if (near(PAD[0], PAD[1], 200)) { ctx.beginPath(); ctx.arc(PAD[0], PAD[1], 110, 0, TAU); ctx.stroke(); } if (near(SKY[0], SKY[1], 200)) { ctx.beginPath(); ctx.arc(SKY[0], SKY[1], 120, 0, TAU); ctx.stroke(); } ctx.setLineDash([]);
   for (const v of G.vents) { if (!near(v.x, v.y)) continue; if (!ICE && ok(IM.vent)) { spr(IM.vent, v.x, v.y, 84, v.a + Math.PI / 2, 1, true); if (v.pulse > 0) { ctx.strokeStyle = ICE ? `rgba(255,214,130,${0.6 * Math.min(1, v.pulse)})` : `rgba(255,79,154,${0.6 * Math.min(1, v.pulse)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(v.x, v.y, 30 + 8 * Math.sin(G.t * 10), 0, TAU); ctx.stroke(); } continue; } ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(v.a + Math.PI / 2); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(0, 4, 48, 28, 0, 0, TAU); ctx.fill(); ctx.fillStyle = ICE ? '#0b0f18' : '#0a0306'; ctx.beginPath(); ctx.ellipse(0, 0, 38, 20, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = ICE ? '#3a3220' : '#3a1c14'; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = ICE ? `rgba(255,214,130,${0.35 + 0.6 * Math.min(1, v.pulse)})` : `rgba(255,79,154,${0.25 + 0.6 * Math.min(1, v.pulse)})`; ctx.lineWidth = 2; ctx.stroke(); if (ICE) { ctx.strokeStyle = 'rgba(201,162,74,.6)'; ctx.lineWidth = 2; for (const sx of [-18, 0, 18]) { ctx.beginPath(); ctx.moveTo(sx, -12); ctx.lineTo(sx, 12); ctx.stroke(); } } ctx.restore(); }
   if (ok(IM.mural)) { const mw = IM.mural.naturalWidth, mh = IM.mural.naturalHeight;
-    for (const mu of G.murals) { if (!near(mu.x, mu.y, 200)) continue; ctx.save(); ctx.translate(mu.x + Math.cos(mu.a) * 26, mu.y + Math.sin(mu.a) * 26); ctx.rotate(mu.a - Math.PI / 2); ctx.globalAlpha = mu.got ? 1 : 0.8; if (mu.art === 'mural2' && ok(IM.mural2)) { const W2 = IM.mural2.naturalWidth, H2 = IM.mural2.naturalHeight, c0 = mu.crop[0] * W2, cw2 = (mu.crop[1] - mu.crop[0]) * W2; ctx.drawImage(IM.mural2, c0, 0, cw2, H2, -90, -30, 180, 180 * H2 / cw2 * 0.6); } else ctx.drawImage(IM.mural, -85, -26, 170, 170 * mh / mw * 0.6); ctx.restore(); if (mu.got) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, mu.x + Math.cos(mu.a) * 30, mu.y + Math.sin(mu.a) * 30, 70, '127,232,255', 0.25 + 0.1 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over'; } }
+    for (const mu of G.murals) { if (!near(mu.x, mu.y, 200)) continue; ctx.save(); ctx.translate(mu.x + Math.cos(mu.a) * 26, mu.y + Math.sin(mu.a) * 26); ctx.rotate(mu.a - Math.PI / 2); ctx.globalAlpha = mu.got ? 1 : 0.8; const LI = IM['Lm_' + mu.clue]; if (ok(LI)) { ctx.drawImage(LI, -92, -26, 184, 184 * ih(LI) / iw(LI)); }
+      else if (mu.art === 'relief') { ctx.fillStyle = '#1c1f28'; ctx.fillRect(-90, -24, 180, 66); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 4; ctx.strokeRect(-90, -24, 180, 66); ctx.fillStyle = 'rgba(216,221,230,.55)'; for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(-72 + i * 24, -4, 7, 10, 0, 0, TAU); ctx.fill(); } ctx.strokeStyle = 'rgba(201,162,74,.7)'; ctx.lineWidth = 2; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(-60 + i * 30, 26, 6, 0, TAU); ctx.stroke(); } }
+      else if (mu.art === 'mural2' && ok(IM.mural2)) { const W2 = IM.mural2.naturalWidth, H2 = IM.mural2.naturalHeight, c0 = mu.crop[0] * W2, cw2 = (mu.crop[1] - mu.crop[0]) * W2; ctx.drawImage(IM.mural2, c0, 0, cw2, H2, -90, -30, 180, 180 * H2 / cw2 * 0.6); } else ctx.drawImage(IM.mural, -85, -26, 170, 170 * mh / mw * 0.6); ctx.restore(); if (mu.got) { ctx.globalCompositeOperation = 'lighter'; glow(ctx, mu.x + Math.cos(mu.a) * 30, mu.y + Math.sin(mu.a) * 30, 70, '127,232,255', 0.25 + 0.1 * Math.sin(t * 2)); ctx.globalCompositeOperation = 'source-over'; } }
     const C = LAY.carve; if (C && near(C.x, C.y, 400)) { ctx.save(); ctx.translate(C.x + Math.cos(C.a) * 34, C.y + Math.sin(C.a) * 34); ctx.rotate(C.a - Math.PI / 2); for (const sx of [-1, 1]) ctx.drawImage(IM.mural, sx < 0 ? -C.len / 2 : 0, -34, C.len / 2, 68); ctx.restore();
       ctx.globalCompositeOperation = 'lighter'; glow(ctx, C.x + Math.cos(C.a) * 40, C.y + Math.sin(C.a) * 40, C.len * 0.6, '127,232,255', (G.decoded ? 0.4 : 0.22) + 0.08 * Math.sin(t * 1.6)); ctx.globalCompositeOperation = 'source-over'; } }
   for (const g of G.gates) if (g.open < 1) drawGate(g);
-  for (const it of G.items) { if (it.got || !near(it.x, it.y)) continue; const by = Math.sin(t * 3 + it.x) * 3; ctx.globalCompositeOperation = 'lighter'; glow(ctx, it.x, it.y + by, 34, it.kind === 'cell' ? '255,181,71' : it.kind === 'med' ? '120,255,170' : it.kind === 'map' || it.kind === 'glyph' || it.kind === 'relic' || it.kind === 'core' || it.kind === 'cryo' ? '127,232,255' : it.kind === 'seal' ? '255,214,130' : '255,210,140', 0.5); ctx.globalCompositeOperation = 'source-over';
+  for (const it of G.items) { if (it.got || !near(it.x, it.y)) continue; const by = Math.sin(t * 3 + it.x) * 3; ctx.globalCompositeOperation = 'lighter'; glow(ctx, it.x, it.y + by, 34, it.kind === 'cell' ? '255,181,71' : it.kind === 'med' ? '120,255,170' : it.kind === 'map' || it.kind === 'glyph' || it.kind === 'relic' || it.kind === 'core' || it.kind === 'cryo' ? '127,232,255' : it.kind === 'seal' ? '255,214,130' : it.kind === 'note' ? '255,240,210' : '255,210,140', 0.5); ctx.globalCompositeOperation = 'source-over';
     if (it.kind === 'map') { ctx.save(); ctx.translate(it.x, it.y + by); ctx.rotate(-0.3); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(-15, -11, 30, 22); ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 2; ctx.strokeRect(-15, -11, 30, 22); ctx.strokeStyle = 'rgba(120,70,40,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-2, -4); ctx.lineTo(-2, 5); ctx.lineTo(9, 5); ctx.moveTo(4, -7); ctx.lineTo(4, -1); ctx.stroke(); ctx.restore(); }
     else if ((it.kind === 'flamer' && !ok(IM.flamer)) || it.kind === 'launcher') drawWpnIcon(it.kind, it.x, it.y + by);
     else { const wp = ['shotgun', 'lance', 'flamer', 'cryo'].includes(it.kind); spr(IM[it.kind], it.x, it.y + by, wp ? 60 : it.kind === 'core' || it.kind === 'seal' ? 34 : 38, wp ? 0.9 : it.kind === 'core' ? t : 0, 1, false); } }
@@ -1471,6 +1540,7 @@ $('ewAbort').addEventListener('click', () => { $('ewarn').hidden = true; G.earth
 $('resume').addEventListener('click', () => setPause(false));
 $('quit').addEventListener('click', () => { $('pause').hidden = true; if (EMBED) { postResult('abort'); return; } G = null; $('menu').hidden = false; });
 applyMap(genMap(1)); resize(); buildMap(); makeArt();
+for (const id of LORE_ART) if (id.startsWith('m_')) { SRC['L' + id] = `lore/${id}.webp`; left++; }
 for (const key in SRC) { const im = new Image(); im.onload = im.onerror = () => { left--; $('load').textContent = left ? `Loading images … ${Object.keys(SRC).length - left} of ${Object.keys(SRC).length}` : 'Ready. Choose two and land.'; if (!left) { $('go').disabled = pick.length < 1; if (EMBED) { const sq = (EMB.get('squad') || '').split(',').filter(id => REC[id] || ALIAS[id]).slice(0, 2); pick = sq; $('menu').hidden = true; start(sq); } } }; im.src = SRC[key]; IM[key] = im; }
 requestAnimationFrame(loop);
 window.__P = { get G(){ return G; }, setMission(n){ MISSION = n; }, chooseSeal, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };

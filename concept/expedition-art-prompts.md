@@ -121,6 +121,107 @@ an empty ancient launch cradle for a long spaceship, seen from directly above, t
 a long ancient carved stone relief seen straight from the front, red-brown stone, long slender ships lifting from cradles while a city burns behind them, the ships fly toward a small blue planet, small figures held in large hands, faint cyan glow in the carvings, flat lighting
 ```
 
+## Story screens: murals, letters and records (all expeditions)
+When the lamp finds a mural, or the squad picks up a letter, a log or a Court record, the game pauses and opens it over the screen. Everything found is kept in the journal (pause menu). These screens already work. The text is written in the game, so the images must have **no text or lettering** in them. Until an image arrives, murals show a crop of the old mural and letters show the text on its own.
+
+Save them as `lore/<file>.png`. **Wide, 16:9** (for example 1600 × 900), and **no green background**: these are full pictures, not sprites. Use this style first in every prompt:
+```
+Wide cinematic illustration, painterly semi-realistic digital painting, moody dramatic lighting, rich detail, no text, no letters, no watermark,
+```
+
+### Murals (priority 1): a carved and painted wall seen straight on, lit by a single lamp
+**Expedition 1, the gallery**
+
+`m_take.png`, *The taking*
+```
+an ancient carved and painted stone mural on a red Martian temple wall seen straight on, lit by one warm lamp beam: enormous dark hands reaching down out of a black sky and closing around a golden sun, below them rows of small kneeling people with their faces turned up, nobody running, faded ochre, gold leaf and soot black, cracks and chipped paint
+```
+
+`m_light.png`, *The bright circle*
+```
+an ancient carved and painted stone mural on a red Martian temple wall seen straight on, lit by one lamp: a large circle of gold leaf worn down to bare stone in the middle where hands have touched it, small figures around it carrying light away in bowls, one bowl each, walking toward a dark door in the ground
+```
+
+**Expedition 2, the Vault**
+
+`m_sowing.png`, *The sowing*
+```
+an ancient carved and painted stone mural seen straight on, lit by one lamp: very tall thin robed figures walking across an empty barren world, scattering glowing seeds from their sleeves, where the seeds land small human figures stand up out of the dirt, the tall figures never look down, ochre, pale gold and deep blue paint, cracked
+```
+
+`m_harvest.png`, *The harvest*
+```
+an ancient carved and painted stone mural seen straight on, lit by one lamp: the same very tall robed figures holding long curved sickle blades against a sun, cutting light from it in strips that flow into the blades, small human figures standing in a field below with faces up and mouths open, unsettling, ochre and gold paint, cracked stone
+```
+
+`m_flee.png`, *The flight*
+```
+an ancient carved and painted stone mural seen straight on, lit by one lamp: long slender ships rising out of a burning stone city, a small lamp at every prow, one ship left behind on the ground, dark, with its door open, fire painted in red ochre, ships in pale gold
+```
+
+`m_children.png`, *The children*
+```
+an ancient carved and painted stone mural seen straight on, lit by one lamp: a blue planet painted with shimmering crushed stone, two enormous gentle hands holding small human figures out toward it as if setting down something fragile, a small carved sign below the scene, tender and sad
+```
+
+**Triton (Expedition 3), Court reliefs**
+
+`m_bench.png`, *The Bench*
+```
+an alien relief carved in dark grey stone inlaid with gold, set into an ice cave wall and seen straight on, frost on the edges: seven tall robed judges in a row with smooth eyeless faces, each holding an open ledger, below them small round planets hanging on chains like fruit, one chain cut, cold blue light
+```
+
+`m_compact.png`, *The Compact*
+```
+an alien relief carved in dark grey stone inlaid with gold, set into an ice cave wall and seen straight on: a long table made of light, on one side very tall thin robed sowers, on the other side eyeless robed judges, between them a single long scroll, cold blue light and frost
+```
+
+### Letters, logs and records (priority 2): a still image shown above the text
+`e1_r1.png`, Dr. Ekdahl's field log
+```
+a cracked rugged field datapad lying in red Martian dust beside an outstretched gloved hand, its screen glowing faint cyan, a helmet lamp still burning nearby, dark temple floor, close-up
+```
+
+`e1_r2.png`, the torn page
+```
+a torn page from a paper notebook on a dark stone floor, blood-smeared fingerprints, scattered spare lamp batteries, a broken crate in the background, harsh torch light
+```
+
+`e1_r3.png`, Aino's note on the tent
+```
+a handwritten note pinned to the canvas of a battered expedition tent with a knife, a field camp in a dark Martian temple hall behind it, a lantern hanging from the tent pole
+```
+
+`e2_r1.png`, Dr. Haddad's field log
+```
+a field datapad and an empty shotgun lying in a dark alien tunnel lined with ribbed organic walls, two spent shells beside it, faint pink glow from deeper in the tunnel
+```
+
+`e2_r2.png`, the coffin lid
+```
+an ancient stone coffin lid in a burial chamber, old carved signs along the edge and new rough letters scratched into it with a knife, a dead torch beside it, dust and silence
+```
+
+`e3_record.png`, Court record, courier nine
+```
+a glowing holographic alien court document hovering above a cracked ivory and gold courier capsule on blue ice, lines of golden light symbols, frost in the air, cold blue cave
+```
+
+`e3_pilot.png`, the flight recorder
+```
+an alien flight recorder, a small gold and black cube half buried in blue ice inside a crashed capsule, a single pulsing gold light, wreckage and frost around it
+```
+
+`e3_cell.png`, scratches on a cell wall
+```
+a narrow alien prison cell carved from dark stone and ice, uneven scratches cut deep into the wall by something blunt, an empty shackle on the floor, cold light from the corridor
+```
+
+`e3_docket.png`, Docket: Sowing Seven
+```
+a vast dark alien archive hall, endless walls of small glowing slots in gold and cyan, one huge holographic page floating in the middle showing a small blue planet, Earth, with golden symbols around it, ominous and quiet
+```
+
 ## New for Expedition 3: Triton (December 2026)
 Triton now runs on the new expedition engine. Everything below is drawn in code until your image arrives: the Court's own troops, the ice crystals, the courier pod and the archive. Use the shared top-down style and the green background further down. Send them as PNG with the file names below. The floor and walls are the Mars tiles tinted blue, so no new tiles are needed.
 
