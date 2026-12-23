@@ -37,6 +37,7 @@ Live: https://kmatiq.github.io/LightReapers/ (the game) and `/prototyp.html` (th
 | `concept/expedition-art-prompts.md` | Missing images and their prompts. Also `turret-art-prompts.md`, `sound-prompts.md` |
 | `concept/exp`, `skepp`, `torn`, `portratt`, `lore` | Art: expeditions, ships, turrets, portraits, story screens |
 | `concept/musik`, `ljud`, `vo`, `intro` | Music, sound effects, voices, intro |
+| `tests` | Bots, map checks and story checks |
 
 Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps them. Search by function name instead of reading them whole: they are large, with very long lines.
 
@@ -57,7 +58,7 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 
 ## Checks before pushing
 
-There is no test suite in the repository. Use Playwright on pages wrapped the way the workflow does it, served over HTTP. `window.__P` in the expedition engine exposes state for tests.
+Run `node tests/run.js` (about two minutes; `tests/README.md` lists what each test covers). It wraps the pages the way the workflow does. `window.__P` in the expedition engine exposes state, and `tests/lib.js` adds handles into the main game. Add or update a test when the rules change.
 
 - Both scripts parse, and there are no page errors or 404s.
 - After map or mission changes: generate about 30 maps for each affected mission, and check that every room, objective and item can be reached.
