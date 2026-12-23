@@ -2,6 +2,71 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
+## What is still missing (23 December 2026): 39 images
+
+Everything else in the game already uses your art. Best order to make them in:
+
+| Order | What | Files | Prompts under |
+|---|---|---|---|
+| 1 | Triton: the enemies (5) | `usher`, `notary`, `marshal`, `archivist`, `beacon` | New for Expedition 3 |
+| 2 | Chapter 3 ships (3) | `sower`, `exile`, `lantern` | New ships in space, below |
+| 3 | Chapter 2 squad portraits (4) | `kade`, `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
+| 4 | Murals and reliefs (3) | `m_harvest`, `m_bench`, `m_compact` | Story screens |
+| 5 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
+| 6 | Triton: the rooms and items (9) | `prop_prism`, `prop_ice`, `prop_pod`, `prop_stack`, `prop_shard`, `item_core`, `item_seal`, `item_cryo`, `vent_court` | New for Expedition 3 |
+| 7 | Small things (6) | `drone`, `mite`, `cargo`, `fighter`, `item_note`, `mimer` | New ships in space, below |
+
+## New ships in space (green background)
+Seen from directly above, **nose toward the top of the image**, square, flat green background (#00FF00). Put this first in every prompt:
+```
+Top-down game sprite of a spaceship, seen exactly from directly above, nose pointing toward the top of the image, centered with margin, semi-realistic digital painting, detailed, isolated on a perfectly flat solid pure green background (#00FF00), no shadow, no glow, no text,
+```
+
+**A Sower** (`sower.png`), tall image, about 1:2. The big one: it looks like the ships in your mural *The flight*, but older and paler
+```
+a very long slender ancient alien ship, pale ivory and worn gold hull like old bone, a needle-thin bow ending in a single bright white lamp at the very tip, swept curved fins at the stern like a reed boat, fine engraved lines along the hull, no windows, serene and menacing, symmetrical
+```
+
+**Vael's ship** (`exile.png`)
+```
+a small alien court vessel stripped of its rank, black angular armoured hull with thin gold trim, the gold emblems scratched off with deep gouges, one damaged wing, exposed cables, a small pale blue cockpit light, dignified but battered
+```
+
+**Lantern** (`lantern.png`), small in the game, so keep the shape simple
+```
+a small alien drone shaped like an old lantern, a hexagonal dark bronze frame around a big warm white glass core, short curved hooks at the corners, simple bold silhouette
+```
+
+**Harvester drone** (`drone.png`), the most common enemy in the game, tiny on screen: one bold shape
+```
+a small biomechanical alien attack drone, dart-shaped dark purple and black chitin body, two short forward-curved blades, one glowing magenta eye at the front, simple bold silhouette
+```
+
+**Harvester mite** (`mite.png`), even smaller
+```
+a tiny biomechanical alien shard creature, arrowhead-shaped black and purple shell, a single glowing magenta slit along the middle, very simple bold silhouette
+```
+
+**Cargo drone** (`cargo.png`)
+```
+a small unmanned human cargo hauler, boxy white and grey frame carrying two orange containers, four small round engines, practical and worn
+```
+
+**Earth fighter** (`fighter.png`)
+```
+a small unmanned human escort fighter, compact white and grey hull with teal stripes, short swept wings, twin guns, simple bold silhouette
+```
+
+**Page to pick up** (`item_note.png`), lies on the floor in the expeditions
+```
+a crumpled handwritten notebook page seen from directly above, cream paper with faint illegible lines, a torn corner, a small dark stain
+```
+
+**MIMER** (`mimer.png`), portrait 5:6, **no green background**. Optional: today MIMER is an animated eye drawn in code
+```
+Portrait of a friendly ship AI shown on a dark cockpit screen: a glowing cyan circular eye made of thin concentric rings and fine light particles, a hint of a warm smile in the curve of the lines, dark blue background, cinematic, no text
+```
+
 ## New for the prototype "The Landing" (December 2026)
 These are the last things in the squad-shooter prototype that are still drawn in code. Everything else there already uses your images. Use the shared top-down style and the green background further down, as for all props. Send them as PNG with the file names below, and I wire them in.
 
