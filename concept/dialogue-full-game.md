@@ -414,8 +414,7 @@ Story lines play at the start of each round.
 | L-49 | Berg | pause | The door to her hall died with our generator. That power cell by the tent could wake it. | Same scene |
 | L-50 | Rask | pause | Got the cell. Takes both hands, so I'm down to my pistol. Cover me to that dead door. | Picking up the power cell (replaces L-30) |
 | L-51 | Rask | pause | Cell's in. Door's waking up. Weapons back up, people. | The cell wakes the door to the hall of carvings |
-| L-52 | Rask | radio | Murals. Sweep your lights over them. Saarinen's gonna want every pixel. | Entering the gallery |
-| L-53 | Rask | radio | Mural. Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand. / Mural. People bowing to a bright circle. Same sign as the sun. Light, then. | Lighting a mural with the lamp |
+| L-53 | Rask | radio | Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand. / People bowing to a bright circle. Same sign as the sun. Light, then. | After studying the mural in its circle |
 | L-54 | Rask | radio | A carved sign. Saarinen will know what it means. Grab every one you see. | First carved sign picked up |
 | L-55 | Osei | radio | Statues along the walls. Call me paranoid, but I don't like statues that watch me. | Entering the colonnade, if Osei is along |
 | L-56 | Sato | radio | Wait, they're not hunting us. They're scanning us. Almost like they're confused... like they recognise something. | The statue scans for the first time, if Sato is along |
