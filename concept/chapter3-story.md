@@ -127,7 +127,7 @@ Then the Sowers start doing what they never needed permission for.
 
 ## Act 1 · Released (rounds 1–4)
 
-**Built into the game (December 2026).** Exact lines: `dialogue-full-game.md`, section 13. In play: the lanterns count stations in round 1 (only the player can stop them), Vael's ship is escorted in round 2, the lanterns drain stations in round 3 (more of them, the more they counted), and a Sower digs for the gate on Mars in round 4. The game stops after round 4 until expedition 4 is built.
+**Built into the game (December 2026).** Exact lines: `dialogue-full-game.md`, section 13. In play: the lanterns count stations in round 1 (only the player can stop them), Vael's ship is escorted in round 2, the lanterns drain stations in round 3 (more of them, the more they counted), and a Sower digs for the gate on Mars in round 4. Act 1 ends with expedition 4.
 
 ### Round 1 · A quiet year
 - **Okoro:** One year of quiet. First one in a hundred and one. I keep waiting for a clerk to read me my rights.
@@ -158,6 +158,8 @@ Then the Sowers start doing what they never needed permission for.
 ---
 
 ## Expedition 4 · The Singing Seal (after round 4)
+
+**Built into the game (December 2026).** Exact lines: `dialogue-full-game.md`, section 14. Added while building: lanterns drain the captain's lamp, the squad breaks a docked Sower ship loose from its moorings, and the colossus from Expedition 2 wakes and fights on our side.
 
 Back on the new expedition engine: the Mars temple and the Vault, a hundred years older. Dust over the murals the first squad lit. Vega Rask's old supply crates in the shaft.
 

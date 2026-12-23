@@ -555,3 +555,35 @@ If MIMER was handed to the Court in Chapter 2, Okoro or Juno speaks instead unti
 | C3-15 | Saarinen *or* MIMER | You bought me time. Not much. Come down here, Captain. *(if the gate opened: It's open a crack. I have my hand in the door, so to speak. Please hurry.)* / The gate held. It won't hold twice. *(or: The gate is open a crack, and it's getting wider.)* | You survive round 4 |
 | C3-16 | Okoro, Juno | Rask. Take a squad to Mars. / Back into the basement. It's practically a family tradition. | End of act 1 |
 
+## 14. Expedition 4: The Singing Seal (Chapter 3, after round 4)
+
+Two versions of the vault: **A** if Saarinen stayed with the seal in Chapter 1, **B** if she came home.
+
+| # | Who | Type | Line | Trigger |
+|---|---|---|---|---|
+| X4-01 | Juno | pause | Same landing site. Same rocks. Vega's report says it smelled of dust and bad decisions. She wasn't wrong. | Landing |
+| X4-02 | MIMER | pause | The Sowers are cutting in from above. If they reach the seal, they get their beacon back, and everyone they know gets our address. | The gate opens |
+| X4-03 | Juno | pause | Then we get there first, and we shut that gate for good. | Stepping inside |
+| X4-04 | Juno, MIMER | pause | Vega lit these. A hundred years ago, and they were still burning when we landed. / Until just now. Those lanterns are draining them, and the door runs on that light. Shoot them down. | The light wells |
+| X4-05 | MIMER | radio | It's drinking your lamp, Captain! Shoot it, or stand by something bright to recharge. | A lantern drains your lamp for the first time |
+| X4-06 | Juno | radio | There she goes. A hundred years old and she lights first time. | All lanterns at the wells are down |
+| X4-07 | Juno | radio | Supply crates. Stencilled "V. Rask". She left us a present. | Vega's cache |
+| X4-08 | MIMER | radio | Careful. The tall one with the blade is a Tender. The Sowers use them for the crops that argue. | The diggers' cut |
+| X4-09 | Second | radio | When that blade lights up, get out of its arc! | A Tender's first swing |
+| X4-10 | Juno, MIMER | pause | These cradles were empty for seventy thousand years. / That's a Sower ship. It's feeding its light into the door to hold it shut. Break the three moorings and it has to leave. | The hangar |
+| X4-11 | Juno | radio | That's it, off you go! And stay out! | The Sower ship leaves |
+| X4-12 | Juno, MIMER | pause | The colossus. Still kneeling. Vega's report says don't shoot it, light it. / It's scanning you, Captain. It's... it recognised you. It has a word for you. "Children." | The guardian's hall |
+| X4-13 | Juno | radio | It's getting up. And it's not looking at us. Oh, I like this one. / Hall's clear. Hold the door for us, big guy. | The colossus rises / the hall is clear |
+| X4-14 A | Saarinen, Juno | pause | You have her way of standing, you know. Vega's. As if the room owes you money. / Dr. Saarinen. You've been down here a hundred years. / The seal kept me. Or it kept what I sounded like. Most days I can't tell the difference. / The gate can be shut for good. But it takes everything the seal is holding, and that includes me. / Three in, three out. It's the family rule. / I've been the lock for a hundred years. Let me be the key, once. Just keep them off me while I turn. | The vault |
+| X4-14 B | MIMER, Saarinen, Mira *or* Juno | pause | There's a recording on the pedestal. It started when you walked in. / If you can hear this, I'm long gone, and they came back. I hoped they wouldn't. I'm a scientist, so I left instructions. / Turn the inner ring until the singing stops. It takes a while. They will try to stop you. / Inner ring. Got it. I'll turn, you shoot. *(without a technician, Juno: Turn the ring, shoot the monsters. I can do two things.)* | The vault |
+| X4-15 | Saarinen *or* MIMER | radio | I can't turn it if they're pulling at me! Come back! *(B: It's stopped turning. You need to be in the vault, Captain!)* | You leave the vault during the hold-out |
+| X4-16 | Saarinen *or* MIMER | radio | Nearly. Oh, it's heavy. Nearly. *(B: Nearly there! They know it, too!)* | Nine seconds left |
+| X4-17 A | Saarinen, MIMER | pause | There. It's... quiet. I'd forgotten quiet. / Tell Erik... no. He knows. / The gate's signature is gone. Not faint. Gone. And so is hers. | The gate shuts |
+| X4-17 B | MIMER, Saarinen | pause | It's stopped singing. The gate's signature is gone. Not faint. Gone. / If it worked, you'll hear nothing at all. That's the best sound in the world. Thank you. | The gate shuts |
+| X4-18 | Juno | pause | Now the roof's going, too. Out! Everybody out! | Right after |
+| X4-19 | Juno | radio | Three in, three out. And one who chose to stay. Go. *(B: That's everyone. Let the old place sleep.)* | Boarding |
+| X4-20 | Okoro, MIMER, Vael | pause | Mars is quiet. Properly quiet, for the first time in a century. / They lost their beacon. So now they'll have to do this the slow way. I'd enjoy that more if I knew what the slow way was. / «THERE IS AN ENTRY IN THE DOCKET YOU SHOULD HEAR.» | Back home; end of act 1 |
+| X4-21 | Juno, MIMER, Juno | pause / radio | A mural. Vega listed every one of these in her report. This one isn't on the list. / The paint is newer than the rest. By about seventy thousand years. / *(after studying it)* That's them. Vega, Osei, all of them. Somebody down here missed them. | The mural at the light wells |
+
+The five story pages (*The visitors*, *On top of the crates*, *Recording*, *Last recording*, *Digging order*) are in the code under `LORE` as `m_visitors` and `e4_…`. Three of them have an A and a B version.
+

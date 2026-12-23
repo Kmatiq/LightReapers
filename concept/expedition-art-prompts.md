@@ -2,19 +2,55 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## What is still missing (23 December 2026): 39 images
+## What is still missing (23 December 2026): 41 images
+
+Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`. New since then: the seven for expedition 4 (row 2).
 
 Everything else in the game already uses your art. Best order to make them in:
 
 | Order | What | Files | Prompts under |
 |---|---|---|---|
 | 1 | Triton: the enemies (5) | `usher`, `notary`, `marshal`, `archivist`, `beacon` | New for Expedition 3 |
-| 2 | Chapter 3 ships (3) | `sower`, `exile`, `lantern` | New ships in space, below |
+| 2 | Expedition 4, The Singing Seal (7) | `tender`, `anchor`, `m_visitors`, `e4_vega`, `e4_rec1`, `e4_rec2`, `e4_order` | Expedition 4, below |
 | 3 | Chapter 2 squad portraits (4) | `kade`, `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
-| 4 | Murals and reliefs (3) | `m_harvest`, `m_bench`, `m_compact` | Story screens |
+| 4 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
 | 5 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
 | 6 | Triton: the rooms and items (9) | `prop_prism`, `prop_ice`, `prop_pod`, `prop_stack`, `prop_shard`, `item_core`, `item_seal`, `item_cryo`, `vent_court` | New for Expedition 3 |
-| 7 | Small things (6) | `drone`, `mite`, `cargo`, `fighter`, `item_note`, `mimer` | New ships in space, below |
+| 7 | Small things (5) | `mite`, `cargo`, `fighter`, `item_note`, `mimer` | New ships in space, below |
+
+## Expedition 4: The Singing Seal
+**The Tender** (`tender.png`), green background, top-down, facing up, with the shared top-down style. A Sower's guard, the first of the tall ones the player meets
+```
+a very tall slender robed alien seen from directly above, long flowing ivory robes with worn gold embroidery spreading behind it, a smooth pale elongated head with one dark hollow eye, holding a huge curved harvest scythe made of pale gold with a glowing white blade sweeping across the front, serene and frightening
+```
+
+**The mooring** (`anchor.png`), green background, top-down, symmetrical
+```
+an alien mooring clamp seen from directly above, three thick ivory and bronze claws gripping the floor at even angles, a round pale gold housing in the middle with a bright warm white glass core, worn engraved rings, symmetrical
+```
+
+**Pictures for the story screens** (16:9, no green, no text, with the story-screen style):
+
+`m_visitors.png`, *The visitors*
+```
+an ancient-looking mural on a red Martian temple wall seen straight on, but the paint is fresh and the brushwork is more human and tender than the old ones: three small figures with backpacks walking into the dark, each holding up a glowing lamp, a fourth woman with red hair sitting by the wall watching them go, a small lamp of her own in her lap, ochre, deep blue and gold
+```
+`e4_vega.png`, Vega Rask's note
+```
+a folded handwritten note pinned under a flare on top of dusty military supply crates in a dark Martian temple room, a hundred years of red dust over everything, one lamp beam falling on the note
+```
+`e4_rec1.png`, Saarinen's recording
+```
+an old scuffed field recorder with a small glowing red light standing on a stone ledge beside a humming ancient machine that gives off soft cyan light, a tin cup and a blanket next to it, lonely and warm
+```
+`e4_rec2.png`, the last recording
+```
+a hand with paint on the fingers resting on an old field recorder, small clay bowls of ochre and blue paint beside it, a half-finished mural out of focus behind, soft lamp light, intimate and sad
+```
+`e4_order.png`, the Sowers' digging order
+```
+a tall thin slab of polished ivory hanging in the air in a dug-out tunnel, covered in flowing golden light symbols, a colossal digging beam burning down through the rock behind it, dust and glowing embers
+```
 
 ## New ships in space (green background)
 Seen from directly above, **nose toward the top of the image**, square, flat green background (#00FF00). Put this first in every prompt:
