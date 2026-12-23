@@ -182,6 +182,14 @@ Back on the new expedition engine: the Mars temple and the Vault, a hundred year
 
 ## Act 2 · The Appeal (rounds 5–8)
 
+**Built into the game (December 2026).** Exact lines: `dialogue-full-game.md`, section 15; they replace the draft lines below. In play:
+- **Round 5:** Vael reads the twelve entries aloud in open space. Lanterns that latch onto the ship stop the reading, and the stations cannot help.
+- **Round 6:** the appeal is served by holding position at each of the three Sower gates. A served gate sends nothing more that round. Serving all three is what files the appeal, so it decides whether the Court comes in round 10.
+- **Round 7:** the lanterns fly home. Nobody shoots them; you stay in their light until MIMER has the line. Lose them, and the Sower arrives much earlier in round 8.
+- **Round 8:** three locks on the Granary at the far edge of the map, while the stations hold home.
+- Shutting the gate on Mars in Expedition 4 now wins back the worlds that fell in act 1. Leaving it open lets enemies keep coming out of Mars.
+- Saved for act 3: `docketRead`, `filed`, `trailFound`, `marsClosed` in the run, and `ch3act2` in the save.
+
 ### Round 5 · The docket
 - Vael reads the docket aloud, sowing by sowing. Most end with «HARVESTED. FILED.»
 - **Vael:** «SOWING FOUR. HARVESTED. FILED. STORED.»

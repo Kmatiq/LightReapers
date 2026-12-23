@@ -582,8 +582,31 @@ Two versions of the vault: **A** if Saarinen stayed with the seal in Chapter 1, 
 | X4-17 B | MIMER, Saarinen | pause | It's stopped singing. The gate's signature is gone. Not faint. Gone. / If it worked, you'll hear nothing at all. That's the best sound in the world. Thank you. | The gate shuts |
 | X4-18 | Juno | pause | Now the roof's going, too. Out! Everybody out! | Right after |
 | X4-19 | Juno | radio | Three in, three out. And one who chose to stay. Go. *(B: That's everyone. Let the old place sleep.)* | Boarding |
-| X4-20 | Okoro, MIMER, Vael | pause | Mars is quiet. Properly quiet, for the first time in a century. / They lost their beacon. So now they'll have to do this the slow way. I'd enjoy that more if I knew what the slow way was. / «THERE IS AN ENTRY IN THE DOCKET YOU SHOULD HEAR.» | Back home; end of act 1 |
+| X4-20 | Okoro, MIMER, Vael | pause | Mars is quiet. Properly quiet, for the first time in a century. / They lost their beacon. So now they'll have to do this the slow way. I'd enjoy that more if I knew what the slow way was. / «THERE IS AN ENTRY IN THE DOCKET YOU SHOULD HEAR.» | Back home, or if you never go; end of act 1. Act 2 starts from the build phase |
+| X4-22 | Okoro | pause | They've pulled back from *(the fallen worlds)*. Our bases there are gone, but the sky is ours again. Rebuild what you can. | Same, if the gate was shut and worlds had fallen |
 | X4-21 | Juno, MIMER, Juno | pause / radio | A mural. Vega listed every one of these in her report. This one isn't on the list. / The paint is newer than the rest. By about seventy thousand years. / *(after studying it)* That's them. Vega, Osei, all of them. Somebody down here missed them. | The mural at the light wells |
 
 The five story pages (*The visitors*, *On top of the crates*, *Recording*, *Last recording*, *Digging order*) are in the code under `LORE` as `m_visitors` and `e4_…`. Three of them have an A and a B version.
 
+## 15. Chapter 3: Grown Wild, act 2, The Appeal (rounds 5–8)
+
+| # | Who | Line | Trigger |
+|---|---|---|---|
+| C3-17 | Vael, Juno, Vael, MIMER | «I WILL READ THE DOCKET. TWELVE ENTRIES. IT MUST BE READ IN OPEN SPACE. THAT IS THE RULE.» / Judge, there's a whole wave coming in. / «THEN DO NOT LET IT INTERRUPT.» / The lanterns are going for Vael's ship. The reading stops when one of them latches on, and the stations can't fire that close to a friend. Stay with the Judge, Smith. | Round 5 |
+| C3-18 | Vael | «I HAVE LOST MY PLACE. I WILL READ THAT ENTRY AGAIN.» | A lantern stays on Vael for twelve seconds, the first time |
+| C3-19 | Vael, Juno, MIMER | «SOWING FOUR. HARVESTED. FILED. STORED.» / Stored. Not dead. Stored. / That word is in the Triton archive, too. It only ever points to one place. They call it the Granary. | Entry four is read, or the round ends before that |
+| C3-20 | Okoro | Seven. That's us. | Entry seven is read |
+| C3-21 | Vael, Okoro | «END OF DOCKET.» / Four of them gone. Seven still on somebody's shelf. And us. | All twelve entries are read |
+| C3-22 | Vael | «I WAS STOPPED AFTER *(number)* ENTRIES. I WILL READ YOU THE REST TONIGHT.» | The round ends before that |
+| C3-23 | Juno, Vael, Juno, Vael, Okoro | The Sowers walked out of the Compact. So who owns what they put in storage? / «NO ONE. A CLAIM ENDS WHEN ITS HOLDER LEAVES. BUT SOMEONE MUST FILE.» / We beat them with paperwork once. Let's file some more. *(if the trial was adjourned: Paperwork almost got us killed last time. Let's see it work for us.)* / «AN APPEAL IS SERVED AT THE DOOR. THERE ARE THREE DOORS.» / It means the gates they're pouring out of. Hold at each one until it's served, Smith. The jump gates will get you there. | Round 6 |
+| C3-24 | Vael, MIMER, Juno | «THE APPEAL FOR SOWING FOUR IS FILED. IN THE NAME OF EARTH.» / A Court ship just stopped at the edge of the system. One. It isn't doing anything. It's watching. / Somebody wave. *(if adjourned: Nothing from the Court. Not even a receipt. / Give it a few centuries.)* | All three doors are served |
+| C3-25 | Vael, Okoro | «SERVED AT ONE DOOR *(or TWO DOORS)* OF THREE. THE COURT WILL CALL THAT INCOMPLETE.» *(or: «SERVED AT NO DOOR. THERE IS NO APPEAL.»)* / Then we go and get them without a stamp. | The round ends before that |
+| C3-26 | MIMER, Juno, MIMER, Okoro | The lanterns have stopped looking at us. They're full, and they're going home. / Home where? / No idea. But if you stay in the light of one, I can draw the line it's flying. / Nobody shoots a lantern today. Let them lead, Smith. | Round 7 |
+| C3-27 | MIMER | I lost them halfway. But I had enough of a line to know where to point the big telescope, and now they know we looked. | The round ends before the trail is complete. The Sower comes much earlier in round 8 |
+| C3-28 | MIMER, Okoro, MIMER | Found it. Past Neptune, with its lights off. It's the size of Luna, and it's full. / Full of what? / Them. | The trail is complete, or right after C3-27 |
+| C3-29 | MIMER, Vael, Okoro | There it is. The Granary. One door, three locks, and everything they've got left in this system parked in front of it. / «SOWING FOUR IS INSIDE.» / The stations can hold home for a while. Go break those locks, Smith. | Round 8 |
+| C3-30 | Signal | ▚ THE CROP ▞ IS AT ▚ THE DOOR ▞ | The first lock breaks |
+| C3-31 | Juno | It's open. Funny. I was hoping it would take longer. | The last lock breaks |
+| C3-32 | Okoro, Juno | Rask. Get inside that thing. Find out what we're dealing with before we decide what to do with it. / Three in, three out. And then we talk about everyone else who's in there. | End of act 2 |
+
+**The docket, as shown under Vael's ship:** 1 HARVESTED. COLLECTOR UNKNOWN. · 2 GROWING. · 3 GROWING. · 4 HARVESTED. FILED. STORED. · 5 GROWING. · 6 IN HARVEST. OVERDUE. · 7 RELEASED. *(or ADJOURNED.)* · 8 PLANTED. · 9 HARVESTED. COLLECTOR UNKNOWN. · 10 IN SERVICE. · 11 NO ANSWER. · 12 HARVESTED. COLLECTOR UNKNOWN. One, Nine and Twelve are the ones Sowing Eleven took (see The Appeals in `chapter3-story.md`).

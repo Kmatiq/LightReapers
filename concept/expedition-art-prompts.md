@@ -2,9 +2,9 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## What is still missing (23 December 2026): 41 images
+## What is still missing (23 December 2026): 43 images
 
-Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`. New since then: the seven for expedition 4 (row 2).
+Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`. New since then: the seven for expedition 4 (row 2) and the two for chapter 3, act 2 (row 3).
 
 Everything else in the game already uses your art. Best order to make them in:
 
@@ -12,11 +12,23 @@ Everything else in the game already uses your art. Best order to make them in:
 |---|---|---|---|
 | 1 | Triton: the enemies (5) | `usher`, `notary`, `marshal`, `archivist`, `beacon` | New for Expedition 3 |
 | 2 | Expedition 4, The Singing Seal (7) | `tender`, `anchor`, `m_visitors`, `e4_vega`, `e4_rec1`, `e4_rec2`, `e4_order` | Expedition 4, below |
-| 3 | Chapter 2 squad portraits (4) | `kade`, `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
-| 4 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
-| 5 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
-| 6 | Triton: the rooms and items (9) | `prop_prism`, `prop_ice`, `prop_pod`, `prop_stack`, `prop_shard`, `item_core`, `item_seal`, `item_cryo`, `vent_court` | New for Expedition 3 |
-| 7 | Small things (5) | `mite`, `cargo`, `fighter`, `item_note`, `mimer` | New ships in space, below |
+| 3 | Chapter 3, act 2 (2) | `granary`, `lock` | Chapter 3, act 2, below |
+| 4 | Chapter 2 squad portraits (4) | `kade`, `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
+| 5 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
+| 6 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
+| 7 | Triton: the rooms and items (9) | `prop_prism`, `prop_ice`, `prop_pod`, `prop_stack`, `prop_shard`, `item_core`, `item_seal`, `item_cryo`, `vent_court` | New for Expedition 3 |
+| 8 | Small things (5) | `mite`, `cargo`, `fighter`, `item_note`, `mimer` | New ships in space, below |
+
+## Chapter 3, act 2: The Appeal
+**The Granary** (`granary.png`), green background, seen straight from above, square. The biggest thing in the game so far, and expedition 5 takes place inside it, so its look sets the style there too
+```
+a colossal round ancient alien storage ship seen from directly above, a flat disc of dark worn bronze and old ivory, concentric rings packed with thousands of tiny glowing jars of warm golden light, a sealed round door of pale gold in the exact centre, three heavy curved armour plates around the rim, fine engraved lines, silent, beautiful and frightening, symmetrical
+```
+
+**A lock on the Granary** (`lock.png`), green background, seen straight from above, small in the game, so keep the shape simple
+```
+an alien lock seen from directly above, a thick hexagonal pale gold and bronze housing, a heavy open ring around a glowing white glass core, engraved edges, simple bold silhouette, symmetrical
+```
 
 ## Expedition 4: The Singing Seal
 **The Tender** (`tender.png`), green background, top-down, facing up, with the shared top-down style. A Sower's guard, the first of the tall ones the player meets
