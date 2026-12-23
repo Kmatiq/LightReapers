@@ -531,3 +531,27 @@ Opened over the screen when the captain has stood in the circle in front of a mu
 | S-21 | 2, The Vault | **Vega Rask:** More murals. I wonder what this lot are trying to tell us. / **Second:** Let's clear the room and take a closer look. |
 | S-22 | 3, Triton | **Juno Rask:** Hold on. Something's carved into that wall. Court work, by the look of it. / **MIMER:** Worth a closer look, Captain. Preferably once nobody is shooting at you. |
 | S-23 | Any, in the next room with murals | **Rask:** More paintings in here. Clear the room, then we look. *(Triton: Another carving. Let's get a closer look.)* |
+
+## 13. Chapter 3: Grown Wild, act 1 (rounds 1–4)
+
+If MIMER was handed to the Court in Chapter 2, Okoro or Juno speaks instead until Vael brings MIMER back in round 2.
+
+| # | Who | Line | Trigger |
+|---|---|---|---|
+| C3-01 | Okoro | One year of quiet. First one in a hundred and one. I keep waiting for a clerk to read me my rights. *(if the trial was adjourned: One year since they adjourned. No clerk, no verdict. I still sleep in my boots.)* | Round 1 |
+| C3-02 | MIMER | No contacts. No courts. Honestly, it's unsettling. I've started talking to the weather satellites. *(without MIMER, Juno: It's too quiet without MIMER. I never thought I'd say that.)* | Round 1 |
+| C3-03 | MIMER, Juno, Okoro | Contacts! Small ones. Lanterns, basically. They aren't shooting. They're just... looking at our stations. / They're counting us. / The stations won't fire on something that isn't attacking. That leaves you, Smith. Ruin their numbers. | The first lanterns appear |
+| C3-04 | MIMER, Juno, Vael, Okoro | One ship on approach. Court markings, scratched off. It's asking for asylum. / Asylum from who? / «FROM THE COURT.» / That's Vael. And something is chasing that ship. Smith, bring the Judge in. | Round 2 |
+| C3-05 | Okoro | The Judge is in one piece. The ship isn't. We'll take it. | Vael arrives with a wrecked ship |
+| C3-06 | Vael | «I RULED FOR YOU. THE BENCH RULED ME OUT. I HAVE BROUGHT THE DOCKET. ALL OF IT.» *(if adjourned: «I DISSENTED. THE BENCH REMOVED THE DISSENT, AND ME. …»)* | Vael reaches Earth |
+| C3-07 | Juno, Vael | Define "all of it". / «TWELVE SOWINGS. YOU ARE THE SEVENTH. FOUR OF THE OTHERS ARE NOT LISTED AS ALIVE.» | Same |
+| C3-08 | Vael | «THE WITNESS SAARINEN HAS BEEN RETURNED TO THE SEAL ON MARS. IT WAS MY LAST ORDER.» | Same, if Saarinen was handed over in Chapter 2 |
+| C3-09 | Vael, MIMER | «I ALSO BROUGHT THIS. IT WOULD NOT STOP TALKING.» / A year in an evidence locker! Do you know what they talk about in there? Nothing. They file it. Hello, Smith. | Same, if MIMER was handed over in Chapter 2 |
+| C3-10 | Signal, Okoro, MIMER | ▚ NO COURT ▞ NO CLAIM ▚ NO WAITING ▞ / They're not invading. They're picking. / The lanterns counted *(number)* of our stations last time. Now they know the way. And they're not looking any more, they're draining. Shoot them off the stations. | Round 3 |
+| C3-11 | MIMER, Saarinen, Juno, Saarinen | There's a voice coming out of Tharsis. A human one. / Erik? No... Erik's gone, isn't he. Who's listening? / Captain Juno Rask. Vega Rask was my great-grandmother. / Then she got everyone home. Good. They've found the gate, Captain. I can't hold it on my own any more. | Round 4, if Saarinen stayed with the seal in Chapter 1 |
+| C3-12 | MIMER, Juno | The gate under Tharsis is leaking. "Almost closed", they said. That was a hundred years ago. / Family business, then. Great-grandma never did like leaving things half done. | Round 4, if she did not |
+| C3-13 | Okoro | A Sower is cutting its way down to it. Break that beam, Smith, every time it lights. | Round 4 |
+| C3-14 | MIMER | It's through. The gate under Tharsis just opened. Not all the way, but enough. | The Sower finishes digging |
+| C3-15 | Saarinen *or* MIMER | You bought me time. Not much. Come down here, Captain. *(if the gate opened: It's open a crack. I have my hand in the door, so to speak. Please hurry.)* / The gate held. It won't hold twice. *(or: The gate is open a crack, and it's getting wider.)* | You survive round 4 |
+| C3-16 | Okoro, Juno | Rask. Take a squad to Mars. / Back into the basement. It's practically a family tradition. | End of act 1 |
+
