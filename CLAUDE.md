@@ -1,0 +1,67 @@
+# Lightreapers: The Gate on Mars
+
+Browser game: a space defence roguelite with squad expeditions. Plain HTML, JavaScript and Canvas 2D, with no build step, dependencies or package.json.
+
+Live: https://kmatiq.github.io/LightReapers/ (the game) and `/prototyp.html` (the expedition engine on its own).
+
+## Working with the owner
+
+- Reply in the language of the owner's latest message (English or Swedish).
+- The owner makes the art. When something new needs an image, draw a placeholder in code and add a prompt to `concept/expedition-art-prompts.md`; when an image arrives, take it off the missing list there.
+- Bring in fresh ideas rather than recreating existing games. Don't scrape Suno.
+- The ElevenLabs key is a network secret that the environment's proxy adds. Never ask for it in chat.
+
+## Writing for the game
+
+- All game text and dialogue is in English, even when the conversation is in Swedish.
+- No em dashes in game text or docs.
+- Lines should sound like people talking: short, specific, a bit dry. The owner has sent back lines that felt AI-written. Read nearby lines in `concept/dialogue-full-game.md` for each character's voice first.
+- Vael has no pronouns. Use the name.
+- Lines must agree with how the game plays. Example: the squad's lamp does not scare or hurt enemies, but light focused through a crystal burns them.
+
+## Git and publishing
+
+- Commit messages are in Swedish.
+- Work on the session's branch, then push to `main` as well. The owner has approved pushing to `main`, and every push there publishes the game through `.github/workflows/pages.yml`, so run the checks below first.
+- No pull requests unless asked. No force-pushing.
+- The workflow copies a fixed list of asset folders. A new folder under `concept/` must be added there or its files give 404 on the live site.
+
+## Where things are
+
+| Path | What |
+|---|---|
+| `concept/galaxy-defence-koncept.html` | The main game: space rounds, building, chapters, saves |
+| `concept/prototyp-expedition.html` | The expedition engine, all four missions |
+| `concept/storyn.md`, `concept/chapter3-story.md` | The story; the second covers the end of chapter 2 onward, including parts not built yet |
+| `concept/dialogue-full-game.md` | All dialogue with triggers. Update it when lines change |
+| `concept/expedition-art-prompts.md` | Missing images and their prompts. Also `turret-art-prompts.md`, `sound-prompts.md` |
+| `concept/exp`, `skepp`, `torn`, `portratt`, `lore` | Art: expeditions, ships, turrets, portraits, story screens |
+| `concept/musik`, `ljud`, `vo`, `intro` | Music, sound effects, voices, intro |
+
+Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps them. Search by function name instead of reading them whole: they are large, with very long lines.
+
+## How the two files fit together
+
+- The game opens the expedition in an iframe with URL parameters (`startNewExp`). The expedition reads them through `EMB` and answers with a `lr-exp-end` message, handled by `endNewExp`. A new value has to be added on both sides.
+- Missions: 1 The Landing, 2 The Vault, 3 Triton, 4 The Singing Seal. Missions 3 and 4 use the chapter 2 crew; `CH2` and `ALIAS` map their names to the original kits.
+- Maps are random (`genMap`). Anything new in a room must stay reachable and clear of doors, vents and props.
+- Murals: the squad comments, then the player stands in a circle with no enemies near, and only then the picture opens (`openLore`). They must not open from afar or stick out into hallways.
+- The page has test buttons that jump straight to later chapters and expeditions.
+
+## Adding art
+
+- WebP with a transparent background. The owner's images usually come on green, with the nose up.
+- Ships in space (`skepp/`): rotate so the nose points right (+x). The pixel size sets the size in the game, 6 px per unit (`SC`), so resize before saving. Load with `useArt(key, src, rim)`.
+- Expedition art (`exp/`): add the file to `SRC`. The size comes from the code, not from the image.
+- Story screens (`lore/<id>.webp`, 16:9): add the id to `LORE_ART`. The text is in `LORE`. Ids starting with `m_` are also drawn on the wall as murals.
+
+## Checks before pushing
+
+There is no test suite in the repository. Use Playwright on pages wrapped the way the workflow does it, served over HTTP. `window.__P` in the expedition engine exposes state for tests.
+
+- Both scripts parse, and there are no page errors or 404s.
+- After map or mission changes: generate about 30 maps for each affected mission, and check that every room, objective and item can be reached.
+- After expedition changes: play each affected mission from landing to boarding with a bot, and at least one run of the others.
+- After changes to the handover: start the expedition from the game, finish it, and check the results screen, for each story variant.
+- Look at screenshots of anything visual.
+- Bots can't judge difficulty. Say so, and ask the owner how it feels.
