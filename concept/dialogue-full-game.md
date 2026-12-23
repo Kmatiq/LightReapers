@@ -495,7 +495,7 @@ Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave,
 | T-28 | MIMER | radio | Copy's paused! I need you in the archive, Captain! | The captain leaves the archive during the copy |
 | T-29 | Juno Rask | radio | They're pouring in from every side! Hold on! | 8 seconds left on the copy |
 | T-30 | MIMER, then Juno Rask | pause | Copy's done. Everything they know about us, we know too. Including that. / Ripe. Like we're fruit. Shaft's open to the sky next door. Everybody up, we're getting picked up. | The copy finishes, after the docket S-16 has been read |
-| T-34 | Juno Rask | radio | A Court relief. Seven judges and a lot of chained-up planets. / Another relief. Looks like a contract signing. Guess who wasn't invited. | The lamp finds a relief in the frost court / the archive |
+| T-34 | Juno Rask | radio | Seven judges and a lot of chained-up planets. Charming. / Looks like a contract signing. Guess who wasn't invited. | After studying a relief in the frost court / the archive |
 | T-35 | Juno Rask | radio | Everything we find goes in the journal. P opens it. | After the first story page (all expeditions) |
 | T-31 | Juno Rask | pause | Dropship, this is Rask. Bottom of the ice shaft, open sky. Twenty seconds, squad. Nobody wanders off. | Stepping into the landing circle |
 | T-32 | Second | radio | The captain's down! Get Rask up! | The captain goes down |
@@ -503,7 +503,7 @@ Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave,
 
 ## 12. Story pages (all expeditions)
 
-Opened over the screen when the lamp finds a mural or the squad picks up a letter, a log or a record. The game pauses. Everything found is kept in the journal in the pause menu, and the end screen counts them. Art goes in `lore/<id>.png` (see the art prompts).
+Opened over the screen when the captain has stood in the circle in front of a mural for two seconds (with no enemies close by), or when the squad picks up a letter, a log or a record. The game pauses. Everything found is kept in the journal in the pause menu, and the end screen counts them. Art goes in `lore/<id>.png` (see the art prompts).
 
 | # | Id | Kind | Where | Title | Text |
 |---|---|---|---|---|---|
@@ -523,3 +523,12 @@ Opened over the screen when the lamp finds a mural or the squad picks up a lette
 | S-14 | e3_cell | Carving | Triton, the holding cells (or the armoury) | Scratches on a cell wall | Not Court writing. Uneven, cut with something blunt. MIMER translates: "We were Sowing Four. We filed every harvest on time. We paid what they asked. Ask them where we are now." |
 | S-15 | m_bench / m_compact | Court relief | Triton, the frost court / the archive | The Bench / The Compact | Seven judges carved in a row, faces smooth, no eyes. Each holds a ledger open. Below them, small round worlds hang on chains like fruit. One chain has been cut. / A long table of light. On one side, the tall sowers from the Martian murals. On the other, the judges. Between them lies a single document, signed at the bottom for every world in the sky, by someone who was never there. |
 | S-16 | e3_docket | Court record | Triton, when the copy finishes | Docket: Sowing Seven | SOWING SEVEN. SEEDED: 71,400 LOCAL YEARS AGO. FIRST HARVEST: CONDUCTED. NOT FILED. SECOND HARVEST: PENDING. STATUS: RIPE. NOTE OF THE ARCHIVIST: THE CHILDREN HAVE FOUND THE MARTIAN RECORDS. EXPEDITE. |
+
+**Before the first mural** (once per expedition, when the squad can see it)
+
+| # | Expedition | Lines |
+|---|---|---|
+| S-20 | 1, The Landing | **Vega Rask:** Look. Murals. I wonder what stories they tell. / **Second:** Let's clear the room and take a closer look. |
+| S-21 | 2, The Vault | **Vega Rask:** More murals. I wonder what this lot are trying to tell us. / **Second:** Let's clear the room and take a closer look. |
+| S-22 | 3, Triton | **Juno Rask:** Hold on. Something's carved into that wall. Court work, by the look of it. / **MIMER:** Worth a closer look, Captain. Preferably once nobody is shooting at you. |
+| S-23 | Any, in the next room with murals | **Rask:** More paintings in here. Clear the room, then we look. *(Triton: Another carving. Let's get a closer look.)* |
