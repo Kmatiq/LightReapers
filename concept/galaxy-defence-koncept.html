@@ -52,6 +52,12 @@ p{margin:0}
 .stage.fs{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;border-radius:0;border:0}
 html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .menubtn{position:absolute;left:16px;top:114px;z-index:7;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(9,11,30,.78);border:1px solid rgba(150,160,220,.35);color:var(--fg);cursor:pointer}
+.fb-btn{position:absolute;left:0;top:50%;z-index:10001;padding:10px 7px;writing-mode:vertical-rl;border-radius:0 10px 10px 0;border:1px solid rgba(255,181,71,.5);border-left:0;background:rgba(9,11,30,.8);color:#ffd27a;font:600 13px system-ui,sans-serif;cursor:pointer;opacity:.8}
+.fb-btn b{margin-top:6px;color:#fff}.fb-btn:hover,.fb-btn:focus-visible{opacity:1}
+.fb-card{position:absolute;inset:0;z-index:10002;display:grid;place-items:center;background:rgba(4,5,15,.72);overflow:auto}
+.fb-card .pcard{width:min(460px,calc(100% - 32px))}.fb-card textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(150,160,220,.4);background:#0b0d1e;color:#fff;padding:10px;font:16px/1.4 system-ui,sans-serif;resize:vertical}
+.fb-card p{margin:0;font-size:14px;color:#b9bfe6}
+.stage.inexp .fb-btn,.stage.inexp .fb-card{position:fixed}
 .menubtn:hover{border-color:var(--gold)}
 .menubtn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .menubtn svg{width:15px;height:15px}
@@ -523,6 +529,16 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         <div class="ov-row"><button class="btn primary" id="eeGo" type="button">Back to Earth</button></div>
       </div></div>
       <button class="menubtn" id="menuBtn" type="button" aria-label="Pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
+      <button class="fb-btn" id="fbBtn" type="button">Feedback<b id="fbN" hidden></b></button>
+      <div class="fb-card" id="fbCard" role="dialog" aria-labelledby="fbT" hidden><div class="pcard">
+        <h3 id="fbT">What felt wrong?</h3>
+        <textarea id="fbNote" rows="4" aria-labelledby="fbT" placeholder="Type it, or tap the microphone on the keyboard and say it. The last five seconds are saved with it."></textarea>
+        <button class="btn primary big" id="fbSave" type="button">Save and keep playing</button>
+        <button class="btn" id="fbSend" type="button" hidden>Send saved</button>
+        <button class="btn" id="fbClear" type="button" hidden>Delete saved</button>
+        <button class="btn ghost" id="fbClose" type="button">Cancel</button>
+        <p id="fbMsg" role="status"></p>
+      </div></div>
       <div class="pmenu" id="pmenu" hidden>
         <div class="pcard">
           <p class="eyebrow">Paused</p>
@@ -2389,7 +2405,7 @@ class Sim {
   planetTarget(x, z){ let best = null, bd = 1e12; for (const id of this.worlds()) { const p = this.P[id]; if (!p || p.fallen || this.ringOf(id) > this.ringI) continue; const d = dist2(x, z, p.x, p.z); if (d < bd) { bd = d; best = id; } } return best || 'earth'; }
   targetOf(e){ if (this.chap < 2 || e.type === 'mite' || e.type === 'boss') return this.earth; const V = this.vs; if (V && !V.done && dist2(e.x, e.z, V.x, V.z) < 420 * 420) return V; if (!e.tp || (e.tp !== 'earth' && this.P[e.tp].fallen)) e.tp = this.planetTarget(e.x, e.z); return e.tp === 'earth' ? this.earth : this.P[e.tp]; }
   hitTarget(E, d, pierce){ if (E && E === this.vs) { if (E.lame) return; E.hp -= d; E.hitT = 0.3; if (E.hp <= 0) { E.hp = 0; E.lame = true; this.banner = { text:'THE JUDGE IS HIT', sub:'Vael limps on. Part of the docket is lost.', t:0, dur:3 }; this.sfx('boom'); this.explode(E.x, E.z, 14, [255, 210, 122], 1); } return; } if (E === this.earth || !E) this.earthHurt(d, pierce); else this.planetHurt(E, d); }
-  planetHurt(p, d){ if (!p || p.fallen || this.phase !== 'play' && this.phase !== 'clear') return; d = Math.min(d * this.bal.dmg * (this.chap === 3 && this.round > 4 ? 0.55 : 1), p.budget || 0); p.budget = (p.budget || 0) - d; p.ctrl -= d; p.siegeT = 2.5; p.hitT = 0.2; const N = tr(p.name), f = p.ctrl / p.ctrlMax;
+  planetHurt(p, d){ if (!p || p.fallen || this.phase !== 'play' && this.phase !== 'clear') return; d = Math.min(d * this.bal.dmg * (this.chap === 3 && this.round > 4 ? 0.7 : 1), p.budget || 0); p.budget = (p.budget || 0) - d; p.ctrl -= d; p.siegeT = 2.5; p.hitT = 0.2; const N = tr(p.name), f = p.ctrl / p.ctrlMax;
     if (!p.w1 && f < 0.85) { p.w1 = true; toast(`${N} is under attack`); this.sfx('blip'); }
     if (!p.warned && f < 0.6) { p.warned = true; this.banner = { text:`${N.toUpperCase()} UNDER SIEGE`, sub:'Get there, or it falls', t:0, dur:2.6 }; this.sfx('warn'); }
     if (!p.w3 && f < 0.3) { p.w3 = true; this.banner = { text:`${N.toUpperCase()} IS ABOUT TO FALL`, sub:'Jump there now', t:0, dur:3 }; this.sfx('alarm'); }
@@ -2917,7 +2933,7 @@ class Sim {
     if (this.kind === 'game' && !this.flags.swarm && !this.silent) { this.flags.swarm = 1; this.say('mimer', ST.swarm, { tut:true }); }
   }
   spawnEnemy(type, x, z, opts = {}){
-    const d = ET[type], R0 = this.dr || this.round, R = this.kind === 'game' && R0 > 9 ? 9 + (R0 - 9) * 0.8 : R0, sc = this.arena ? 3 : (type === 'mite' ? 1 + 0.1 * (R - 1) : 1 + 0.17 * (R - 1) + 0.01 * (R - 1) ** 2) * (type === 'boss' ? 1 : this.hpMul || 1) * (this.mHp || 1), em = opts.elite ? (type === 'carrier' ? 2 : 5) : 1, hp = d.hp * sc * em * this.bal.hp;
+    const d = ET[type], R0 = this.dr || this.round, R = this.kind === 'game' && R0 > 9 ? 9 + (R0 - 9) * 0.8 : R0, sc = this.arena ? 3 : (type === 'mite' ? 1 + 0.1 * (R - 1) : 1 + 0.17 * (R - 1) + 0.01 * (R - 1) ** 2) * (type === 'boss' ? 1 : this.hpMul || 1) * (this.mHp || 1), em = opts.elite ? (type === 'carrier' ? 2 : 5) : 1, hp = d.hp * sc * em * this.bal.hp * (this.chap === 3 && type !== 'lock' && type !== 'lantern' ? (this.round === 5 ? 1.1 : 1.3) : 1);
     const e = { type, x, z, vx:0, vz:0, ang:Math.PI, hp, max:hp, sh:(d.sh || 0) * sc, shMax:(d.sh || 0) * sc, r:d.r * (opts.elite ? 1.35 : 1), spd:rnd(d.spd[0], d.spd[1]) * (this.kind === 'game' ? 0.85 : 1),
       t:rnd(10), seed:rnd(TAU), flash:0, shT:0, shRegen:0, cd:rnd(1, 2), cd2:rnd(2, 4), cd3:5, dead:false, goal:opts.goal || 'earth', bladeCd:0, beamOn:false, numT:0, halo:0, wx:0, wz:0,
       elite:!!opts.elite, wob:0.5, huntT:0, state:'move', wt:0, dashA:0, tele:0, tgS:null, spawnT:opts.spawnT !== undefined ? opts.spawnT : (this.arena ? 0 : 0.9), touchCd:0 };
@@ -5323,14 +5339,15 @@ $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExped
 $('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (expNum() === 4) { game.flags.exp4 = true; game.say('okoro', 'Then the gate stays as it is. I hope we don\'t regret that.'); game.endAct1(); showBuild(lastSum); return; } if (expNum() === 3) { game.flags.exp3 = true; game.say('okoro', 'Then the archive stays frozen. We fight blind.'); } else if (expNum() === 2) { game.flags.exp2 = true; game.say('lind', 'Then the vault waits. We dance with what we brought.'); } else { game.flags.exp1 = true; game.say('lind', 'Then Saarinen sits tight a little longer. We need every warm body up here.'); } showBuild(lastSum); });
 /* Expeditions 1 and 2 run on the new expedition engine as its own page laid over the game; it hands the result back with postMessage */
 let expFrame = null;
+/* the frame lives inside the stage: in fullscreen only the stage and what is in it can be seen */
 function startNewExp(squad){ const g = game; let pw = 0; for (const t of g.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (g.station) pw += 1.5;
   const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round), saar:g.flags.saarinenSaved ? '1' : '0', fallen:(g.fallen || []).length ? g.fallen[g.fallen.length - 1].name.split(' ')[0] : '', ai:g.flags.mimerGone ? 'okoro' : 'mimer', stays:g.past && g.past.stays ? '1' : '0', dug:g.dug ? '1' : '0' });
   const page = /galaxy-defence-koncept\.html$/.test(location.pathname) ? 'prototyp-expedition.html' : 'prototyp.html';
   g.phase = 'expedition'; g.exp = null; g.selSlot = null; g.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   expFrame = document.createElement('iframe'); expFrame.src = `${page}?${q}`; expFrame.title = 'Expedition'; expFrame.setAttribute('allow', 'autoplay; fullscreen'); expFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000';
-  document.body.appendChild(expFrame); setTimeout(() => { try { expFrame && expFrame.focus(); } catch (_) {} }, 300); if (Sound.master) Sound.master.gain.value = 0; }
+  stage.appendChild(expFrame); stage.classList.add('inexp'); expFrame.addEventListener('load', () => { try { expFrame.contentWindow.addEventListener('error', e => Feed.errs.push('expedition: ' + e.message + ' (' + e.lineno + ')')); } catch (_) {} }); setTimeout(() => { try { expFrame && expFrame.focus(); } catch (_) {} }, 300); if (Sound.master) Sound.master.gain.value = 0; }
 window.addEventListener('message', e => { const d = e.data; if (!expFrame || !d || d.type !== 'lr-exp-end' || e.source !== expFrame.contentWindow) return;
-  expFrame.remove(); expFrame = null; if (Sound.master) Sound.master.gain.value = Sound.on ? 0.55 : 0; endNewExp(d); });
+  expFrame.remove(); expFrame = null; stage.classList.remove('inexp'); if (Sound.master) Sound.master.gain.value = Sound.on ? 0.55 : 0; endNewExp(d); });
 function endNewExp(d){ const g = game; g.es.hp = clamp(+d.es || 0, 0, 1) * g.es.max; if (d.sh != null) g.es.sh = Math.max(0, +d.sh || 0) * g.es.max;
   const kind = d.kind === 'done' ? 'done' : d.kind === 'earth' ? 'earth' : d.kind === 'abort' ? 'abort' : 'leader';
   const n = d.n || 1, ex = { n, kind, decoded:d.decoded, relic:!!d.relic, sigil:!!d.sigil, stays:!!d.stays, core:!!d.core, bossDead:!!d.bossDead, closed:!!d.closed, stays4:!!d.stays4, seal:!!d.seal, rescued:[...(d.saarinen ? ['saarinen'] : []), ...(d.berg ? ['berg'] : [])], roomAt:() => null,
@@ -5654,7 +5671,7 @@ function loop(now){
   if (BLOOM.on && game && visMain && frame > 90 && !document.hidden) { perfEma = perfEma * 0.95 + dt * 0.05; if (perfEma > 0.026) { if ((slowT += dt) > 2.5) BLOOM.on = false; } else slowT = 0; }
   if (game && visMain && frame > 120 && !document.hidden && !paused && RES > 0.56 && (!BLOOM.on || game.exp)) { resEma = resEma * 0.95 + rawDt * 0.05; if (resEma > 0.024) { if ((resT += rawDt) > 3) { RES = Math.max(0.55, RES - 0.15); resT = 0; resEma = 0.016; mainSize = sizeCanvas(cv, stage); } } else resT = 0; }
   if (visMain || visPhone) {
-    if (!paused) { if (game && visMain) { game.update(dt); if (game.exp && !game.overlay) game.exp.update(dt); } if (!game || visPhone) attract.update(dt); }
+    if (!paused && !Feed.open) { if (game && visMain) { game.update(dt); if (game.exp && !game.overlay) game.exp.update(dt); } if (!game || visPhone) attract.update(dt); }
     if (!(game && visMain && game.exp)) updatePlanetSprites(game && visMain ? game : attract);
   }
   const mb = !!game && game.phase !== 'over' && game.phase !== 'won'; if (menuBtn.hidden === mb) menuBtn.hidden = !mb;
@@ -5669,6 +5686,44 @@ function loop(now){
   if (game && game.pendingHearing && game.phase === 'build' && !game.dlg && !(game.dlgQ && game.dlgQ.length) && !game.overlay && $('actOv').hidden) { game.pendingHearing = false; showHearing(); }
   requestAnimationFrame(loop);
 }
+/* ---------- feedback: a button that is always there while the game is being tested ----------
+   Keeps the last five seconds as small pictures. A report becomes one image: the moment itself, the seconds before it,
+   what was said, where in the game it was, and the note. Reports stay on the device until the player sends them. */
+const Feed = { open:false, buf:[], talk:[], errs:[], last:'', list:[], tick:0,
+  exp(){ try { return expFrame && expFrame.contentWindow && expFrame.contentWindow.__P ? expFrame.contentWindow : null; } catch (_) { return null; } },
+  src(){ const w = this.exp(); return w ? w.document.getElementById('cv') : expFrame ? null : cv; },
+  sheets(){ const w = this.exp(), D = w ? w.document : document, out = []; for (const e of D.querySelectorAll(w ? '.ov' : '#build,#pmenu,#expEnd,#dlgWrap,#cards,#end')) { if (e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') continue; const s = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (s) out.push(s.slice(0, 260)); } return out; },
+  shot(maxW){ const s = this.src(); if (!s || !s.width) return null; const k = Math.min(1, maxW / s.width), c = document.createElement('canvas'); c.width = Math.round(s.width * k); c.height = Math.round(s.height * k); const x = c.getContext('2d'); x.fillStyle = '#04050f'; x.fillRect(0, 0, c.width, c.height); try { x.drawImage(s, 0, 0, c.width, c.height); } catch (_) { return null; } return c; },
+  lines(){ const w = this.exp(); if (w) { const G = w.__P.G; if (!G) return null; const d = G.dlgQ[0] || G.radio[0]; return d ? `${d.who}: ${d.text}` : null; } const g = game; return g && g.dlg ? `${g.dlg.who}: ${g.dlg.text}` : null; },
+  watch(){ if (this.open || document.hidden) return; const now = performance.now(), l = this.lines(); if (l && l !== this.last) { this.talk.push([now, l]); if (this.talk.length > 12) this.talk.shift(); } this.last = l;
+    if (this.tick++ % 2 === 0 && (game || expFrame)) { const c = this.shot(420); if (c) { this.buf.push([now, c]); if (this.buf.length > 10) this.buf.shift(); } } },
+  where(){ const w = this.exp(), g = game, out = []; if (g) out.push(`Chapter ${g.chap || 1}, round ${g.round}, ${g.phase}, ${Math.round(g.roundT || 0)} s into the round, level ${g.hero ? g.hero.level || g.level || '?' : '?'}, Earth ${Math.round(g.es.hp / g.es.max * 100)} %, enemies ${g.enemies.filter(e => !e.dead).length}, worlds lost ${g.P ? Object.values(g.P).filter(p => p.fallen).length : 0}, turrets ${(g.turrets || []).length}`); else out.push('Title screen');
+    if (w && w.__P.G) { const G = w.__P.G, L = G.squad[0], R = w.__P.ROOMS.find(r => Math.abs(L.x - r.x) < r.w / 2 && Math.abs(L.y - r.y) < r.h / 2); out.push(`Expedition ${w.__P.LAY.mission}, map ${w.__P.LAY.seed}, ${G.phase}, ${Math.round(G.t)} s, room ${R ? R.id : 'corridor'} at ${Math.round(L.x)},${Math.round(L.y)}, goal "${G.obj}", squad ${G.squad.map(m => `${m.pid || m.id} ${m.dead ? 'dead' : m.down ? 'down' : Math.round(m.hp)}`).join(', ')}, enemies ${G.enemies.filter(e => !e.dead).length}`); } else if (expFrame) out.push('Expedition window is open but has not started');
+    out.push(`${innerWidth}x${innerHeight}, ${isFs() ? 'fullscreen' : 'in the page'}, ${navigator.maxTouchPoints ? 'touch' : 'mouse'}, ${new Date().toISOString().slice(0, 16).replace('T', ' ')}`); return out; },
+  build(note){ const W = 1400, pad = 28, now = this.at, big = this.big, m = document.createElement('canvas').getContext('2d'), F = '24px system-ui, sans-serif', rows = [];
+    const wrapT = (s, col, f = F) => { m.font = f; let l = ''; for (const w of s.split(/\s+/)) { const t = l ? l + ' ' + w : w; if (m.measureText(t).width > W - pad * 2 && l) { rows.push([l, col, f]); l = w; } else l = t; } rows.push([l, col, f]); };
+    wrapT(note ? 'NOTE: ' + note : 'NOTE: (none)', '#ffd27a', '600 30px system-ui, sans-serif'); for (const s of this.info) wrapT(s, '#dfe3ff');
+    for (const s of this.panels) wrapT('ON SCREEN: ' + s, '#9fefc0'); if (this.talk.length) wrapT('SAID, oldest first:', '#9ba2d0'); for (const [t, s] of this.talk) wrapT(`${((t - now) / 1000).toFixed(1)} s  ${s}`, '#ffffff'); for (const s of this.errs.slice(-4)) wrapT('ERROR: ' + s, '#ff8a8a');
+    const bw = big ? Math.min(W, 1100 * big.width / big.height) : 0, bh = big ? bw * big.height / big.width : 0, fr = this.buf, cols = 5, fw = W / cols, fh = fr.length ? Math.max(...fr.map(([, c]) => fw * c.height / c.width)) : 0, th = rows.length * 34 + pad * 2;
+    const c = document.createElement('canvas'); c.width = W; c.height = Math.ceil(th + bh + Math.ceil(fr.length / cols) * (fh + 6)); const x = c.getContext('2d'); x.fillStyle = '#0b0d1e'; x.fillRect(0, 0, W, c.height); let y = pad + 24; for (const [s, col, f] of rows) { x.font = f; x.fillStyle = col; x.fillText(s, pad, y); y += 34; }
+    if (big) x.drawImage(big, (W - bw) / 2, th, bw, bh); fr.forEach(([t, f], i) => { const X = (i % cols) * fw, Y = th + bh + 6 + Math.floor(i / cols) * (fh + 6); x.drawImage(f, X + 2, Y, fw - 4, (fw - 4) * f.height / f.width); x.fillStyle = 'rgba(0,0,0,.7)'; x.fillRect(X + 2, Y, 84, 28); x.font = '600 20px system-ui, sans-serif'; x.fillStyle = '#ffd27a'; x.fillText(`${((t - now) / 1000).toFixed(1)} s`, X + 10, Y + 21); });
+    return new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.82)); },
+  db(){ return new Promise((ok, no) => { const r = indexedDB.open('lr-feedback', 1); r.onupgradeneeded = () => r.result.createObjectStore('r', { keyPath:'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); },
+  async store(fn, mode = 'readwrite'){ const d = await this.db(); try { return await new Promise((ok, no) => { const t = d.transaction('r', mode), q = fn(t.objectStore('r')); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); } finally { d.close(); } },
+  async load(){ try { this.list = await this.store(s => s.getAll(), 'readonly') || []; } catch (_) {} this.label(); },
+  label(){ const n = this.list.length; $('fbSend').hidden = $('fbClear').hidden = !n; $('fbSend').textContent = `Send ${n} saved`; $('fbN').textContent = n || ''; $('fbN').hidden = !n; },
+  freeze(on){ const w = this.exp(), G = w && w.__P.G; if (on) { this.was = G ? G.paused : false; this.frozen = G; if (G) G.paused = true; if (Voice.a && !paused) Voice.a.pause(); } else { if (this.frozen) this.frozen.paused = this.was; this.frozen = null; if (Voice.a && !paused) Voice.a.play().catch(() => {}); } },
+  show(){ if (this.open) return; this.at = performance.now(); this.big = this.shot(1400); this.info = this.where(); this.panels = this.sheets(); this.open = true; this.freeze(true); keys.clear(); updInput(); $('fbNote').value = ''; $('fbMsg').textContent = 'Saved on this device until you send it.'; $('fbCard').hidden = false; $('fbNote').focus({ preventScroll:true }); },
+  hide(){ if (!this.open) return; this.open = false; $('fbCard').hidden = true; this.freeze(false); this.buf = []; if (expFrame) { try { expFrame.focus(); } catch (_) {} } else stage.focus({ preventScroll:true }); },
+  async save(){ const b = $('fbSave'); b.disabled = true; try { const blob = await this.build($('fbNote').value.trim()), rec = { id:Date.now(), blob }; this.list.push(rec); try { await this.store(s => s.put(rec)); this.label(); this.hide(); } catch (_) { this.label(); $('fbMsg').textContent = 'This browser will not store it. Send it before you close the page.'; } } catch (_) { $('fbMsg').textContent = 'That did not work. Take a screenshot instead.'; } b.disabled = false; },
+  files(){ return this.list.map(r => new File([r.blob], `lightreapers-${new Date(r.id).toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`, { type:'image/jpeg' })); },
+  async send(){ const files = this.files(); if (!files.length) return; if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); $('fbMsg').textContent = 'Sent? Then you can delete them here.'; } catch (e) { if (e.name !== 'AbortError') this.down(files); } } else this.down(files); },
+  down(files){ files.forEach((f, i) => setTimeout(() => { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9000); }, i * 400)); $('fbMsg').textContent = 'Saved as pictures in your downloads.'; },
+  async clear(){ const b = $('fbClear'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Really delete?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Delete saved'; }, 3000); return; } try { await this.store(s => s.clear()); } catch (_) {} this.list = []; this.label(); } };
+$('fbBtn').addEventListener('click', () => Feed.show()); $('fbClose').addEventListener('click', () => Feed.hide()); $('fbSave').addEventListener('click', () => Feed.save()); $('fbSend').addEventListener('click', () => Feed.send()); $('fbClear').addEventListener('click', () => Feed.clear());
+for (const ev of ['keydown', 'keyup']) $('fbCard').addEventListener(ev, e => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape') Feed.hide(); });
+window.addEventListener('error', e => Feed.errs.push(`${e.message} (${e.lineno})`)); window.addEventListener('unhandledrejection', e => Feed.errs.push(String(e.reason).slice(0, 160)));
+setInterval(() => Feed.watch(), 250); Feed.load();
 updatePlanetSprites(attract);
 requestAnimationFrame(loop);
 })();

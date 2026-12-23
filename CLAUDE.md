@@ -17,6 +17,8 @@ Live: https://kmatiq.github.io/LightReapers/ (the game) and `/prototyp.html` (th
 - No em dashes in game text or docs.
 - Lines should sound like people talking: short, specific, a bit dry. The owner has sent back lines that felt AI-written. Read nearby lines in `concept/dialogue-full-game.md` for each character's voice first.
 - Vael has no pronouns. Use the name.
+- Don't explain controls or read the objective aloud in dialogue; the owner finds it breaks the mood. In expeditions use `quip` for shouts that recur, `bark` for one-off remarks and `tip` for controls, never a repeated `say`.
+- A note and a spoken line must not say the same thing. Let the note hold the clue.
 - Lines must agree with how the game plays. Example: the squad's lamp does not scare or hurt enemies, but light focused through a crystal burns them.
 
 ## Git and publishing
@@ -47,6 +49,8 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 - Missions: 1 The Landing, 2 The Vault, 3 Triton, 4 The Singing Seal. Missions 3 and 4 use the chapter 2 crew; `CH2` and `ALIAS` map their names to the original kits.
 - Maps are random (`genMap`). Anything new in a room must stay reachable and clear of doors, vents and props.
 - Murals: the squad comments, then the player stands in a circle with no enemies near, and only then the picture opens (`openLore`). They must not open from afar or stick out into hallways.
+- The expedition frame must stay inside `#stage`, or it is invisible in fullscreen.
+- The Feedback button (`Feed`) saves the last five seconds, the state and a note as one picture on the player's device. When the owner sends such pictures, the map number in them can be replayed with `window.__seed`.
 - The page has test buttons that jump straight to later chapters and expeditions.
 
 ## Adding art

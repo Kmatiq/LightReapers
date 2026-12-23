@@ -175,7 +175,7 @@ Back on the new expedition engine: the Mars temple and the Vault, a hundred year
   - **Juno:** Three in, three out. That was the family rule.
   - **Saarinen:** Your great-grandmother said the same thing. She was wrong too. Go.
   - The squad holds the vault while she closes it (a hold-out like the archive on Triton). Her last line comes over the radio as the gate dies: "Tell Erik... no. He knows."
-- **Saarinen came home (ending B or C):** the vault is silent. Her recordings explain how to close the gate by hand, and the squad does it themselves: hold the vault while Mira (or Juno, without a technician) tunes the seal. Same hold-out, without the goodbye.
+- **Saarinen came home (ending B or C):** the vault is silent. Her recordings explain how to close the gate by hand, and the squad does it themselves: hold the vault while Mira (or Juno, without a technician) tunes the seal. Same hold-out, without the goodbye. In play, her last recording lies in the cut, before the vault, and it is the only place that says which of the three rings to turn. Without it the squad has to try, and a wrong ring calls a wave.
 - **Story pages:** Saarinen's recordings (always there, so every player hears her); Vega Rask's note left in the vault ("Three in, three out. Not this time. Sorry, Aino."); a Sower digging order.
 
 ---

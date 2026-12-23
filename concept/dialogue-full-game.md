@@ -291,7 +291,7 @@ Story lines play at the start of each round.
 | X2-03 | Rask | Saarinen's beacon is pinging from deeper down. She went in alone. Of course she did. | Landing, if Saarinen was not rescued |
 | X2-04 | Rask | *(Name)* should've been here. | Landing, if someone died earlier |
 | X2-05 | Rask | Something's already scraping inside the walls. Weapons up! | Landing cut scene |
-| X2-06 | Sato | These wells are machines, and they're still live! Give me a second at each one and I'll light 'em up. | Entering the light wells (Sato in the squad) |
+| X2-06 | Sato | These wells are machines. And they still work. Seventy thousand years! | Entering the light wells (Sato in the squad) |
 | X2-07 | Rask | Two ancient machines and a jammed east door. Guess we're cranking them up by hand. This is gonna take a minute. | Entering the light wells (no Sato) |
 | X2-08 | Rask | Those aren't larvae. They've got guns, and they don't care about the light. | Entering the Harvesters' tunnels (first Harvester soldiers) |
 | X2-09 | Rask | Cradles. Massive ones. Something huge used to park here. | Entering the ark hangar |
@@ -300,7 +300,7 @@ Story lines play at the start of each round.
 | X2-12 | Rask | You're coming with us. And this time, you walk behind me. | Same |
 | X2-13 | Berg (or Rask) | A burial chamber. They laid their dead facing the sky. | Entering the burial chamber |
 | X2-14 | Rask | Yeah, that's definitely not a statue. | The colossus wakes up (boss) |
-| X2-15 | Saarinen | The glyph on its chest! It only shows it when it stops to scan. Hit it with your light, maybe it'll recognise us! | Same cut scene |
+| X2-15 | Saarinen | That glyph on its chest. It's looking for something, Captain. Let it see us. | Same cut scene |
 | X2-16 | Berg (or Rask) | It's kneeling! That sign on its chest... it's the same one from the mural. "Children." | The colossus kneels (beaten) |
 | X2-17 | Saarinen | It wasn't guarding the vault from us. It was guarding it for us. | Same, if Saarinen is with you |
 | X2-18 | The Echo | If you hear this, they have returned. And if you understand my voice, you are our children. | Entering the vault: the Echo hologram |
@@ -316,7 +316,7 @@ Story lines play at the start of each round.
 | X2-28 | Saarinen | Go, Rask. And tell Lind... no. I'll tell him myself, when it's time. | You let her stay |
 | X2-29 | Rask | You're coming home. We'll find another way. We always do. | You take her with you |
 | X2-30 | Saarinen | Then the seal won't be fully tuned, and the gate won't shut all the way. I hope you know what you're doing. | After X2-29 |
-| X2-31 | Rask | Extraction's on approach! Hold the perimeter. Here comes the welcome committee! | Hold until pickup |
+| X2-31 | Rask | Pack it up, people. We've been heard. | Hold until pickup |
 | X2-32 | Saarinen | The seal's singing, Rask. Now I'm the one singing. Go! | Extraction, if she stays |
 | X2-33 | Saarinen | Grabbing everything I can carry. The vault'll have to wait. | Extraction, if she comes |
 | X2-34 | Rask | Everybody on! Let's get out of this tomb. | Extraction |
@@ -330,18 +330,18 @@ Story lines play at the start of each round.
 | X3-03 | MIMER | Good news: the ice bends light. Hit the big crystals with your lamp and they'll bounce it for you. Also, watch the clear ice, it's slick. | Landing |
 | X3-04 | Juno Rask | Great-grandma did this on Mars with a flashlight. How hard can it be? | Landing |
 | X3-05 | Juno Rask | Look at that. The whole cave's a giant lens. Light up the crystals and we melt that east gate. | Entering the prism cave |
-| X3-06 | Juno Rask | There's the courier. And a beacon spitting out Ushers. Kill the beacon first. | Entering the crash site |
+| X3-06 | Juno Rask | There's the courier. And a beacon with an endless supply of Ushers. | Entering the crash site |
 | X3-07 | Juno Rask | Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. | Reading the courier pod |
 | X3-08 | Clerk | «COURIER NINE TO THE BENCH. THE RECORD OF SOWING SEVEN IS INCOMPLETE. THE FIRST HARVEST WAS NEVER FILED.» | Same |
-| X3-09 | MIMER | If the first harvest was never filed, the Court's claim has a massive loophole. That's hard evidence, Captain, and their retrieval team just dropped in to bury it. | Same |
+| X3-09 | MIMER | No filing, no claim. That's evidence, Captain. And here come the people who'd like to bury it. | Same |
 | X3-10 | Juno Rask | A Court armoury. Notaries guarding the door, which means whatever's inside is fun. | Entering the frozen armoury |
 | X3-11 | Juno Rask | Court frost projector. Freezes whatever it tags, and frozen things shatter nicely. Swap with Q. | Picking up the frost projector |
 | X3-12 | Juno Rask | Holding cells. Empty, but somebody dropped their seal on the way out. | Entering the holding cells |
-| X3-13 | Juno Rask | Beacon spire and two Marshals. Their shields eat everything from the front, so flank 'em. | Entering the beacon spire |
+| X3-13 | Juno Rask | Another beacon. And two Marshals, hiding behind the family silver. | Entering the beacon spire |
 | X3-14 | Clerk | «THE ARCHIVIST WILL SEE YOUR CREDENTIALS.» | Entering the frost court: the Archivist (boss) |
 | X3-15 | Juno Rask | Here's my credentials. | Same |
-| X3-16 | MIMER | That shield eats bullets for breakfast. The centre crystal splits light four ways. Drag it into the beams. | Same |
-| X3-17 | MIMER | Bullets are bouncing right off. Lure it into the crystal beams to burn that shield! | You shoot the Archivist while its shield is up |
+| X3-16 | MIMER | That shield was built to stop bullets, Captain. I doubt anyone tested it on the crystal in the middle. | Same |
+| X3-17 | MIMER | Bullets won't do it, Captain. The crystal might. | You shoot the Archivist while its shield is up |
 | X3-18 | Clerk | «THE ARCHIVIST CALLS THE USHERS.» / «ORDER IN THE COURT.» | The Archivist summons help (two-thirds and one-third health) |
 | X3-19 | Juno Rask | Archivist is down. Archive gate's popping open. | You beat the Archivist |
 | X3-20 | Clerk | «ARCHIVE OF THE BENCH, OUTER STATION. ACCESS: COURT PERSONNEL ONLY.» | Entering the archive |
@@ -359,6 +359,13 @@ Story lines play at the start of each round.
 
 ---
 
+## How the squad talks on expeditions (all missions)
+
+- One voice at a time. A radio line waits for the one before it, and is dropped if it would come more than seven seconds late.
+- Ability shouts come in several versions and at most once every 45 seconds per person.
+- Nobody reads the objective aloud. What to do is in the objective panel; how a control works is a small text by the weapon, shown once per player.
+- The squad notices a mural when it is close and the lamp is on it. There is no text on the floor circle.
+
 ## 9. The Landing (the new squad-shooter prototype)
 
 | # | Who | Type | Line | Trigger |
@@ -366,9 +373,9 @@ Story lines play at the start of each round.
 | L-01 | Rask | pause | Boots on Martian dirt. Temple's due east. Stay tight, lamps forward. | The squad has walked down the ramp |
 | L-02 | Second | pause | It's moving. Nobody's cracked this gate in seventy thousand years. | The stone gate opens |
 | L-03 | Rask | pause | Stay sharp. Something's living in these walls. | Stepping through the gate; the game starts |
-| L-04 | Rask | pause | Hold up. Statue in the colonnade. Don't shine your lamp on it unless you want a fight. If it wakes, wait for its eye to glow gold. | Entering the colonnade |
-| L-05 | Rask | radio | It's awake! Break line of sight. Get behind a pillar! | Your light wakes the statue |
-| L-06 | Rask | radio | We're just chipping stone! Wait for the gold eye! | Shooting the statue when it can't be hurt |
+| L-04 | Rask | pause | Hold up. That statue turned its head when my lamp crossed it. | Entering the colonnade |
+| L-05 | Rask | radio | It's awake! Get behind a pillar! / Another one's up! | Your light wakes a statue |
+| L-06 | Rask | radio | We're just chipping stone. But that eye keeps turning gold. | Shooting the statue when it can't be hurt |
 | L-07 | Rask | radio | Statue's down. Who the hell built these things? | Statue destroyed |
 | L-08 | Second | radio | Vents on both sides. About to get real cosy in here. | Entering the vent hall |
 | L-09 | Rask | radio | Three hives. Burn 'em out before they bury us in larvae. | Entering the nest |
@@ -380,50 +387,42 @@ Story lines play at the start of each round.
 | L-15 | Rask | radio | Shotgun. Now we're talking. | Picking up the shotgun |
 | L-16 | Rask | radio | Flamethrower! Short range, big attitude. Let's see how they like fire. | Picking up the flamethrower |
 | L-17 | Rask | radio | Martian sun lance. Cuts straight through a whole line of 'em. | Picking up the sun lance |
-| L-18 | Rask | radio | Q swaps weapons. *(touch: Tap Swap to switch guns.)* | Shortly after you hold three guns |
-| L-19 | Rask | radio | Catch the needle in the gold on the reload. Snaps home faster and hits harder. | Your first reload |
-| L-20 | Rask | radio | The crossing. Sealed gate to the *(direction)*. Clear the room! | Entering the crossing |
-| L-21 | Rask | radio | Clear the hostiles first, then we crack the gate. | Reaching the gate before the room is clear |
-| L-22 | Rask | pause | Locked tight, and the camp's on the other side. This console oughta pop it. | Room clear and you stand at the gate |
-| L-23 | Sato | pause | I've got this. Twenty-four seconds. Both hands are busy, so I can't shoot, and if I step out of the ring it stops. Keep 'em off me! | Right after L-22, with Sato |
-| L-24 | Rask | pause | No tech on deck, so I'm hacking this myself. Can't shoot while I work, and I've gotta stay in the ring. Cover me! | Right after L-22, without Sato |
-| L-25 | Sato / Rask | radio | Gotta get back to the console! / I need to stay on that console! | The hacker has been out of the ring for 3 s |
+| L-20 | Rask | radio | The crossing. Sealed gate to the *(direction)*, and everybody who lives behind it. | Entering the crossing |
+| L-23 | Sato | pause | Twenty-four seconds. I need both hands for this, so somebody else do the shooting. | Right after L-22, with Sato |
+| L-24 | Rask | pause | No tech, so it's me. Somebody else do the shooting. | Right after L-22, without Sato |
+| L-25 | Sato / Rask | radio | Not done yet! / It's stopped. I need to get back there! *(Rask: It's stopped. Back to it.)* | The hacker has been away from the console for 3 s |
 | L-26 | Second | radio | Big contact coming through the vent! | Halfway through the hack: first ram |
 | L-27 | Sato / Rask | pause | Gate's open! Camp's right ahead. | Hack finished |
 | L-28 | Berg | pause | Are you real?! Power cell's by the tent. Grab it, and please grab me too! | Entering the camp |
 | L-29 | Berg | radio | I'm with you! The cell's right there! *(after the cell: Right behind you!)* | You reach Berg |
 | L-30 | Rask | pause | Got the cell. Takes both hands, so I'm down to my pistol. Cover me. Roof's caved in somewhere *(direction)* of here; the ship can pull us out there. | Picking up the power cell |
 | L-31 | Rask | radio | Open sky! Roof's gone. The ship can pick us up right here. | Entering the atrium without the cell |
-| L-32 | Rask | radio | Open sky. Need to stand dead centre so the pilot spots us. | Entering the atrium with the cell |
 | L-33 | Rask | pause | Dropship, this is Rask. Centre of the atrium, open sky. Twenty seconds, squad. Nobody wanders off. | Stepping into the landing circle |
 | L-34 | Second | radio | Another big one incoming! | During the countdown: second ram |
 | L-35 | Rask | radio | There she is! Clear the pad. She's coming in hot! | The ship comes in |
-| L-36 | Rask | radio | Ramp's down! Follow me in, everyone! | The ship has landed |
-| L-37 | Rask | radio | Everybody in! Punch it! | Everyone is inside |
+| L-36 | Rask | radio | Ramp's down. Move! | The ship has landed |
 | L-38 | Rask | radio | Front's solid armour! Bait it into a wall, then light up its back! | First time you shoot a ram's shield |
 | L-39 | Second | radio | It's stunned! Hit its back, now! | First time a ram stuns itself |
-| L-40 | Osei | radio | Suppressing fire! Keep your heads down! | Osei's ability |
-| L-41 | Sato | radio | Turret's hot. If it moves, it gets shot. | Sato's ability |
-| L-42 | Hale | radio | Into the field, everyone. Patch up! | Hale's ability |
-| L-43 | Volkova | radio | Lined up. Don't blink. | Volkova's ability |
+| L-40 | Osei | radio | Suppressing fire! Keep your heads down! / Nobody stands up on that side. / I've got the noisy end. | Osei's ability |
+| L-41 | Sato | radio | Turret's hot. If it moves, it gets shot. / Say hello to my better half. / There. Now it's a fair fight. | Sato's ability |
+| L-42 | Hale | radio | Into the field, everyone. Patch up! / Stand still and let me look at that. / Nobody bleeds on my shift. | Hale's ability |
+| L-43 | Volkova | radio | Lined up. Don't blink. / Breathe out. / One line. That's all I need. | Volkova's ability |
 | L-44 | Second / Rask | radio | Rask is down! Get her up! / *(Name)* is down! Pick 'em up! | Someone goes down |
 | L-45 | Rask | radio | We lost *(name)*. | Someone bleeds out |
 | L-46 | Berg | pause | Hello? Are you real?! Keep the lamps on, they come out when it's dark! | Entering the camp (replaces L-28) |
 | L-47 | Rask | pause | Found one. Jonas Berg, Saarinen's grad student. Breathe, kid. Stay behind us. | Same scene |
 | L-48 | Berg | pause | Aino's deeper in, in the hall with the carvings. She wouldn't leave them. Her notes are in that tent. | Same scene |
-| L-49 | Berg | pause | The door to her hall died with our generator. That power cell by the tent could wake it. | Same scene |
-| L-50 | Rask | pause | Got the cell. Takes both hands, so I'm down to my pistol. Cover me to that dead door. | Picking up the power cell (replaces L-30) |
-| L-51 | Rask | pause | Cell's in. Door's waking up. Weapons back up, people. | The cell wakes the door to the hall of carvings |
-| L-53 | Rask | radio | Hands reaching up, pulling the sun down. The sign next to it looks like a grabbing hand. / People bowing to a bright circle. Same sign as the sun. Light, then. | After studying the mural in its circle |
-| L-54 | Rask | radio | A carved sign. Saarinen will know what it means. Grab every one you see. | First carved sign picked up |
-| L-55 | Osei | radio | Statues along the walls. Call me paranoid, but I don't like statues that watch me. | Entering the colonnade, if Osei is along |
+| L-50 | Rask | pause | Heavier than it looks. I've got a pistol and a bad mood, so stay close. | Picking up the power cell (replaces L-30) |
+| L-51 | Rask | pause | Cell's in. It's waking up. | The cell wakes the door to the hall of carvings |
+| L-53 | Rask | radio | The sign next to it looks like a grabbing hand. / Same sign as the sun outside. Light, then. | After studying the mural in its circle |
+| L-54 | Rask | radio | A carved sign, broken off. Saarinen will want this. | First carved sign picked up |
 | L-56 | Sato | radio | Wait, they're not hunting us. They're scanning us. Almost like they're confused... like they recognise something. | The statue scans for the first time, if Sato is along |
 | L-57 | Sato / Rask | radio | Martian lock. Give me ten seconds to sweet-talk it. / Martian lock. Stay close, this one's gonna take a while. | Reaching the storeroom door |
 | L-58 | Sato / Rask | radio | Door's open. Told you. Ten seconds. / There. Storeroom's open. | The storeroom lock opens |
 | L-59 | Sato / Rask | radio | A Martian shield generator. If things go sideways up top, this could buy Earth some breathing room. | Picking up the relic |
 | L-60 | Saarinen | pause | Captain. You came. Look at the wall before you say a word. (then Rask: Lovely carvings, Doc…; Saarinen: I've been sitting here for three weeks…; Saarinen: It's ours.) | Entering the hall of carvings |
 | L-61 | Saarinen | pause | "They came from the sky and took the light from our people." Our people, Rask. They wrote it like they were us. / The guardians are waking up! I photographed the wall. We'll finish decoding at home! | Decoding solved / failed |
-| L-62 | Rask | pause | Roof's open next door. Saarinen, Berg, stay on me. We're getting picked up. | After the decoding |
+| L-62 | Rask | pause | Saarinen, Berg, stay on me. We're leaving. | After the decoding |
 | L-63 | Saarinen, then Rask | radio | Captain... I haven't told Lind everything. / Not my problem. Though something tells me it's about to be. | Boarding the ship |
 | L-64 | Rask | radio | Relic's away. Earth just got some breathing room. | Using the relic at the Earth alarm |
 
@@ -437,15 +436,15 @@ Expedition 2 now runs on The Landing engine. The room order is always the same (
 | V-02 | Saarinen | pause | The vault's right under the hall, and this way's the only way in. Lamps up. Nobody's walked down here in seventy thousand years. | After V-01, if Saarinen was rescued in Expedition 1 |
 | V-03 | Rask | pause | Saarinen's beacon is pinging from deeper down. She went in alone. Of course she did. | After V-01, if Saarinen was not rescued |
 | V-04 | Rask | pause | Something's already scraping inside the walls. Weapons up! | Stepping into the shaft; the game starts |
-| V-05 | Sato (Technician) or Rask | radio | These wells are machines, and they're still live! Give me a second at each one and I'll light 'em up. / Two ancient machines and a jammed door. Guess we're cranking them up by hand. This is gonna take a minute. | Entering the well chamber |
-| V-06 | Sato or Rask | radio | Working on it. Keep the larvae off me! / Cranking it by hand. Cover me, this is slow. | Standing at a well |
-| V-07 | Rask | radio | Both wells are shining. The door's moving. Let's go. | Both wells lit |
+| V-05 | Sato (Technician) or Rask | radio | These wells are machines. And they still work. Seventy thousand years! / Two ancient machines and a jammed door. By hand it is. | Entering the well chamber |
+| V-06 | Sato or Rask | radio | Come on, old girl. Wake up. / Whoever built this had more arms than me. | Standing at the first well |
+| V-07 | Rask | radio | There goes the door. | Both wells lit |
 | V-08 | Rask | radio | Those aren't larvae. They've got guns, and they don't care about the light. | Entering the tunnels (first reapers) |
-| V-09 | Second | radio | They light up right before they fire. Get behind something when they do! | Shortly after V-08, once |
+| V-09 | Second | radio | They glow just before they shoot. Real polite of them. | Shortly after V-08, once |
 | V-10 | Berg or Rask | radio | A burial chamber. They laid their dead facing the sky. | Entering the side room |
 | V-11 | Rask, Berg/Saarinen, Osei/Rask | pause | Cradles. Massive ones. Something huge used to park here. / Ships. They fled from here. And look at the mural. The planet they're flying toward. It's blue. / ... It's Earth. | Entering the hangar (camera pans) |
 | V-12 | Saarinen, then Rask | pause | Captain. I knew Lind would send you eventually. I've been pinned down by that guardian for two days. It won't let anyone past. / You're coming with us. And this time, you walk behind me. | In the hangar, if Saarinen was not rescued in Expedition 1 |
-| V-13 | Rask, then Saarinen | pause | Yeah, that's definitely not a statue. / The glyph on its chest! It only shows it when it stops to scan. Hit it with your light, maybe it'll recognise us! | Entering the guardian hall (colossus) |
+| V-13 | Rask, then Saarinen | pause | Yeah, that's definitely not a statue. / That glyph on its chest. It's looking for something, Captain. Let it see us. | Entering the guardian hall (colossus) |
 | V-14 | Berg or Rask, then Saarinen | pause | It's kneeling! That sign on its chest... it's the same one from the mural. "Children." / It wasn't guarding the vault from us. It was guarding it for us. | The colossus kneels |
 | V-15 | Rask | radio | Vault door's open. Let's see what it was guarding. | Guardian hall cleared after the kneel |
 | V-16 | Echo, then Saarinen | pause | If you hear this, they have returned. And if you understand my voice, you are our children. / We surrendered our memories so you could live unfound. We did not sow you. They did. But we chose that you would be free. / There's more on the wall behind it. Cover me, Captain. | Entering the vault |
@@ -454,8 +453,8 @@ Expedition 2 now runs on The Landing engine. The room order is always the same (
 | V-19 | Saarinen, Saarinen, Rask | pause | The Tharsis seal. It can shut the gate for good, but it has to be tuned from down here while the gate's open. Someone has to stay. / I'll stay. I know the language. I'm the one who opened it. / Three in, three out. That's the rule. | After the decoding; the choice opens |
 | V-20 | Saarinen | pause | Go, Rask. And tell Lind... no. I'll tell him myself, when it's time. | Choice: Saarinen stays |
 | V-21 | Rask, then Saarinen | pause | You're coming home. We'll find another way. We always do. / Then the seal won't be fully tuned, and the gate won't shut all the way. I hope you know what you're doing. | Choice: everyone comes home |
-| V-22 | Rask | radio | Extraction's on approach! Hold the perimeter. Here comes the welcome committee! | After the choice |
-| V-23 | Berg | bark | Light! Over there! | Berg throws his flare (Lantern ability) |
+| V-22 | Rask | radio | Pack it up, people. We've been heard. | After the choice |
+| V-23 | Berg | bark | Light! Over there! / It's brighter than it was in the lab! / Sorry, sorry, throwing! | Berg throws his flare (Lantern ability) |
 | V-24 | Saarinen, then Rask | radio | The seal's singing, Rask. Now I'm the one singing. Go! / Grabbing everything I can carry. The vault'll have to wait. / Everybody on! Let's get out of this tomb. | Boarding the ship (stays / comes home) |
 
 ## 11. Triton on the new expedition engine (replaces section 7 in play)
@@ -465,37 +464,35 @@ Expedition 3 now runs on The Landing engine. Fixed order: landing ice, ice cave,
 | # | Who | Type | Line | Trigger |
 |---|---|---|---|---|
 | T-01 | Juno Rask | pause | Triton. Minus two-thirty-five. The courier went down somewhere in these caves, and the archive's buried right under it. | The squad has walked down the ramp |
-| T-02 | MIMER | pause | Court troops ahead. Not Harvester larvae. Their own muscle: Ushers, Notaries and Marshals. Your lamps won't scare these off. | The Court door opens |
-| T-03 | MIMER | pause | But the ice down here is full of lens crystals. Hold a lamp on one and it focuses the light into a beam hot enough to burn through Court armour. And watch the clear ice, it's slick. | Stepping inside |
+| T-02 | MIMER | pause | Court troops ahead. Ushers, Notaries, Marshals. I'd call it paperwork with guns. | The Court door opens |
+| T-03 | MIMER | pause | The ice down here is full of lens crystals. Mind where you point your lamp, Captain. They bite. | Stepping inside |
 | T-04 | Juno Rask | pause | [Name] should've been here. / Great-grandma did this on Mars with a flashlight. How hard can it be? | Same; the first part only if someone has fallen |
 | T-05 | Second | radio | Careful, clear ice! You'll slide right past it. | First time on slick ice |
-| T-06 | Juno Rask | radio | Look at that. The whole cave's a giant lens. Light up the crystals and we melt that ice wall to the [direction]. | Entering the prism cave |
-| T-07 | Juno Rask | radio | The crystal catches the light and throws it on. One more. | First crystal lit |
-| T-08 | Juno Rask | radio | Both crystals are blazing. The beams burn anything that walks into them. | Second crystal lit; the ice wall melts |
-| T-09 | Juno Rask | pause | There's the courier. And a beacon spitting out Ushers. Kill the beacon first. | Entering the crash site (camera pans to the pod) |
+| T-06 | Juno Rask | radio | Look at that. The whole cave's one big lens. And that ice wall to the [direction] looks thin. | Entering the prism cave |
+| T-08 | Juno Rask | radio | Goodbye, ice wall. And anybody standing in that beam. | Second crystal lit; the ice wall melts |
+| T-09 | Juno Rask | pause | There's the courier. And a beacon with an endless supply of Ushers. | Entering the crash site (camera pans to the pod) |
 | T-10 | Juno Rask | radio | Beacon's down. That's one less doorbell. | A beacon is destroyed |
-| T-11 | Juno Rask, MIMER | pause | (after the Court record S-13 has been read) Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. And they wanted to change it first. / If the first harvest was never filed, the Court's claim has a massive loophole. That's hard evidence, Captain, and their retrieval team just dropped in to bury it. | Picking up the courier core; the retrieval team arrives |
+| T-11 | Juno Rask, MIMER | pause | (after the Court record S-13 has been read) Judge courier, cracked open on the ice. Somebody really wanted this to reach the bench. And they wanted to change it first. / No filing, no claim. That's evidence, Captain. And here come the people who'd like to bury it. | Picking up the courier core; the retrieval team arrives |
 | T-12 | Juno Rask | radio | A Court armoury. Notaries guarding the door, which means whatever's inside is fun. | Entering the frozen armoury |
 | T-13 | Juno Rask | radio | Court frost projector. Freezes whatever it tags, and frozen things shatter nicely. | Picking up the frost projector |
 | T-14 | Juno Rask | radio | Frozen solid! Shatter it! | First enemy frozen |
 | T-15 | Juno Rask | radio | Holding cells. Empty, but somebody dropped their seal on the way out. | Entering the holding cells |
 | T-16 | Juno Rask | radio | A Court seal. Somebody important lost this. Pocketing it. | Picking up the seal |
-| T-17 | Juno Rask | radio | Beacon spire and two Marshals. Their shields eat everything from the front, so flank 'em. | Entering the beacon spire |
-| T-18 | Juno Rask | radio | That shield eats everything from the front! Flank it, or freeze it! | First hit on a Marshal's shield |
-| T-19 | Clerk, Juno Rask, MIMER | pause | «THE ARCHIVIST WILL SEE YOUR CREDENTIALS.» / Here's my credentials. / That shield eats bullets for breakfast. The centre crystal splits light four ways. Drag it into the beams. | Entering the frost court (the Archivist wakes) |
-| T-20 | Juno Rask | radio | The crystal's shining four ways. Pull it into the light! | Centre crystal lit |
-| T-21 | MIMER | radio | Bullets are bouncing right off. Lure it into the crystal beams to burn that shield! | Shooting the Archivist while its shield is up |
+| T-17 | Juno Rask | radio | Another beacon. And two Marshals, hiding behind the family silver. | Entering the beacon spire |
+| T-18 | Juno Rask | radio | It doesn't even flinch. What's it got behind that shield? | First hit on a Marshal's shield |
+| T-19 | Clerk, Juno Rask, MIMER | pause | «THE ARCHIVIST WILL SEE YOUR CREDENTIALS.» / Here's my credentials. / That shield was built to stop bullets, Captain. I doubt anyone tested it on the crystal in the middle. | Entering the frost court (the Archivist wakes) |
+| T-20 | Juno Rask | radio | Four beams. Come on, your honour. Step into the light. | Centre crystal lit |
+| T-21 | MIMER | radio | Bullets won't do it, Captain. The crystal might. | Shooting the Archivist while its shield is up |
 | T-22 | Second | radio | Its shield's burning off! Hit it now! | The Archivist walks into a beam (first time) |
 | T-23 | Clerk | radio | «THE ARCHIVIST CALLS THE USHERS.» / «ORDER IN THE COURT.» | The Archivist at two-thirds and one-third health |
 | T-24 | Juno Rask | pause | Archivist is down. Archive gate's popping open. | The Archivist is destroyed |
 | T-25 | Clerk | pause | «ARCHIVE OF THE BENCH, OUTER STATION. ACCESS: COURT PERSONNEL ONLY.» | Entering the archive |
 | T-26 | Juno Rask | pause | Got the Archivist's seal. That oughta count as ID. MIMER, start copying. / Congrats, we're Court personnel now. MIMER, start copying. | Same (with / without the seal) |
 | T-27 | MIMER | pause | The seal unlocks everything. This'll be quick. Keep them off my back for a moment. / Copying. It's a big file. Keep them off the stacks. | Same; the hold-out starts (26 s with the seal, 40 s without) |
-| T-28 | MIMER | radio | Copy's paused! I need you in the archive, Captain! | The captain leaves the archive during the copy |
+| T-28 | MIMER | radio | The copy's stopped, Captain. It misses you. / Stopped again. The archive only talks to people in the room. | The captain leaves the archive during the copy |
 | T-29 | Juno Rask | radio | They're pouring in from every side! Hold on! | 8 seconds left on the copy |
-| T-30 | MIMER, then Juno Rask | pause | Copy's done. Everything they know about us, we know too. Including that. / Ripe. Like we're fruit. Shaft's open to the sky next door. Everybody up, we're getting picked up. | The copy finishes, after the docket S-16 has been read |
-| T-34 | Juno Rask | radio | Seven judges and a lot of chained-up planets. Charming. / Looks like a contract signing. Guess who wasn't invited. | After studying a relief in the frost court / the archive |
-| T-35 | Juno Rask | radio | Everything we find goes in the journal. P opens it. | After the first story page (all expeditions) |
+| T-30 | MIMER, then Juno Rask | pause | Copy's done. Everything they know about us, we know too. Including that. / Ripe. Like we're fruit. Come on, I want to see the sky. | The copy finishes, after the docket S-16 has been read |
+| T-34 | Juno Rask | radio | Blind judges. At least they're honest about it. / Guess who wasn't invited. | After studying a relief in the frost court / the archive |
 | T-31 | Juno Rask | pause | Dropship, this is Rask. Bottom of the ice shaft, open sky. Twenty seconds, squad. Nobody wanders off. | Stepping into the landing circle |
 | T-32 | Second | radio | The captain's down! Get Rask up! | The captain goes down |
 | T-33 | Juno Rask | radio | Everyone aboard. Leave 'em the ice. | Walking up the ramp |
@@ -527,10 +524,10 @@ Opened over the screen when the captain has stood in the circle in front of a mu
 
 | # | Expedition | Lines |
 |---|---|---|
-| S-20 | 1, The Landing | **Vega Rask:** Look. Murals. I wonder what stories they tell. / **Second:** Let's clear the room and take a closer look. |
-| S-21 | 2, The Vault | **Vega Rask:** More murals. I wonder what this lot are trying to tell us. / **Second:** Let's clear the room and take a closer look. |
-| S-22 | 3, Triton | **Juno Rask:** Hold on. Something's carved into that wall. Court work, by the look of it. / **MIMER:** Worth a closer look, Captain. Preferably once nobody is shooting at you. |
-| S-23 | Any, in the next room with murals | **Rask:** More paintings in here. Clear the room, then we look. *(Triton: Another carving. Let's get a closer look.)* |
+| S-20 | 1, The Landing | **Vega Rask:** Look at this. Somebody took their time with it. |
+| S-21 | 2, The Vault | **Vega Rask:** They painted down here, too. |
+| S-22 | 3, Triton | **Juno Rask:** Court work. All straight lines and no faces. |
+| S-23 | 4, The Singing Seal | **Juno Rask:** This one isn't in Vega's report. The paint's newer. |
 
 ## 13. Chapter 3: Grown Wild, act 1 (rounds 1–4)
 
@@ -564,19 +561,21 @@ Two versions of the vault: **A** if Saarinen stayed with the seal in Chapter 1, 
 | X4-01 | Juno | pause | Same landing site. Same rocks. Vega's report says it smelled of dust and bad decisions. She wasn't wrong. | Landing |
 | X4-02 | MIMER | pause | The Sowers are cutting in from above. If they reach the seal, they get their beacon back, and everyone they know gets our address. | The gate opens |
 | X4-03 | Juno | pause | Then we get there first, and we shut that gate for good. | Stepping inside |
-| X4-04 | Juno, MIMER | pause | Vega lit these. A hundred years ago, and they were still burning when we landed. / Until just now. Those lanterns are draining them, and the door runs on that light. Shoot them down. | The light wells |
-| X4-05 | MIMER | radio | It's drinking your lamp, Captain! Shoot it, or stand by something bright to recharge. | A lantern drains your lamp for the first time |
+| X4-04 | Juno, MIMER | pause | Vega lit these. A hundred years ago, and they were still burning when we landed. / Until just now. Those lanterns are drinking them dry, and the door runs on that light. | The light wells |
+| X4-05 | MIMER | radio | It's drinking your lamp, Captain! | A lantern drains your lamp for the first time |
 | X4-06 | Juno | radio | There she goes. A hundred years old and she lights first time. | All lanterns at the wells are down |
 | X4-07 | Juno | radio | Supply crates. Stencilled "V. Rask". She left us a present. | Vega's cache |
 | X4-08 | MIMER | radio | Careful. The tall one with the blade is a Tender. The Sowers use them for the crops that argue. | The diggers' cut |
-| X4-09 | Second | radio | When that blade lights up, get out of its arc! | A Tender's first swing |
-| X4-10 | Juno, MIMER | pause | These cradles were empty for seventy thousand years. / That's a Sower ship. It's feeding its light into the door to hold it shut. Break the three moorings and it has to leave. | The hangar |
+| X4-09 | Second | radio | The blade lights up before it swings! | A Tender's first swing |
+| X4-10 | Juno, MIMER | pause | These cradles were empty for seventy thousand years. / That's a Sower ship. It's moored here to hold the door shut. | The hangar |
 | X4-11 | Juno | radio | That's it, off you go! And stay out! | The Sower ship leaves |
 | X4-12 | Juno, MIMER | pause | The colossus. Still kneeling. Vega's report says don't shoot it, light it. / It's scanning you, Captain. It's... it recognised you. It has a word for you. "Children." | The guardian's hall |
 | X4-13 | Juno | radio | It's getting up. And it's not looking at us. Oh, I like this one. / Hall's clear. Hold the door for us, big guy. | The colossus rises / the hall is clear |
 | X4-14 A | Saarinen, Juno | pause | You have her way of standing, you know. Vega's. As if the room owes you money. / Dr. Saarinen. You've been down here a hundred years. / The seal kept me. Or it kept what I sounded like. Most days I can't tell the difference. / The gate can be shut for good. But it takes everything the seal is holding, and that includes me. / Three in, three out. It's the family rule. / I've been the lock for a hundred years. Let me be the key, once. Just keep them off me while I turn. | The vault |
-| X4-14 B | MIMER, Saarinen, Mira *or* Juno | pause | There's a recording on the pedestal. It started when you walked in. / If you can hear this, I'm long gone, and they came back. I hoped they wouldn't. I'm a scientist, so I left instructions. / Turn the inner ring until the singing stops. It takes a while. They will try to stop you. / Inner ring. Got it. I'll turn, you shoot. *(without a technician, Juno: Turn the ring, shoot the monsters. I can do two things.)* | The vault |
-| X4-15 | Saarinen *or* MIMER | radio | I can't turn it if they're pulling at me! Come back! *(B: It's stopped turning. You need to be in the vault, Captain!)* | You leave the vault during the hold-out |
+| X4-14 B | Saarinen, Juno, MIMER | pause | Is it on? Good. If you can hear this, I'm long gone, and they came back. I wrote down how to shut it. I do hope you read my notes. Nobody ever reads my notes. / I read your notes, Doc. *(if you did not find her last recording: We may have skipped the notes. / Three rings around the seal, Captain. I'd guess two of them are a bad idea.)* | Entering the vault, if she came home |
+| X4-14 C | MIMER | radio | It's singing louder. That was not the one. / Louder still. On the bright side, there's only one left. | You turn a wrong ring |
+| X4-14 D | Mira *or* Juno | radio | That's the one. I'll turn, you shoot. *(Juno: That's the one. Turn the ring, shoot the monsters. I can do two things.)* | You turn the inner ring |
+| X4-15 | Saarinen *or* MIMER | radio | They're pulling at me! Come back! / Captain? I'd rather not do this alone. *(B: It's stopped turning, Captain. / It's singing again. That's the wrong direction.)* | You leave the vault during the hold-out |
 | X4-16 | Saarinen *or* MIMER | radio | Nearly. Oh, it's heavy. Nearly. *(B: Nearly there! They know it, too!)* | Nine seconds left |
 | X4-17 A | Saarinen, MIMER | pause | There. It's... quiet. I'd forgotten quiet. / Tell Erik... no. He knows. / The gate's signature is gone. Not faint. Gone. And so is hers. | The gate shuts |
 | X4-17 B | MIMER, Saarinen | pause | It's stopped singing. The gate's signature is gone. Not faint. Gone. / If it worked, you'll hear nothing at all. That's the best sound in the world. Thank you. | The gate shuts |
@@ -584,7 +583,7 @@ Two versions of the vault: **A** if Saarinen stayed with the seal in Chapter 1, 
 | X4-19 | Juno | radio | Three in, three out. And one who chose to stay. Go. *(B: That's everyone. Let the old place sleep.)* | Boarding |
 | X4-20 | Okoro, MIMER, Vael | pause | Mars is quiet. Properly quiet, for the first time in a century. / They lost their beacon. So now they'll have to do this the slow way. I'd enjoy that more if I knew what the slow way was. / «THERE IS AN ENTRY IN THE DOCKET YOU SHOULD HEAR.» | Back home, or if you never go; end of act 1. Act 2 starts from the build phase |
 | X4-22 | Okoro | pause | They've pulled back from *(the fallen worlds)*. Our bases there are gone, but the sky is ours again. Rebuild what you can. | Same, if the gate was shut and worlds had fallen |
-| X4-21 | Juno, MIMER, Juno | pause / radio | A mural. Vega listed every one of these in her report. This one isn't on the list. / The paint is newer than the rest. By about seventy thousand years. / *(after studying it)* That's them. Vega, Osei, all of them. Somebody down here missed them. | The mural at the light wells |
+| X4-21 | Juno | radio | This one isn't in Vega's report. The paint's newer. / *(after studying it)* Somebody down here missed them. | The mural at the light wells |
 
 The five story pages (*The visitors*, *On top of the crates*, *Recording*, *Last recording*, *Digging order*) are in the code under `LORE` as `m_visitors` and `e4_…`. Three of them have an A and a B version.
 

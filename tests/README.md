@@ -14,6 +14,7 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | `maps.js <mission> [count]` | Random maps: every room, objective and item can be reached |
 | `bot.js <mission> [runs] [seeds]` | A bot plays a mission from landing to boarding |
 | `murals.js` | Murals stay out of doorways, and open only when you stand in the circle with no enemies near |
+| `feedback.js` | Expeditions in fullscreen, the feedback button, radio pacing, when murals are noticed |
 | `handover.js` | Each expedition started from the game, and what comes back |
 | `trial.js` | Chapter 2, rounds 10 to 12, and both verdicts |
 | `wild.js` | Chapter 3, rounds 1 to 8, played and ignored |
