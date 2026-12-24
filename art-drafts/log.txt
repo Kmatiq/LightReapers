@@ -395,3 +395,16 @@ e3_cell -> lore/  refs m_bench, m_children
 2026-12-25 00:39 prop_ice x2: done in 70s, 7.7 GB RAM free
 prop_ice -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 512px
     done in 69s -> C:\AI-studio\lightreapers\temp_renders\round4\exp
+
+2026-12-25 00:39 notes: round 4, nine images from painted guide sketches (scripts/sketches.py, scripts/sketched.py)
+  The murals ran with looser settings (denoise .75 to .85, depth .5 to .55) and drifted from the sketches. The other six ran tighter (denoise .58 to .66, depth .6 to .7, to 80% of the steps) and kept the layout.
+  m_harvest_v3, v4: good mural look, wrong scene. The sun has a face, no sickles, v3 has saints with halos. Redo with tighter settings.
+  m_compact_v4: closest. Three hooded figures on each side, bar of light, but a small statue on the scroll and both sides look alike. m_compact_v3: don't use, pillars and a gold statue.
+  m_visitors_v8, v9: miss. A cave scene, not a painting, and everybody sits. Redo with tighter settings.
+  e4_rec2_v4: good, but the red recording light is unclear and the wall behind is not blurred. e4_rec2_v3: usable, a bare light bulb stands on the recorder.
+  e4_order_v4: good. e4_order_v3: skip, eyes and a small skull on the slab.
+  e4_vega_v8: usable, full letter, the flare looks flat. e4_vega_v9: weaker, the writing is dots and dashes.
+  e1_r3_v3, v4: note, knife and warm lantern are right, but the tent canvas is covered in scribbles that should not be there. Not usable without a repaint or a new try.
+  e3_cell_v4: good, rows of scratches and a shackle with a chain. e3_cell_v3: usable too. The marks are a bit neat and look like chalk; the shackle is closed.
+  prop_ice_v7, v8: right shape, plain ice, no metal, one piece, clean cut-out. Looks simple and flat, close to the sketch. v8 has the cleaner middle.
+
