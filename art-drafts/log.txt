@@ -315,3 +315,23 @@ e2_r1 -> lore/  refs m_take, m_sowing, m_flee
 2026-12-24 23:46 e2_r2 x2: done in 47s, 9.0 GB RAM free
 e2_r2 -> lore/  refs m_take, m_sowing, m_flee
     done in 46s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+
+2026-12-24 23:46 set story2: starting ComfyUI, 11.2 GB RAM free
+2026-12-24 23:47 e3_record x2: done in 52s, 8.6 GB RAM free
+e3_record -> lore/  refs m_bench, m_children, m_flee
+    done in 51s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:48 e3_pilot x2: done in 47s, 8.6 GB RAM free
+e3_pilot -> lore/  refs m_bench, m_children, m_flee
+    done in 46s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:49 e3_cell x2: done in 47s, 8.5 GB RAM free
+e3_cell -> lore/  refs m_bench, m_children, m_flee
+    done in 47s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:50 e3_docket x2: done in 49s, 8.5 GB RAM free
+e3_docket -> lore/  refs m_bench, m_children, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:50 m_harvest x2: done in 49s, 8.5 GB RAM free
+m_harvest -> lore/  refs m_take, m_sowing, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:51 m_compact x2: done in 49s, 8.5 GB RAM free
+m_compact -> lore/  refs m_bench, m_children, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
