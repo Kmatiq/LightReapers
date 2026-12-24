@@ -53,6 +53,12 @@ fighter      skepp     skip: belongs in skepp/
 item_note    exp       skip: folder not selected
 Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
   m_visitors -> lore/  refs m_take, m_sowing, m_flee
+    done in 117s -> C:\AI-studio\lightreapers\temp_renders\lore
+  e4_vega -> lore/  refs m_take, m_sowing, m_flee
+    done in 117s -> C:\AI-studio\lightreapers\temp_renders\lore
+  e4_rec1 -> lore/  refs m_take, m_sowing, m_flee
+    done in 117s -> C:\AI-studio\lightreapers\temp_renders\lore
+  e4_rec2 -> lore/  refs m_take, m_sowing, m_flee
 
 usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
     done in 163s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
@@ -69,6 +75,12 @@ usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1
   lock -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 240px
     done in 138s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   mite -> exp/  shape drawn, style skepp/drone, skepp/crusher, 1024x1024, long side 78px
+    done in 136s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  cargo -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 66px
+    done in 92s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  fighter -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 84px
+    done in 119s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  kade -> portratt/  refs osei, novak, mendez
 
 Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
   prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
@@ -100,3 +112,30 @@ Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_ren
   archivist -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 512px
     done in 146s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   tender -> exp/  shape drawn, style exp/lantern, exp/sower, 768x1344, long side 512px
+    done in 138s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+== boxjhad1m
+cargo        skepp     skip: belongs in skepp/
+fighter      skepp     skip: belongs in skepp/
+item_note    exp       skip: folder not selected
+Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  m_visitors -> lore/  refs m_take, m_sowing, m_flee
+== b5yg86ysj
+  granary -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 1416px
+    done in 134s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  lock -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 240px
+    done in 138s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  mite -> exp/  shape drawn, style skepp/drone, skepp/crusher, 1024x1024, long side 78px
+== b13979zni
+Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
+    done in 179s -> C:\AI-studio\lightreapers\temp_renders\exp
+
+[exited with code 0]
+== bdi9lcp0h
+1798109137.7927125
+Thu Dec 24 11:45:37     2026
+11:52 anchor, prop_ice, prop_prism | pushed
+11:58 item_core, prop_pod, prop_shard | pushed
+12:05 item_note, item_seal, vent_court | pushed
+
+[exited with code 0]
