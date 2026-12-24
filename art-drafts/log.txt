@@ -60,6 +60,8 @@ Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_re
     done in 117s -> C:\AI-studio\lightreapers\temp_renders\lore
   e4_rec2 -> lore/  refs m_take, m_sowing, m_flee
 
+[killed]
+
 usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
     done in 163s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   notary -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
@@ -208,3 +210,5 @@ Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_re
    ],
    "exception_message": "[enforce fail at alloc_cpu.cpp:117] data.
   archivist -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 512px
+
+[killed]
