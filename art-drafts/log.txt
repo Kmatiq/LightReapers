@@ -362,3 +362,14 @@ e4_vega -> lore/  refs m_take, m_sowing, m_flee
 2026-12-24 23:59 m_visitors x2: done in 47s, 8.3 GB RAM free
 m_visitors -> lore/  refs m_take, m_sowing, m_flee
     done in 46s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+
+2026-12-25 00:28 set murals: starting ComfyUI, 10.5 GB RAM free
+2026-12-25 00:29 m_harvest x2: done in 67s, 8.1 GB RAM free
+m_harvest -> lore/  refs m_take, m_sowing, m_flee
+    done in 66s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+2026-12-25 00:30 m_compact x2: done in 54s, 8.5 GB RAM free
+m_compact -> lore/  refs m_bench, m_children
+    done in 52s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+2026-12-25 00:31 m_visitors x2: done in 53s, 8.5 GB RAM free
+m_visitors -> lore/  refs m_take, m_flee
+    done in 52s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
