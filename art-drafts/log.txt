@@ -384,3 +384,14 @@ e4_order -> lore/  refs m_take, m_sowing, m_flee
 2026-12-25 00:35 e4_vega x2: done in 60s, 8.1 GB RAM free
 e4_vega -> lore/  refs m_take, m_sowing, m_flee
     done in 58s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+
+2026-12-25 00:35 set last: starting ComfyUI, 10.8 GB RAM free
+2026-12-25 00:36 e1_r3 x2: done in 66s, 8.2 GB RAM free
+e1_r3 -> lore/  refs m_take, m_sowing, m_flee
+    done in 64s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+2026-12-25 00:37 e3_cell x2: done in 60s, 8.2 GB RAM free
+e3_cell -> lore/  refs m_bench, m_children
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+2026-12-25 00:39 prop_ice x2: done in 70s, 7.7 GB RAM free
+prop_ice -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 512px
+    done in 69s -> C:\AI-studio\lightreapers\temp_renders\round4\exp
