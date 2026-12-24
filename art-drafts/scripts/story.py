@@ -5,8 +5,6 @@ repo=Path(sys.argv[1]); sys.path.insert(0,str(repo/"tools")); sys.dont_write_byt
 import generate_assets as G
 G.OUT=repo/"temp_renders"/"round2"
 L={ # clearer wording of the same scenes
-"m_visitors":"(three small explorers in space suits with big backpacks, seen from behind, walking into darkness, each holding up a glowing lamp:1.3), (a red-haired woman sitting alone on the ground at the right with a small lamp in her lap, watching them leave:1.2), an old painted mural on a cracked red stone wall, flat paint, visible stone texture, fresh tender brushwork, ochre, deep blue and gold paint",
-"e4_vega":"close-up of (one folded handwritten paper note:1.4) lying on top of a dusty grey military supply crate, a red signal flare stick lying across the paper holding it down, thick red dust, a single beam of lamp light on the paper, dark Martian temple room behind",
 "e4_rec1":"close-up of (a small scuffed handheld audio field recorder with a tiny glowing red light:1.4) on a stone ledge, a dented tin cup and a folded blanket beside it, behind it an ancient alien stone machine giving off soft cyan light, lonely and warm",
 "e4_rec2":"close-up of (a human hand with blue and ochre paint on the fingers resting on a small handheld audio recorder:1.4), small clay bowls of ochre and blue paint beside it, a half-finished wall painting out of focus behind, soft lamp light, intimate and sad",
 "e4_order":"(a tall thin slab of polished ivory hanging in the air:1.3) in a rough dug-out rock tunnel, the slab covered in flowing golden light symbols, a colossal bright digging beam burning down through the rock behind it, dust and glowing embers",

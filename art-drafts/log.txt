@@ -253,3 +253,26 @@ Pushed from round2: one test picture each, not full sets of four.
   New versions, named v5 so the older v1 to v4 stay as they are: e4_vega_v5, e4_rec1_v5 (both much better), m_visitors_v5 (nearly: two explorers, not very mural-like)
   Not good, don't use: marshal_v1 (plastic toy), archivist_v1 (human face, ledgers cropped), tender_v1 (shoulders), cargo_v1 (no orange containers)
   tools/generate_assets.py has no edits of mine; it is the same as on main. What I changed is in art-drafts/scripts: extra_assets.py (ships, kade), model.py and figures2.py (figures, cargo), story.py (story pictures, portraits). model.py was changed after the marshal, archivist, tender and cargo tests, and the m_visitors prompt in story.py after its test, so those will not give the same pictures again.
+
+20:48 starting ComfyUI, 9.1 GB RAM free
+20:50 marshal x1: done in 87s, 6.4 GB RAM free
+marshal -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 82s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+20:51 archivist x1: done in 62s, 6.6 GB RAM free
+archivist -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 512px
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+20:52 tender x1: done in 61s, 6.9 GB RAM free
+tender -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 512px
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+20:53 cargo x1: done in 60s, 7.5 GB RAM free
+cargo -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 66px
+    done in 56s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+20:54 usher x4: done in 96s, 6.9 GB RAM free
+usher -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 93s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+20:56 notary x4: done in 104s, 6.9 GB RAM free
+notary -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 101s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+20:58 marshal x4: done in 100s, 7.4 GB RAM free
+marshal -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 97s -> C:\AI-studio\lightreapers\temp_renders\round2\exp

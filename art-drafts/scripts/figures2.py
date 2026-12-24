@@ -27,7 +27,11 @@ cut0=G.cut_out
 def cut(rgb,mask,ls):  # the backdrop is flat green, so key on that: the matte model drops loose parts such as ledgers
     import numpy as np
     a=np.asarray(rgb.convert("RGB")).astype(int); k=a[...,1]-np.maximum(a[...,0],a[...,2]); m=np.clip((70-k)*255/45,0,255).astype("uint8")
-    return cut0(rgb,Image.fromarray(m).filter(ImageFilter.MedianFilter(5)),ls)
+    m=np.array(Image.fromarray(m).filter(ImageFilter.MedianFilter(5)))
+    from scipy import ndimage as N
+    lab,k=N.label(m>30); size=np.bincount(lab.ravel()); keep=size>=.004*size[1:].sum(); keep[0]=False  # loose specks go, ledgers stay
+    m[~keep[lab]]=0
+    return cut0(rgb,Image.fromarray(m),ls)
 G.cut_out=cut; G.background_left=lambda m:0
 def build(c,a,st,refs,tpl,n,seed,drawn=False,over=None):
     g=base(c,a,st,refs,tpl,n,seed,drawn,over); w,h=g["lat"]["inputs"]["width"],g["lat"]["inputs"]["height"]
