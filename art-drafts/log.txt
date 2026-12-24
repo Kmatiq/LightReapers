@@ -408,3 +408,17 @@ prop_ice -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, lon
   e3_cell_v4: good, rows of scratches and a shackle with a chain. e3_cell_v3: usable too. The marks are a bit neat and look like chalk; the shackle is closed.
   prop_ice_v7, v8: right shape, plain ice, no metal, one piece, clean cut-out. Looks simple and flat, close to the sketch. v8 has the cleaner middle.
 
+
+2026-12-25 00:41 set redo: starting ComfyUI, 10.9 GB RAM free
+2026-12-25 00:42 m_harvest x2: done in 64s, 8.2 GB RAM free
+m_harvest -> lore/  refs m_take, m_sowing, m_flee
+    done in 63s -> C:\AI-studio\lightreapers\temp_renders\round5\lore
+2026-12-25 00:43 m_compact x2: done in 55s, 8.2 GB RAM free
+m_compact -> lore/  refs m_bench, m_children
+    done in 54s -> C:\AI-studio\lightreapers\temp_renders\round5\lore
+2026-12-25 00:44 m_visitors x2: done in 60s, 8.2 GB RAM free
+m_visitors -> lore/  refs m_take, m_flee
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round5\lore
+2026-12-25 00:45 e1_r3 x2: done in 60s, 8.4 GB RAM free
+e1_r3 -> lore/  refs m_take, m_sowing, m_flee
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round5\lore
