@@ -3,8 +3,11 @@ import sys,types
 from pathlib import Path
 repo=Path(sys.argv[1]); sys.path.insert(0,str(repo/"tools")); sys.dont_write_bytecode=True
 import generate_assets as G
-G.OUT=repo/"temp_renders"/"round2"
-L={ # clearer wording of the same scenes
+G.OUT=repo/"temp_renders"/"round3"
+L={
+"e4_vega":"close-up of (one single handwritten letter on pale paper, neat lines of black ink handwriting:1.4), held down by (an old red signal flare stick lying across it:1.2), on the lid of a dusty military supply crate, thick red dust, dark Martian temple room blurred behind, one lamp beam falling on the letter",
+"m_visitors":"(a flat painting on a rough red stone wall:1.4), simple human brushwork in ochre, deep blue and gold, (three people in plain clothes with backpacks seen from behind walking away:1.3), each holding up a glowing lamp, on the left (a red-haired woman sitting on the ground:1.3) watching them go, a small lamp in her lap",
+# clearer wording of the same scenes
 "e4_rec1":"close-up of (a small scuffed handheld audio field recorder with a tiny glowing red light:1.4) on a stone ledge, a dented tin cup and a folded blanket beside it, behind it an ancient alien stone machine giving off soft cyan light, lonely and warm",
 "e4_rec2":"close-up of (a human hand with blue and ochre paint on the fingers resting on a small handheld audio recorder:1.4), small clay bowls of ochre and blue paint beside it, a half-finished wall painting out of focus behind, soft lamp light, intimate and sad",
 "e4_order":"(a tall thin slab of polished ivory hanging in the air:1.3) in a rough dug-out rock tunnel, the slab covered in flowing golden light symbols, a colossal bright digging beam burning down through the rock behind it, dust and glowing embers",
@@ -20,8 +23,9 @@ for n in sys.argv[3].split(","):
     a=dict(by[n]); st=dict(styles); G.NEGATIVE.update(neg0); ipa=IPA.get(n[:2],.7)
     if a["folder"]=="lore":
         a["prompt"]=L.get(n,a["prompt"])+", "+st["lore"]; st["lore"]=""
-        G.NEGATIVE["lore"]+=", gods, deity, buddha, halo, crown, throne" if n=="m_visitors" else ""
+        G.NEGATIVE["lore"]+=", gods, deity, buddha, halo, crown, throne, spacesuit, astronaut, space helmet, planet, moon, stars, photo, 3d render" if n=="m_visitors" else ""
         if n[0]=="e": G.NEGATIVE["lore"]+=", mural, record player, turntable, statues"
+        if n=="e4_vega": G.NEGATIVE["lore"]+=", map, drawing, diagram, chart, several papers"
     if n=="mimer":
         ipa=.05; st["portratt"]=""; G.NEGATIVE["portratt"]="human, person, man, woman, head, skin, hair, text, letters, watermark"; a["prompt"]="(one large glowing cyan circular eye made of thin concentric rings of light on a dark cockpit screen:1.3), abstract hologram interface of a friendly ship AI, fine light particles, the lower rings curve like a gentle smile, dark blue background, cinematic"
     elif a["folder"]=="portratt": G.NEGATIVE["portratt"]+=", flag"

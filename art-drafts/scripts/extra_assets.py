@@ -5,7 +5,7 @@ from pathlib import Path
 repo=Path(sys.argv[1]); sys.path.insert(0,str(repo/"tools")); sys.dont_write_bytecode=True
 import generate_assets as G
 from PIL import Image, ImageDraw, ImageFilter
-G.OUT=repo/"temp_renders"/"round2"
+G.OUT=repo/"temp_renders"/"round3"
 FIG=["usher","notary","marshal","archivist","tender"]; SHIP={"granary":1416,"lock":240,"mite":78,"cargo":66,"fighter":84}  # longest side in px, 6 px per game unit
 old=G.draw_guide
 def guide(n,w,h):
@@ -56,7 +56,7 @@ c=G.Comfy("http://127.0.0.1:8188"); bad=[]
 for n in sys.argv[3].split(","):
     a=dict(by[n]); st=dict(styles)
     if n=="kade": a["prompt"]="(dark brown skin, West African features:1.3), clean-shaven, "+a["prompt"]
-    if n=="cargo": a["prompt"]="(two big bright orange shipping containers side by side on top:1.4), "+a["prompt"]
+    if n=="cargo": a["prompt"]="(two big bright orange shipping containers filling most of the hull:1.4), "+a["prompt"]
     if n in FIG: a["prompt"]="(seen from directly overhead, only the crown of the helmet visible:1.2), "+a["prompt"]
     if n in SHIP:
         a.update(folder="exp",desc=""); G.EXP_LONG_SIDE[n]=SHIP[n]

@@ -276,3 +276,8 @@ notary -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen,
 20:58 marshal x4: done in 100s, 7.4 GB RAM free
 marshal -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
     done in 97s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+
+2026-12-24 23:24 set mira: starting ComfyUI, 9.3 GB RAM free
+2026-12-24 23:26 mira x2: done in 56s, 6.7 GB RAM free
+mira -> portratt/  refs sato, novak, mendez
+    done in 55s -> C:\AI-studio\lightreapers\temp_renders\round3\portratt

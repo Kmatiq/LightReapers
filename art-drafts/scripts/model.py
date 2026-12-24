@@ -37,6 +37,7 @@ def model(n,w,h):
         r=np.hypot(x,y-.45); a=np.degrees(np.arctan2(y-.45,x)); m=(r<1.27)&(r>1.02)&(a>-152)&(a<-28); put(.75+.2*np.sqrt(np.clip(1-((r-1.145)/.125)**2,0,1)),m,"#d3a63c"); m2=(np.abs(r-1.145)<.025)&(a>-146)&(a<-34); put(np.full_like(Z,.99),m2,"#8a6a22")
         ell(0,-.7,.12,.12,.9,.14,"#f0cf78"); ell(0,.14,.2,.215,.72,.2,H); cap(-.09,-.02,.09,-.02,.022,.88,"#ffe2a0")
     elif n=="archivist":
+        x=x/.84; y=y/.84
         for q in(-1,1):
             for t in(-1,1):
                 m=(np.abs(x-q*.76)<.2)&(np.abs(y-t*.76)<.16); put(np.full_like(Z,.5),m,"#4a3a2a"); m=(np.abs(x-q*.76)<.17)&(np.abs(y-t*.76)<.135); put(np.full_like(Z,.53),m,"#39434e")
@@ -46,8 +47,8 @@ def model(n,w,h):
     elif n=="cargo":
         m=(np.abs(x)<.5)&(np.abs(y)<.85); put(np.full_like(Z,.2),m,"#c9d0d6"); m=(np.abs(x)<.44)&(np.abs(y)<.78); put(np.full_like(Z,.25),m,"#6d757d")
         for t in(-1,1):
-            m=(np.abs(x)<.38)&(np.abs(y-t*.37)<.33); put(np.full_like(Z,.6),m,"#f07818")
-            for i in range(-3,4): put(np.full_like(Z,.66),m&(np.abs(x-i*.1)<.018),"#ffa04a")
+            m=(np.abs(x)<.45)&(np.abs(y-t*.39)<.37); put(np.full_like(Z,.6),m,"#f07818")
+            for i in range(-4,5): put(np.full_like(Z,.66),m&(np.abs(x-i*.1)<.018),"#ffa04a")
             for q in(-1,1): ell(q*.6,t*.62,.17,.2,.3,.2,"#dfe4e8"); ell(q*.6,t*.62,.09,.11,.5,.05,"#343b42")
         ell(0,-.86,.14,.1,.4,.1,"#46e3c8")
     else:
