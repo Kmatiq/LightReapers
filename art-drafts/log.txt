@@ -19,12 +19,45 @@ Rendering 8 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_ren
     v2: background is left around it (69% of the edge), don't use this one as it is
     done in 131s -> C:\AI-studio\lightreapers\temp_renders\exp
   prop_shard -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 512px
+    v1: background is left around it (60% of the edge), don't use this one as it is
+    v2: background is left around it (61% of the edge), don't use this one as it is
+    v4: background is left around it (58% of the edge), don't use this one as it is
+    done in 120s -> C:\AI-studio\lightreapers\temp_renders\exp
+  item_core -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 256px
+    done in 201s -> C:\AI-studio\lightreapers\temp_renders\exp
+  item_seal -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 256px
 
 usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
     done in 163s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   notary -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
     done in 127s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   marshal -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+    done in 112s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  archivist -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 512px
+    done in 226s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  tender -> exp/  shape drawn, style exp/lantern, exp/sower, 768x1344, long side 512px
 
 Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
   prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
+    done in 179s -> C:\AI-studio\lightreapers\temp_renders\exp
+
+[exited with code 0]
+
+275:    def node(self, cls, **inputs):
+276-        """API node with every required input not given filled from the node's defaults."""
+277-        if cls not in self.info:
+278-            sys.exit(f"ComfyUI has no node '{cls}'. Is the custom node installed and loaded?")
+279-        req = self.info[cls]["input"].get("required", {})
+280-        opt = self.info[cls]["input"].get("optional", {})
+281-        for k in inputs:
+282-            if k not in req and k not in opt:
+283-                sys.exit(f"Node {cls} has no input '{k}'. It has: {', '.join(list(req) + list(opt))}")
+284-        out = {}
+285-        for k, spec in req.items():
+286-            if k in inputs:
+287-                continue
+288-            t, cfg = spec[0], (spec[1] if len(spec) > 1 and isinstance(spec[1], dict) else {})
+289-            if isinstance(t, list):
+  usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+    done in 192s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  notary -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
