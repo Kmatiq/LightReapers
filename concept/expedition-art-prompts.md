@@ -2,21 +2,21 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## What is still missing (23 December 2026): 43 images
+## What is still missing (24 December 2026): 40 images
 
-Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`. New since then: the seven for expedition 4 (row 2) and the two for chapter 3, act 2 (row 3).
+Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`, `beacon`, `prop_stack`, `item_cryo`. New since then: the seven for expedition 4 (row 2) and the two for chapter 3, act 2 (row 3).
 
 Everything else in the game already uses your art. Best order to make them in:
 
 | Order | What | Files | Prompts under |
 |---|---|---|---|
-| 1 | Triton: the enemies (5) | `usher`, `notary`, `marshal`, `archivist`, `beacon` | New for Expedition 3 |
+| 1 | Triton: the enemies (4) | `usher`, `notary`, `marshal`, `archivist` | New for Expedition 3 |
 | 2 | Expedition 4, The Singing Seal (7) | `tender`, `anchor`, `m_visitors`, `e4_vega`, `e4_rec1`, `e4_rec2`, `e4_order` | Expedition 4, below |
 | 3 | Chapter 3, act 2 (2) | `granary`, `lock` | Chapter 3, act 2, below |
 | 4 | Chapter 2 squad portraits (4) | `kade`, `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
 | 5 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
 | 6 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
-| 7 | Triton: the rooms and items (9) | `prop_prism`, `prop_ice`, `prop_pod`, `prop_stack`, `prop_shard`, `item_core`, `item_seal`, `item_cryo`, `vent_court` | New for Expedition 3 |
+| 7 | Triton: the rooms and items (7) | `prop_prism`, `prop_ice`, `prop_pod`, `prop_shard`, `item_core`, `item_seal`, `vent_court` | New for Expedition 3 |
 | 8 | Small things (5) | `mite`, `cargo`, `fighter`, `item_note`, `mimer` | New ships in space, below |
 
 ## Chapter 3, act 2: The Appeal
@@ -393,7 +393,7 @@ a cluster of six long hexagonal ice crystals growing out from one point, seen fr
 
 **Courier pod** (`prop_pod.png`), tall image, about 1:2
 ```
-a crashed alien courier capsule seen from directly above, long rounded ivory-white hull with gold bands, a jagged black crack along the side, a glowing cyan core visible through the crack, scorched patches, frost on the hull
+a wrecked alien courier capsule seen from directly above, a wide jagged black crack torn open along the hull, bright glowing cyan core inside the crack, black scorch marks and burnt metal around it, long smooth rounded ivory-white hull with three gold bands across it, frost on the hull
 ```
 
 **Record stack** (`prop_stack.png`), wide image, about 3:2
