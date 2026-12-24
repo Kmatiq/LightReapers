@@ -247,3 +247,9 @@ granary -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side
 [killed]
 
 12:22 STOPPED: Claude Code stopped ComfyUI and the queue because the computer was critically low on memory. granary was not finished. Everything after it in the queue has not been rendered.
+
+Pushed from round2: one test picture each, not full sets of four.
+  Good: usher_v1, notary_v1, kade_v1, granary_v1, lock_v1, mite_v1, fighter_v1
+  New versions, named v5 so the older v1 to v4 stay as they are: e4_vega_v5, e4_rec1_v5 (both much better), m_visitors_v5 (nearly: two explorers, not very mural-like)
+  Not good, don't use: marshal_v1 (plastic toy), archivist_v1 (human face, ledgers cropped), tender_v1 (shoulders), cargo_v1 (no orange containers)
+  tools/generate_assets.py has no edits of mine; it is the same as on main. What I changed is in art-drafts/scripts: extra_assets.py (ships, kade), model.py and figures2.py (figures, cargo), story.py (story pictures, portraits). model.py was changed after the marshal, archivist, tender and cargo tests, and the m_visitors prompt in story.py after its test, so those will not give the same pictures again.

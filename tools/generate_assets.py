@@ -120,7 +120,7 @@ STYLE_OF = {
     "prop_prism": "ice", "prop_ice": "ice", "prop_shard": "ice", "item_core": "ice",
     "item_note": "paper",
 }
-STYLE_IPA = {"ice": 0.45, "paper": 0.35}  # refs that only partly fit get less say than the prompt
+STYLE_IPA = {"ice": 0.45, "paper": 0.35, "sower": 0.5}  # refs that only partly fit get less say than the prompt
 # Figures: the depth map only fixes the overhead view in the first steps. At full strength every
 # enemy came out as a copy of Osei (no shield, tablet or ledgers).
 EXP_GROUP_DEPTH = {"figure": dict(ipa=0.75, ipa_end=1.0, depth=0.5, depth_end=0.35)}
@@ -393,8 +393,15 @@ def draw_guide(name, w, h):
         for ang, x, y, v in ((-1.2, -0.45, 0.3, 150), (0.4, 0.05, -0.45, 180), (2.0, 0.5, 0.2, 130)):
             spike(ang, -R * 0.3, R * 0.45, R * 0.14, v, cx + x * R, cy + y * R)
     elif name == "prop_pod":
-        for k, v in ((1, 110), (0.8, 160), (0.55, 205), (0.3, 240)):
-            d.ellipse((cx - w * 0.3 * k, cy - h * 0.42 * (0.6 + 0.4 * k), cx + w * 0.3 * k, cy + h * 0.42 * (0.6 + 0.4 * k)), fill=v)
+        for i in range(40):  # one smooth hull: a few hard steps came out as a seed with a gold kernel
+            k = 1 - i / 40
+            d.ellipse((cx - w * 0.3 * k, cy - h * 0.42 * (0.4 + 0.6 * k), cx + w * 0.3 * k, cy + h * 0.42 * (0.4 + 0.6 * k)),
+                      fill=int(90 + 110 * math.sqrt(1 - k * k)))
+        for y in (0.27, 0.73):
+            half = w * 0.3 * math.sqrt(1 - ((y - 0.5) / 0.42) ** 2)
+            d.rectangle((cx - half, h * (y - 0.012), cx + half, h * (y + 0.012)), fill=215)
+        d.polygon([(w * x, h * y) for x, y in ((0.42, 0.33), (0.52, 0.40), (0.50, 0.46), (0.64, 0.53), (0.58, 0.58), (0.68, 0.68),
+                                               (0.52, 0.61), (0.53, 0.56), (0.41, 0.49), (0.45, 0.43))], fill=15)
     elif name == "prop_stack":
         x0, y0, x1, y1 = w * 0.1, h * 0.16, w * 0.9, h * 0.84
         d.rectangle((x0, y0, x1, y1), fill=190)
