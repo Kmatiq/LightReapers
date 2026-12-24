@@ -422,3 +422,10 @@ m_visitors -> lore/  refs m_take, m_flee
 2026-12-25 00:45 e1_r3 x2: done in 60s, 8.4 GB RAM free
 e1_r3 -> lore/  refs m_take, m_sowing, m_flee
     done in 58s -> C:\AI-studio\lightreapers\temp_renders\round5\lore
+
+2026-12-25 00:45 notes: round 4 redo, four images with tighter settings (denoise .60 to .64, depth .7)
+  m_harvest_v6: good. Two tall robed figures with pale blank-looking faces and sickles, plain sun, five small people. The people face the viewer and do not look up. m_harvest_v5: usable, more human faces, the small people have no faces.
+  m_compact_v5: good. Pale robes left, dark robes right, blank heads, bar of light, engraved scroll. Looks painted more than carved. m_compact_v6: the wrong side got faces.
+  m_visitors_v11: right scene at last, red-haired woman left, three people with lamps going right. But it looks like a picture-book drawing, the lamps are light bulbs, and the three look seated or squat more than walking. m_visitors_v10: same, cruder figures.
+  e1_r3_v5, v6: canvas is clean now, but the knife became a strap or clip and the writing is zigzag lines from the sketch. Not good. e1_r3_v3 and v4 have the better note, knife and lantern; painting out the scribbles on the canvas there is probably the shortest way.
+
