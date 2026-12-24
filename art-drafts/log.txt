@@ -213,6 +213,37 @@ Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_re
 
 [killed]
 
+== tests, one of each
+  usher -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 76s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  notary -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 53s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  marshal -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 52s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  archivist -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 512px
+    done in 55s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  tender -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 512px
+    done in 55s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  m_visitors -> lore/  refs m_take, m_sowing, m_flee
+    done in 40s -> C:\AI-studio\lightreapers\temp_renders\round2\lore
+  e4_vega -> lore/  refs m_take, m_sowing, m_flee
+    done in 40s -> C:\AI-studio\lightreapers\temp_renders\round2\lore
+  e4_rec1 -> lore/  refs m_take, m_sowing, m_flee
+    done in 40s -> C:\AI-studio\lightreapers\temp_renders\round2\lore
+  kade -> portratt/  refs osei, novak, mendez
+    done in 40s -> C:\AI-studio\lightreapers\temp_renders\round2\portratt
+  cargo -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 66px
+    done in 59s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+== tests done
 
+[exited with code 0]
 
+granary -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 1416px
 
+[killed]
+
+1
+
+[killed]
+
+12:22 STOPPED: Claude Code stopped ComfyUI and the queue because the computer was critically low on memory. granary was not finished. Everything after it in the queue has not been rendered.
