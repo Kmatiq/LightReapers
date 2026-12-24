@@ -373,3 +373,14 @@ m_compact -> lore/  refs m_bench, m_children
 2026-12-25 00:31 m_visitors x2: done in 53s, 8.5 GB RAM free
 m_visitors -> lore/  refs m_take, m_flee
     done in 52s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+
+2026-12-25 00:31 set story: starting ComfyUI, 10.9 GB RAM free
+2026-12-25 00:33 e4_rec2 x2: done in 66s, 8.1 GB RAM free
+e4_rec2 -> lore/  refs m_take, m_sowing, m_flee
+    done in 64s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+2026-12-25 00:34 e4_order x2: done in 60s, 8.1 GB RAM free
+e4_order -> lore/  refs m_take, m_sowing, m_flee
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
+2026-12-25 00:35 e4_vega x2: done in 60s, 8.1 GB RAM free
+e4_vega -> lore/  refs m_take, m_sowing, m_flee
+    done in 58s -> C:\AI-studio\lightreapers\temp_renders\round4\lore
