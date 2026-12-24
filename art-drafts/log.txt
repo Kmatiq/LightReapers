@@ -292,3 +292,26 @@ ivo -> portratt/  refs volkova, novak, mendez
 2026-12-24 23:39 mimer x2: done in 50s, 7.8 GB RAM free
 mimer -> portratt/  refs novak, mendez, vael
     done in 49s -> C:\AI-studio\lightreapers\temp_renders\round3\portratt
+
+2026-12-24 23:39 set story1: starting ComfyUI, 10.5 GB RAM free
+2026-12-24 23:41 e4_rec2 x2: done in 57s, 8.1 GB RAM free
+e4_rec2 -> lore/  refs m_take, m_sowing, m_flee
+    done in 55s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:42 e4_order x2: done in 51s, 8.3 GB RAM free
+e4_order -> lore/  refs m_take, m_sowing, m_flee
+    done in 49s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:43 e1_r1 x2: done in 49s, 8.4 GB RAM free
+e1_r1 -> lore/  refs m_take, m_sowing, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:43 e1_r2 x2: done in 49s, 8.5 GB RAM free
+e1_r2 -> lore/  refs m_take, m_sowing, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:44 e1_r3 x2: done in 49s, 8.5 GB RAM free
+e1_r3 -> lore/  refs m_take, m_sowing, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:45 e2_r1 x2: done in 49s, 9.0 GB RAM free
+e2_r1 -> lore/  refs m_take, m_sowing, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:46 e2_r2 x2: done in 47s, 9.0 GB RAM free
+e2_r2 -> lore/  refs m_take, m_sowing, m_flee
+    done in 46s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
