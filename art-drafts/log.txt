@@ -1,0 +1,9 @@
+Rendering 4 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  beacon -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 256px
+    done in 131s -> C:\AI-studio\lightreapers\temp_renders\exp
+  prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
+    done in 90s -> C:\AI-studio\lightreapers\temp_renders\exp
+  prop_stack -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1216x832, long side 384px
+    done in 91s -> C:\AI-studio\lightreapers\temp_renders\exp
+  item_cryo -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 768x1344, long side 256px
+    done in 91s -> C:\AI-studio\lightreapers\temp_renders\exp
