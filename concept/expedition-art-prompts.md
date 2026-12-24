@@ -2,18 +2,11 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## What is still missing (25 December 2026): 9 images
+## What is still missing (25 December 2026): 1 image
 
-Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`, `beacon`, `prop_stack`, `item_cryo`, `anchor`, `prop_prism`, `prop_pod`, `prop_shard`, `item_core`, `item_note`, `vent_court`, `e4_rec1`, `usher`, `notary`, `marshal`, `tender`, `granary`, `lock`, `mite`, `fighter`, `kade`, `mira`, `ruth`, `ivo`, `mimer`, `archivist`, `item_seal`, `cargo`, `e1_r1`, `e1_r2`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_docket`.
+Only `prop_ice` is left (prompt under New for Expedition 3). The game draws the ice crystals in code, and the tries so far looked flat and too white next to the floor. Everything else on the list has been delivered. The prompts are kept below in case an image needs a new try. Candidates if you want to polish: `archivist` and `m_visitors` (looks a little like a picture book).
 
-Everything else in the game already uses your art. Best order to make them in:
-
-| Order | What | Files | Prompts under |
-|---|---|---|---|
-| 1 | Expedition 4, The Singing Seal (4) | `m_visitors`, `e4_vega`, `e4_rec2`, `e4_order` | Expedition 4, below |
-| 2 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
-| 3 | Letters and carvings (2) | `e1_r3`, `e3_cell` | Story screens |
-| 4 | Triton: the rooms (1) | `prop_ice` | New for Expedition 3 |
+What works best in ComfyUI: draw a rough guide sketch with few, big shapes, and only name what is in the sketch. Denoise about 0.6 and depth 0.7 keep the layout.
 
 ## Chapter 3, act 2: The Appeal
 **The Granary** (`granary.png`), green background, seen straight from above, square. The biggest thing in the game so far, and expedition 5 takes place inside it, so its look sets the style there too

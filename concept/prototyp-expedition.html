@@ -983,7 +983,7 @@ function script4(dt){ const L = leader(), V = LAY.V2.v4;
   return false; }
 /* ---------- the story viewer: murals, letters, logs and Court records ---------- */
 /* painted art goes in lore/<id>.webp; list an id here once its file exists. Until then each entry uses its stand-in */
-const LORE_ART = new Set(['m_take', 'm_light', 'm_sowing', 'm_flee', 'm_children', 'm_bench', 'e4_rec1', 'e1_r1', 'e1_r2', 'e2_r1', 'e2_r2', 'e3_record', 'e3_pilot', 'e3_docket']);
+const LORE_ART = new Set(['m_take', 'm_light', 'm_sowing', 'm_flee', 'm_children', 'm_bench', 'e4_rec1', 'e1_r1', 'e1_r2', 'e2_r1', 'e2_r2', 'e3_record', 'e3_pilot', 'e3_docket', 'e1_r3', 'e3_cell', 'e4_rec2', 'e4_order', 'e4_vega', 'm_harvest', 'm_compact', 'm_visitors']);
 const LORE = {
   m_take:{ kind:'mural', title:'The taking', fall:['exp/mural.webp', '20% 50%'], text:'Hands reach down out of a black sky and close around the sun. Below them, people kneel in rows, every face turned up. Nobody is running.' },
   m_light:{ kind:'mural', title:'The bright circle', fall:['exp/mural.webp', '80% 50%'], text:'A circle of gold leaf, worn down to bare stone in the middle where hands have touched it. Around it, small figures carry the light away in bowls, one bowl each, toward a door in the ground.' },
