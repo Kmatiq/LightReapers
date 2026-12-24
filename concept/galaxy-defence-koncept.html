@@ -1929,7 +1929,7 @@ for (const k of ['solsmeden', 'station', 'vaktaren', 'spoket', 'ingenjoren', 'li
 /* painted stations and outposts: torn/<key>.webp, seen from above with the barrel toward +x; until a file is listed the drawn shapes are used */
 const TORN_FILES = ['laser', 'flak', 'missile', 'shieldgen', 'tesla', 'gravity', 'repair', 'railc', 'lunar', 'mirror', 'cloud', 'catapult', 'storm', 'titan', 'out_metal', 'out_energy', 'out_xeno'], TART = {}, TSIZE = { laser:2.6, railc:2.2 };
 for (const k of TORN_FILES) { const im = new Image(); im.onload = () => { const sc = Math.min(1, 160 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); TART[k] = c; }; im.src = `torn/${k}.webp`; }
-useArt('sower', 'skepp/sower.webp'); useArt('exile', 'skepp/exile.webp', 'rgba(255,210,122,0.9)'); useArt('lantern', 'skepp/lantern.webp', 'rgba(255,226,160,0.9)');
+useArt('sower', 'skepp/sower.webp'); useArt('granary', 'skepp/granary.webp'); useArt('fighter', 'skepp/fighter.webp'); useArt('mite', 'skepp/mite.webp', 'rgba(255,79,154,0.85)'); useArt('lock', 'skepp/lock.webp', 'rgba(255,226,160,0.9)'); useArt('exile', 'skepp/exile.webp', 'rgba(255,210,122,0.9)'); useArt('lantern', 'skepp/lantern.webp', 'rgba(255,226,160,0.9)');
 for (const k of ['drone', 'vfighter', 'crusher', 'bomber', 'cruiser', 'devourer', 'boss']) useArt(k, `skepp/${k}.webp`, 'rgba(255,79,154,0.85)');
 for (const k of ['bailiff', 'scribe', 'witness', 'enforcer', 'juror', 'docket']) useArt(k, `skepp/${k}.webp`, 'rgba(143,216,255,0.85)');
 const JUDGE = { bailiff:1, scribe:1, witness:1, enforcer:1, juror:1 }, JC = e => JUDGE[e.type] ? [143, 216, 255] : COL.pink;
@@ -4164,7 +4164,7 @@ const RECRUITS = {
 };
 /* chapter 2: the squad on Triton, descendants of the Mars expedition */
 const RECRUITS2 = {
-  kade:{ name:'Kade Osei', role:'Soldat', trait:"Osei's great-grandson. Machine gun, and he takes the hits so the others don't.", hp:200, range:290, col:'#7fd06a', hair:'#1a1412', armor:'#4e5e6a', he:true, fw:'osei' },
+  kade:{ name:'Kade Osei', role:'Soldat', trait:"Osei's great-grandson. Machine gun, and he takes the hits so the others don't.", hp:200, range:290, col:'#7fd06a', hair:'#1a1412', armor:'#4e5e6a', he:true, fw:'osei', img:'portratt/kade.webp' },
   mira:{ name:'Mira Sato', role:'Tekniker', trait:"Sato's great-granddaughter. Shock SMG, and she reads court machines.", hp:120, range:280, col:'#ff7ac6', hair:'#2a2030', armor:'#4a3a66', fw:'sato' },
   ruth:{ name:'Ruth Hale', role:'Läkare', trait:"Hale's great-granddaughter. Pistol, and she patches the squad up mid-fight.", hp:120, range:270, col:'#7fe8ff', hair:'#d8c090', armor:'#c9ced8', fw:'hale' },
   ivo:{ name:'Ivo Volkova', role:'Prickskytt', trait:"Volkova's great-grandson. Rifle that punches through a whole line.", hp:110, range:460, col:'#c4a8ff', hair:'#2a2020', armor:'#3a3448', he:true, fw:'volkova' } };
@@ -5104,7 +5104,7 @@ updTitleBtns();
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
 let dlgFull = '', dlgShown = 0, dlgWho = null;
 /* painted portraits: shown when a file exists for the speaker, the drawn face otherwise */
-const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp', vael:'portratt/vael.webp', okoro:'portratt/okoro.webp', juno:'portratt/juno.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1, vael:1 };
+const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp', vael:'portratt/vael.webp', okoro:'portratt/okoro.webp', juno:'portratt/juno.webp', kade:'portratt/kade.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1, vael:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */

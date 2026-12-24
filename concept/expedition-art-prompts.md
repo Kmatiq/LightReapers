@@ -2,22 +2,21 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## What is still missing (24 December 2026): 32 images
+## What is still missing (24 December 2026): 23 images
 
-Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`, `beacon`, `prop_stack`, `item_cryo`, `anchor`, `prop_prism`, `prop_pod`, `prop_shard`, `item_core`, `item_note`, `vent_court`, `e4_rec1`. New since then: the seven for expedition 4 (row 2) and the two for chapter 3, act 2 (row 3).
+Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`, `beacon`, `prop_stack`, `item_cryo`, `anchor`, `prop_prism`, `prop_pod`, `prop_shard`, `item_core`, `item_note`, `vent_court`, `e4_rec1`, `usher`, `notary`, `marshal`, `tender`, `granary`, `lock`, `mite`, `fighter`, `kade`. New since then: the seven for expedition 4 (row 2) and the two for chapter 3, act 2 (row 3).
 
 Everything else in the game already uses your art. Best order to make them in:
 
 | Order | What | Files | Prompts under |
 |---|---|---|---|
-| 1 | Triton: the enemies (4) | `usher`, `notary`, `marshal`, `archivist` | New for Expedition 3 |
-| 2 | Expedition 4, The Singing Seal (5) | `tender`, `m_visitors`, `e4_vega`, `e4_rec2`, `e4_order` | Expedition 4, below |
-| 3 | Chapter 3, act 2 (2) | `granary`, `lock` | Chapter 3, act 2, below |
-| 4 | Chapter 2 squad portraits (4) | `kade`, `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
-| 5 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
-| 6 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
-| 7 | Triton: the rooms and items (2) | `prop_ice`, `item_seal` | New for Expedition 3 |
-| 8 | Small things (4) | `mite`, `cargo`, `fighter`, `mimer` | New ships in space, below |
+| 1 | Triton: the boss (1) | `archivist` | New for Expedition 3 |
+| 2 | Expedition 4, The Singing Seal (4) | `m_visitors`, `e4_vega`, `e4_rec2`, `e4_order` | Expedition 4, below |
+| 3 | Chapter 2 squad portraits (3) | `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
+| 4 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
+| 5 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
+| 6 | Triton: the rooms and items (2) | `prop_ice`, `item_seal` | New for Expedition 3 |
+| 7 | Small things (2) | `cargo`, `mimer` | New ships in space, below |
 
 ## Chapter 3, act 2: The Appeal
 **The Granary** (`granary.png`), green background, seen straight from above, square. The biggest thing in the game so far, and expedition 5 takes place inside it, so its look sets the style there too
