@@ -81,6 +81,28 @@ usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1
   fighter -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 84px
     done in 119s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   kade -> portratt/  refs osei, novak, mendez
+    FAILED kade ComfyUI error: [
+ [
+  "execution_error",
+  {
+   "prompt_id": "88bd9c23-50ac-4121-9e5f-a7553ce9ccde",
+   "node_id": "ks",
+   "node_type": "KSampler",
+   "executed": [
+    "ref0",
+    "pos",
+    "batch1",
+    "ipa",
+    "neg",
+    "lat",
+    "batch2",
+    "ref2",
+    "ref1"
+   ],
+   "exception_message": "[enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to a
+Failed: kade
+
+[exited with code 1]
 
 Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
   prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
@@ -139,3 +161,50 @@ Thu Dec 24 11:45:37     2026
 12:05 item_note, item_seal, vent_court | pushed
 
 [exited with code 0]
+
+12:06
+  tender -> exp/  shape drawn, style exp/lantern, exp/sower, 768x1344, long side 512px
+    done in 134s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  granary -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 1416px
+    done in 134s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  lock -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 240px
+    done in 138s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  mite -> exp/  shape drawn, style skepp/drone, skepp/crusher, 1024x1024, long side 78px
+    done in 136s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  cargo -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 66px
+mite         skepp     skip: belongs in skepp/
+cargo        skepp     skip: belongs in skepp/
+fighter      skepp     skip: belongs in skepp/
+item_note    exp       skip: folder not selected
+Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  m_visitors -> lore/  refs m_take, m_sowing, m_flee
+  usher -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 91s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  notary -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    done in 115s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  marshal -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 322px
+    FAILED marshal ComfyUI error: [
+ [
+  "execution_error",
+  {
+   "prompt_id": "cc726e97-fa42-49ac-9f63-d89ae6ee70be",
+   "node_id": "ks",
+   "node_type": "KSampler",
+   "executed": [
+    "ref0",
+    "tpl",
+    "pos",
+    "cnl",
+    "init",
+    "ref1",
+    "batch1",
+    "ipa",
+    "neg",
+    "lat",
+    "enc",
+    "batch2",
+    "cn",
+    "ref2"
+   ],
+   "exception_message": "[enforce fail at alloc_cpu.cpp:117] data.
+  archivist -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen, 1024x1024, long side 512px
