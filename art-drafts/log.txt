@@ -7,3 +7,24 @@ Rendering 4 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_ren
     done in 91s -> C:\AI-studio\lightreapers\temp_renders\exp
   item_cryo -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 768x1344, long side 256px
     done in 91s -> C:\AI-studio\lightreapers\temp_renders\exp
+
+
+64
+Rendering 8 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  anchor -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 256px
+    done in 124s -> C:\AI-studio\lightreapers\temp_renders\exp
+  prop_prism -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 256px
+    done in 131s -> C:\AI-studio\lightreapers\temp_renders\exp
+  prop_ice -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 512px
+    v2: background is left around it (69% of the edge), don't use this one as it is
+    done in 131s -> C:\AI-studio\lightreapers\temp_renders\exp
+  prop_shard -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 512px
+
+usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+    done in 163s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  notary -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+    done in 127s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  marshal -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+
+Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
