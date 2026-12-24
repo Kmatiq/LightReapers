@@ -2,21 +2,18 @@
 
 Same workflow as the ships: generate each image, save it as PNG with the file name given, and send it to me. I remove the green background, rotate and scale.
 
-## What is still missing (24 December 2026): 23 images
+## What is still missing (25 December 2026): 9 images
 
-Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`, `beacon`, `prop_stack`, `item_cryo`, `anchor`, `prop_prism`, `prop_pod`, `prop_shard`, `item_core`, `item_note`, `vent_court`, `e4_rec1`, `usher`, `notary`, `marshal`, `tender`, `granary`, `lock`, `mite`, `fighter`, `kade`. New since then: the seven for expedition 4 (row 2) and the two for chapter 3, act 2 (row 3).
+Delivered since the first list: `m_bench`, `sower`, `exile`, `lantern`, `drone`, `beacon`, `prop_stack`, `item_cryo`, `anchor`, `prop_prism`, `prop_pod`, `prop_shard`, `item_core`, `item_note`, `vent_court`, `e4_rec1`, `usher`, `notary`, `marshal`, `tender`, `granary`, `lock`, `mite`, `fighter`, `kade`, `mira`, `ruth`, `ivo`, `mimer`, `archivist`, `item_seal`, `cargo`, `e1_r1`, `e1_r2`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_docket`.
 
 Everything else in the game already uses your art. Best order to make them in:
 
 | Order | What | Files | Prompts under |
 |---|---|---|---|
-| 1 | Triton: the boss (1) | `archivist` | New for Expedition 3 |
-| 2 | Expedition 4, The Singing Seal (4) | `m_visitors`, `e4_vega`, `e4_rec2`, `e4_order` | Expedition 4, below |
-| 3 | Chapter 2 squad portraits (3) | `mira`, `ruth`, `ivo` | Chapter 2 squad portraits |
-| 4 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
-| 5 | Letters, logs and records (9) | `e1_r1`, `e1_r2`, `e1_r3`, `e2_r1`, `e2_r2`, `e3_record`, `e3_pilot`, `e3_cell`, `e3_docket` | Story screens |
-| 6 | Triton: the rooms and items (2) | `prop_ice`, `item_seal` | New for Expedition 3 |
-| 7 | Small things (2) | `cargo`, `mimer` | New ships in space, below |
+| 1 | Expedition 4, The Singing Seal (4) | `m_visitors`, `e4_vega`, `e4_rec2`, `e4_order` | Expedition 4, below |
+| 2 | Murals and reliefs (2) | `m_harvest`, `m_compact` | Story screens |
+| 3 | Letters and carvings (2) | `e1_r3`, `e3_cell` | Story screens |
+| 4 | Triton: the rooms (1) | `prop_ice` | New for Expedition 3 |
 
 ## Chapter 3, act 2: The Appeal
 **The Granary** (`granary.png`), green background, seen straight from above, square. The biggest thing in the game so far, and expedition 5 takes place inside it, so its look sets the style there too
@@ -109,7 +106,7 @@ a small unmanned human escort fighter, compact white and grey hull with teal str
 a crumpled handwritten notebook page seen from directly above, cream paper with faint illegible lines, a torn corner, a small dark stain
 ```
 
-**MIMER** (`mimer.png`), portrait 5:6, **no green background**. Optional: today MIMER is an animated eye drawn in code
+**MIMER** (`mimer.png`), portrait 5:6, **no green background**. Delivered: used in the expeditions. In the space rounds MIMER is still the animated eye drawn in code
 ```
 Portrait of a friendly ship AI shown on a dark cockpit screen: a glowing cyan circular eye made of thin concentric rings and fine light particles, a hint of a warm smile in the curve of the lines, dark blue background, cinematic, no text
 ```
