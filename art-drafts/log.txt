@@ -26,6 +26,33 @@ Rendering 8 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_ren
   item_core -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 256px
     done in 201s -> C:\AI-studio\lightreapers\temp_renders\exp
   item_seal -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 256px
+    done in 135s -> C:\AI-studio\lightreapers\temp_renders\exp
+  vent_court -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 256px
+    v2: background is left around it (3% of the edge), don't use this one as it is
+    done in 138s -> C:\AI-studio\lightreapers\temp_renders\exp
+  item_note -> exp/  shape drawn, style exp/prop_tent, exp/item_med, 1024x1024, long side 256px
+    done in 141s -> C:\AI-studio\lightreapers\temp_renders\exp
+usher        exp       skip: folder not selected
+notary       exp       skip: folder not selected
+marshal      exp       skip: folder not selected
+archivist    exp       skip: folder not selected
+tender       exp       skip: folder not selected
+anchor       exp       skip: folder not selected
+granary      skepp     skip: belongs in skepp/
+lock         skepp     skip: belongs in skepp/
+prop_prism   exp       skip: folder not selected
+prop_ice     exp       skip: folder not selected
+prop_pod     exp       skip: folder not selected
+prop_shard   exp       skip: folder not selected
+item_core    exp       skip: folder not selected
+item_seal    exp       skip: folder not selected
+vent_court   exp       skip: folder not selected
+mite         skepp     skip: belongs in skepp/
+cargo        skepp     skip: belongs in skepp/
+fighter      skepp     skip: belongs in skepp/
+item_note    exp       skip: folder not selected
+Rendering 21 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
+  m_visitors -> lore/  refs m_take, m_sowing, m_flee
 
 usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
     done in 163s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
@@ -36,6 +63,12 @@ usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1
   archivist -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 512px
     done in 226s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   tender -> exp/  shape drawn, style exp/lantern, exp/sower, 768x1344, long side 512px
+    done in 134s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  granary -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 1416px
+    done in 134s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  lock -> exp/  shape drawn, style exp/lantern, exp/sower, 1024x1024, long side 240px
+    done in 138s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  mite -> exp/  shape drawn, style skepp/drone, skepp/crusher, 1024x1024, long side 78px
 
 Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_renders
   prop_pod -> exp/  shape drawn, style exp/lantern, exp/sower, 704x1408, long side 320px
@@ -61,3 +94,9 @@ Rendering 1 image(s), 4 variations each, into C:\AI-studio\lightreapers\temp_ren
   usher -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
     done in 192s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
   notary -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+    done in 135s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  marshal -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 322px
+    done in 135s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  archivist -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 512px
+    done in 146s -> C:\AI-studio\lightreapers\temp_renders\round2\exp
+  tender -> exp/  shape drawn, style exp/lantern, exp/sower, 768x1344, long side 512px
