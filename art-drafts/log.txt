@@ -335,3 +335,14 @@ m_harvest -> lore/  refs m_take, m_sowing, m_flee
 2026-12-24 23:51 m_compact x2: done in 49s, 8.5 GB RAM free
 m_compact -> lore/  refs m_bench, m_children, m_flee
     done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+
+2026-12-24 23:52 set items: starting ComfyUI, 11.2 GB RAM free
+2026-12-24 23:53 prop_ice x2: done in 79s, 7.9 GB RAM free
+Rendering 1 image(s), 2 variations each, into C:\AI-studio\lightreapers\temp_renders\round3
+  prop_ice -> exp/  shape drawn, style lore/m_bench, skepp/witness, 1024x1024, long side 512px
+    v2: background is left around it (57% of the edge), don't use this one as it is
+    done in 79s -> C:\AI-studio\lightreapers\temp_renders\round3\exp
+2026-12-24 23:54 item_seal x2: done in 65s, 7.9 GB RAM free
+Rendering 1 image(s), 2 variations each, into C:\AI-studio\lightreapers\temp_renders\round3
+  item_seal -> exp/  shape drawn, style skepp/docket, skepp/bailiff, skepp/enforcer, 1024x1024, long side 256px
+    done in 64s -> C:\AI-studio\lightreapers\temp_renders\round3\exp
