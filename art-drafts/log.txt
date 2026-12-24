@@ -354,3 +354,11 @@ archivist -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarin
 2026-12-24 23:57 cargo x2: done in 60s, 7.9 GB RAM free
 cargo -> exp/  shape drawn, style skepp/solsmeden, skepp/ingenjoren, skepp/station, 1024x1024, long side 66px
     done in 57s -> C:\AI-studio\lightreapers\temp_renders\round3\exp
+
+2026-12-24 23:57 set retries: starting ComfyUI, 11.0 GB RAM free
+2026-12-24 23:58 e4_vega x2: done in 48s, 8.4 GB RAM free
+e4_vega -> lore/  refs m_take, m_sowing, m_flee
+    done in 48s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
+2026-12-24 23:59 m_visitors x2: done in 47s, 8.3 GB RAM free
+m_visitors -> lore/  refs m_take, m_sowing, m_flee
+    done in 46s -> C:\AI-studio\lightreapers\temp_renders\round3\lore
