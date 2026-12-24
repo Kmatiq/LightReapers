@@ -281,3 +281,14 @@ marshal -> exp/  shape drawn, style exp/top_osei, exp/top_hale, exp/top_saarinen
 2026-12-24 23:26 mira x2: done in 56s, 6.7 GB RAM free
 mira -> portratt/  refs sato, novak, mendez
     done in 55s -> C:\AI-studio\lightreapers\temp_renders\round3\portratt
+
+2026-12-24 23:36 set portraits: starting ComfyUI, 10.2 GB RAM free
+2026-12-24 23:38 ruth x2: done in 56s, 7.8 GB RAM free
+ruth -> portratt/  refs hale, novak, mendez
+    done in 55s -> C:\AI-studio\lightreapers\temp_renders\round3\portratt
+2026-12-24 23:38 ivo x2: done in 50s, 7.9 GB RAM free
+ivo -> portratt/  refs volkova, novak, mendez
+    done in 49s -> C:\AI-studio\lightreapers\temp_renders\round3\portratt
+2026-12-24 23:39 mimer x2: done in 50s, 7.8 GB RAM free
+mimer -> portratt/  refs novak, mendez, vael
+    done in 49s -> C:\AI-studio\lightreapers\temp_renders\round3\portratt
