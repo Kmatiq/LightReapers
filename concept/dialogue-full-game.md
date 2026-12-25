@@ -618,3 +618,87 @@ The five story pages (*The visitors*, *On top of the crates*, *Recording*, *Last
 | C3-32 | Okoro, Juno | Rask. Get inside that thing. Find out what we're dealing with before we decide what to do with it. / Three in, three out. And then we talk about everyone else who's in there. | End of act 2 |
 
 **The docket, as shown under Vael's ship:** 1 HARVESTED. COLLECTOR UNKNOWN. · 2 GROWING. · 3 GROWING. · 4 HARVESTED. FILED. STORED. · 5 GROWING. · 6 IN HARVEST. OVERDUE. · 7 RELEASED. *(or ADJOURNED.)* · 8 PLANTED. · 9 HARVESTED. COLLECTOR UNKNOWN. · 10 IN SERVICE. · 11 NO ANSWER. · 12 HARVESTED. COLLECTOR UNKNOWN. One, Nine and Twelve are the ones Sowing Eleven took (see The Appeals in `chapter3-story.md`).
+
+## 16. Round names, teasers and radio (all chapters)
+
+Every round has a name. It shows as a card when the round starts, with one line under it about how life goes on. The teaser shows on the build screen before the round. The goal is only printed when the round has a job of its own.
+
+**Chapter 1: The Gate on Mars**
+
+| Round | Name | Line on the card | Teaser on the build screen | Goal |
+|---|---|---|---|---|
+| 1 | First Light | Day 1. Nobody on Earth has looked up yet. |  | Keep them away from Earth |
+| 2 | Six Alive | Day 2. Lagos turns off its street lights. Nobody told it to. | Someone on Mars is still calling. |  |
+| 3 | They Shoot Back | Day 3. Forty cities are dark. Candles cost more than phones. | There are new ones waiting. They have guns. |  |
+| 4 | Lightreapers | Day 5. Helsinki is out of candles. | Saarinen has sent a photo. Nobody in the room is talking. |  |
+| 5 | Translation | Day 7. Half the night side is dark. | The gate keeps repeating itself. MIMER says it is grammar. |  |
+| 6 | The Quiet | Day 8. You can see the Milky Way from Tokyo. | The birds are singing in Helsinki. Nobody trusts it. |  |
+| 7 | Deleted Files | Day 10. With the lamps out, people count stars. | Somebody emptied the trash on the Mars server. Not well enough. |  |
+| 8 | Long Distance | Day 12. An observatory in Chile reports a star missing. Nobody calls back. | MIMER has stopped joking about the gate. |  |
+| 9 | The Compact | Day 13. Schools stay open. Lessons by flashlight. | The pulse got an answer. |  |
+| 10 | Erik and Aino | Day 15. Every church, mosque and temple is full. So is every bar. | Lind has not slept. Lind has been reading. |  |
+| 11 | Lights Out | Day 16. Ten billion people and not one lamp. | Every needle we have is pinned. |  |
+| 12 | The Mother | Day 17. Nobody on Earth is asleep. | She is coming through. | Bring her down |
+
+**Chapter 2: The Judges**
+
+| Round | Name | Line on the card | Teaser on the build screen | Goal |
+|---|---|---|---|---|
+| 1 | An Appointment | Neptune Station, population 412. All of them stayed. |  | Hold the outer worlds |
+| 2 | The Charge | Titan shows the hearing on every screen. People laugh, at first. | The Court has sent a letter. Four thousand pages. It starts with "Re: You". | Hold the outer worlds |
+| 3 | Paperwork | Uranus has one school. The Court lists it as equipment. | The next ships are armed with stamps. MIMER is not joking. | Hold the outer worlds |
+| 4 | Without a Permit | The first settlers on Titan are ninety now. They will not move. | Somebody finally read the fine print about the outer worlds. | Hold the outer worlds |
+| 5 | Witnesses | The ice haulers on Ceres have voted. They are staying. | The Court would like to hear from people who have met us. | Hold the middle worlds |
+| 6 | First Hearing | Jupiter has the best view of the Court. Nobody there is enjoying it. | Something very large has asked us to remain seated. | Survive the hearing |
+| 7 | Off the Record | One Court ship keeps going back to Neptune. It has filed no reason. | One of the Judges has a question. | Hold the middle worlds |
+| 8 | Twelve Strangers | On Mars, children play court. Nobody wants to be the Clerk. | They have found twelve of our peers. We have no peers. | Hold the middle worlds |
+| 9 | Close to Home | Everybody who is left is close enough to feel the Sun. | The last refugee ships came in this morning. | Hold the inner worlds |
+| 10 | The Defence | A law student in Lagos sends in forty pages, just in case. | Our whole defence fits in one small box. | Keep the Scribes off the evidence |
+| 11 | The Injured Party | Every lamp on Earth is on. If they want to look at us, let them look. | There is a new name on the guest list. Not ours, and not theirs. | Hold the inner worlds |
+| 12 | Final Hearing | Everyone alive is listening. | Okoro has put on the dress uniform. | Survive the final hearing |
+
+**Chapter 3: Grown Wild**
+
+| Round | Name | Line on the card | Teaser on the build screen | Goal |
+|---|---|---|---|---|
+| 1 | A Quiet Year | One year after the trial. |  |  |
+| 2 | A Guest | Nobody has knocked on our door before. They usually take it. | Somebody is knocking. Politely. | Bring the Judge in alive |
+| 3 | Harvest Weather | Clear skies from Mercury to Neptune. That used to be good news. | The lanterns went home and told someone. | Shoot the lanterns off the stations |
+| 4 | Under Tharsis | The old dig site is fenced off. Now the fence is humming too. | Something is awake under Mars. | Keep the Sower off the gate on Mars |
+| 5 | Twelve Entries | Every radio on Earth is tuned to one ship. | Vael would like to read us something. All of it. | Keep the lanterns off Vael |
+| 6 | Three Doors | Somewhere, a clerk is opening a new folder. | There is a form for this. Of course there is. | Serve the appeal at all three gates |
+| 7 | The Way Home | The first quiet sky in a month. | The lanterns are heavy now, and they are leaving. | Follow the lanterns home |
+| 8 | The Granary | The big telescope has been staring at one spot for three days. | Three locks. We are bringing something better than a key. | Break the three locks |
+
+**Expeditions, on the build screen before they start**
+
+| Expedition | Teaser |
+|---|---|
+| The Landing | Three seats on the dropship. Everyone wants one until they see the photos. |
+| The Vault | Same stairs. Further down. |
+| Triton | The archive is cold, dark and very well organised. |
+| The Singing Seal | It has been singing for a hundred years. Nobody asked for an encore. |
+
+**Radio.** Short remarks in the corner while the game runs on. Each is said once per run and never stops the game. In chapters 2 and 3 Okoro speaks for Lind and Juno for Rask, and MIMER's lines disappear if MIMER was handed over.
+
+| # | Who | Line | When |
+|---|---|---|---|
+| R-01 | MIMER | Not a scratch in ninety seconds. I've checked twice. | Ninety seconds without a scratch, from round 4 |
+| R-02 | MIMER | Hull's at nine hundred degrees. It likes it in here. | Six seconds right next to the Sun |
+| R-03 | Rask | Take your time, Smith. It's only the planet. | Standing still while enemies are near |
+| R-04 | MIMER | This is as far as my maps go. I'd rather not draw new ones today. | Flying to the edge of the map |
+| R-05 | Lind | That one came down outside Lisbon. Stay closer to home, Smith. *(chapters 2 and 3: That was the Atlantic. The next one won't be.)* | Earth's crust falls below half |
+| R-06 | Lind | I can see the fires from my window, Smith. | Earth's crust falls below a quarter |
+| R-07 | Saarinen | We can see your engine from the trench. It's the only light up there that isn't theirs. | Chapter 1, round 3: flying close to Mars before the first expedition |
+| R-08 | Hale | You just flew past the medbay window. Forty people waved. | Chapter 1, from round 8: flying close to the Moon |
+| R-09 | Rask, Lind, Rask, Lind | Is it me, or is Earth getting darker? / They're turning the lamps off. They think it helps. / Does it? / No. Let them think it. | Chapter 1, round 5: the lamps on Earth have been going out since round 2 |
+| R-10 | MIMER | We just lost a star. I don't mean a ship. A star. | Chapter 1, round 7: a star has just gone out in the sky |
+| R-11 | Lind, Rask, Lind | There's a light on in Lagos. / Somebody forgot. / No. I don't think they did. | Chapter 1, round 12: every lamp on Earth is off, except one |
+| R-12 | MIMER, Juno, MIMER | I went through a hundred years of star charts. Four stars are missing. / Stars die. I took that class. / These ones sit on a clock. One, four, nine and twelve. | Chapter 2, round 7 |
+| R-13 | MIMER | Look up, Smith. For every one Vael reads, I can point at a star. Or at the gap. | Chapter 3, round 5, while Vael reads the docket |
+| R-14 | MIMER | You're glowing. I checked. It isn't a leak. | A chain of 10 kills |
+| R-15 | MIMER | Fifty. I've stopped counting out loud. | A chain of 50 kills |
+| R-16 | Lind | Smith. Breathe. *(chapters 2 and 3: A hundred? Somebody check that ship has brakes.)* | A chain of 100 kills |
+| R-17 | Rask, MIMER | Tell me that isn't one of theirs. / It's a comet, Captain. Space still has those. | Chapter 1, round 6: the comet comes just when it is quiet |
+| R-18 | MIMER | Comet, coming in past Mars. It's shedding the same crystals they do. I'd like to think about that later. | Chapter 1: a comet crosses the system |
+| R-19 | MIMER | That comet was four billion years old. Was. | You broke the comet by flying in its tail |

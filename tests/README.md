@@ -3,7 +3,7 @@
 Needs Node and Playwright (already installed in Claude Code's cloud environment). Nothing here is published with the game.
 
 ```
-node tests/run.js              everything, four at a time (about two minutes)
+node tests/run.js              everything, four at a time (about three minutes)
 node tests/run.js maps bot     only some of them
 node tests/bot.js 4 3          one test directly: mission 4, three runs
 LINES=1 node tests/wild.js     also prints the dialogue
@@ -15,6 +15,7 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | `bot.js <mission> [runs] [seeds]` | A bot plays a mission from landing to boarding. The Ring of Twelve must wake on the way in missions 2 to 4 |
 | `murals.js` | Murals stay out of doorways, and open only when you stand in the circle with no enemies near |
 | `feedback.js` | Expeditions in fullscreen, the feedback button, radio pacing, when murals are noticed |
+| `feel.js` | Round names and teasers, the chain of light, the comet, the last kill, the radio, the star that goes out in round 7, the end screen, and that Earth is not drawn mirrored |
 | `handover.js` | Each expedition started from the game, and what comes back |
 | `menu.js [exp\|rounds]` | "Choose a mission": every expedition and round starts from it, the way back works, the saved run stays untouched |
 | `trial.js` | Chapter 2, rounds 10 to 12, and both verdicts |

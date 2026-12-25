@@ -342,6 +342,12 @@ Rekryter som dör på en expedition är borta för resten av omgången, och de s
 
 ---
 
+## Två trådar som syns i himlen (byggt i december 2026)
+
+- **Lamporna på Jorden.** Folk släcker för att de tror att det hjälper. Nattsidan blir mörkare för varje runda, och raden på rundkortet följer med. I runda 12 är allt släckt utom en lampa i Lagos. Efter sista striden tänds resten igen. Om Jorden faller slocknar de för gott.
+- **De tolv stjärnorna.** Uppe till vänster i rymden sitter tolv riktiga stjärnor i en ring, en för varje sådd. Fyra platser är tomma eller mörka och den sjunde är vår egen sol. Den tolfte slocknar i runda 7, mitt under spelet. MIMER: "We just lost a star. I don't mean a ship. A star."
+- Varje runda har ett namn och en rad om livet på Jorden, och byggfasen visar en rad om vad som väntar. Alla texter finns i `dialogue-full-game.md`, avsnitt 16.
+
 ## Beslutat
 
 - **Runda 6** blir en förskriven skräckscen. Modern är så stark att nästan allt förstörs, men den väljer att lämna i sista stund.

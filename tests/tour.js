@@ -7,7 +7,7 @@ const { test } = require('./lib'), path = require('path'), fs = require('fs');
 const want = process.argv.slice(2), DIR = path.join(__dirname, 'out', process.env.DIR || 'tour'), [W, H] = (process.env.SIZE || '1600x900').split('x').map(Number);
 fs.mkdirSync(DIR, { recursive:true });
 // the game flies itself (the same autopilot as on the title screen) and picks the first card, so every stop shows a real fight
-const FLY = ({ sec, keep }) => { const g = __g(); g.auto = true; let n = Math.round(sec * 60); for (; n > 0; n--) { while (g.dlg) g.nextDialog(); if (g.boostChoices && g.overlay) { document.querySelector('#cards .card')?.click(); }
+const FLY = ({ sec, keep }) => { const g = __g(); g.botPlay = true; let n = Math.round(sec * 60); for (; n > 0; n--) { while (g.dlg) g.nextDialog(); if (g.boostChoices && g.overlay) { document.querySelector('#cards .card')?.click(); }
   if (keep !== false) { g.hero.hp = g.hero.max; g.es.hp = Math.max(g.es.hp, g.es.max * 0.6); } if (g.phase !== 'play' && g.phase !== 'clear' && g.phase !== 'intro') break; g.update(1 / 60); } while (g.dlg) g.nextDialog(); return g.phase; };
 const STOPS = {
   title:async p => { await p.waitForTimeout(1200); },
@@ -20,7 +20,7 @@ const STOPS = {
   boss:async p => { await go(p, 1, 12, true); await p.evaluate(FLY, { sec:50 }); await p.evaluate(() => { const g = __g(); if (g.boss) { g.hero.x = g.boss.x - 120; g.hero.z = g.boss.z + 60; g.camX = g.hero.x; g.camZ = g.hero.z; } }); await p.evaluate(FLY, { sec:2 }); },
   build:async p => { await p.evaluate(() => __play(1, 6)); await arm(p); await p.waitForTimeout(1200); },
   cards:async p => { await go(p, 1, 5); await p.evaluate(FLY, { sec:12 }); await p.evaluate(() => { const g = __g(); g.levelUps = 1; g.update(1 / 60); }); await p.waitForTimeout(900); },
-  dialog:async p => { await p.evaluate(() => __play(1, 5)); await p.click('#startRound'); await p.waitForTimeout(2600); },
+  dialog:async p => { await p.evaluate(() => __play(1, 5)); await p.click('#startRound'); await p.waitForTimeout(5200); },
   c2r5:async p => { await go(p, 2, 5, true); await p.evaluate(FLY, { sec:50 }); },
   c2r8:async p => { await go(p, 2, 8, true); await p.evaluate(FLY, { sec:70 }); },
   c2r11:async p => { await go(p, 2, 11, true); await p.evaluate(FLY, { sec:40 }); },

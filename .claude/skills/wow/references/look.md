@@ -26,7 +26,8 @@ One wide painted sky per chapter, with no visible tiling. Clouds are soft and da
 
 - The Sun is alive: slow churning surface from pre-rendered frames, dark spots, soft streamers, a flare at the edge now and then. No hard beams, no flat line through it.
 - Planets are drawn a little larger than their gameplay size. They have an air glow on the sunny side, a soft edge between day and night, clouds that move, and city lights on Earth's night side. Saturn's ring has gaps and a shadow.
-- Earth is the thing we protect, so it is the prettiest object in the game. When it is hurt, city lights go out.
+- Earth is the thing we protect, so it is the prettiest object in the game. When it is hurt it smokes and burns (`burnNow`), and its lamps follow the story (`lampNow`).
+- The planet maps are flipped once when they load, because the globe is drawn from the inside of the map. Without it every continent is mirrored. `tests/feel.js` checks it.
 
 ## 4. Ships and light
 

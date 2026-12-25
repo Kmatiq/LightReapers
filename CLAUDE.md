@@ -19,7 +19,7 @@ The goal is a wow game: fun, beautiful, intriguing, hard to put down. Use the sk
 - No em dashes in game text or docs.
 - Lines should sound like people talking: short, specific, a bit dry. The owner has sent back lines that felt AI-written. Read nearby lines in `concept/dialogue-full-game.md` for each character's voice first.
 - Vael has no pronouns. Use the name.
-- Don't explain controls or read the objective aloud in dialogue; the owner finds it breaks the mood. In expeditions use `quip` for shouts that recur, `bark` for one-off remarks and `tip` for controls, never a repeated `say`.
+- Don't explain controls or read the objective aloud in dialogue; the owner finds it breaks the mood. In space use `hail` for remarks that must not stop the game. In expeditions use `quip` for shouts that recur, `bark` for one-off remarks and `tip` for controls, never a repeated `say`.
 - A note and a spoken line must not say the same thing. Let the note hold the clue.
 - Lines must agree with how the game plays. Example: the squad's lamp does not scare or hurt enemies, but light focused through a crystal burns them.
 
@@ -56,6 +56,7 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 - The expedition frame must stay inside `#stage`, or it is invisible in fullscreen.
 - In the expeditions the scene is painted at full strength and one small light picture is multiplied over it (`drawLight`). A new light source goes in there, not as a glow on the floor. The landing sites are pictures from `tools/mark.py`; `SUN` must match in both. `references/look.md` in the skill lists the drawing order.
 - The Feedback button (`Feed`) saves the last five seconds, the state and a note as one picture on the player's device. When the owner sends such pictures, the map number in them can be replayed with `window.__seed`.
+- What happens between the shots (round names, the chain, the comet, radio lines, the last kill, the end screen, Earth's lamps) is one block in the main game, right before the comment "Expedition: a squad on foot". `references/feel.md` in the skill says which function to use for what. A new round needs a name, a line and a teaser in `ROUNDS`.
 - The title screen is the `Title` object in the main game: one painted night Earth (`tools/titel.py`) with a sunrise, ships and a wave that puts the lamps out drawn on top. The stage fills the whole window; everything else on the page lies below it. The big button does the next sensible thing (`nextStep`).
 - "Choose a mission" on the title screen (`openPick`, `playExp`, `playRound`) starts any expedition or round. Those games have `noSave` and never touch the saved run. A new expedition or chapter goes into `PK_EX` / `PK_CH`, and new story flags into `freshGame`.
 - The test buttons under the game ("Test mode") are older shortcuts that the tests still use.

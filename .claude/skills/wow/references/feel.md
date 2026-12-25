@@ -25,7 +25,7 @@ When the chain breaks, the notes fall quietly. Never punish, only celebrate.
 
 ## Camera
 
-- Closer than feels safe. About 12% closer than before, wider when the hero is fast or a boss is near.
+- Closer than feels safe when things are slow, wider when the hero is fast or a boss is near.
 - It leans the way the ship is flying.
 - Kicks are short: under a tenth of a second for small things, a third for a boss.
 - Hit-stop only for elites, bosses and big ships. On every kill it becomes stutter.
@@ -48,7 +48,28 @@ When the chain breaks, the notes fall quietly. Never punish, only celebrate.
 
 A comet crosses the map now and then. Fly in its tail and it leaves a trail of crystals. It leads away from Earth on purpose: it is a choice, it is beautiful, and it is over in fifteen seconds.
 
+## How it is built
+
+Everything lives in one block in the main game, right before the comment "Expedition: a squad on foot": data first (`CHAPTERS`, `ROUNDS`, `TRIPS`, `LAMPS`, `CHAIN`, `SOWN`), then methods on `Sim`, then new sounds on `Sound`.
+
+| Want to | Use |
+|---|---|
+| Name a round | `ROUNDS[chapter][round - 1] = [name, line, teaser, goal]` |
+| Let somebody speak while the game runs | `hail('key', ['who', 'text'], ...)`. Said once per run, never pauses. Story keys are listed in `hail` and jump the queue |
+| React to where the player flies or how it goes | add a line in `notice` |
+| Remember something for the end screen | `moment(score, text)`: only the highest score is kept |
+| Mark a reward | `kindle` shows the pattern: word, two thin rings (`'halo'`), sparks, sound, solar charge |
+| Move the camera | `lens()` for how close, `op` for the opening move, `fin` for the last kill. The film ending is in `cam` under `won` and `over` |
+| Change the mood of the music | `danger` (0 to 1) opens the filter in `Music.tone()`, `Music.dip(level, seconds)` ducks it |
+| Change Earth | `lampNow()` for the lamps, `burnNow()` for soot and fire |
+
+New sounds are in C minor, like the fight music. Measure them against the old ones before you trust them: `pickup` peaks at about 0.055, a big explosion at 0.45.
+
+What was hard to get right: rings must be thin or they look like bubbles, words over the ship must be gone in a second, and nothing may talk while the round card is up.
+
 ## Checks
+
+- `node tests/feel.js` covers the rules above: names, chain, comet, last kill, radio, the star, the lost screen.
 
 - Turn the sound off: is it still clear what happened? Turn the picture off: the same.
 - Watch only the ship for one minute. Is flying itself nice?

@@ -30,7 +30,7 @@ Where it shows:
 - **The vault floor (expeditions 2 and 4) and the archive on Triton.** The ring is cut into the floor. When the squad walks in, the lamps wake one by one, clockwise, each with its own note. The dead ones only click. Number eleven is brighter in every later expedition.
 - **The Granary.** The biggest one, still to be built.
 - **The title screen**, where the player relights it by playing.
-- **The sky.** Twelve real stars. One of them goes out while the player is watching.
+- **The sky.** Twelve real stars up to the left, in the same order (`drawTwelve`). Star twelve goes out in chapter 1, round 7, while the player is watching. MIMER notices. In chapter 2, round 7, MIMER has found four gaps that "sit on a clock".
 
 Each step answers one question and opens a larger one:
 
@@ -42,6 +42,12 @@ Each step answers one question and opens a larger one:
 6. What does Eleven want? (The Appeals. Not built. Never answer this early.)
 
 Never explain the ring before chapter 2, round 6. Characters may notice it, argue about it, and be wrong.
+
+## Earth's lamps
+
+The second thread, and the warm one. In chapter 1 people turn their lamps off because they think it helps. The night side gets darker every round, and the line on each round card follows it. In round 12 every lamp is off except one, in Lagos. After the last fight the rest come back on, and that is the last picture of the chapter. If Earth falls, they go out for good.
+
+Lagos is not explained. It may come back (a law student there writes to the Court in chapter 2, round 10), but never as a joke.
 
 ## How a beat is told
 

@@ -301,10 +301,50 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .stage.building .toast,.stage.talking .toast{top:96px;bottom:auto}
 .stage.wide.building .toast{left:calc((100% - min(380px,40%) - 24px) / 2)}
 
+/* what comes next, on the build screen */
+.nextup{display:grid;gap:3px;padding:11px 14px 13px;border-radius:12px;border:1px solid rgba(255,181,71,.3);background:radial-gradient(130% 150% at 0 0,rgba(255,181,71,.17),rgba(255,181,71,.03) 62%,transparent)}
+.nextup .eyebrow{color:#ffb547;margin:0}
+.nextup b{font:600 1.45rem/1.12 var(--display);letter-spacing:.03em;text-shadow:0 0 18px rgba(255,181,71,.35)}
+.nextup p{margin:2px 0 0;color:#cfdbe0;font-size:.94rem;line-height:1.35}
+.nextup.trip{border-color:rgba(255,79,154,.34);background:radial-gradient(130% 150% at 0 0,rgba(255,79,154,.17),rgba(255,79,154,.03) 62%,transparent)}
+.nextup.trip .eyebrow{color:#ff7fb4}.nextup.trip b{text-shadow:0 0 18px rgba(255,79,154,.4)}
+.stage:not(.wide) .nextup{padding:7px 11px 8px}.stage:not(.wide) .nextup b{font-size:1.12rem}.stage:not(.wide) .nextup p{font-size:.84rem;margin:0}
+/* radio: one line in the corner while the game runs on */
+.rad{position:absolute;left:62px;top:110px;max-width:min(330px,60%);display:flex;gap:10px;align-items:center;padding:6px 22px 6px 6px;pointer-events:none;border-left:2px solid var(--rc,#46e3c8);background:linear-gradient(90deg,rgba(4,9,13,.9),rgba(4,9,13,.66) 62%,rgba(4,9,13,0));animation:radIn .26s ease-out}
+.rad img{width:42px;height:50px;object-fit:cover;object-position:50% 18%;border-radius:3px;flex:none}
+.rad b{display:block;font:600 .66rem/1.3 var(--display);letter-spacing:.13em;text-transform:uppercase;color:var(--rc,#46e3c8)}
+.rad span{display:block;font-size:.9rem;line-height:1.32;color:#eef4f6;text-shadow:0 1px 4px #000}
+.rad.out{opacity:0;transition:opacity .22s}.stage.talking .rad{display:none}
+.stage.compact .rad{left:0;top:66px;max-width:min(250px,52%);padding:4px 14px 4px 6px;gap:7px}.stage.compact .rad img{width:30px;height:36px}.stage.compact .rad span{font-size:.76rem;line-height:1.26}.stage.compact .rad b{font-size:.56rem}
+@keyframes radIn{from{opacity:0;transform:translateX(-16px)}}
+.cut{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+
 /* end screen */
 .end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,5,8,.78)}
 .end-card{width:min(440px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:12px;text-align:center}
 .end-card h3{font-size:1.8rem}
+#end{background:linear-gradient(180deg,rgba(2,5,8,.45),rgba(2,5,8,.84) 34%,rgba(2,5,8,.95));animation:endIn 1.2s ease-out}
+#end .end-card{width:min(640px,100%);max-height:100%;overflow:auto;background:none;border:0;box-shadow:none;padding:8px 14px;gap:15px;justify-items:center}
+#end.side{justify-content:flex-end;padding:0 6% 0 0;background:linear-gradient(90deg,rgba(2,5,8,0) 26%,rgba(2,5,8,.74) 56%,rgba(2,5,8,.9))}
+#end.side .end-card{width:min(600px,46%);padding-left:14px;justify-items:start;text-align:left}#end.side .stats,#end.side .endbtns,#end.side .ering{justify-content:flex-start}
+#end h3{font-size:clamp(1.8rem,5.6vw,3.2rem);font-weight:600;letter-spacing:.05em;line-height:1.05;text-shadow:0 0 38px rgba(255,176,80,.5);margin:0}
+#end .eyebrow{color:#ffc36a;margin:0}
+#end p{margin:0}
+#end .stats{display:flex;gap:26px;justify-content:center;flex-wrap:wrap}
+#end .stats div{background:none;padding:0;display:flex;align-items:baseline;gap:8px}
+.ering{display:flex;gap:11px;justify-content:center;min-height:14px;align-items:center}
+.ering i{width:8px;height:8px;border-radius:50%;background:rgba(170,205,215,.2);--g:150,226,236}
+.ering i.us{--g:255,200,105;background:rgba(255,200,105,.28)}
+.ering i.on{animation:lampOn .5s ease-out both;animation-delay:calc(var(--i)*.12s + .5s)}
+.ering i.out{--g:255,110,120;animation:lampOut 2.4s linear both;animation-delay:calc(var(--i)*.12s + .5s)}
+@keyframes lampOn{0%{background:rgba(var(--g),.2);box-shadow:none}45%{background:#fff;box-shadow:0 0 20px 7px rgba(var(--g),.95)}100%{background:rgb(var(--g));box-shadow:0 0 11px 2px rgba(var(--g),.7)}}
+@keyframes lampOut{0%,18%,30%,52%{background:rgb(var(--g));box-shadow:0 0 14px 4px rgba(var(--g),.8)}10%,24%,44%,60%{background:rgba(var(--g),.25);box-shadow:none}100%{background:rgba(var(--g),.35);box-shadow:none}}
+@keyframes endIn{from{opacity:0}}
+#end .end-best{color:#fff;font-size:1.06rem}
+.end-best small,.end-next small{display:block;font:600 .66rem/1.5 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#8fa6b0}
+.end-next{display:grid;gap:8px;width:100%;text-align:left}
+.end-next div{padding:8px 14px 9px;border-left:2px solid #ffb547;background:linear-gradient(90deg,rgba(255,181,71,.12),rgba(255,181,71,.02));border-radius:2px}
+.end-next span{color:#dfe8ec;font-size:.98rem;line-height:1.35}.end-next span b{color:#fff}
 .end-card p{color:var(--muted)}
 .tbtns,.endbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .end-card .cores,.forge-card .cores{color:var(--energy);font-family:var(--display);font-weight:600}
@@ -319,6 +359,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .wsel button{font:inherit;font-size:.78rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
 .wsel button.on{border-color:var(--energy);color:var(--fg);background:color-mix(in srgb,var(--energy) 18%,transparent)}
 .stage.short .end-card{padding:12px;gap:8px}.stage.short .end-card h3{font-size:1.3rem}
+.stage.short #end{padding:6px 12px}.stage.short #end.side{padding:0 max(14px,3%) 0 0}.stage.short #end.side .end-card{width:min(480px,56%);gap:6px;padding:2px 0 2px 12px}.stage.short #end.side .stats{display:none}.stage.short #end.side h3{font-size:1.5rem}.stage.short #end.side .end-next{grid-template-columns:1fr;gap:5px}.stage.short #end.side .btn{padding:7px 14px;min-height:36px;font-size:.84rem}.stage.short #end.side .cores{font-size:.78rem}.stage.short #end.side .ering{gap:8px;min-height:9px}.stage.short #end.side #endText{font-size:.82rem;line-height:1.35}.stage.short #end .end-card{width:min(780px,100%);padding:4px 8px;gap:8px}.stage.short #end h3{font-size:1.7rem}.stage.short .end-next{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.stage.short .end-next div{padding:5px 10px 6px}.stage.short .end-next span{font-size:.84rem}.stage.short #end .end-best{font-size:.92rem}.stage.short #end .stats dd{font-size:1.05rem}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 .stats div{background:var(--panel-2);border-radius:10px;padding:8px}
 .stats dt{font-size:.72rem;color:var(--muted);font-family:var(--display);letter-spacing:.1em;text-transform:uppercase}
@@ -425,7 +466,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <div class="t-go"><button class="btn primary t-main" id="contBtn" type="button" hidden>Continue</button><button class="btn primary t-main" id="goBtn" type="button">Begin</button><small id="tHint">Best with sound</small></div>
           <div class="modes">
             <button class="mode m1" id="startBtn" type="button"><span class="m-eye">Chapter 1</span><b>The Gate on Mars</b><small id="c1Sub">Twelve rounds, two expeditions</small></button>
-            <button class="mode m2" id="ch2Btn" type="button"><span class="m-eye">Chapter 2</span><b>The Judges</b><small>The year 2200</small></button>
+            <button class="mode m2" id="ch2Btn" type="button"><span class="m-eye">Chapter 2</span><b>The Judges</b><small>The year 2249</small></button>
             <button class="mode m4" id="ch3Btn" type="button"><span class="m-eye">Chapter 3</span><b>Grown Wild</b><small>One year after the trial</small></button>
             <button class="mode m3" id="survBtn" type="button"><span class="m-eye">Survival</span><b>Thirty minutes</b><small id="survBest">No rounds, no breaks</small></button>
           </div>
@@ -433,6 +474,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
         </div>
         <div class="t-corner"><button class="t-ic" id="tSound" type="button" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button class="t-ic" id="tFull" type="button" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
       </div>
+      <div class="rad" id="radio" hidden aria-live="polite"><img id="radPf" alt=""><div><b id="radWho"></b><span id="radText"></span></div></div>
       <div class="boost" id="boost" hidden>
         <div class="boost-head"><span class="eyebrow" id="boostLvl">Level 2</span><h3 id="boostTitle">Pick an upgrade</h3></div>
         <div class="cards" id="cards"></div>
@@ -461,13 +503,16 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       </div>
       <div class="end" id="end" hidden>
         <div class="end-card">
+          <div class="ering" id="endRing" aria-hidden="true"></div>
           <p class="eyebrow" id="endEyebrow">The run is over</p>
           <h3 id="endTitle">Earth has fallen</h3>
           <dl class="stats" id="endStats"></dl>
           <p class="end-fallen" id="endFallen" hidden></p>
           <p id="endText"></p>
+          <p class="end-best" id="endBest" hidden></p>
+          <div class="end-next" id="endNext" hidden></div>
           <p class="cores" id="endCores"></p>
-          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">New run</button><button class="btn" id="endCheck" type="button" hidden>Try again</button><button class="btn" id="endForge" type="button">The Sunforge</button><button class="btn" id="endMenu" type="button">Main menu</button></div>
+          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endGo" type="button" hidden>Next chapter</button><button class="btn" id="endCheck" type="button" hidden>Try again</button><button class="btn primary big" id="endRetry" type="button">New run</button><button class="btn" id="endForge" type="button">The Sunforge</button><button class="btn" id="endMenu" type="button">Main menu</button></div>
         </div>
       </div>
       <div class="end" id="forge" hidden>
@@ -479,6 +524,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <button class="btn primary" id="forgeClose" type="button">Done</button>
         </div>
       </div>
+      <div class="cut" id="cut"></div>
       <div class="toast" id="toast" hidden></div>
       <div class="qb" id="qb" hidden><div class="qb-h"><b id="qbT"></b><small id="qbS"></small></div><div class="qb-row" id="qbRow"></div></div>
       <div class="ov" id="pick" hidden><div class="ov-card pk" role="dialog" aria-labelledby="pkT">
@@ -1016,12 +1062,14 @@ const SPIN = { mercury:120, venus:-200, earth:46, moon:70, mars:52, ceres:34, ju
 const LOOKS = { mercury:{ big:1.25 }, venus:{ big:1.28, air:[255,206,140], thick:1 }, earth:{ big:1.3, air:[96,168,255], thick:1.15 }, moon:{ big:1.25 }, mars:{ big:1.65, air:[255,150,104], thick:0.55 }, ceres:{ big:1.35 },
   jupiter:{ big:1.2, air:[255,208,164], thick:0.5 }, saturn:{ big:1.12, air:[255,226,176], thick:0.45 }, uranus:{ big:1.18, air:[150,232,240], thick:0.7 }, neptune:{ big:1.2, air:[84,140,255], thick:0.9 } };
 function loadMap(kind, R, done){ pic('p_' + kind, im => {
-    const W = R > 76 ? 1024 : R > 36 ? 512 : 256, H = W / 2, N = W * H, hills = im.naturalHeight > im.naturalWidth * 0.75, read = (img, rows) => { const c = newCv(W, H * rows), g = c.getContext('2d', { willReadFrequently:true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H * rows); return g.getImageData(0, 0, W, H * rows).data; };
+    const W = R > 76 ? 1024 : R > 36 ? 512 : 256, H = W / 2, N = W * H, hills = im.naturalHeight > im.naturalWidth * 0.75, read = (img, rows) => { const c = newCv(W, H * rows), g = c.getContext('2d', { willReadFrequently:true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; /* the ball counts longitude from right to left */ g.translate(W, 0); g.scale(-1, 1); g.drawImage(img, 0, 0, W, H * rows); return g.getImageData(0, 0, W, H * rows).data; };
     const D = read(im, hills ? 2 : 1), m = { W, H, r:new Uint8Array(N), g:new Uint8Array(N), b:new Uint8Array(N) }; for (let i = 0; i < N; i++) { m.r[i] = D[i * 4]; m.g[i] = D[i * 4 + 1]; m.b[i] = D[i * 4 + 2]; }
     if (hills) { const at = (x, y) => D[(N + clamp(y, 0, H - 1) * W + ((x + W) % W)) * 4], k = W / 512 * 0.0115; m.sx = new Float32Array(N); m.sy = new Float32Array(N);
       for (let y = 0; y < H; y++) { const c = Math.max(0.25, Math.cos((0.5 - (y + 0.5) / H) * Math.PI)); for (let x = 0; x < W; x++) { m.sx[y * W + x] = clamp((at(x + 1, y) - at(x - 1, y)) * k / c, -0.9, 0.9); m.sy[y * W + x] = clamp((at(x, y - 1) - at(x, y + 1)) * k, -0.9, 0.9); } } }
     if (kind !== 'earth') return done(m);
-    pic('p_earth2', im2 => { const E = read(im2, 3); m.cloud = new Uint8Array(N); m.town = new Uint8Array(N); m.sea = new Uint8Array(N); for (let i = 0; i < N; i++) { m.cloud[i] = E[i * 4]; m.town[i] = E[(N + i) * 4]; m.sea[i] = E[(2 * N + i) * 4]; } done(m); }); }); }
+    pic('p_earth2', im2 => { const E = read(im2, 3); m.cloud = new Uint8Array(N); m.town = new Uint8Array(N); m.sea = new Uint8Array(N); for (let i = 0; i < N; i++) { m.cloud[i] = E[i * 4]; m.town[i] = E[(N + i) * 4]; m.sea[i] = E[(2 * N + i) * 4]; }
+      /* the order in which places on Earth go dark */ m.order = new Uint8Array(N); for (let y = 0; y < H; y++) { const cy = (y / H * 30) | 0; for (let x = 0; x < W; x++) { const cx = (x / W * 48 + (cy & 1) * 0.5) | 0, q = ((cx * 7919 + cy * 104729 + 31) * 48271 % 2147483647) / 2147483647; m.order[y * W + x] = q * 255; } }
+      done(m); }); }); }
 function ballLUT(R, W, H){ const n = Math.ceil(Math.PI * R * R) + 8 * R, L = { n:0, at:new Int32Array(n), tu:new Float32Array(n), row:new Int32Array(n), nx:new Float32Array(n), ny:new Float32Array(n), nz:new Float32Array(n), vz:new Float32Array(n), sl:new Float32Array(n), cl:new Float32Array(n), ea:new Uint8Array(n) }; let q = 0;
   for (let j = 0; j < 2 * R; j++) for (let i = 0; i < 2 * R; i++) { const u = (i + 0.5 - R) / (R - 1), v = (j + 0.5 - R) / (R - 1), d = Math.sqrt(u * u + v * v), e = clamp((1 - d) * (R - 1) + 0.5, 0, 1); if (e <= 0) continue;
     const z = Math.sqrt(Math.max(0, 1 - d * d)), ny = -v, Ny = ny * CP + z * SP, Nz = -ny * SP + z * CP, lon = Math.atan2(Nz, u), lat = Math.asin(clamp(Ny, -1, 1));
@@ -1030,7 +1078,7 @@ function ballLUT(R, W, H){ const n = Math.ceil(Math.PI * R * R) + 8 * R, L = { n
 class PlanetSprite {
   constructor(kind, R){ this.kind = kind; this.R = R; this.at = 0; this.map = null; this.cv = newCv(2 * R, 2 * R); this.g = this.cv.getContext('2d'); this.img = this.g.createImageData(2 * R, 2 * R); this.px = new Uint32Array(this.img.data.buffer);
     loadMap(kind, R, m => { this.lut = ballLUT(R, m.W, m.H); this.map = m; }); }
-  turn(rot, lx, lz, crot){ const m = this.map, L = this.lut, W = m.W, px = this.px, { r:TR, g:TG, b:TB, sx, sy, cloud, town, sea } = m, ro = (((rot % 1) + 1) % 1) * W, co = (((crot % 1) + 1) % 1) * W, look = LOOKS[this.kind], air = look.air, thick = look.thick || 0, hl = Math.sqrt(lx * lx + SP * SP + (lz + CP) * (lz + CP)) || 1, hx = lx / hl, hy = SP / hl, hz = (lz + CP) / hl, rock = !!sx, gas = !rock && !cloud;
+  turn(rot, lx, lz, crot, lamp = 1, char = 0, fire = 0){ const order = this.map.order, m = this.map, L = this.lut, W = m.W, px = this.px, { r:TR, g:TG, b:TB, sx, sy, cloud, town, sea } = m, ro = (((rot % 1) + 1) % 1) * W, co = (((crot % 1) + 1) % 1) * W, look = LOOKS[this.kind], air = look.air, thick = look.thick || 0, hl = Math.sqrt(lx * lx + SP * SP + (lz + CP) * (lz + CP)) || 1, hx = lx / hl, hy = SP / hl, hz = (lz + CP) / hl, rock = !!sx, gas = !rock && !cloud, dim = 1 - char * 0.62, A0 = air ? air[0] + (170 - air[0]) * char : 0, A1 = air ? air[1] * (1 - 0.55 * char) : 0, A2 = air ? air[2] * (1 - 0.82 * char) : 0;
     for (let k = 0; k < L.n; k++) {
       let u = L.tu[k] + ro; if (u >= W) u -= W; const u0 = u | 0, f = u - u0, row = L.row[k], a = row + u0, b = row + (u0 + 1 === W ? 0 : u0 + 1), g = 1 - f; let r = TR[a] * g + TR[b] * f, gg = TG[a] * g + TG[b] * f, bb = TB[a] * g + TB[b] * f;
       const nx = L.nx[k], nz = L.nz[k], vz = L.vz[k], flat = nx * lx + nz * lz; let dif = flat;
@@ -1039,11 +1087,13 @@ class PlanetSprite {
       if (cloud) { let v = L.tu[k] + co; if (v >= W) v -= W; const v0 = v | 0, fc = v - v0, v1 = v0 + 1 === W ? 0 : v0 + 1, ca = (cloud[row + v0] * (1 - fc) + cloud[row + v1] * fc) / 255, sh = cloud[row + ((v0 + (lx > 0 ? 4 : W - 4)) % W)] / 255 * (1 - ca) * 0.42, wet = sea[a] / 255 * (1 - ca);
         r *= 1 - sh; gg *= 1 - sh; bb *= 1 - sh; r += (250 - r) * ca; gg += (251 - gg) * ca; bb += (255 - bb) * ca;
         if (wet > 0.1) { let h = nx * hx + L.ny[k] * hy + nz * hz; if (h > 0.8) { h *= h; h *= h; h *= h; h *= h; shine = h * h * h * h * wet * day * 150; } }
-        if (flat < 0.1) night = town[a] / 255 * (flat < -0.1 ? 1 : (0.1 - flat) * 5) * (1 - ca * 0.85); }
+        if (flat < 0.1) night = town[a] / 255 * (flat < -0.1 ? 1 : (0.1 - flat) * 5) * (1 - ca * 0.85); if (lamp < 1 && night > 0) { const q = (lamp * 268 - order[a]) * 0.08; night *= q < 0 ? 0 : q > 1 ? 1 : q; } }
+      /* Earth in trouble: fire fronts over land, soot everywhere */ let hot = 0; if (fire > 0 && cloud) { const w = 1 - Math.abs(cloud[a] - 78) / 30, tw = town[a] / 150; hot = (w > 0 ? w * w * (1 - sea[a] / 262) : 0) + tw * 0.8; if (order[a] > fire * 300) hot *= 0.12; hot = (hot > 1 ? 1 : hot) * fire; night *= 1 - fire; }
+      if (char > 0) { const y = (r * 0.3 + gg * 0.5 + bb * 0.2) * 0.8, q = char * 0.75; r = (r + (y * 1.1 - r) * q) * dim; gg = (gg + (y * 0.86 - gg) * q) * dim; bb = (bb + (y * 0.72 - bb) * q) * dim; shine *= 1 - char; }
       const limb = gas ? 0.42 + 0.58 * vz : 0.7 + 0.3 * vz, li = day * limb + 0.03, dusk = flat > -0.12 && flat < 0.26 && air ? (flat < 0.05 ? (flat + 0.12) / 0.17 : (0.26 - flat) / 0.21) : 0;
       r = r * li * (1.05 + dusk * 0.2) + shine; gg = gg * li * (1 - dusk * 0.06) + shine * 0.94; bb = bb * li * (0.98 - dusk * 0.24) + shine * 0.78;
-      if (night > 0) { r += 255 * night; gg += 178 * night; bb += 92 * night; }
-      if (air) { const e = 1 - vz, q = e * e * (0.3 + e) * thick * (flat < -0.3 ? 0.05 : Math.min(1, flat + 0.35) * 0.72); r += air[0] * q; gg += air[1] * q; bb += air[2] * q; }
+      if (night > 0) { r += 255 * night; gg += 178 * night; bb += 92 * night; } if (hot > 0) { r += 330 * hot; gg += 150 * hot * hot + 26 * hot; bb += 52 * hot * hot * hot; }
+      if (air) { const e = 1 - vz, q = e * e * (0.3 + e) * thick * (flat < -0.3 ? 0.05 : Math.min(1, flat + 0.35) * 0.72); r += A0 * q * dim; gg += A1 * q * dim; bb += A2 * q * dim; }
       px[L.at[k]] = (L.ea[k] << 24) | ((bb > 255 ? 255 : bb) << 16) | ((gg > 255 ? 255 : gg) << 8) | (r > 255 ? 255 : r); }
     this.g.putImageData(this.img, 0, 0); }
 }
@@ -2066,7 +2116,7 @@ const Sound = {
       case 'shot': if (this.ok(name, 0.05)) this.osc('square', rnd(820, 900), 190, 0.08, 0.045 * vol); break;
       case 'hit': if (this.ok(name, 0.035)) this.nz(0.04, 0.07 * vol, 'highpass', 2600, 1800); break;
       case 'boom': if (this.ok(name, 0.06)) { this.nz(0.34, 0.24 * vol, 'lowpass', 2200, 150); this.osc('sine', 150, 42, 0.26, 0.28 * vol); } break;
-      case 'bigboom': if (this.ok(name, 0.15)) { this.nz(1.1, 0.5 * vol, 'lowpass', 1500, 55); this.osc('sine', 95, 26, 0.95, 0.55 * vol); this.osc('triangle', 230, 50, 0.4, 0.15 * vol); } break;
+      case 'bigboom': if (this.ok(name, 0.15)) { Music.dip(0.55, 0.12); this.nz(1.1, 0.5 * vol, 'lowpass', 1500, 55); this.osc('sine', 95, 26, 0.95, 0.55 * vol); this.osc('triangle', 230, 50, 0.4, 0.15 * vol); } break;
       case 'beam': if (this.ok(name, 0.5)) { const ac = this.ac, t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
         o.type = 'sawtooth'; o2.type = 'sawtooth'; o.frequency.value = 110; o2.frequency.value = 165.5; lfo.frequency.value = 9; lg.gain.value = 12; lfo.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 1600;
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16 * vol, t + 0.06); g.gain.setValueAtTime(0.16 * vol, t + 1.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.65);
@@ -2233,7 +2283,7 @@ const ST = {
   hor5:"Fine. Then we grow bigger thorns.",
 };
 /* 12 rounds; each real round plays on a difficulty round of the old 20-round curve */
-const CH3_EXP4 = 4, CH3_LAST = 8, CH3SUB = { 1:'A quiet year.', 2:'Bring the Judge in alive.', 3:'The first wild harvest.', 4:'Keep the Sower off the gate on Mars.', 5:'Keep the lanterns off Vael.', 6:'Serve the appeal at all three gates.', 7:'Follow the lanterns home.', 8:'Break the three locks.' };
+const CH3_EXP4 = 4, CH3_LAST = 8;
 /* the twelve entries Vael reads aloud in round 5. One, Nine and Twelve were taken by Sowing Eleven (see chapter3-story.md, part 3) */
 const DOCKET12 = ['HARVESTED. COLLECTOR UNKNOWN.', 'GROWING.', 'GROWING.', 'HARVESTED. FILED. STORED.', 'GROWING.', 'IN HARVEST. OVERDUE.', 'RELEASED.', 'PLANTED.', 'HARVESTED. COLLECTOR UNKNOWN.', 'IN SERVICE.', 'NO ANSWER.', 'HARVESTED. COLLECTOR UNKNOWN.'];
 const EXHIBIT = { core:'The courier record', docket:'The archive docket', refusal:'The record of refusal' };
@@ -2322,6 +2372,7 @@ class Sim {
   constructor(cfg = {}){
     this.kind = cfg.kind || 'game'; this.arena = cfg.arena || null; this.chap = cfg.chap || 1; this.worldR = this.chap >= 2 ? 1880 : 1250; this.ringI = 0; this.jumps = []; this.jumpCd = 0;
     this.t = 0; this.rt = 0; this.silent = false; this.hitStop = 0; this.slowT = 0; this.punch = 0; this.flash = 0;
+    this.lk = { n:0, t:0, pop:0, heat:0, note:0, word:null, gone:null }; this.mood = { calm:0, sun:0, idle:0, beat:0 }; this.radioQ = []; this.radio = null; this.gap = 0; this.card = null; this.op = null; this.fin = null; this.comet = null; this.starGone = 0; this.danger = 0; this.lowHull = 1; this.wonT = 0; this.film = 0; this.endSide = false; this.cutTo = false;
     this.enemies = []; this.bullets = []; this.missiles = []; this.shells = []; this.parts = []; this.nums = []; this.shards = [];
     this.fighters = []; this.cargo = []; this.bolts = []; this.rails = []; this.mines = []; this.drones = []; this.trail = []; this.turrets = []; this.outposts = []; this.rifts = [];
     this.shake = 0; this.kills = 0; this.flags = {}; this.built = {}; this.station = null;
@@ -2459,13 +2510,14 @@ class Sim {
 
   /* ----- main update ----- */
   update(dt){
-    this.rt += dt;
+    this.rt += dt; if (this.kind === 'game') this.feelClock(dt);
     if (this.banner) { this.banner.t += dt; if (this.banner.t > this.banner.dur) this.banner = null; }
     this.updateCamera(dt);
     if (this.kind === 'game') {
       const ph = this.phase;
-      if (!this.overlay && this.dlgQ.length) this.nextDialog();
-      if (!this.overlay && !this.horror && (ph === 'play' || ph === 'clear' || ph === 'intro')) { if (this.pendingChest > 0) this.openBoost('chest'); else if (this.levelUps > 0) this.openBoost('level'); }
+      const hold = (this.card && this.card.t < this.card.hold) || (this.fin && this.fin.t < 1.2);
+      if (!this.overlay && this.dlgQ.length && !hold) this.nextDialog();
+      if (!this.overlay && !this.horror && !hold && (ph === 'play' || ph === 'clear' || ph === 'intro')) { if (this.pendingChest > 0) this.openBoost('chest'); else if (this.levelUps > 0) this.openBoost('level'); }
       if (this.overlay || ph === 'build' || ph === 'over' || ph === 'won' || ph === 'expedition') return;
       if (ph === 'intro') { this.introView = !!this.dlg; if (!this.obj) { this.introT += dt; if (this.introT > 0.8) this.startRound(1); } }
     } else if (this.levelUps > 0) { const s = this.silent; this.silent = true; this.openBoost('level'); this.silent = s; }
@@ -2473,7 +2525,7 @@ class Sim {
     if (this.slowT > 0) { this.slowT -= dt; dt *= 0.3; }
     if ((this.mode === 'surv' && this.qb) || this.jumpOpen) dt *= 0.3;
     this.t += dt; this.shake = Math.max(0, this.shake - dt * 30); this.punch *= Math.pow(0.02, dt); this.flash = Math.max(0, this.flash - dt * 2.5);
-    if (!this.arena) { this.updatePlanets(); this.director(dt); this.updateRifts(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); if (this.phase === 'dying') this.updateDying(dt); }
+    if (!this.arena) { this.updatePlanets(); this.director(dt); if (this.kind === 'game' && !this.silent) { this.notice(dt); this.updateChain(dt); this.updateComet(dt); } this.updateRifts(dt); this.updateEarth(dt); this.updateOutposts(dt); this.updateStation(dt); this.updateBossBoom(dt); if (this.phase === 'dying') this.updateDying(dt); }
     else this.arenaDirector(dt);
     this.updateHero(dt); this.holdFire = this.chap === 3 && (this.round === 1 || !!this.reader && !this.reader.done); this.updateTurrets(dt); this.updateFighters(dt); this.holdFire = false; this.updateEnemies(dt); this.updateQuick(); this.updateJumps(dt); this.updateWorlds(dt); this.updateJudges(dt); this.updateCourt(dt);
     this.updateBullets(dt); this.updateMissiles(dt); this.updateShells(dt); this.updateShards(dt); this.updateParts(dt);
@@ -2485,16 +2537,18 @@ class Sim {
     if (this.arena) return; let tx, tz, tzm; const h = this.hero;
     if (this.phase === 'build') { if (this.buildFocus) { const p = this.P[this.buildFocus]; tx = p.x + this.focusShiftX; tz = p.z + this.focusShift; tzm = this.focusZoom; } else { tx = this.buildShiftX; tz = this.buildShift; tzm = this.buildZoom; } }
     else if (this.introView) { const g = this.gatePos(), E = this.earth; tx = (g.x + E.x) / 2; tz = (g.z + E.z) / 2 + this.introShift; tzm = this.introZoom; }
-    else if (this.phase === 'dying' || this.phase === 'over') { tx = this.dieKind === 'hero' ? this.dieX : this.earth.x; tz = this.dieKind === 'hero' ? this.dieZ : this.earth.z; tzm = 1.4; }
+    else if (this.phase === 'dying') { tx = this.dieKind === 'hero' ? this.dieX : this.earth.x; tz = this.dieKind === 'hero' ? this.dieZ : this.earth.z; tzm = 1.4; }
+    else if (this.phase === 'won' || this.phase === 'over') { const C = this.phase === 'won' && this.chap === 3 && this.gran ? this.gran : this.earth, v = this.view; tx = C.x; tz = C.z + (this.endSide ? 0 : 40); tzm = 2.3; if (this.endSide) { tzm = 3; tx += 0.21 * v.cw / (tzm * Math.sqrt(v.cw * v.ch / 921600) * (compactView(v.cw, v.ch) ? 1.2 : 1)); } if (this.phase === 'over' && !this.cutTo) { if (this.film < 0.5) return; this.cutTo = true; this.camX = tx; this.camZ = tz; this.camZoom = 1.8; } }
     else if (this.horror) { const e = this.horror.e, E = this.earth; tx = (e.x + E.x) / 2; tz = (e.z + E.z) / 2; tzm = this.userZoom * 0.75; }
-    else { tx = h.x + h.vx * 0.25; tz = h.z + h.vz * 0.25 + (this.qb ? (this.touch ? -0.25 : 0.2) * (this.viewR || 600) : 0); tzm = this.userZoom; if (h.dead) { tx = this.earth.x; tz = this.earth.z; } }
-    const f = Math.min(1, dt * (this.introView ? 1.6 : 3)); this.camX += (tx - this.camX) * f; this.camZ += (tz - this.camZ) * f; this.camZoom += (tzm - this.camZoom) * Math.min(1, dt * 2.5);
+    else { tx = h.x + h.vx * 0.25; tz = h.z + h.vz * 0.25 + (this.qb ? (this.touch ? -0.25 : 0.2) * (this.viewR || 600) : 0); tzm = this.userZoom * (this.kind === 'game' ? this.lens() : 1); if (h.dead) { tx = this.earth.x; tz = this.earth.z; } const F = this.fin; if (F && F.near) { const q = 0.45 * (1 - sstep(1.1, 1.8, F.t)); tx += (F.x - tx) * q; tz += (F.z - tz) * q; } }
+    if (this.op) { const o = this.op; if (this.phase !== 'play' || this.horror) this.op = null; else { o.t += dt; const u = sstep(0.1, 2.1, o.t); this.camX = o.x + (tx - o.x) * u; this.camZ = o.z + (tz - o.z) * u; this.camZoom = o.zoom * Math.pow(tzm / o.zoom, u); if (o.t > 2.15) this.op = null; return; } }
+    const f = Math.min(1, dt * (this.introView || this.phase === 'won' || this.phase === 'over' ? 1.6 : 3)); this.camX += (tx - this.camX) * f; this.camZ += (tz - this.camZ) * f; this.camZoom += (tzm - this.camZoom) * Math.min(1, dt * (this.kind === 'game' && this.phase === 'play' ? 1.5 : 2.5));
   }
 
   /* ----- rounds and waves ----- */
   startRound(n){
     if (this.kind === 'game' && !this.noSave && this.chap === 1) { if (n >= 7) revealShip('vaktaren'); let nb = this.turrets.length + this.outposts.length + (this.station ? 1 : 0); for (const k in this.built) nb += +this.built[k] || 0; if (nb >= 12) revealShip('ingenjoren'); }
-    if (this.chap === 2) { const ri = n <= 4 ? 0 : n <= 8 ? 1 : 2; if (ri !== this.ringI) { this.ringI = ri; this.ringBan = { text:this.ringName(ri).toUpperCase(), sub:'The court pushes inward. Hold these worlds.', t:0, dur:3.5 }; }
+    if (this.chap === 2) { const ri = n <= 4 ? 0 : n <= 8 ? 1 : 2; this.ringI = ri;
       const ne = 2 + (ri >= 1 ? 1 : 0), a0 = rnd(TAU); this.entries = []; for (let i = 0; i < ne; i++) this.entries.push(a0 + i * TAU / ne + rnd(-0.4, 0.4)); this.chEv = n; }
     if (this.chap === 3) { this.ringI = 2; const a0 = rnd(TAU); this.entries = [0, 1, 2].map(i => a0 + i * TAU / 3 + rnd(-0.4, 0.4)); }
     this.stacks = 0; if (this.kind === 'game' && !this.silent) this.pickRuling(n);
@@ -2505,7 +2559,7 @@ class Sim {
     this.tm.hunter = 3; this.tm.crusher = 6; this.tm.bomber = 8; this.tm.ocannon = 12; this.freeRerolls = this.hasTurret('titan') ? 1 : 0; this.introView = false; this.introT = 0; this.miteAcc = 2; if (this.chap === 3) this.startCh3Round(n);
     if (this.silent) return;
     if (this.kind === 'game') this.payUpkeep();
-    this.banner = this.power < 0.99 ? { text:'STRÖMBRIST', sub:`Stationerna går på ${Math.round(this.power * 100)} %`, t:0, dur:3 } : { text:`RUNDA ${n}`, sub:this.bossRound ? 'Besegra Modern' : this.chap === 3 ? (CH3SUB[n] || 'Hold every world') : this.chap === 2 ? (n === 10 ? 'The defence. Do not let the Scribes strike the evidence.' : n === 11 ? 'Someone else has come to the trial.' : n === 12 ? 'The final hearing. Survive it.' : `Hold the ${['outer', 'middle', 'inner'][this.ringI]} worlds`) : 'Överlev och skydda Jorden', t:0, dur:2.6 }; if (this.ringBan) { this.banner = this.ringBan; this.ringBan = null; }
+    this.banner = this.power < 0.99 ? { text:'STRÖMBRIST', sub:`Stationerna går på ${Math.round(this.power * 100)} %`, t:0, dur:3 } : this.kind === 'game' ? null : { text:`RUNDA ${n}`, sub:'Överlev och skydda Jorden', t:0, dur:2.6 }; if (this.kind === 'game') this.resetFeel(n);
     if (this.mourn) { this.say('lind', this.mourn.length > 1 ? `${this.mourn.slice(0, -1).join(', ')} and ${this.mourn[this.mourn.length - 1]} didn't make it back from Mars. Their names are on the wall now. Make it count, Smith.` : `${this.mourn[0]} didn't make it back from Mars. Their name's on the wall now. Make it count, Smith.`); this.mourn = null; }
     let st = this.chap === 3 ? this.ch3Lines(n) : this.chap === 2 ? (n >= 10 ? this.trialLines(n) : CH2STORY[n]) : n === 10 && this.flags.sigil && this.flags.saarinenStays ? [['lind', ST.r10a], ['saarinen', ST.r10b]] : STORY[n];
     if (st && n === 4 && this.chap === 1 && !this.flags.exp1ok) st = [['lind', 'Earth held. Barely.'], ...st.slice(1)];
@@ -2849,11 +2903,12 @@ class Sim {
         if (this.chap === 2 && this.round >= 5) { tm.wit = (tm.wit ?? 8) - dt * focus; if (tm.wit <= 0) { tm.wit = 22; this.spawnGroup('witness', this.round >= 8 ? 2 : 1); if (!this.flags.witness) { this.flags.witness = 1; this.banner = { text:'WITNESSES', sub:'Judges near a Witness take much less damage. Kill the Witness first.', t:0, dur:3.2 }; } } }
         if (r >= 6) { tm.bomber -= dt * this.bal.count * (this.mCount || 1) * focus; if (tm.bomber <= 0) { tm.bomber = Math.max(12, 26 - r * 0.6); this.spawnGroup('bomber', r >= 12 ? 3 : 2); } }
       }
-    } else if (this.phase === 'clear') { if (!this.enemies.length && !this.bossBoom) this.roundComplete(); }
+    } else if (this.phase === 'clear') { if (!this.enemies.length && !this.bossBoom) { if (!this.fin && this.kind === 'game' && !this.silent && !this.horrorDone) this.quietEnd(); if (!this.fin || this.fin.t >= 1.7) this.roundComplete(); } }
   }
   fireEvent(ev){
     const r = this.dr || this.round;
     if (ev.type === 'horror') { this.startHorror(); return; }
+    if (ev.type === 'comet') { this.spawnComet(); return; }
     if (ev.type === 'jury') { this.spawnJury(); return; }
     if (ev.type === 'docket') { this.startDocket(); return; }
     if (ev.type === 'sower') { this.startSower(!!ev.dig); return; }
@@ -2953,6 +3008,7 @@ class Sim {
     if (!this.silent) { this.banner = { text:'MODERN', sub:'Skördarnas fabriksskepp', t:0, dur:3 }; this.sfx('warn'); this.sfx('mother'); this.punch = 0.06; } return true;
   }
   roundComplete(){
+    if (this.kind === 'game') this.roundMoments(this.round);
     const r = this.round, d = this.dr || r, rew = { metal:100 + 15 * d, energy:30 + 5 * d, xeno:(r === 6 || r === LAST_ROUND) ? 30 : 0 }; if (r === 1) rew.metal += 20; if (r === 6) rew.metal += 150;
     for (const k in rew) this.res[k] += rew[k];
     this.addCores(3 + 2 * r); if (r >= LAST_ROUND) this.addCores(30);
@@ -3441,7 +3497,7 @@ class Sim {
     if (e.hp <= 0) this.kill(e, src);
   }
   kill(e, src){
-    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); if (e.elite) this.addCores(2); if (e.type === 'boss') this.addCores(25); const d = ET[e.type];
+    if (e.dead) return; e.dead = true; this.kills++; if (src === 1 && this.kind === 'game') { this.charge = Math.min(100, this.charge + 0.4 * (1 + 0.25 * this.W.sail)); this.link(e); } if (e.elite) this.addCores(2); if (e.type === 'boss') this.addCores(25); const d = ET[e.type];
     if (e.type === 'boss') { this.boss = null; this.bossBoom = { x:e.x, z:e.z, t:0, n:0, ang:e.ang }; if (e.final) this.finalDown(e); this.shake = 16; this.slowT = 1.2; this.hitStop = 0.15; return; }
     if (e.type === 'lock') this.lockDown(e); if (e.type === 'scribe' && e.tgS && e.tgS.sealed === e) e.tgS.sealed = null; if (this.chap === 2 && src === 1 && !this.flags.fired && (e.type === 'bailiff' || e.type === 'scribe') && !this.silent) { this.flags.fired = 1; this.say('clerk', '\u00abTHE DEFENDANT HAS DESTROYED AN OFFICER OF THE COURT. THIS WILL BE ENTERED INTO THE RECORD.\u00bb'); } if (this.scythe() && dist2(this.hero.x, this.hero.z, e.x, e.z) < 190 * 190) this.stacks = Math.min(80, (this.stacks || 0) + 1);
     const big = e.type === 'carrier' || e.type === 'crusher' || e.type === 'devourer' || e.elite;
@@ -3458,6 +3514,7 @@ class Sim {
     if (e.elite) this.shards.push({ type:'chest', x:e.x, z:e.z, vx:0, vz:0, v:1, t:0, mag:false, done:false });
     if (src && src.kind === 'fighter') src.kills++;
     if (this.kind === 'game' && !this.flags.firstKill) { this.flags.firstKill = 1; this.say('mimer', ST.firstKill, { tut:true }); }
+    if (this.kind === 'game' && this.phase === 'clear' && !this.silent && !this.fin && !this.enemies.some(o => !o.dead)) this.lastKill(e);
   }
   heroHurt(d){
     const h = this.hero; if (h.inv > 0 || h.dashT > 0 || h.dead || this.phase === 'intro') return; h.hp -= d * (this.kind === 'game' ? this.bal.dmg : 1); h.inv = 0.2; h.hurtT = 0.25; h.regenT = 3;
@@ -3522,7 +3579,7 @@ class Sim {
   aoe(x, z, R, dmg, src){ for (const e of this.enemies) { if (e.dead) continue; const d2 = dist2(x, z, e.x, e.z); if (d2 < (R + e.r) * (R + e.r)) this.hurt(e, dmg * (1 - Math.sqrt(d2) / (R + e.r) * 0.5), src); } }
   collect(s, silent){
     s.done = true; const h = this.hero;
-    if (s.type === 'xp') { this.gainXP(s.v); if (!silent) { this.sfx('pickup'); this.part(h.x, h.z, 0, 0, 0.15, COL.violet, 10, 'flash'); } }
+    if (s.type === 'xp') { this.gainXP(s.v); if (!silent) { const L = this.lk; if (this.kind === 'game' && (L.n >= 3 || this.fin)) { L.t = Math.min(this.chainW(), L.t + 0.16); if (Sound.note(L.note)) L.note++; } else this.sfx('pickup'); this.part(h.x, h.z, 0, 0, 0.15, COL.violet, 10, 'flash'); } }
     else if (s.type === 'scrap') { this.res.metal += s.v; this.scrapGot += s.v; if (!silent) { this.sfx('coin'); this.num(h.x, h.z, '+' + s.v, false, COL.metal, 22); } }
     else if (s.type === 'core') { this.res.xeno += s.v; if (!silent) { this.sfx('coin'); this.num(h.x, h.z, '+' + s.v, false, COL.violet, 22); } }
     else if (s.type === 'chest') { this.pendingChest++; this.sfx('level'); if (this.kind === 'game' && !this.flags.chest) { this.flags.chest = 1; this.say('mimer', ST.chest, { tut:true }); } }
@@ -3544,12 +3601,12 @@ class Sim {
       } else { if (h.level >= 3) this.qUnlocked = true; if (h.level >= 6) this.eUnlocked = true; } }
   }
   updateParts(dt){
-    for (const p of this.parts) { p.life -= dt; const t = p.type; if (t === 'ring' || t === 'flash' || t === 'shock' || t === 'blast') continue;
+    for (const p of this.parts) { p.life -= dt; const t = p.type; if (t === 'ring' || t === 'flash' || t === 'shock' || t === 'halo' || t === 'blast') continue;
       const k = Math.pow(t === 'glow' ? 0.08 : t === 'spark' ? 0.02 : t === 'fire' ? 0.05 : t === 'debris' ? 0.15 : t === 'chunk' ? 0.35 : 0.4, dt); p.vx *= k; p.vz *= k; p.x += p.vx * dt; p.z += p.vz * dt;
       if (t === 'debris' || t === 'chunk') p.rot += p.vr * dt; if (t === 'smoke') p.h = (p.h || 3) + dt * 10;
       if (t === 'chunk' && (p.st -= dt) <= 0 && p.life > 0.25) { p.st = 0.07; this.part(p.x, p.z, rnd(-8, 8), rnd(-8, 8), 0.7, [72, 60, 92], p.size * 0.55, 'smoke'); this.part(p.x, p.z, 0, 0, 0.22, COL.orange, p.size * 0.5, 'fire'); } }
     if (this.later && this.later.length) { for (const L of this.later) { L.t -= dt; if (L.t <= 0) { this.explode(L.x, L.z, L.r, L.col, L.s); this.sfx('boom', 0.3); } } this.later = this.later.filter(L => L.t > 0); }
-    const hh = this.hero; if (hh) { const wk = hh.wake || (hh.wake = []); if (!hh.dead && !hh.hidden) { wk.push(hh.x, hh.z); if (wk.length > 36) wk.splice(0, 2); } else wk.length = 0; }
+    const hh = this.hero; if (hh) { const wk = hh.wake || (hh.wake = []); if (!hh.dead && !hh.hidden) { wk.push(hh.x, hh.z); const most = 36 + 2 * Math.round(this.lk.heat * 45); while (wk.length > most) wk.splice(0, 2); } else wk.length = 0; }
     if (this.lvlFx > 0) this.lvlFx -= dt;
     for (const n of this.nums) n.t += dt; for (const b of this.bolts) b.t -= dt; for (const r of this.rails) r.t -= dt; this.rails = this.rails.filter(r => r.t > 0);
   }
@@ -3645,13 +3702,15 @@ class Sim {
     const sh = (!REDUCED && this.shake > 0 && o.main && this.phase !== 'build' && this.phase !== 'over' && this.phase !== 'won') ? this.shake : 0;
     v.set(cw, ch, k, this.camX, this.camZ, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh); if (o.main || (this.kind === 'attract' && o.phone)) this.viewR = Math.hypot(cw, ch / SP) / 2 / k;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
-    this.drawBg(ctx, cw, ch);
-    if (!this.arena) { this.drawGrid(ctx); if (this.chap >= 2) this.drawRings(ctx); this.drawAsteroids(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); if (this.chap >= 2) { this.drawWorldState(ctx); this.drawJumps(ctx); } this.drawGate(ctx); this.drawRifts(ctx); }
+    this.drawBg(ctx, cw, ch); if (this.kind === 'game') this.drawTwelve(ctx, cw, ch);
+    if (!this.arena) { this.drawGrid(ctx); if (this.chap >= 2) this.drawRings(ctx); this.drawAsteroids(ctx); this.drawSupply(ctx); this.drawPlanets(ctx); if (this.chap >= 2) { this.drawWorldState(ctx); this.drawJumps(ctx); } this.drawGate(ctx); this.drawRifts(ctx); this.drawComet(ctx, dpr); }
     else this.drawArenaGrid(ctx);
-    if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); if (this.chap >= 2) this.drawCourt(ctx, dpr); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); if (!this.arena) this.drawDust(ctx, cw, ch); if (this.cropDel) this.drawCropDel(ctx);
+    /* after a lost run there is a cut to black, and then nothing left but the planet */
+    const quiet = this.phase === 'over' && this.film > 0.5;
+    if (!quiet) { if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); if (this.chap >= 2) this.drawCourt(ctx, dpr); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); } if (!this.arena) this.drawDust(ctx, cw, ch); if (this.cropDel) this.drawCropDel(ctx);
     if (o.main && !this.arena) { bloomPass(ctx); this.drawFlare(ctx, cw, ch); vignette(ctx, cw, ch); }
-    this.drawNums(ctx);
-    if (!this.arena) { if (!(this.phase === 'build' && !this.buildFocus)) this.drawLabels(ctx, compact); if (this.phase === 'build') this.drawSlots(ctx, o.main, compact); this.drawHUD(ctx, cw, ch, compact, o, dpr); }
+    if (!quiet) { this.drawChain(ctx); this.drawNums(ctx); }
+    if (!this.arena) { if (!(this.phase === 'build' && !this.buildFocus) && this.film < 0.1) this.drawLabels(ctx, compact); if (this.phase === 'build') this.drawSlots(ctx, o.main, compact); this.drawHUD(ctx, cw, ch, compact, o, dpr); }
   }
   spr(ctx, sp, x, z, h, ang, mul, alpha, dpr, white, hot){
     const v = this.view; v.proj(x, z, h, P); if (P.x < -120 || P.x > v.cw + 120 || P.y < -120 || P.y > v.ch + 120) return false;
@@ -3730,13 +3789,13 @@ class Sim {
   drawPlanets(ctx){
     const v = this.view; ensurePlanets(); this.drawSun(ctx); const seen = [], now = performance.now(); let old = null;
     for (const p of this.planets) { if (p.id === 'earth' && this.earthGone) continue; v.proj(p.x, p.z, 0, P); const r = p.r * P.s * LOOKS[p.id].big, w = r * (p.id === 'saturn' ? 2.3 : 1.4); if (P.x < -w || P.x > v.cw + w || P.y < -w || P.y > v.ch + w) continue; const sp = PS[p.id]; if (!sp.map) continue; seen.push([p, sp, P.x, P.y, r, P.s]); if (sp.at && now - sp.at > 80 && (!old || sp.at < old[1].at)) old = seen[seen.length - 1]; }
-    for (const e of seen) { const [p, sp, x, y, r, s] = e, look = LOOKS[p.id], sa = Math.atan2(-p.z * SP, -p.x); if (e === old || !sp.at) { const d = Math.hypot(p.x, p.z) || 1; sp.turn(this.t / SPIN[p.id], -p.x / d, -p.z / d, this.t / 74); sp.at = performance.now(); }
-      if (look.air) { ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, y); ctx.rotate(sa); ctx.globalAlpha = 0.5 * Math.min(1, look.thick); ctx.drawImage(airGlow(p.id), -r * 1.4, -r * 1.4, r * 2.8, r * 2.8); ctx.restore(); ctx.globalCompositeOperation = 'source-over'; }
+    for (const e of seen) { const [p, sp, x, y, r, s] = e, look = LOOKS[p.id], sa = Math.atan2(-p.z * SP, -p.x); if (e === old || !sp.at) { const d = Math.hypot(p.x, p.z) || 1; sp.turn(this.t / SPIN[p.id], -p.x / d, -p.z / d, this.t / 74, ...(p.id === 'earth' ? [this.lampNow(), ...this.burnNow()] : [])); sp.at = performance.now(); }
+      if (look.air) { ctx.globalCompositeOperation = 'lighter'; ctx.save(); ctx.translate(x, y); ctx.rotate(sa); ctx.globalAlpha = 0.5 * Math.min(1, look.thick) * (p.id === 'earth' ? 1 - 0.8 * this.burnNow()[0] : 1); ctx.drawImage(airGlow(p.id), -r * 1.4, -r * 1.4, r * 2.8, r * 2.8); ctx.restore(); ctx.globalCompositeOperation = 'source-over'; }
       const sat = p.id === 'saturn', ra = sat ? Math.atan2(Math.sin(sa + 0.32) / 0.32, Math.cos(sa + 0.32)) : 0; if (sat) this.saturnRing(ctx, x, y, r, true, ra); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sp.cv, x - r, y - r, 2 * r, 2 * r); ctx.imageSmoothingQuality = 'low'; if (sat) this.saturnRing(ctx, x, y, r, false, ra);
-      if (p.id === 'earth') { const E = this.es; ctx.globalCompositeOperation = 'lighter';
+      if (p.id === 'earth') { const E = this.es, F = this.burnNow(); ctx.globalCompositeOperation = 'lighter'; if (F[1] > 0.05) glow(ctx, [255, 84, 26], x, y, r * 1.55, F[1] * (0.2 + 0.04 * Math.sin(this.rt * 3.1)));
         if (E.shMax > 0 && E.sh > 0) { const R = r + 6 * s; ctx.globalAlpha = 0.34 + Math.max(0, E.hitT - 1.7) * 2; ctx.drawImage(bubble(COL.teal), x - R, y - R, 2 * R, 2 * R); ctx.globalAlpha = 1; }
         if (E.flashT > 0) glow(ctx, [255, 70, 60], x, y, r * 1.7, E.flashT * 1.5);
-        ctx.globalCompositeOperation = 'source-over'; } }
+        ctx.globalCompositeOperation = 'source-over'; if (this.kind === 'game' && this.chap === 1 && this.round === 12 && this.mode !== 'surv' && (this.roundT > 9 || this.phase !== 'play') && this.phase !== 'build') this.drawLagos(ctx, x, y, r, s); } }
   }
   saturnRing(ctx, x, y, r, back, a){ const im = ringPic(a); if (!im) return; const L = r * 2.2; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.32); ctx.beginPath(); ctx.rect(-L * 1.05, back ? -L : 0, L * 2.1, L); ctx.clip(); ctx.scale(1, 0.32); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, -L, -L, 2 * L, 2 * L); ctx.restore(); }
   drawStructures(ctx, dpr){
@@ -3876,9 +3935,9 @@ class Sim {
       ctx.beginPath(); ctx.ellipse(hx, hy, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = rgba(COL.white, a); ctx.lineWidth = 2.5; ctx.stroke(); glow(ctx, COL.sun, hx, hy, 60 * s * a, a); ctx.globalCompositeOperation = 'source-over'; }
     if (h.beam) { const b = h.beam, L = b.L || 520, ex = h.x + Math.cos(b.ang) * L, ez = h.z + Math.sin(b.ang) * L; v.proj(ex, ez, 4, P2); const w = (17 + Math.sin(this.rt * 50) * 3) * ((b.w || 20) / 20) * s * Math.min(1, b.t * 4);
       this.beam(ctx, hx, hy, P2.x, P2.y, COL.gold, w); glow(ctx, COL.sun, hx, hy, 34 * s, 1); ctx.globalCompositeOperation = 'source-over'; }
-    const wk = h.wake, nw = wk ? wk.length / 2 : 0;
+    const wk = h.wake, nw = wk ? wk.length / 2 : 0, q9 = this.lk.heat;
     if (nw > 3) { ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; let px = 0, py = 0;
-      for (let i = 0; i < nw; i++) { v.proj(wk[i * 2], wk[i * 2 + 1], 4, P2); if (i) { const kk = i / nw; ctx.strokeStyle = h.dashT > 0 ? rgba(COL.teal, kk * 0.85) : rgba(kk > 0.65 ? COL.gold : COL.orange, kk * 0.5); ctx.lineWidth = (1 + kk * 5.5) * s; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(P2.x, P2.y); ctx.stroke(); } px = P2.x; py = P2.y; }
+      for (let i = 0; i < nw; i++) { v.proj(wk[i * 2], wk[i * 2 + 1], 4, P2); if (i) { const kk = i / nw; ctx.strokeStyle = h.dashT > 0 ? rgba(COL.teal, kk * 0.85) : rgba(kk > 1 - 0.35 * q9 ? [255, 236, 200] : kk > 0.65 - 0.4 * q9 ? COL.gold : COL.orange, kk * (0.5 + 0.25 * q9)); ctx.lineWidth = (1 + kk * (5.5 + 4 * q9)) * s; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(P2.x, P2.y); ctx.stroke(); } px = P2.x; py = P2.y; }
       ctx.globalCompositeOperation = 'source-over';
       if (h.dashT > 0) for (let j = 1; j <= 3; j++) { const ix = nw - 1 - j * 3; if (ix >= 0) this.spr(ctx, SPR[this.ship] || SPR.solsmeden, wk[ix * 2], wk[ix * 2 + 1], 4, h.ang, 1, 0.42 - j * 0.1, dpr, 1); } }
     if (this.lvlFx > 0) { const f = this.lvlFx, u = 1 - f, ph = 190 * s, pw = 20 * s * f; ctx.globalCompositeOperation = 'lighter';
@@ -3947,6 +4006,7 @@ class Sim {
       if (p.type === 'fire') { const u = 1 - f, r = p.size * s * (0.45 + u * 0.95); ctx.globalAlpha = Math.min(1, Math.pow(f, 0.55)) * (p.size > 13 ? 0.5 : 0.88); ctx.drawImage(softSprite(fireCol(p.col, u)), P.x - r, P.y - r, 2 * r, 2 * r); ctx.globalAlpha = 1; if (u < 0.3) glow(ctx, COL.white, P.x, P.y, r * 0.55, (0.3 - u) * 3); }
       else if (p.type === 'spark') { v.proj(p.x - p.vx * 0.05, p.z - p.vz * 0.05, 4, P2); ctx.strokeStyle = rgba(p.col, f); ctx.lineWidth = p.size * s * (0.5 + f); ctx.beginPath(); ctx.moveTo(P2.x, P2.y); ctx.lineTo(P.x, P.y); ctx.stroke(); }
       else if (p.type === 'shock') { const R = p.size * s * (1 - f * f * f) + 2; ctx.globalAlpha = f * f * 0.62; ctx.drawImage(wave(p.col), P.x - R, P.y - R * SP, 2 * R, 2 * R * SP); ctx.globalAlpha = 1; }
+      else if (p.type === 'halo') { const R = p.size * s * (1 - f * f * f) + 2; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.strokeStyle = rgba(p.col, f * f * 0.2); ctx.lineWidth = (2 + 13 * f) * s; ctx.stroke(); ctx.strokeStyle = rgba(p.col, f * 0.9); ctx.lineWidth = (0.4 + 1.6 * f) * s; ctx.stroke(); }
       else if (p.type === 'glow') glow(ctx, p.col, P.x, P.y, p.size * s * (0.4 + f * 0.8), f);
       else if (p.type === 'flash') glow(ctx, p.col, P.x, P.y, p.size * s * (1.2 - f * 0.4), f);
       else if (p.type === 'ring') { const R = p.size * s * (1 - f * f) + 2; ctx.strokeStyle = rgba(p.col, f * 0.9); ctx.lineWidth = 2.5 * f + 0.5; ctx.beginPath(); ctx.ellipse(P.x, P.y, R, R * SP, 0, 0, TAU); ctx.stroke(); } }
@@ -4006,7 +4066,7 @@ class Sim {
   drawOffscreen(ctx, cw, ch){
     const v = this.view, items = this.chap >= 2 ? [...(this.entries || []).map(a => [this.entryPos(a), this.chap === 3 ? [255, 220, 150] : [143, 216, 255], this.chap === 3 ? 'SOWER GATE' : 'COURT ENTRY']).filter(() => !this.doors), ...(this.vs && !this.vs.done ? [[this.vs, [255, 210, 122], 'THE JUDGE']] : []), ...(this.sower ? [[this.sower, [255, 236, 190], this.sower.dig ? 'SOWER AT MARS' : 'A SOWER']] : []), ...this.act2Marks(), ...this.worlds().filter(id => { const p = this.P[id]; return !p.fallen && p.siegeT > 0; }).map(id => [this.P[id], [255, 90, 110], `${tr(this.P[id].name).toUpperCase()} ${Math.round(this.P[id].ctrl / this.P[id].ctrlMax * 100)}%`])] : [[this.gatePos(), COL.pink, 'PORTEN']];
     for (const f of this.rifts) items.push([f, COL.pink, f.warn > 0 ? `HÅL ${Math.ceil(f.warn)}` : 'HÅL']);
-    if (this.boss) items.push([this.boss, COL.pink, 'MODERN']); for (const e of this.enemies) if (e.type === 'devourer' && !e.dead) items.push([e, COL.pink, 'SLUKAREN']); items.push([this.earth, COL.teal, 'JORDEN']);
+    if (this.comet && !this.comet.gone) items.push([this.comet, [150, 235, 230], 'COMET']); if (this.boss) items.push([this.boss, COL.pink, 'MODERN']); for (const e of this.enemies) if (e.type === 'devourer' && !e.dead) items.push([e, COL.pink, 'SLUKAREN']); items.push([this.earth, COL.teal, 'JORDEN']);
     for (const o of this.outposts) if (o.hitT > 0 && !o.off) items.push([this.P[o.planet], [255, 120, 120], 'UTPOST']);
     for (const t of this.turrets) if (t.hitT > 0 && !t.off) items.push([t, [255, 120, 120], 'STATION']);
     const used = []; for (const [p, col, label] of items) { v.proj(p.x, p.z, 0, P); const m = 30, cx = cw / 2, cy = ch / 2, dx = P.x - cx, dy = P.y - cy;
@@ -4020,12 +4080,14 @@ class Sim {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'source-over'; const h = this.hero; if (o.main) this.hud.buttons.length = 0;
     if (this.flash > 0) { ctx.fillStyle = `rgba(255,245,230,${this.flash * 0.45})`; ctx.fillRect(0, 0, cw, ch); }
     const low = this.phase === 'play' && !h.dead && h.hp / h.max < 0.3 ? 0.13 + 0.07 * Math.sin(this.rt * 5) : 0; if (h.hurtT > 0 || low) { const a = Math.max(h.hurtT * 1.05, low), g = ctx.createRadialGradient(cw / 2, ch / 2, Math.hypot(cw, ch) * 0.4, cw / 2, ch / 2, Math.hypot(cw, ch) * 0.52); g.addColorStop(0, 'rgba(255,38,40,0)'); g.addColorStop(1, `rgba(255,38,40,${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch); }
+    if (o.main && (this.phase === 'won' || this.phase === 'over')) { const a = this.phase === 'over' ? clamp(1.2 - Math.abs(this.film - 0.5) * 3.1, 0, 1) : 0; if (a > 0) { ctx.fillStyle = `rgba(1,2,4,${a})`; ctx.fillRect(0, 0, cw, ch); } this.drawBars(ctx, cw, ch); return; }
+    if (o.main && this.op && this.op.t < 1.35) { this.drawBars(ctx, cw, ch); this.drawCard(ctx, cw, ch, compact); return; }
     if (this.phase !== 'build') this.drawOffscreen(ctx, cw, ch);
     if (!(this.phase === 'build' && this.sideRes)) this.drawResources(ctx, cw, ch, compact);
     if (this.phase === 'build') { this.drawBanner(ctx, cw, ch, compact); return; }
     if (compact) this.hudCompact(ctx, cw, ch, o); else this.hudFull(ctx, cw, ch, o);
     if (this.fieldT > 0) chip(ctx, cw / 2, ch * 0.6, 'PORTENS FÄLT BRÄNNER SKROVET', '#ff6b8a', compact ? 10 : 12);
-    this.drawBanner(ctx, cw, ch, compact);
+    this.drawBanner(ctx, cw, ch, compact); if (o.main) { this.drawBars(ctx, cw, ch); this.drawCard(ctx, cw, ch, compact); }
   }
   drawResources(ctx, cw, ch, compact){
     const items = [['metal', this.res.metal, 'METALL'], ['energy', this.res.energy, 'ENERGI'], ['xeno', this.res.xeno, 'XENO']];
@@ -4139,6 +4201,168 @@ class Sim {
     if (b.sub) { if ('letterSpacing' in ctx) ctx.letterSpacing = '0.4px'; ctx.font = `400 ${compact ? 12 : 15}px ${FB}`; ctx.fillStyle = warn ? '#ffc2d6' : '#ffdca6'; ctx.fillText(tr(b.sub), cw / 2, y + fs * 0.92); } ctx.restore();
   }
 }
+
+/* =====================================================================================
+   The feel of a round: its name, the chain of light, the comet, the last kill, radio
+   that never stops the game, and twelve stars in the sky that mean something.
+   ===================================================================================== */
+/* per round: its name, the line under it, what the build screen says about it beforehand, and the goal when it needs saying.
+   Chapter 1 tells one story in those lines: people on Earth put their lamps out, see the stars for the first time, and find one missing. */
+const CHAPTERS = { 1:'The Gate on Mars', 2:'The Judges', 3:'Grown Wild' };
+const ROUNDS = {
+  1:[ ['First Light', 'Day 1. Nobody on Earth has looked up yet.', '', 'Keep them away from Earth'],
+    ['Six Alive', 'Day 2. Lagos turns off its street lights. Nobody told it to.', 'Someone on Mars is still calling.'],
+    ['They Shoot Back', 'Day 3. Forty cities are dark. Candles cost more than phones.', 'There are new ones waiting. They have guns.'],
+    ['Lightreapers', 'Day 5. Helsinki is out of candles.', 'Saarinen has sent a photo. Nobody in the room is talking.'],
+    ['Translation', 'Day 7. Half the night side is dark.', 'The gate keeps repeating itself. MIMER says it is grammar.'],
+    ['The Quiet', 'Day 8. You can see the Milky Way from Tokyo.', 'The birds are singing in Helsinki. Nobody trusts it.'],
+    ['Deleted Files', 'Day 10. With the lamps out, people count stars.', 'Somebody emptied the trash on the Mars server. Not well enough.'],
+    ['Long Distance', 'Day 12. An observatory in Chile reports a star missing. Nobody calls back.', 'MIMER has stopped joking about the gate.'],
+    ['The Compact', 'Day 13. Schools stay open. Lessons by flashlight.', 'The pulse got an answer.'],
+    ['Erik and Aino', 'Day 15. Every church, mosque and temple is full. So is every bar.', 'Lind has not slept. Lind has been reading.'],
+    ['Lights Out', 'Day 16. Ten billion people and not one lamp.', 'Every needle we have is pinned.'],
+    ['The Mother', 'Day 17. Nobody on Earth is asleep.', 'She is coming through.', 'Bring her down'] ],
+  2:[ ['An Appointment', 'Neptune Station, population 412. All of them stayed.', '', 'Hold the outer worlds'],
+    ['The Charge', 'Titan shows the hearing on every screen. People laugh, at first.', 'The Court has sent a letter. Four thousand pages. It starts with "Re: You".', 'Hold the outer worlds'],
+    ['Paperwork', 'Uranus has one school. The Court lists it as equipment.', 'The next ships are armed with stamps. MIMER is not joking.', 'Hold the outer worlds'],
+    ['Without a Permit', 'The first settlers on Titan are ninety now. They will not move.', 'Somebody finally read the fine print about the outer worlds.', 'Hold the outer worlds'],
+    ['Witnesses', 'The ice haulers on Ceres have voted. They are staying.', 'The Court would like to hear from people who have met us.', 'Hold the middle worlds'],
+    ['First Hearing', 'Jupiter has the best view of the Court. Nobody there is enjoying it.', 'Something very large has asked us to remain seated.', 'Survive the hearing'],
+    ['Off the Record', 'One Court ship keeps going back to Neptune. It has filed no reason.', 'One of the Judges has a question.', 'Hold the middle worlds'],
+    ['Twelve Strangers', 'On Mars, children play court. Nobody wants to be the Clerk.', 'They have found twelve of our peers. We have no peers.', 'Hold the middle worlds'],
+    ['Close to Home', 'Everybody who is left is close enough to feel the Sun.', 'The last refugee ships came in this morning.', 'Hold the inner worlds'],
+    ['The Defence', 'A law student in Lagos sends in forty pages, just in case.', 'Our whole defence fits in one small box.', 'Keep the Scribes off the evidence'],
+    ['The Injured Party', 'Every lamp on Earth is on. If they want to look at us, let them look.', 'There is a new name on the guest list. Not ours, and not theirs.', 'Hold the inner worlds'],
+    ['Final Hearing', 'Everyone alive is listening.', 'Okoro has put on the dress uniform.', 'Survive the final hearing'] ],
+  3:[ ['A Quiet Year', 'One year after the trial.', ''],
+    ['A Guest', 'Nobody has knocked on our door before. They usually take it.', 'Somebody is knocking. Politely.', 'Bring the Judge in alive'],
+    ['Harvest Weather', 'Clear skies from Mercury to Neptune. That used to be good news.', 'The lanterns went home and told someone.', 'Shoot the lanterns off the stations'],
+    ['Under Tharsis', 'The old dig site is fenced off. Now the fence is humming too.', 'Something is awake under Mars.', 'Keep the Sower off the gate on Mars'],
+    ['Twelve Entries', 'Every radio on Earth is tuned to one ship.', 'Vael would like to read us something. All of it.', 'Keep the lanterns off Vael'],
+    ['Three Doors', 'Somewhere, a clerk is opening a new folder.', 'There is a form for this. Of course there is.', 'Serve the appeal at all three gates'],
+    ['The Way Home', 'The first quiet sky in a month.', 'The lanterns are heavy now, and they are leaving.', 'Follow the lanterns home'],
+    ['The Granary', 'The big telescope has been staring at one spot for three days.', 'Three locks. We are bringing something better than a key.', 'Break the three locks'] ] };
+const TRIPS = { 1:['The Landing', 'Three seats on the dropship. Everyone wants one until they see the photos.'], 2:['The Vault', 'Same stairs. Further down.'], 3:['Triton', 'The archive is cold, dark and very well organised.'], 4:['The Singing Seal', 'It has been singing for a hundred years. Nobody asked for an encore.'] };
+/* how much of Earth's night side is lit, round by round in chapter 1. In round 12 a single lamp comes back on */
+const LAMPS = [1, 0.96, 0.84, 0.7, 0.52, 0.4, 0.29, 0.19, 0.11, 0.05, 0, 0];
+/* steps of the chain: ships, solar charge, word */
+const CHAIN = [[10, 6, 'SPARK'], [25, 10, 'FLAME'], [50, 15, 'BLAZE'], [100, 25, 'SECOND SUN']];
+/* the twelve Sowings as stars: brightness and colour. Four are gone, the seventh is our own Sun and cannot be seen from here. See references/story.md in the skill */
+const SOWN = [null, [0.85, [236, 240, 255]], [0.75, [255, 236, 214]], 'gold', [0.8, [214, 230, 255]], [0.8, [255, 214, 170], 'flicker'], null, [0.42, [236, 240, 255]], null, [0.55, [128, 176, 255]], [1.25, [255, 246, 226], 'hot'], [0.9, [240, 244, 255]]];
+
+Object.assign(Sim.prototype, {
+  /* ----- the name of the round, and the camera coming down to the ship ----- */
+  openCard(n){ const R = (ROUNDS[this.chap] || [])[n - 1]; if (!R || this.mode === 'surv') return; this.card = { t:0, dur:4.1, hold:2.6, over:n === 1 ? `CHAPTER ${this.chap} · ${CHAPTERS[this.chap].toUpperCase()}` : `ROUND ${n}`, name:R[0], sub:R[1], goal:R[3] || '', n };
+    if (!REDUCED) { const E = this.earth, far = n === 1 && this.chap > 1; this.op = { t:0, x:far ? E.x * 0.4 : this.camX, z:far ? E.z * 0.4 : this.camZ, zoom:far ? 0.5 : this.camZoom }; if (far) { this.camX = this.op.x; this.camZ = this.op.z; this.camZoom = this.op.zoom; } } Sound.card(); },
+  resetFeel(n){ const L = this.lk, c = this.chap; L.n = L.t = L.heat = L.note = 0; L.word = L.gone = null; this.fin = this.comet = this.op = this.card = null; this.starGone = this.danger = this.mood.calm = 0; this.lowHull = 1; this.lagosSeen = false; this.hush(); this.openCard(n); if (this.mode === 'surv') return;
+    const p = c === 1 ? (n === 2 || n === 6 ? 1 : n === 1 || n === 5 || n === 7 || n === 12 ? 0 : 0.45) : c === 2 ? (n === 1 || n === 6 || n >= 10 ? 0 : 0.35) : n === 3 ? 0.5 : 0; if (Math.random() < p) { this.plan.push({ t:n === 6 ? 13 : rnd(16, 32), type:'comet' }); this.plan.sort((a, b) => a.t - b.t); } },
+  /* how close the camera sits while flying: it backs off with speed and in front of something huge, and leans in on the last kill */
+  lens(){ const h = this.hero, v = Math.hypot(h.vx, h.vz) / Math.max(1, this.speed()); let z = 1.08 - 0.11 * clamp(v, 0, 1.6); if (this.wasBig || this.boss) z *= 0.93; if (this.fin && this.fin.near && this.fin.t < 1.25) z *= 1.2; return z; },
+  feelClock(dt){ const c = this.card; if (c && (c.t += dt) > c.dur) this.card = null; const fin = this.phase === 'won' || this.phase === 'over'; this.film += ((fin ? 1 : 0) - this.film) * Math.min(1, dt * 2.2); this.wonT = fin ? this.wonT + dt : 0; if (this.phase === 'dying' && (this.radio || this.radioQ.length)) this.hush(); if (this.overlay) return; if (this.fin) this.fin.t += dt; const R = this.radio;
+    if (R) { if ((R.t += dt) > R.dur) { this.radio = null; this.gap = this.radioQ.length ? 0.35 : 1.5; this.onRadio && this.onRadio(null); } return; }
+    if (this.gap > 0) { this.gap -= dt; return; }
+    if (this.radioQ.length && !this.card && (this.phase === 'play' || this.phase === 'clear') && !this.horror) { const m = this.radio = this.radioQ.shift(); m.t = 0; m.dur = 1.9 + m.text.length * 0.052; this.onRadio && this.onRadio(m); } },
+  /* ----- radio: a line in the corner while the game runs on. Each key is said once per run ----- */
+  hail(key, ...lines){ if (this.kind !== 'game' || this.silent || this.mode === 'surv' || !DLG.on || this.flags['h_' + key]) return; this.flags['h_' + key] = 1; const Q = this.radioQ; if (/^(dark|star|lagos|chart|point)$/.test(key)) { Q.length = 0; this.gap = 0; } const at = Q.length;
+    for (let [who, text] of lines) { if (this.fallenIds && this.fallenIds[who]) continue; if (this.chap >= 2) who = who === 'lind' ? 'okoro' : who === 'rask' ? 'juno' : who; if (who === 'mimer' && this.flags.mimerGone) { if (key !== 'chart') { Q.length = at; return; } who = 'okoro'; } Q.push({ who, text }); } },
+  hush(){ this.radioQ.length = 0; if (this.radio) { this.radio = null; this.onRadio && this.onRadio(null); } },
+  /* things the crew notices: where you fly, how it is going, what is missing from the sky */
+  notice(dt){ if (this.horror || (this.phase !== 'play' && this.phase !== 'clear')) return; const h = this.hero; if (!h.dead) this.lowHull = Math.min(this.lowHull, h.hp / h.max); if (this.phase !== 'play') return; const r = this.round, T = this.roundT, E = this.es, c1 = this.chap === 1, M = this.mood, d = Math.hypot(h.x, h.z);
+    if (h.dead) return; M.calm = h.hurtT > 0 ? 0 : M.calm + dt; M.sun = d < 170 ? M.sun + dt : 0; M.idle = Math.hypot(h.vx, h.vz) < 12 && this.enemies.length > 4 ? M.idle + dt : 0;
+    if (M.calm > 90 && r > 3) this.hail('clean', ['mimer', 'Not a scratch in ninety seconds. I\'ve checked twice.']);
+    if (M.sun > 6) this.hail('sun', ['mimer', 'Hull\'s at nine hundred degrees. It likes it in here.']);
+    if (M.idle > 11) this.hail('idle', ['rask', 'Take your time, Smith. It\'s only the planet.']);
+    if (d > this.worldR - 60) this.hail('edge', ['mimer', 'This is as far as my maps go. I\'d rather not draw new ones today.']);
+    if (E.hp < E.max * 0.5) this.hail('e50', ['lind', c1 ? 'That one came down outside Lisbon. Stay closer to home, Smith.' : 'That was the Atlantic. The next one won\'t be.']);
+    if (E.hp < E.max * 0.25) this.hail('e25', ['lind', 'I can see the fires from my window, Smith.']);
+    if (c1) { const mo = this.P.moon, ma = this.P.mars;
+      if (r === 3 && dist2(h.x, h.z, ma.x, ma.z) < 260 * 260) this.hail('mars', ['saarinen', 'We can see your engine from the trench. It\'s the only light up there that isn\'t theirs.']);
+      if (r >= 8 && dist2(h.x, h.z, mo.x, mo.z) < 70 * 70) this.hail('moon', ['hale', 'You just flew past the medbay window. Forty people waved.']);
+      if (r === 5 && T > 16) this.hail('dark', ['rask', 'Is it me, or is Earth getting darker?'], ['lind', 'They\'re turning the lamps off. They think it helps.'], ['rask', 'Does it?'], ['lind', 'No. Let them think it.']);
+      if (r === 7 && T > 26 && !this.starGone) { const q = this.star12, S = this.sunScr; if (T > 80 || !q || !S || Math.hypot(q[0] - S.x, q[1] - S.y) > S.r * 2.4) { this.starGone = this.rt; Sound.starOut(); } }
+      if (r === 7 && this.starGone && this.rt - this.starGone > 4.5) this.hail('star', ['mimer', 'We just lost a star. I don\'t mean a ship. A star.']);
+      if (r === 12 && T > 12 && (this.lagosSeen || T > 70)) this.hail('lagos', ['lind', 'There\'s a light on in Lagos.'], ['rask', 'Somebody forgot.'], ['lind', 'No. I don\'t think they did.']); }
+    else if (this.chap === 2 && r === 7 && T > 30) this.hail('chart', ['mimer', 'I went through a hundred years of star charts. Four stars are missing.'], ['juno', 'Stars die. I took that class.'], ['mimer', 'These ones sit on a clock. One, four, nine and twelve.']);
+    else if (this.reader && this.reader.k >= 2) this.hail('point', ['mimer', 'Look up, Smith. For every one Vael reads, I can point at a star. Or at the gap.']);
+    if (E.hp < E.max * 0.3) { M.beat -= dt; if (M.beat <= 0) { M.beat = E.hp < E.max * 0.15 ? 0.85 : 1.15; Sound.heart(); } } },
+  /* ----- the chain of light: kills close together. Crystals keep it burning ----- */
+  chainW(){ return Math.max(1.7, 3 - this.lk.n * 0.013); },
+  link(e){ if (this.kind !== 'game' || this.silent || this.phase === 'dying') return; const L = this.lk; L.n++; L.t = this.chainW(); L.pop = 1; if (L.n > (this.flags.chainBest || 0)) this.flags.chainBest = L.n; const s = CHAIN.find(q => q[0] === L.n) || (L.n > 100 && L.n % 50 === 0 ? [L.n, 15, 'SECOND SUN'] : null); if (s) this.kindle(s); },
+  kindle([n, add, word]){ const h = this.hero, k = Math.min(3, Math.max(0, CHAIN.findIndex(q => q[2] === word))); this.charge = Math.min(100, this.charge + add); this.lk.word = { text:word, n, t:0 };
+    this.part(h.x, h.z, 0, 0, 0.75 + k * 0.12, COL.gold, 130 + k * 65, 'halo'); this.part(h.x, h.z, 0, 0, 0.5 + k * 0.1, COL.white, 80 + k * 40, 'halo'); this.part(h.x, h.z, 0, 0, 0.3, COL.sun, 50 + k * 16, 'flash'); for (let i = 0; i < 14 + k * 8; i++) { const a = rnd(TAU), v = rnd(150, 330 + k * 60); this.part(h.x, h.z, Math.cos(a) * v, Math.sin(a) * v, rnd(0.3, 0.65), i % 3 ? COL.gold : COL.white, rnd(0.9, 1.6), 'spark'); }
+    if (k) for (const s of this.shards) if (s.type !== 'chest' && dist2(s.x, s.z, h.x, h.z) < 900 * 900) s.mag = true;
+    Sound.kindle(k); if (n === 10) this.hail('c10', ['mimer', 'You\'re glowing. I checked. It isn\'t a leak.']); if (n === 50) this.hail('c50', ['mimer', 'Fifty. I\'ve stopped counting out loud.']);
+    if (n === 100) { this.addCores(1); this.hail('c100', this.chap === 1 ? ['lind', 'Smith. Breathe.'] : ['juno', 'A hundred? Somebody check that ship has brakes.']); } },
+  updateChain(dt){ const L = this.lk, h = this.hero; L.pop = Math.max(0, L.pop - dt * 5); L.heat += (Math.min(1, L.n / 60) - L.heat) * Math.min(1, dt * 2.2); if (L.word && (L.word.t += dt) > 1.3) L.word = null; if (L.gone && (L.gone.t += dt) > 0.9) L.gone = null;
+    let near = false, m = 0; for (const e of this.enemies) { if (e.dead) continue; const d = dist2(e.x, e.z, h.x, h.z); if (d < 420 * 420) near = true; if (d < 620 * 620) m += e.elite ? 5 : (ET[e.type] || ET.drone).mass; }
+    const E = this.es, D = this.roundDur(this.dr || this.round), want = clamp(m / 42 + (h.hp < h.max * 0.35 ? 0.3 : 0) + (E.hp < E.max * 0.3 ? 0.25 : 0) + L.heat * 0.4 + (this.mode !== 'surv' && this.phase === 'play' && this.roundT > D - 12 ? 0.3 : 0), 0, 1); this.danger += (want - this.danger) * Math.min(1, dt * (want > this.danger ? 1.4 : 0.5)); if (!L.n) return;
+    L.t -= dt * (this.fin ? 0 : near ? 1 : 0.45); if (L.t <= 0) this.chainEnd(); },
+  chainEnd(quiet){ const L = this.lk; if (L.n >= 10 && !quiet) { Sound.fall(); L.gone = { n:L.n, t:0 }; } if (L.n >= 15) this.moment(L.n, `${L.n} ships in one chain, ${this.when()}.`); L.n = 0; L.note = 0; if (!this.noSave && (this.flags.chainBest || 0) > (Meta.d.chain || 0)) { Meta.d.chain = this.flags.chainBest; Meta.save(); } },
+  /* the best thing that happened this run, for the end screen. It is saved with the run */
+  when(){ return this.mode === 'surv' ? `at ${fmtTime(this.survT)}` : `in round ${this.round}`; },
+  moment(score, text){ const m = this.flags.moment; if (this.kind === 'game' && (!m || score > m[0])) this.flags.moment = [score, text]; },
+  /* ----- the comet: crosses the system in about fifteen seconds. Its tail always points away from the Sun, and flying in it is worth the trip ----- */
+  spawnComet(){ const W = this.worldR, R = W * 0.93, g = this.gatePos(); let a = 0, off = 0, best = -1; for (let i = 0; i < 24; i++) { const b = rnd(TAU), o = (Math.random() < 0.5 ? -1 : 1) * rnd(0.36, 0.5) * W, dg = Math.abs(-Math.sin(b) * g.x + Math.cos(b) * g.z - o); if (dg > best) { best = dg; a = b; off = o; if (dg > 330) break; } }
+    const c = Math.cos(a), s = Math.sin(a), v = 150; this.comet = { x:-s * off - c * R, z:c * off - s * R, vx:c * v, vz:s * v, t:0, dur:R * 2 / v, tail:0, drip:0, fade:0 }; pic('komet'); Sound.comet();
+    if (this.round === 6 && this.chap === 1) this.hail('comet6', ['rask', 'Tell me that isn\'t one of theirs.'], ['mimer', 'It\'s a comet, Captain. Space still has those.']); else if (this.chap === 1) this.hail('comet', ['mimer', 'Comet, coming in past Mars. It\'s shedding the same crystals they do. I\'d like to think about that later.']); },
+  updateComet(dt){ const c = this.comet; if (!c) return; c.t += dt; c.x += c.vx * dt; c.z += c.vz * dt; if (c.gone) { if ((c.fade += dt * 1.6) >= 1) this.comet = null; return; } if (c.t > c.dur) { c.gone = true; return; }
+    const h = this.hero, d = Math.hypot(c.x, c.z) || 1, ux = c.x / d, uz = c.z / d, dx = h.x - c.x, dz = h.z - c.z, u = dx * ux + dz * uz, v = Math.abs(dz * ux - dx * uz); c.on = !h.dead && u > -24 && u < 520 && v < 36 + u * 0.17; if (!c.on) return;
+    c.tail += dt; this.charge = Math.min(100, this.charge + 3 * dt); c.drip -= dt; if (c.drip <= 0) { c.drip = 0.2; const a = rnd(TAU), q = rnd(30, 70); this.shards.push({ type:'xp', x:h.x + Math.cos(a) * q, z:h.z + Math.sin(a) * q, vx:ux * 90, vz:uz * 90, v:(1 + 0.18 * (this.dr || this.round)) * this.bal.xp, t:0.2, mag:false, done:false }); this.part(h.x + Math.cos(a) * q, h.z + Math.sin(a) * q, ux * 60, uz * 60, 0.7, [150, 235, 230], 5, 'glow'); }
+    if (c.tail > 7.5) { c.gone = true; this.explode(c.x, c.z, 20, [150, 225, 235], 1.4); this.part(c.x, c.z, 0, 0, 1, [160, 235, 235], 240, 'shock'); this.sfx('bigboom', 0.6); for (let i = 0; i < 16; i++) { const a = rnd(TAU), v2 = rnd(60, 260); this.shards.push({ type:'xp', x:c.x, z:c.z, vx:Math.cos(a) * v2 * 3, vz:Math.sin(a) * v2 * 3, v:(1 + 0.18 * (this.dr || this.round)) * this.bal.xp, t:-0.5, mag:false, done:false }); }
+      this.shards.push({ type:'chest', x:c.x, z:c.z, vx:0, vz:0, v:1, t:0, mag:false, done:false }); if (this.chap === 1) this.hail('cometB', ['mimer', 'That comet was four billion years old. Was.']); this.moment(32, `A comet, broken open ${this.when()}.`); } },
+  drawComet(ctx, dpr){ const c = this.comet, p = c && pic('komet'); if (!c || !p.ok) return; const v = this.view, a = Math.atan2(c.z, c.x); v.proj(c.x, c.z, 4, P); const s = P.s; if (P.x < -700 * s || P.x > v.cw + 700 * s || P.y < -700 * s || P.y > v.ch + 700 * s) return; const k = 640 / 1280, co = Math.cos(a), sn = Math.sin(a), al = Math.min(1, c.t * 0.8) * (1 - c.fade);
+    ctx.globalCompositeOperation = 'lighter'; ctx.setTransform(dpr * s * co, dpr * s * SP * sn, -dpr * s * sn, dpr * s * SP * co, dpr * P.x, dpr * P.y); ctx.globalAlpha = al * (0.9 + 0.1 * Math.sin(this.rt * 9)); ctx.drawImage(p.im, -150 * k, -256 * k, 1280 * k, 512 * k); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+    glow(ctx, [170, 240, 240], P.x, P.y, 26 * s, 0.8 * al); if (c.on) { v.proj(this.hero.x, this.hero.z, 4, P); glow(ctx, [150, 235, 230], P.x, P.y, 46 * P.s, 0.3 + 0.06 * Math.sin(this.rt * 13)); } ctx.globalCompositeOperation = 'source-over'; },
+  /* ----- the last kill: time slows, every crystal comes home, and only then does the round end ----- */
+  lastKill(e){ const h = this.hero; this.fin = { t:0, x:e.x, z:e.z, near:!h.dead && dist2(e.x, e.z, h.x, h.z) < 640 * 640 }; this.slowT = Math.max(this.slowT, 0.95); this.hitStop = Math.max(this.hitStop, 0.07); this.flash = Math.max(this.flash, 0.2); for (const f of this.rifts) f.left = 0; for (const s of this.shards) { s.mag = true; s.t = Math.max(s.t, 0.4); }
+    this.part(e.x, e.z, 0, 0, 1.3, COL.gold, 330, 'halo'); this.part(e.x, e.z, 0, 0, 0.9, COL.white, 200, 'halo'); this.part(e.x, e.z, 0, 0, 0.5, COL.sun, 90, 'flash'); this.held(); Sound.finale(); Music.dip(0.3, 1.7); },
+  held(){ this.banner = this.mode === 'surv' ? null : { text:'HELD', sub:`Round ${this.round}. Earth at ${Math.max(1, Math.round(this.es.hp / this.es.max * 100))} %.`, t:0, dur:2.4 }; },
+  /* nobody left when the clock ran out: a shorter goodbye, and the crystals still come home */
+  quietEnd(){ this.fin = { t:0.55, x:0, z:0, near:false }; for (const f of this.rifts) f.left = 0; for (const s of this.shards) { s.mag = true; s.t = Math.max(s.t, 0.4); } if (!this.banner) this.held(); },
+  /* what is worth remembering from a round, before everything is repaired */
+  roundMoments(r){ const E = this.es.hp / this.es.max, q = Math.max(1, Math.round(this.lowHull * 100)); if (!this.horrorDone) { if (this.lowHull < 0.16) this.moment(24 + (0.16 - this.lowHull) * 300, `Round ${r}. Down to ${q} % hull, and still flying.`); if (E < 0.2) this.moment(28 + (0.2 - E) * 260, `Round ${r}, won with ${Math.max(1, Math.round(E * 100))} % of Earth left.`); }
+    if (r === LAST_ROUND && this.chap === 1) this.moment(400, 'The Mother, brought down over Mars.'); this.chainEnd(true); this.fin = this.comet = this.card = this.op = null; this.danger = 0; this.hush(); },
+  /* ----- Earth's lamps: they go out over the first minute of a round, place by place. In round 12 somebody in Lagos turns one on, and after the last fight the rest follow ----- */
+  lampNow(){ if (this.kind !== 'game') return 1; const out = this.phase === 'over' ? clamp(1 - (this.wonT - 1.5) / 7, 0, 1) : 1; if (this.chap !== 1 || this.mode === 'surv') return out; const n = clamp(this.round, 1, 12); if (this.phase === 'won') return clamp((this.wonT - 1) / 9, 0, 1); const a = LAMPS[Math.max(0, n - 2)], b = LAMPS[n - 1], l = a + (b - a) * (this.phase === 'play' ? clamp(this.roundT / 50, 0, 1) : this.phase === 'intro' ? 0 : 1); return l * out; },
+  /* how burnt Earth is: [soot, fire]. The fires start when half the crust is gone */
+  burnNow(){ if (this.kind !== 'game') return [0, 0]; if (this.dieKind === 'earth' && (this.phase === 'dying' || this.phase === 'over')) { const t = this.phase === 'dying' ? this.dieT : 2.4 + this.wonT; return [sstep(0.2, 2, t), sstep(0.1, 1.2, t) * (0.72 + 0.28 * Math.exp(-Math.max(0, t - 3) / 6))]; } const w = 1 - sstep(0.12, 0.52, this.es.hp / this.es.max); return [w * 0.32, w * 0.8]; },
+  drawLagos(ctx, x, y, r, s){ const d = Math.hypot(this.earth.x, this.earth.z) || 1, lx = -this.earth.x / d, lz = -this.earth.z / d, lon = (-0.0094 - this.t / SPIN.earth) * TAU, la = 0.113, u = Math.cos(la) * Math.cos(lon), N = Math.cos(la) * Math.sin(lon), up = Math.sin(la), ny = up * CP - N * SP, z = up * SP + N * CP, day = u * lx + N * lz; if (z < 0.1 || day > -0.02) return;
+    const q = Math.min(1, (z - 0.1) * 5) * Math.min(1, (-0.02 - day) * 7) * (0.9 + 0.1 * Math.sin(this.rt * 7)); if (q > 0.6) this.lagosSeen = true; ctx.globalCompositeOperation = 'lighter'; glow(ctx, [255, 190, 104], x + u * r, y - ny * r, 7 * s, 0.75 * q); glow(ctx, [255, 236, 200], x + u * r, y - ny * r, 2.4 * s, q); ctx.globalCompositeOperation = 'source-over'; },
+  /* ----- drawing ----- */
+  drawTwelve(ctx, cw, ch){ const k = this.view.k, m = Math.min(cw, ch), R = m * 0.165, cx = cw * 0.29 - this.camX * 0.05 * k, cy = ch * 0.43 - this.camZ * 0.05 * k * SP, rd = this.reader, gone = this.chap > 1 || this.round > 7 ? 1 : this.starGone ? (this.rt - this.starGone) / 2.1 : 0; if (cx < -R || cx > cw + R) return;
+    for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + (i + 1) * TAU / 12, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, S = SOWN[i], now = rd && !rd.done && rd.k === i, read = rd && rd.k > i; if (now || read) { const q = now ? 0.75 + 0.25 * Math.sin(this.rt * 5) : 0.4; ctx.strokeStyle = rgba([255, 210, 122], q); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, now ? 11 : 7, 0, TAU); ctx.stroke(); if (now) glow(ctx, [255, 210, 122], x, y, 34, 0.7 * q); }
+      if (!S) continue; if (S === 'gold') { ctx.strokeStyle = 'rgba(255,196,96,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.stroke(); continue; }
+      let b = S[0], f = 1; if (S[2] === 'flicker') b *= 0.45 + 0.55 * Math.abs(Math.sin(this.rt * 1.7) * Math.sin(this.rt * 5.3 + 1)); if (S[2] === 'hot') b *= 0.85 + 0.28 * this.chap; if (i === 11 && gone) { if (gone >= 1) continue; f = gone < 0.55 ? 1 + 3.4 * Math.sin(gone / 0.55 * Math.PI / 2) : 4.4 * Math.pow(1 - (gone - 0.55) / 0.45, 3); }
+      const tw = 0.86 + 0.14 * Math.sin(this.rt * (1.1 + i * 0.13) + i * 2), z = m * 0.0155 * b * tw * f; if (i === 11) this.star12 = [x, y]; glow(ctx, S[1], x, y, z, 0.75); glow(ctx, [255, 255, 255], x, y, z * 0.42, 0.95); streak(ctx, S[1], x, y, 0.5, z * 2.3, z * 0.07, 0.6); streak(ctx, S[1], x, y, 0.5 + Math.PI / 2, z * 1.9, z * 0.07, 0.6); } },
+  drawChain(ctx){ const L = this.lk, h = this.hero; if (h.dead || this.arena || this.kind !== 'game') return; const v = this.view; v.proj(h.x, h.z, 4, P); const x = P.x, y = P.y, s = P.s;
+    if (L.n >= 5) { const f = clamp(L.t / this.chainW(), 0, 1), R = 27 * s, hot = Math.min(1, L.n / 60), col = [255, 190 + 50 * hot, 90 + 130 * hot].map(Math.round); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = rgba(col, 0.16); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x, y, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = rgba(col, 0.75); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(x, y, R, R * SP, 0, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.textAlign = 'left'; ctx.font = `700 ${(14 + Math.min(12, L.n * 0.16) + L.pop * 5).toFixed(1)}px ${FD}`; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,8,14,0.8)'; ctx.strokeText(L.n, x + R + 6, y - R * 0.45); ctx.fillStyle = rgba(col, 1); ctx.fillText(L.n, x + R + 6, y - R * 0.45); ctx.restore(); }
+    const g = L.gone; if (g) { ctx.save(); ctx.globalAlpha = 1 - g.t / 0.9; ctx.textAlign = 'left'; ctx.font = `700 16px ${FD}`; ctx.fillStyle = '#9fb0b8'; ctx.fillText(g.n, x + 27 * s + 6, y - 12 * s + g.t * 34); ctx.restore(); }
+    const w = L.word; if (w) { const u = w.t / 1.3, a = Math.min(1, w.t * 9) * Math.min(1, (1 - u) * 2.6), z = 25 * (1 + 0.5 * Math.pow(1 - Math.min(1, w.t * 5), 2)); ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.font = `700 ${z.toFixed(1)}px ${FD}`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${(4 + u * 5).toFixed(1)}px`; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,8,14,.55)'; ctx.strokeText(w.text, x, y - 46 * s - u * 16); ctx.shadowColor = 'rgba(255,170,60,.9)'; ctx.shadowBlur = 18; ctx.fillStyle = '#fff6df'; ctx.fillText(w.text, x, y - 46 * s - u * 16); ctx.restore(); } },
+  drawBars(ctx, cw, ch){ const o = this.op; if (!o && this.film < 0.01) return; const q = ch * Math.max(0.1 * this.film, o ? 0.125 * (1 - sstep(1.35, 2.05, o.t)) : 0); if (q < 0.5) return; ctx.fillStyle = '#010204'; ctx.fillRect(0, 0, cw, q); ctx.fillRect(0, ch - q, cw, q + 1); },
+  drawCard(ctx, cw, ch, compact){ const c = this.card; if (!c) return; const a = clamp(Math.min((c.t - 0.2) * 1.7, (c.dur - c.t) * 1.25), 0, 1); if (a <= 0) return; const fs = Math.min(compact ? 34 : 60, cw * 0.074), y = ch * (compact ? 0.37 : 0.35), u = 1 - Math.pow(1 - clamp((c.t - 0.2) / 2.2, 0, 1), 3), ls = 'letterSpacing' in ctx, sp = (n, f) => { if (ls) ctx.letterSpacing = `${n.toFixed(1)}px`; ctx.font = f; return ls ? n / 2 : 0; };
+    ctx.save(); ctx.globalAlpha = a; ctx.save(); ctx.translate(cw / 2, y - fs * 0.1); ctx.scale(1, 0.34); const W = Math.min(cw * 0.62, 760), g = ctx.createRadialGradient(0, 0, 0, 0, 0, W); g.addColorStop(0, 'rgba(1,3,6,0.72)'); g.addColorStop(0.55, 'rgba(1,3,6,0.4)'); g.addColorStop(1, 'rgba(1,3,6,0)'); ctx.fillStyle = g; ctx.fillRect(-W, -W, 2 * W, 2 * W); ctx.restore();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; let o = sp(compact ? 3 : 5, `600 ${compact ? 10 : 13}px ${FD}`); ctx.fillStyle = '#ffc36a'; ctx.fillText(c.over, cw / 2 + o, y - fs * 1.05);
+    o = sp(fs * (0.1 + 0.16 * (1 - u)), `600 ${fs.toFixed(1)}px ${FD}`); ctx.shadowColor = 'rgba(255,176,80,.55)'; ctx.shadowBlur = compact ? 12 : 26; ctx.fillStyle = '#ffffff'; ctx.fillText(c.name, cw / 2 + o, y); ctx.shadowBlur = 0;
+    const last = this.chap === 3 ? CH3_LAST : LAST_ROUND, st = compact ? 11 : 15, x0 = cw / 2 - st * (last - 1) / 2, yd = y + fs * 0.52; for (let i = 0; i < last; i++) { const on = i < c.n, now = i === c.n - 1, col = i === 6 ? [255, 200, 105] : [150, 226, 236], pop = now ? clamp((c.t - 0.9) * 2.4, 0, 1) : 1; if (on) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; glow(ctx, now ? [255, 226, 160] : col, x0 + i * st, yd, (now ? 11 : 6) * pop, a * (now ? 1 : 0.6)); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = a; ctx.fillStyle = on && pop > 0.5 ? (now ? '#ffffff' : rgba(col, 1)) : 'rgba(170,205,215,0.3)'; ctx.beginPath(); ctx.arc(x0 + i * st, yd, on ? 2.2 : 1.6, 0, TAU); ctx.fill(); }
+    ctx.globalAlpha = a * clamp((c.t - 0.7) * 1.8, 0, 1); sp(0.3, `400 ${compact ? 12 : 16}px ${FB}`); ctx.fillStyle = '#dfe8ec'; const W2 = Math.min(cw * 0.86, 620), rows = wrap(ctx, c.sub, W2).slice(0, 2), y2 = yd + (compact ? 24 : 34), lh = compact ? 15 : 21; rows.forEach((l, i) => ctx.fillText(l, cw / 2, y2 + i * lh));
+    if (c.goal) { ctx.globalAlpha = a * clamp((c.t - 1.1) * 1.8, 0, 1); o = sp(compact ? 1 : 1.6, `600 ${compact ? 10 : 12}px ${FD}`); ctx.fillStyle = '#7ff0dc'; ctx.fillText(c.goal.toUpperCase(), cw / 2 + o, y2 + rows.length * lh + (compact ? 4 : 9)); } ctx.restore(); }
+});
+
+/* ----- sounds that belong together: all in C minor, the key of the battle music, so that crystals, chains and endings play along with it ----- */
+Object.assign(Sound, {
+  LADDER:[261.6, 311.1, 349.2, 392, 466.2, 523.3, 622.3, 698.5, 784, 932.3, 1046.5, 1244.5, 1396.9, 1568],
+  soft(type, f, att, dur, vol, t0 = 0, f1 = f){ const ac = this.ac, t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1 !== f) o.frequency.exponentialRampToValueAtTime(f1, t + att + dur); this.env(g, t, att, vol, dur); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + att + dur + 0.05); },
+  /* one crystal, one step up the ladder; at the top it turns and walks down again */
+  note(i){ if (!this.ok('note', 0.05)) return false; const L = this.LADDER, m = 2 * L.length - 2, q = i % m, f = L[q < L.length ? q : m - q]; this.osc('sine', f, f, 0.26, 0.125); this.osc('triangle', f * 2, f * 2, 0.12, 0.034); return true; },
+  card(){ if (!this.ok('card', 1)) return; this.osc('sine', 65.4, 46, 1.7, 0.3); this.nz(1.1, 0.05, 'lowpass', 520, 70); for (const [f, v, t] of [[130.8, 0.05, 0.05], [196, 0.042, 0.2], [261.6, 0.034, 0.45], [392, 0.022, 0.75], [622.3, 0.013, 1.05]]) this.soft('triangle', f, 0.6, 2.1, v, t); },
+  starOut(){ if (!this.ok('starOut', 1)) return; this.soft('sine', 1568, 1, 0.3, 0.05); this.soft('sine', 2349, 1, 0.3, 0.02); this.soft('sine', 1568, 0.01, 0.8, 0.06, 1.12, 60); Music.dip(0.12, 3.6); },
+  heart(){ if (!this.ok('heart', 0.5)) return; this.osc('sine', 64, 40, 0.16, 0.34); this.osc('triangle', 124, 70, 0.09, 0.1); this.osc('sine', 56, 36, 0.2, 0.25, 0.21); this.osc('triangle', 108, 62, 0.09, 0.07, 0.21); },
+  kindle(k){ if (!this.ok('kindle', 0.25)) return; [261.6, 311.1, 392, 523.3, 622.3, 784].slice(0, 3 + k).forEach((f, i) => { this.osc('triangle', f, f, 0.55, 0.075, i * 0.06); this.osc('sine', f * 2, f * 2, 0.4, 0.024, i * 0.06); }); this.osc('sine', 65.4, 38, 0.7, 0.26 + 0.06 * k); if (k > 1) this.nz(0.8, 0.08, 'highpass', 2600, 8000); },
+  fall(){ if (!this.ok('fall', 0.4)) return; this.osc('triangle', 392, 392, 0.2, 0.08); this.osc('triangle', 311.1, 261.6, 0.42, 0.08, 0.13); },
+  finale(){ if (!this.ok('finale', 1)) return; this.osc('sine', 98, 32.7, 1.7, 0.5); this.nz(1.5, 0.12, 'lowpass', 1300, 60); for (const [f, t] of [[261.6, 0], [392, 0.04], [622.3, 0.1], [784, 0.2], [1046.5, 0.34]]) { this.osc('triangle', f, f, 1.9, 0.055, t); this.osc('sine', f * 2, f * 2, 1.1, 0.014, t); } },
+  squelch(){ if (!this.ok('squelch', 0.3)) return; this.nz(0.06, 0.2, 'bandpass', 2400, 1700, 1.4); this.nz(0.05, 0.12, 'bandpass', 1500, 1500, 2, 0.08); },
+  comet(){ if (!this.ok('comet', 3)) return; this.soft('sine', 1046.5, 1.3, 2.6, 0.04); this.soft('sine', 1244.5, 1.3, 2.4, 0.03, 0.4); this.nz(2.8, 0.08, 'bandpass', 900, 4200, 1.2); } });
 
 /* =====================================================================================
    Expedition: a squad on foot in the dark ruins under Tharsis. Rask aims a flashlight,
@@ -5060,7 +5284,13 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 /* new game */
 let lastSum = null, triedOnce = false;
 function wireGame(chap){ stage.classList.add('playing'); game = new Sim({ kind:'game', bal:BAL, chap:chap || 1 }); game.mainView = mainView; game.touch = isTouch;
-  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = (won, st) => { showEnd(won, st); practiceEnd(); }; game.startExp = startExpedition; game.onQuick = showQuick; game.onJump = showJump; game.onAct = showAct; $('qb').hidden = true; }
+  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = (won, st) => { showEnd(won, st); endExtras(won, st); practiceEnd(); }; game.startExp = startExpedition; game.onQuick = showQuick; game.onJump = showJump; game.onAct = showAct; $('qb').hidden = true; game.onRadio = showRadio; showRadio(null); cutIn(); }
+/* every game opens out of the dark */
+function cutIn(){ const c = $('cut'); if (c.animate && !REDUCED) c.animate([{ opacity:1 }, { opacity:1, offset:0.12 }, { opacity:0 }], { duration:1200, easing:'ease-out' }); }
+/* radio: who, and one line, in the corner. It never stops the game */
+let radT = 0;
+function showRadio(m){ const el = $('radio'); clearTimeout(radT); if (!m) { if (el.hidden) return; el.classList.add('out'); radT = setTimeout(() => { el.hidden = true; }, 240); return; }
+  const c = CHAR[m.who] || CHAR.mimer, im = $('radPf'), src = pfReady[m.who] ? PORTRAIT[m.who] : ''; im.hidden = !src; if (src && im.getAttribute('src') !== src) im.src = src; el.style.setProperty('--rc', c.col); $('radWho').textContent = tr(c.name); $('radText').textContent = m.text; el.classList.remove('out'); el.hidden = true; void el.offsetWidth; el.hidden = false; Sound.squelch(); }
 function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave || game.mode === 'surv' || game.chap >= 2) return; const g = game;
   const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
     banned:[...g.banned], lockedId:g.lockedId, flags:g.flags, kills:g.kills, q:g.qUnlocked, e:g.eUnlocked, charge:g.charge, es:{ hp:g.es.hp, max:g.es.max },
@@ -5105,7 +5335,7 @@ function renderHangar(){ const M = Meta.d, grid = $('hgGrid'); grid.innerHTML = 
     if (st === 2) { const pick = () => { hgPick = id; M.ship = id; Meta.save(); Sound.play('ui'); renderHangar(); }; b.addEventListener('click', pick); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); } }
   grid.querySelectorAll('[data-buy]').forEach(bt => bt.addEventListener('click', e => { e.stopPropagation(); const id = bt.dataset.buy, S = SHIPS[id]; if (M.cores < S.cost) return; M.cores -= S.cost; M.ships[id] = 2; M.ship = hgPick = id; if (M.newShip === id) M.newShip = null; Meta.save(); Sound.play('build'); toast(`${S.name} is yours.`); renderHangar(); updTitleBtns(); }));
   $('hgSub').textContent = `Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores. You have ${M.cores} Sun cores.`; }
-function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : hgMode === 'ch2' ? 'Chapter 2 · the year 2200' : hgMode === 'ch3' ? 'Chapter 3 · one year after the trial' : hgMode === 'view' ? 'Your ships' : 'Chapter 1 · before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : hgMode === 'ch2' ? 'Launch chapter 2' : hgMode === 'ch3' ? 'Launch chapter 3' : 'Launch'; $('hgGo').hidden = hgMode === 'view'; $('hgBack').textContent = hgMode === 'view' ? 'Done' : 'Back'; $('hangar').hidden = false; renderHangar(); }
+function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : hgMode === 'ch2' ? 'Chapter 2 · the year 2249' : hgMode === 'ch3' ? 'Chapter 3 · one year after the trial' : hgMode === 'view' ? 'Your ships' : 'Chapter 1 · before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : hgMode === 'ch2' ? 'Launch chapter 2' : hgMode === 'ch3' ? 'Launch chapter 3' : 'Launch'; $('hgGo').hidden = hgMode === 'view'; $('hgBack').textContent = hgMode === 'view' ? 'Done' : 'Back'; $('hangar').hidden = false; renderHangar(); }
 $('hgBack').addEventListener('click', () => { $('hangar').hidden = true; Sound.play('ui'); });
 $('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.d.newShip && Meta.d.ships[Meta.d.newShip] === 2) Meta.d.newShip = null; Meta.save(); if (hgMode === 'surv') startSurvival(); else if (hgMode === 'ch2') startChapter2(); else if (hgMode === 'ch3') startChapter3(); else newGame(false); });
 let hgMode = 'story', lastMode = 'story';
@@ -5114,9 +5344,9 @@ $('hangarBtn').addEventListener('click', () => { Sound.init(); hgMode = 'view'; 
 $('ch2Btn').addEventListener('click', () => { Sound.init(); hgMode = 'ch2'; openHangar(); });
 $('ch3Btn').addEventListener('click', () => { Sound.init(); hgMode = 'ch3'; openHangar(); });
 function startChapter3(){ lastMode = 'ch3'; wireGame(3); game.bal = CH2_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter3(); Meta.d.runs++; Meta.save();
-  $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.startRound(1); game.banner = { text:'CHAPTER 3 · GROWN WILD', sub:'One year after the trial.', t:0, dur:4 }; stage.focus({ preventScroll:true }); }
+  $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.startRound(1); stage.focus({ preventScroll:true }); }
 function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; game.skipTut = true; game.applyMeta(); game.setupChapter2(); Meta.d.runs++; Meta.save();
-  $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.banner = { text:'CHAPTER 2 · THE JUDGES', sub:'The year 2200. Hold the outer ring.', t:0, dur:4 }; game.startRound(1); stage.focus({ preventScroll:true }); }
+  $('title').hidden = true; $('end').hidden = true; $('boost').hidden = true; buildEl.hidden = true; stage.classList.remove('building'); game.startRound(1); stage.focus({ preventScroll:true }); }
 /* end of an act: what happens to the worlds we still hold */
 function showAct(ring){ const g = game, el = $('actOv'); $('actEye').textContent = `End of act ${ring + 1}`; el.querySelector('h3').textContent = ring === 0 ? 'What do we do with the outer worlds?' : 'What do we do with the middle worlds?';
   $('actGrid').innerHTML = g.actOptions(ring).map(o => `<button type="button" class="hg" data-a="${o.id}" style="--rgb:143,216,255"><span class="rl">Choice</span><b>${o.name}</b><small>${o.desc}</small></button>`).join('');
@@ -5174,7 +5404,7 @@ updTitleBtns();
 const dlgWrap = $('dlgWrap'), dlgText = $('dlgText'), faceCv = $('dlgFace'), faceCtx = faceCv.getContext('2d');
 let dlgFull = '', dlgShown = 0, dlgWho = null;
 /* painted portraits: shown when a file exists for the speaker, the drawn face otherwise */
-const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp', vael:'portratt/vael.webp', okoro:'portratt/okoro.webp', juno:'portratt/juno.webp', kade:'portratt/kade.webp', mira:'portratt/mira.webp', ruth:'portratt/ruth.webp', ivo:'portratt/ivo.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1, vael:1 };
+const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp', vael:'portratt/vael.webp', okoro:'portratt/okoro.webp', juno:'portratt/juno.webp', kade:'portratt/kade.webp', mira:'portratt/mira.webp', ruth:'portratt/ruth.webp', ivo:'portratt/ivo.webp', mimer:'portratt/mimer.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1, vael:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
@@ -5258,6 +5488,8 @@ function setBuildLabels(){ if (!game) return; const nf = (game.fallen || []).len
 function showBuild(sum){ lastSum = sum; saveRun(false); game.buildZoom = fitBuildZoom(); game.buildFocus = null; $('buildBack').hidden = true; $('boost').hidden = true; buildEl.hidden = false; stage.classList.add('building'); setBuildLabels(); renderPanel(null); }
 function costHTML(c){ const n = { metal:'Metall', energy:'Energi', xeno:'Xeno' }; const parts = Object.keys(c).map(k => `<span class="${k}">${tr(n[k])} ${c[k]}</span>`); return parts.length ? `<span class="cost">${parts.join('')}</span>` : ''; }
 const cap = x => x ? x[0].toUpperCase() + x.slice(1) : x;
+/* what comes next: the name of the round or the expedition, and one line that raises a question */
+function nextUp(){ const g = game; if (g.mode === 'surv') return ''; const go = expPending(), k = go ? expNum() : g.round + 1, R = go ? [TRIPS[k][0], '', TRIPS[k][1]] : (ROUNDS[g.chap] || [])[k - 1]; return R ? `<div class="nextup${go ? ' trip' : ''}"><span class="eyebrow">Next · ${go ? 'expedition' : 'round'} ${k}</span><b>${R[0]}</b>${R[2] ? `<p>${R[2]}</p>` : ''}</div>` : ''; }
 function renderPanel(id){
   const RW = { metal:tr('metall'), energy:tr('energi'), xeno:'xeno' };
   $('bres').innerHTML = `<span class="metal">${fmtNum(game.res.metal)} ${RW.metal}</span><span class="energy">${fmtNum(game.res.energy)} ${RW.energy}</span><span class="xeno">${fmtNum(game.res.xeno)} ${RW.xeno}</span>`;
@@ -5272,7 +5504,7 @@ function renderPanel(id){
     const repair = !f && game.es.hp < game.es.max ? `<div class="opts"><button class="opt" type="button" id="quickRepair" ${game.res.metal >= 80 ? '' : 'disabled'}><b>${tr('Reparera Jorden')}</b><span>${tr(`+200 jordskorpa. Nu ${Math.round(game.es.hp)} av ${game.es.max}.`)}</span>${costHTML({ metal:80 })}</button></div>` : '';
     const h4 = f ? tr('Välj en plats vid ' + f) : tr('Välj en planet att bygga på'), sub = tr(f ? 'Välj en ring. Streckade ringar är lediga platser.' : (mainSize.w < 640 ? 'Tryck på en planet.' : 'Klicka på en planet. Planeterna står still nu, men de har flyttat sig sedan förra rundan.'));
     const chips = !f ? `<div class="pchips">${game.groups.map(g => { const fr = game.groupFree(g); const fa = game.P[g].fallen; return `<button type="button" class="pchip${fa ? ' fallen' : ''}" data-g="${g}" ${fa ? 'disabled' : ''}><b>${tr(game.P[g].name)}</b><span>${fa ? 'fallen' : fr ? fr + ' free' : 'upgrade'}</span></button>`; }).join('')}</div>` : '';
-    panelEl.innerHTML = `${head}${eco}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${chips}${repair}
+    panelEl.innerHTML = `${head}${f ? '' : nextUp()}${eco}<div><h4>${h4}</h4><p class="sub">${sub}</p></div>${chips}${repair}
       <div class="legend"><span style="color:var(--teal)"><i></i>${tr('Försvar')}</span><span style="color:var(--metal)"><i></i>${tr('Metall')}</span><span style="color:var(--energy)"><i></i>${tr('Energi')}</span><span style="color:var(--violet)"><i></i>Xeno</span><span style="color:var(--blue)"><i></i>${tr('Rymdstationen')}</span><span style="color:var(--gold)"><i></i>${tr('Jorden')}</span></div>`;
     const q = $('quickRepair'); if (q) q.addEventListener('click', () => { const m = game.build('earth', 'repair'); if (m) toast(m); renderPanel(null); });
     panelEl.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { Sound.play('ui'); focusGroup(b.dataset.g); }));
@@ -5305,12 +5537,23 @@ function showEnd(won, st){
   const r = readRun(), ch = $('endCheck'); ch.hidden = won || !r || !!(g && g.noSave); if (r && !won) ch.textContent = tr(`Försök igen från runda ${r.round + 1} · färre solkärnor`); updTitleBtns();
 }
 
+/* why you should go again: how close it was, what was still ahead, what the cores can buy */
+function endExtras(won, st){ const g = game; if (!g) return; const M = Meta.d, surv = !!st.surv, n = clamp(st.round, 1, 12), R = ROUNDS[g.chap], last = g.chap === 3 ? CH3_LAST : LAST_ROUND, ring = $('endRing'), best = $('endBest'), box = $('endNext'), out = [], m = g.flags.moment, saved = !g.noSave;
+  g.endSide = isWide() && mainSize.w > mainSize.h * 1.25; $('end').classList.toggle('side', g.endSide); ring.hidden = surv; if (!surv) { ring.innerHTML = Array.from({ length:last }, (_, i) => `<i class="${won || i < n - 1 ? 'on' : i === n - 1 ? 'out' : ''}${i === 6 ? ' us' : ''}" style="--i:${i}"></i>`).join(''); if (!won) $('endEyebrow').textContent = `Round ${n} · ${R[n - 1][0]}`; }
+  best.hidden = !m; if (m) best.innerHTML = `<small>Best moment</small>${m[1]}`;
+  if (!won && !surv) { const D = g.roundDur(g.dr || n), left = Math.ceil(D - g.roundT), b = g.boss; if (b && !b.horror && b.hp < b.max * 0.6) out.push(['So close', `The Mother had ${Math.max(1, Math.round(b.hp / b.max * 100))} % left.`]); else if (!b && g.roundT > D * 0.6) out.push(['So close', left > 0 ? `${left} more seconds and the round was yours.` : 'The clock had run out. Only the last ships were left.']);
+    if (R[n]) out.push([`Still ahead, round ${n + 1}`, `<b>${R[n][0]}.</b> ${R[n][2]}`]); }
+  if (saved) { const up = UPG.map(([id, name, , costs]) => [costs[Meta.lv(id)], tr(name)]).filter(u => u[0]).sort((a, b) => a[0] - b[0]), can = up.filter(u => u[0] <= M.cores), u = can.length ? can[can.length - 1] : up[0]; if (u) out.push(['The Sunforge', can.length ? `You can afford <b>${u[1]}</b>.` : `${u[0] - M.cores} more Sun cores buy <b>${u[1]}</b>.`]); }
+  box.innerHTML = out.slice(0, mainSize.h < 460 ? 2 : 3).map(([h, t]) => `<div><small>${h}</small><span>${t}</span></div>`).join(''); box.hidden = !out.length; if (!won && !surv && box.innerHTML) $('endText').textContent = '';
+  const go = $('endGo'), next = won && saved && !surv && g.chap < 3 ? g.chap + 1 : 0, back = !$('endCheck').hidden; go.hidden = !next; if (next) go.textContent = `Chapter ${next} · ${CHAPTERS[next]}`; for (const [id, on] of [['endCheck', back && !next], ['endRetry', !back && !next]]) { $(id).classList.toggle('primary', on); $(id).classList.toggle('big', on); } }
+$('endGo').addEventListener('click', () => { const c = game && game.chap === 2 ? 'ch3' : 'ch2'; toMenu(); hgMode = c; openHangar(); });
+
 function showSurvEnd(won, st){ lastEnd = [won, st]; const M = Meta.d, t = Math.floor(st.time || 0), best = M.survBest || 0; if (!lastEnd.done) { lastEnd.done = true; M.survBest = Math.max(best, t); Meta.save(); }
   $('end').hidden = false; $('endFallen').hidden = true; $('endCheck').hidden = true;
   $('endEyebrow').textContent = st.deleted ? 'Survival · secret ending' : won ? 'Survival · you held out' : 'Survival';
   $('endTitle').textContent = st.deleted ? 'Crop deleted' : won ? `You held out ${fmtTime(t)}` : st.hero ? `The ${(SHIPS[game.ship] || SHIPS.solsmeden).name.replace(/^The /, '')} went down at ${fmtTime(t)}` : `Earth fell at ${fmtTime(t)}`;
   $('endStats').innerHTML = `<div><dt>Time</dt><dd>${fmtTime(t)}</dd></div><div><dt>Level</dt><dd>${st.level}</dd></div><div><dt>Destroyed</dt><dd>${fmtNum(st.kills)}</dd></div>`;
-  $('endText').textContent = st.deleted ? 'You brought down every Mother. The Harvesters decided the crop was not worth keeping. Nobody said this would end well.' : won ? 'Thirty minutes. Then the Mothers came, and nothing has ever stopped them. In theory, something could.' : t > best ? `New best time. The old one was ${fmtTime(best)}.` : `Best time: ${fmtTime(Math.max(best, t))}. Make it to 30:00 and see what comes through.`;
+  $('endText').textContent = st.deleted ? 'You brought down every Mother. The Harvesters decided the crop was not worth keeping. Nobody said this would end well.' : won ? 'Thirty minutes. Then the Mothers came, and nothing has ever stopped them. In theory, something could.' : t > best && best > 0 ? `New best time. The old one was ${fmtTime(best)}.` : !best ? `Your first time on the board: ${fmtTime(t)}. Make it to 30:00 and see what comes through.` : `Best time: ${fmtTime(Math.max(best, t))}. Make it to 30:00 and see what comes through.`;
   const g = game, rc = (g && g.runCores) || 0; $('endCores').textContent = `+${rc} Sun cores this run · total ${M.cores}`; $('endRetry').textContent = 'Again'; updTitleBtns(); }
 let toastT = null;
 function toast(s){ const t = $('toast'); t.textContent = tr(s); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200); }
@@ -5634,7 +5877,7 @@ function openPick(){ Sound.play('ui'); $('pick').hidden = false; $('pick').scrol
 $('pickBtn').addEventListener('click', () => { Sound.init(); openPick(); }); $('pkBack').addEventListener('click', () => { $('pick').hidden = true; Sound.play('ui'); });
 /* back to the start screen from anywhere; a story run is already saved at its last build phase */
 function toMenu(){ if (paused) togglePause(); if (expFrame) { expFrame.remove(); expFrame = null; if (Sound.master) Sound.master.gain.value = Sound.on ? 0.55 : 0; } showDialog(null); game = null; cv.style.cursor = '';
-  for (const id of ['boost', 'build', 'end', 'forge', 'actOv', 'hangar', 'squad', 'decode', 'expWarn', 'memorial', 'choice', 'expEnd', 'qb', 'mCard', 'pick', 'pmenu']) $(id).hidden = true;
+  for (const id of ['boost', 'build', 'end', 'forge', 'actOv', 'hangar', 'squad', 'decode', 'expWarn', 'memorial', 'choice', 'expEnd', 'qb', 'mCard', 'pick', 'pmenu', 'radio']) $(id).hidden = true;
   stage.classList.remove('building', 'playing', 'inexp', 'talking'); keys.clear(); $('title').hidden = false; updTitleBtns(); Title.reset(true); }
 $('endMenu').addEventListener('click', () => { Sound.play('ui'); toMenu(); });
 { const b = $('pmMenu'); let armed = 0; const off = () => { armed = 0; b.textContent = 'Main menu'; };
@@ -5758,7 +6001,11 @@ if (/github\.io$/.test(location.hostname) && location.hash !== '#test') { const 
 /* loop */
 let last = performance.now(), frame = 0, perfEma = 0.016, slowT = 0, resEma = 0.016, resT = 0; const menuBtn = $('menuBtn');
 /* music: CC0 tracks from OpenGameArt (see musik/CREDITS.txt), picked by what is happening and crossfaded */
-const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42,
+const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42, lp:null, bus:null, cut:0, dipT:0,
+  /* every track passes a filter that opens with danger and a volume that dips for big moments */
+  out(){ if (this.lp) return this.lp; const ac = Sound.ac, f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.Q.value = 0.4; f.frequency.value = 18000; f.connect(g); g.connect(Sound.master); this.bus = g; this.cut = 18000; return this.lp = f; },
+  dip(l, sec){ const ac = Sound.ac, b = this.bus; if (!ac || !b) return; const t = ac.currentTime; if (t + sec < this.dipT) return; this.dipT = t + sec; b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(l, t, 0.05); b.gain.setTargetAtTime(1, t + sec, 0.4); },
+  tone(){ const g = game, talk = dlgWrap && !dlgWrap.hidden, c = !g || g.exp ? 18000 : paused ? 520 : talk ? 1500 : g.phase === 'build' ? 18000 : g.card && g.card.t < 1.6 ? 620 : g.overlay ? 1100 : 2600 * Math.pow(7, clamp(g.danger || 0, 0, 1)); if (!this.lp || Math.abs(c - this.cut) < this.cut * 0.04) return; this.cut = c; this.lp.frequency.setTargetAtTime(c, Sound.ac.currentTime, 0.28); },
   load(n){ if (this.buf[n] || this.loading[n] || !Sound.ac) return; this.loading[n] = 1; fetch(`musik/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => Sound.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[n] = b; }).catch(() => {}); },
   want(){ if (typeof inS !== 'undefined' && inS) return null; const g = game; if (!g) return $('title').hidden ? null : 'bygg'; if (expFrame) return null; if (g.exp) return 'ruiner';
     const ph = g.phase; if (ph === 'over' || ph === 'won' || ph === 'dying' || g.cropDel) return null; if (ph === 'build') return 'bygg';
@@ -5766,7 +6013,8 @@ const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42,
     if (g.boss || g.horror) return 'boss'; return 'strid'; },
   update(){ const ac = Sound.ac; if (!ac || !Sound.master) return; const w = this.want(); if (w) this.load(w);
     if (w !== this.cur && (!w || this.buf[w])) { const t = ac.currentTime; if (this.cur && this.nodes[this.cur]) { const o = this.nodes[this.cur]; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0.0001, t + 1.6); try { o.src.stop(t + 1.7); } catch (_) {} delete this.nodes[this.cur]; }
-      this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = true; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(Sound.master); src.start(t); this.nodes[w] = { src, g }; } }
+      this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = true; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(this.out()); src.start(t); this.nodes[w] = { src, g }; } }
+    this.tone();
     const n = this.cur && this.nodes[this.cur]; if (n) { const target = this.vol * (paused ? 0.35 : !game ? 0.8 : 1) * (dlgWrap && !dlgWrap.hidden ? 0.6 : 1); if (Math.abs(n.g.gain.value - target) > 0.02 && n.g.gain.value > 0.001) n.g.gain.setTargetAtTime(target, ac.currentTime, 0.3); } } };
 function loop(now){
   if (expFrame) { last = now; requestAnimationFrame(loop); return; }
@@ -5796,7 +6044,7 @@ const Feed = { open:false, buf:[], talk:[], errs:[], last:'', list:[], tick:0,
   src(){ const w = this.exp(); return w ? w.document.getElementById('cv') : expFrame ? null : cv; },
   sheets(){ const w = this.exp(), D = w ? w.document : document, out = []; for (const e of D.querySelectorAll(w ? '.ov' : '#build,#pmenu,#expEnd,#dlgWrap,#cards,#end')) { if (e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') continue; const s = (e.innerText || '').replace(/\s+/g, ' ').trim(); if (s) out.push(s.slice(0, 260)); } return out; },
   shot(maxW){ const s = this.src(); if (!s || !s.width) return null; const k = Math.min(1, maxW / s.width), c = document.createElement('canvas'); c.width = Math.round(s.width * k); c.height = Math.round(s.height * k); const x = c.getContext('2d'); x.fillStyle = '#03060a'; x.fillRect(0, 0, c.width, c.height); try { x.drawImage(s, 0, 0, c.width, c.height); } catch (_) { return null; } return c; },
-  lines(){ const w = this.exp(); if (w) { const G = w.__P.G; if (!G) return null; const d = G.dlgQ[0] || G.radio[0]; return d ? `${d.who}: ${d.text}` : null; } const g = game; return g && g.dlg ? `${g.dlg.who}: ${g.dlg.text}` : null; },
+  lines(){ const w = this.exp(); if (w) { const G = w.__P.G; if (!G) return null; const d = G.dlgQ[0] || G.radio[0]; return d ? `${d.who}: ${d.text}` : null; } const g = game; return g && g.dlg ? `${g.dlg.who}: ${g.dlg.text}` : g && g.radio ? `${g.radio.who} on the radio: ${g.radio.text}` : null; },
   watch(){ if (this.open || document.hidden) return; const now = performance.now(), l = this.lines(); if (l && l !== this.last) { this.talk.push([now, l]); if (this.talk.length > 12) this.talk.shift(); } this.last = l;
     if (this.tick++ % 2 === 0 && (game || expFrame)) { const c = this.shot(420); if (c) { this.buf.push([now, c]); if (this.buf.length > 10) this.buf.shift(); } } },
   where(){ const w = this.exp(), g = game, out = []; if (g) out.push(`Chapter ${g.chap || 1}, round ${g.round}, ${g.phase}, ${Math.round(g.roundT || 0)} s into the round, level ${g.hero ? g.hero.level || g.level || '?' : '?'}, Earth ${Math.round(g.es.hp / g.es.max * 100)} %, enemies ${g.enemies.filter(e => !e.dead).length}, worlds lost ${g.P ? Object.values(g.P).filter(p => p.fallen).length : 0}, turrets ${(g.turrets || []).length}`); else out.push('Title screen');
