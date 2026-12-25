@@ -16,11 +16,12 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | `murals.js` | Murals stay out of doorways, and open only when you stand in the circle with no enemies near |
 | `feedback.js` | Expeditions in fullscreen, the feedback button, radio pacing, when murals are noticed |
 | `feel.js` | Round names and teasers, the chain of light, the comet, the last kill, the radio, the star that goes out in round 7, the end screen, and that Earth is not drawn mirrored |
+| `film.js [films\|scenes]` | The opening films: every picture exists, they play once, can be skipped and watched again. The paintings behind the talk come and go with it. The buttons in the hangar, the Sunforge and the mission menu are in sight |
 | `handover.js` | Each expedition started from the game, and what comes back |
 | `menu.js [exp\|rounds]` | "Choose a mission": every expedition and round starts from it, the way back works, the saved run stays untouched |
 | `trial.js` | Chapter 2, rounds 10 to 12, and both verdicts |
 | `wild.js` | Chapter 3, rounds 1 to 8, played and ignored |
 
-`node tests/tour.js [stops]` is not a test but a photographer: it walks through the game and saves a picture of each kind of screen (`title r1 r9 boss build cards c2r8 c3r8 x1` and more, see the list in the file). `DIR=before` picks the folder under `tests/out/`, `SIZE=844x390` gives a phone. Use it before and after every visual change.
+`node tests/tour.js [stops]` is not a test but a photographer: it walks through the game and saves a picture of each kind of screen (`title hangar film2 scene r1 r9 boss build cards c2r8 c3r8 x1` and more, see the list in the file). `DIR=before` picks the folder under `tests/out/`, `SIZE=844x390` gives a phone. Use it before and after every visual change.
 
 Every test also fails on page errors and missing files. Screenshots land in `tests/out/`. The bots cannot die, so nothing here says whether the game is too hard or too easy.

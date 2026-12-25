@@ -60,6 +60,23 @@ Use the strongest form the moment can carry:
 
 If a line describes what the player just saw, cut the line.
 
+### Paintings behind the talk
+
+A line can carry a picture. While the lines share one, it fills the screen behind the dialogue box and moves slowly; when a line has none, the game is back.
+
+- **At the start of a round:** add a row to `SCENES`: `[picture, first line, last line]`. Start it on the line that first mentions the thing, not before.
+- **Anywhere else:** `say('lind', 'text', { pic:'intro/7' })`. Pictures are named from `concept/`, without `.webp`.
+- At most one painting per round, and only for something the player can't see from the ship: a room, a face, a wall, a place far away. A battle is never covered.
+- Check what the player has found so far. "The sowing" hangs in expedition 2, so it can't be shown before round 8.
+
+### The opening film of a chapter
+
+`FILMS[chapter]` lists the shots: picture, camera move, mood of the music, one line. It plays the first time the chapter is started on a device and can be seen again from "Choose a mission". Four to six shots, one thought in each, and the last line makes you want to press start. The best cut is a pair: "We expected an army." / "They brought a courtroom."
+
+An upright phone shows only a third of a wide picture, so there the camera slides across it. Add every new picture to `FOCUS`: where the slide starts and where it ends, in percent from the left. End on what the shot is about.
+
+The pictures `c1_9` to `c3_4` in `concept/intro` come from `tools/film.py`. The owner may replace any of them with a painting under the same name.
+
 ## Round names and teasers
 
 Every round has a name, shown like a chapter title. Short, concrete, a little ominous: "First Light", "The Quiet", "Deleted Files".

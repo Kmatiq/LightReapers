@@ -702,3 +702,56 @@ Every round has a name. It shows as a card when the round starts, with one line 
 | R-17 | Rask, MIMER | Tell me that isn't one of theirs. / It's a comet, Captain. Space still has those. | Chapter 1, round 6: the comet comes just when it is quiet |
 | R-18 | MIMER | Comet, coming in past Mars. It's shedding the same crystals they do. I'd like to think about that later. | Chapter 1: a comet crosses the system |
 | R-19 | MIMER | That comet was four billion years old. Was. | You broke the comet by flying in its tail |
+
+## 17. The opening films
+
+Each chapter opens with a short film the first time it is started. "Choose a mission" on the title screen shows them again. One line per picture.
+
+**Chapter 1: The Gate on Mars**
+
+| # | Picture | Line |
+|---|---|---|
+| F1-1 | Earth from space, year 2149 | The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand. |
+| F1-2 | The base on Mars at dusk | On Mars, by the Tharsis volcano, they dig for water. And for answers. |
+| F1-3 | Saarinen's lamp on the carvings | Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing. |
+| F1-4 | The seal | Beneath the carvings lay a seal. She was ordered to wait. She did not wait. |
+| F1-5 | The gate opens | **Dr. Saarinen, log 214:** The seal is answering. It's singing. God help me, I think it's been waiting for us. |
+| F1-6 | The Sunsmith in the lunar shipyard | Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight. |
+| F1-7 | Lind with an old photo | **Admiral Lind:** Smith, it's Lind. The Martian gate just blew wide open, and whatever's pouring out isn't friendly. Keep them away from Earth. |
+| F1-8 | The title | |
+
+**Chapter 2: The Judges**
+
+| # | Picture | Line |
+|---|---|---|
+| F2-1 | A ring of cities around Earth | The year 2249. Eleven billion people live on Earth. Beyond it, forty million. |
+| F2-2 | The gate on Mars, a hundred years ago | Every school teaches the gate on Mars, and the pilot who shut it. They skip the part where it got a message out first. |
+| F2-3 | The Sunsmith in the lunar shipyard | The pilot is still called Smith. It stopped being a name about sixty years ago. |
+| F2-4 | Neptune Station | We built all the way out to Neptune. Mostly to see them coming. |
+| F2-5 | Ships in perfect rows | We expected an army. |
+| F2-6 | Twelve judges and one small ship, then the title | They brought a courtroom. |
+
+**Chapter 3: Grown Wild**
+
+| # | Picture | Line |
+|---|---|---|
+| F3-1 | Sunrise behind the ring of cities | The year 2250. For the first time, nobody owned us. *(if the trial was adjourned: The year 2250. The Court had not decided who owned us. We stopped waiting up for the answer.)* |
+| F3-2 | The mural "The sowing" | The Court went home. The ones with the seeds did not. We had seen them before, on a wall under Mars. We took it for a prayer. It was a work schedule. |
+| F3-3 | A fishing boat and one light in the sky | Last week a fishing crew off Samoa reported a lantern in the sky. It was filed as a weather balloon. |
+| F3-4 | A row of lanterns over the Pacific, then the title | |
+
+**Paintings behind the talk.** At these moments a painting fills the screen while people speak.
+
+| Where | Painting |
+|---|---|
+| Chapter 1, round 2, when Saarinen calls | Her lamp on the carvings |
+| Chapter 1, after round 4, Lind and Saarinen | Lind with the old photo |
+| Chapter 1, round 5, "You are the sowing" | The mural "The taking" |
+| Chapter 1, round 7, the deleted logs | The seal |
+| Chapter 1, the endings | The seal, or the base on Mars at dusk |
+| Chapter 1, the last words, "Dispatch the Judges" | Twelve lamps in the dark, one of them gold |
+| Chapter 2, round 2, the round 6 choice, round 12 and the verdict | The bench |
+| Chapter 2, round 6 | The Court ship among the ranks |
+| Chapter 2, round 7, and Vael's dissent | Vael, with our ship in the mask |
+| Chapter 2, round 11, the Sowers arrive | The mural "The sowing" |
+| Chapter 2, "Somebody check on Mars", and chapter 3, round 4 | The seal |

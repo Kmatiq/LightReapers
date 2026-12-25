@@ -64,11 +64,14 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .stage.building .menubtn{top:16px}
 .stage.compact .menubtn{left:auto;right:6px;top:64px;width:34px;height:34px}
 .stage.compact.wide.building .menubtn{left:8px;right:auto;top:8px}
-.cutscene{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden;cursor:pointer}
-.in-layer{position:absolute;inset:-3%;background:#000 center/cover no-repeat;opacity:0;transition:opacity 1s ease;will-change:transform,opacity}
+.cutscene{position:absolute;inset:0;z-index:9;background:#000;overflow:hidden;cursor:pointer}.cutscene:not([hidden])~.fb-btn:not(:hover):not(:focus-visible),.stage.scene .fb-btn:not(:hover):not(:focus-visible){opacity:.3}
+.in-layer{position:absolute;inset:-3%;overflow:hidden;background:#000;opacity:0;transition:opacity 1s ease;will-change:transform,opacity}
 .in-layer.on{opacity:1}
 .in-cap{position:absolute;left:50%;bottom:max(18px,5%);transform:translateX(-50%);width:min(860px,calc(100% - 32px));box-sizing:border-box;margin:0;padding:clamp(10px,1.6vw,18px) clamp(14px,2.4vw,28px);background:rgba(3,7,10,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:14px;color:#fff;font:500 clamp(.95rem,2.3vw,1.5rem)/1.5 var(--body);text-align:center;text-wrap:pretty;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.in-cap:empty{display:none}
+.in-cap:empty{display:none}.in-cap{transition:opacity .7s ease}.in-cap.off{opacity:0}
+.in-layer b,.dlg-pic b{position:absolute;left:0;background:center/cover no-repeat}
+.in-layer b i{position:absolute;border-radius:50%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,176,84,.34),rgba(255,150,60,.1) 45%,transparent);animation:inLamp 3.6s ease-in-out infinite}
+@keyframes inLamp{50%{opacity:.35}}
 .in-s{opacity:0;display:inline;transition:opacity .9s ease}.in-s.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.in-s{transition:none}}
 .in-cap b{display:block;font-family:var(--display);color:#ff9a3c;font-size:.72em;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
@@ -85,11 +88,16 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 @keyframes inPulse{50%{opacity:.45}}
 @keyframes inGlitch{0%{opacity:1;transform:none}8%{opacity:.2;transform:translateX(-6px)}12%{opacity:1;transform:translateX(4px)}16%{transform:none}55%{opacity:0}62%{opacity:1}}
 @keyframes inTitle{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.in-fx.gate,.in-fx.gate .in-sig,.in-logo,.in-sub{animation:none}}
+@media (prefers-reduced-motion:reduce){.in-fx.gate,.in-fx.gate .in-sig,.in-logo,.in-sub,.in-layer b i{animation:none}}
 .mem-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:52vh;overflow:auto}.mem-list li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(60,40,26,.55),rgba(14,14,30,.7));border:1px solid rgba(255,200,120,.25)}.mem-list img,.mem-list .av{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(.85) sepia(.3);display:grid;place-items:center;background:#2a2234;color:#e8dcc8;font-weight:700}.mem-list b{display:block;color:#ffe2b0}.mem-list small{display:block;color:#b8b0c8;line-height:1.35}.mem-list .cn{width:10px;height:10px;border-radius:50%;background:#ffd08a;box-shadow:0 0 10px 4px rgba(255,190,110,.6);animation:cnf 2.2s ease-in-out infinite}@keyframes cnf{50%{opacity:.6;transform:scale(.85)}}@media (prefers-reduced-motion:reduce){.mem-list .cn{animation:none}}
 .mcard{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:5;width:min(620px,88%);background:rgba(6,11,15,.92);border:1px solid rgba(127,232,255,.4);border-radius:12px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:pointer;animation:mcIn .5s ease-out}.mcard img{display:block;width:100%;height:auto;border-radius:8px}.mcard p{margin:8px 4px 2px;color:#dffaff;font-size:.9rem;line-height:1.4}@keyframes mcIn{from{opacity:0;transform:translate(-50%,-10px)}}@media (prefers-reduced-motion:reduce){.mcard{animation:none}}
 .ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,5,8,.8)}
-.ov-card{width:min(760px,100%);max-height:100%;overflow:auto;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:12px;animation:popIn .3s ease-out backwards}
+.ov.bench{background:linear-gradient(rgba(2,5,8,.1),rgba(2,5,8,.62)),#020508 url(intro/c2_5.webp) 50% 30%/cover;align-items:flex-end}
+.ov-card{width:min(760px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;animation:popIn .3s ease-out backwards}
+.ov-card>*{flex:none}
+/* the buttons that lead on stay in sight while the rest of the card scrolls */
+.ov-card>.ov-row:last-child{position:sticky;bottom:-18px;z-index:2;margin:0 -18px -18px;padding:14px 18px 16px;background:linear-gradient(180deg,rgba(13,22,27,0),var(--panel) 34%)}
+#hangar .ov-card{width:min(1140px,100%)}
 .ov-card.small{width:min(520px,100%)}.ov-card h3{font-size:1.4rem;margin:0}.ov-sub{color:var(--muted);margin:0;font-size:.92rem}
 .ov-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .qb{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;width:min(720px,94%);background:rgba(6,11,15,.9);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;backdrop-filter:blur(6px)}
@@ -104,13 +112,14 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .qbo .c.no{color:#ff8a8a}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}.pchip{display:grid;gap:1px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--fg);font:inherit;cursor:pointer}.pchip:hover,.pchip:focus-visible{border-color:#ffb547}.pchip b{font-family:var(--display);font-size:.82rem}.pchip span{color:#46e3c8;font-size:.72rem}.pchip.fallen{opacity:.45;cursor:default;text-decoration:line-through}.pchip.fallen span{color:#ff8a8a}
 .hg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.hg{display:grid;gap:6px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;color:var(--fg);font:inherit;cursor:pointer;position:relative}
+.hg{display:grid;align-content:start;gap:6px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px;color:var(--fg);font:inherit;cursor:pointer;position:relative}
 .hg canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:radial-gradient(circle at 50% 45%,rgba(var(--rgb),.22),#081014 70%)}
 .hg.locked canvas{background:radial-gradient(circle at 50% 45%,rgba(120,130,190,.12),#081014 70%)}
 .hg b{font-family:var(--display);font-size:1rem}.hg small{color:var(--muted);font-size:.8rem;line-height:1.35}
 .hg .rl{font-family:var(--display);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgb(var(--rgb))}
 .hg.locked .rl{color:var(--muted)}.hg[aria-pressed="true"]{border-color:rgb(var(--rgb));box-shadow:0 0 0 1px rgb(var(--rgb)),0 0 22px rgba(var(--rgb),.25)}
 .hg .buy{justify-self:start;margin-top:2px}.hg.locked{cursor:default}.hg.new::after{content:'NEW';position:absolute;top:8px;right:8px;font:700 .7rem var(--display);letter-spacing:.1em;background:#ffb547;color:#081014;border-radius:6px;padding:2px 6px}
+.stage.short #hangar .ov-sub{display:none}.stage.short #hangar .ov-card{gap:8px}.stage.short #hgGrid{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(178px,1fr);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-bottom:4px}.stage.short #hgGrid .hg{scroll-snap-align:start}.stage.short #hgGrid canvas{aspect-ratio:1.7;object-fit:contain}
 .hg ul{margin:0;padding-left:16px;color:var(--muted);font-size:.78rem;line-height:1.35}
 .sq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px}
 .sq.lead{border-color:#ffb547;cursor:default;box-shadow:inset 0 0 0 1px rgba(255,181,71,.3)}
@@ -164,7 +173,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 @media (max-width:560px){.g4 .wide{grid-column:auto}}
 
 /* title screen: the painting is on the canvas, this is what lies on top of it */
-.title{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;text-align:center;padding:clamp(18px,8.5vh,92px) 20px clamp(12px,2.8vh,28px);background:linear-gradient(180deg,rgba(2,5,8,.3) 0%,rgba(2,5,8,0) 32%,rgba(2,5,8,0) 54%,rgba(2,5,8,.6) 84%,rgba(2,5,8,.84) 100%)}
+.title{position:absolute;inset:0;isolation:isolate;overscroll-behavior:contain;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;text-align:center;padding:clamp(18px,8.5vh,92px) 20px clamp(12px,2.8vh,28px);background:linear-gradient(180deg,rgba(2,5,8,.3) 0%,rgba(2,5,8,0) 32%,rgba(2,5,8,0) 54%,rgba(2,5,8,.6) 84%,rgba(2,5,8,.84) 100%)}
 .t-head{display:grid;gap:clamp(4px,1.6vh,16px);justify-items:center;flex:none}
 .title .logo{margin:0;font-family:var(--display);font-weight:700;font-size:min(7.6vw,15vh,8rem);line-height:1;letter-spacing:.17em;padding-left:.17em;white-space:nowrap;filter:drop-shadow(0 0 22px rgba(255,150,70,.32));animation:logoIn 2.6s .9s cubic-bezier(.16,.8,.24,1) backwards}
 .lg{position:relative;display:inline-block;color:transparent;background:linear-gradient(180deg,#eef7fb 8%,#ffffff 40%,#ffe6bf 66%,#ffae5c 92%);-webkit-background-clip:text;background-clip:text;transition:opacity .5s}
@@ -198,9 +207,17 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .pk-ex article::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,10,.05),rgba(3,7,10,.6) 45%,rgba(3,7,10,.96))}.pk-ex article>*{position:relative}
 .pk-ex .rl{font:700 .72rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:#ffd27a}.pk-ex b{font-family:var(--display);font-size:1.1rem;color:#fff}.pk-ex small{color:#cbd8dd;line-height:1.35}
 .pk-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pk-act .btn{padding:8px 12px}
-.pk-ch{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;align-items:center}.pk-ch>span{font-weight:600}.pk-r{display:flex;flex-wrap:wrap;gap:6px}.pk-r .btn{min-width:44px;min-height:44px;padding:6px 8px;text-align:center}
+.pk-ch{display:grid;grid-template-columns:236px 1fr;gap:6px 12px;align-items:center}.pk-ch>span{font-weight:600}.pk-film{display:block;margin-top:2px;padding:6px 0;border:0;background:none;color:var(--teal);font:500 .82rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.pk-film:hover{color:#fff}.pk-film:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.pk-r{display:flex;flex-wrap:wrap;gap:6px}.pk-r .btn{min-width:44px;min-height:44px;padding:6px 8px;text-align:center}
 @media (max-width:860px){.pk-ex{grid-template-columns:repeat(2,minmax(0,1fr))}.pk-ex article{min-height:150px}}@media (max-width:560px){.pk-ch{grid-template-columns:1fr}}
 
+/* a painting behind the talk */
+.dlg-pic{position:absolute;inset:0;overflow:hidden;pointer-events:none;visibility:hidden;background:rgba(2,5,8,0);transition:visibility 0s .6s,background-color .6s}
+.dlg-pic.on{visibility:visible;background-color:#020508;transition:background-color .7s}
+.dlg-pic i{position:absolute;inset:-2%;overflow:hidden;background:#020508;opacity:0;transition:opacity .6s ease}
+.dlg-pic i.on{opacity:1;transition-duration:1s}
+.dlg-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,5,8,.4),rgba(2,5,8,0) 24%,rgba(2,5,8,0) 46%,rgba(2,5,8,.82));opacity:0;transition:opacity .6s}
+.dlg-pic.on::after{opacity:1}
+.stage.scene .dlg{background:rgba(7,13,17,.84)}
 /* dialog */
 .dlg-wrap{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(2,5,8,.05) 30%,rgba(2,5,8,.6))}
 .dlg{width:min(680px,100%);display:flex;gap:14px;align-items:flex-start;background:rgba(7,13,17,.96);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 50px -20px rgba(0,0,0,.9)}
@@ -348,8 +365,8 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .end-card p{color:var(--muted)}
 .tbtns,.endbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .end-card .cores,.forge-card .cores{color:var(--energy);font-family:var(--display);font-weight:600}
-.forge-card{width:min(900px,100%);max-height:calc(100% - 8px);overflow:auto;text-align:left}
-.forge-card h3,.forge-card .eyebrow,.forge-card .cores,#forgeClose{text-align:center;justify-self:center}
+.forge-card{width:min(900px,100%);max-height:calc(100% - 8px);overflow:auto;overscroll-behavior:contain;text-align:left;display:flex;flex-direction:column;padding-bottom:0}.forge-card>*{flex:none}.forge-card>.ov-row{position:sticky;bottom:0;z-index:2;justify-content:center;margin:0 -4px;padding:12px 0 14px;background:linear-gradient(180deg,rgba(13,22,27,0),var(--panel) 34%)}
+.forge-card h3,.forge-card .eyebrow,.forge-card .cores{text-align:center}
 .forge-list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.forge-card .cores{font-size:1.25rem}
 .frow{display:grid;grid-template-columns:1fr;gap:6px;align-content:start;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .frow b{font-family:var(--display)}.frow small{color:var(--muted);font-size:.82rem;grid-column:1}
@@ -358,7 +375,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .wsel{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .wsel button{font:inherit;font-size:.78rem;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
 .wsel button.on{border-color:var(--energy);color:var(--fg);background:color-mix(in srgb,var(--energy) 18%,transparent)}
-.stage.short .end-card{padding:12px;gap:8px}.stage.short .end-card h3{font-size:1.3rem}
+.stage.short .end-card{padding:12px;gap:8px}.stage.short .forge-card{padding-bottom:0}.stage.short .end-card h3{font-size:1.3rem}
 .stage.short #end{padding:6px 12px}.stage.short #end.side{padding:0 max(14px,3%) 0 0}.stage.short #end.side .end-card{width:min(480px,56%);gap:6px;padding:2px 0 2px 12px}.stage.short #end.side .stats{display:none}.stage.short #end.side h3{font-size:1.5rem}.stage.short #end.side .end-next{grid-template-columns:1fr;gap:5px}.stage.short #end.side .btn{padding:7px 14px;min-height:36px;font-size:.84rem}.stage.short #end.side .cores{font-size:.78rem}.stage.short #end.side .ering{gap:8px;min-height:9px}.stage.short #end.side #endText{font-size:.82rem;line-height:1.35}.stage.short #end .end-card{width:min(780px,100%);padding:4px 8px;gap:8px}.stage.short #end h3{font-size:1.7rem}.stage.short .end-next{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.stage.short .end-next div{padding:5px 10px 6px}.stage.short .end-next span{font-size:.84rem}.stage.short #end .end-best{font-size:.92rem}.stage.short #end .stats dd{font-size:1.05rem}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 .stats div{background:var(--panel-2);border-radius:10px;padding:8px}
@@ -491,6 +508,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <div class="build-panel" id="buildPanel"></div>
         </div>
       </div>
+      <div class="dlg-pic" id="dlgPic" aria-hidden="true"><i></i><i></i></div>
       <div class="dlg-wrap" id="dlgWrap" hidden>
         <div class="dlg" role="dialog" aria-live="polite">
           <canvas id="dlgFace" width="144" height="144" aria-hidden="true"></canvas><div class="dlg-pf" id="dlgPf" hidden><img id="dlgImg" alt="" decoding="async"></div>
@@ -521,7 +539,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <h3>The Sunforge</h3>
           <p class="cores" id="forgeCores"></p>
           <div class="forge-list" id="forgeList"></div>
-          <button class="btn primary" id="forgeClose" type="button">Done</button>
+          <div class="ov-row"><button class="btn primary" id="forgeClose" type="button">Done</button></div>
         </div>
       </div>
       <div class="cut" id="cut"></div>
@@ -2320,6 +2338,11 @@ const STORY = {
   11:[["lind", "The gate\'s blowing wide open. Everything they\'ve got left is coming through right now."], ["rask", "Smith. If you\'ve been hoarding anything shiny, now\'s the time to spend it."], ["lind", "One more round. Just give me one more."]],
   12:[["signal", "▚ CROPS ▞ DO NOT ▚ GROW WILD ▞"], ["rask", "This crop bites."], ["lind", "Smith... Maria would\'ve liked you. Go get \'em."]],
 };
+/* paintings behind the talk, by chapter and round: [picture, first line, last line]. Only when someone speaks of a thing we can't see from the ship */
+const SCENES = {
+  1:{ 2:['intro/3', 2], 5:['lore/m_take', 0], 7:['intro/4', 2] },
+  2:{ 2:['intro/c2_5', 0], 6:['intro/c2_4', 0], 7:['intro/c2_7', 0], 11:['lore/m_sowing', 1], 12:['intro/c2_5', 0] },
+  3:{ 4:['intro/4', 0] } };
 const EVOS = [ ['evoPulse', 'pulse', 'rate', 3, 'Plasmastorm', 'Utveckling! Pulskanonen blir Plasmastorm: skotten exploderar när de träffar.'],
   ['evoMissile', 'missile', 'twin', 2, 'Svärmrobotar', 'Utveckling! Varje robot delar sig i tre mindre när den träffar.'],
   ['evoChain', 'chain', 'sail', 2, 'Stormkrona', 'Utveckling! Blixtar slår ner runt skeppet hela tiden när solladdningen är över hälften.'],
@@ -2487,7 +2510,7 @@ class Sim {
   prewarm(sec){ this.silent = true; const dt = 1 / 30; for (let t = 0; t < sec; t += dt) this.update(dt); this.silent = false; this.rt = 0; this.banner = null; }
 
   /* ----- dialogs and tutorial ----- */
-  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (who === 'mimer' && this.flags && this.flags.mimerGone) who = 'okoro'; if (who === 'rask' && this.chap >= 2) who = 'juno'; if (who === 'lind' && this.chap >= 2) who = 'okoro'; if (this.mode === 'surv') { if (opts.then) opts.then(); return; } if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, then:opts.then }); }
+  say(who, text, opts = {}){ if (this.kind !== 'game' || this.silent) return; if (who === 'mimer' && this.flags && this.flags.mimerGone) who = 'okoro'; if (who === 'rask' && this.chap >= 2) who = 'juno'; if (who === 'lind' && this.chap >= 2) who = 'okoro'; if (this.mode === 'surv') { if (opts.then) opts.then(); return; } if (!DLG.on) { if (opts.then) opts.then(); return; } if ((opts.tut || opts.intro) && this.skipTut) { if (opts.then) opts.then(); return; } this.dlgQ.push({ who, text, tut:!!opts.tut, intro:!!opts.intro, pic:opts.pic || null, then:opts.then }); }
   nextDialog(){
     const prev = this.dlg; this.dlg = null; if (prev && prev.then) prev.then();
     this.dlg = this.dlgQ.length ? this.dlgQ.shift() : null;
@@ -2565,7 +2588,7 @@ class Sim {
     if (st && n === 4 && this.chap === 1 && !this.flags.exp1ok) st = [['lind', 'Earth held. Barely.'], ...st.slice(1)];
     if (st && n === 12 && this.chap === 1 && !this.flags.lindScene) st = [...st.slice(0, -1), ['lind', 'Smith... whatever happens out there, thank you. Go get \'em.']];
     if (st) { const dead = this.fallenIds || {}, SUB = { sato:'mimer', hale:'lind' }; let skip = false;
-      for (const [w, tx, opt] of st) { if (opt === 'reply' && skip) continue; skip = false; if (dead[w] && !SUB[w]) { skip = true; continue; } this.say(dead[w] ? SUB[w] : w, tx); } }
+      const sc = (SCENES[this.chap] || {})[n]; for (const [i, [w, tx, opt]] of st.entries()) { if (opt === 'reply' && skip) continue; skip = false; if (dead[w] && !SUB[w]) { skip = true; continue; } this.say(dead[w] ? SUB[w] : w, tx, sc && i >= sc[1] && i <= (sc[2] ?? 99) ? { pic:sc[0] } : {}); } }
   }
   /* ===== survival: no rounds, no dialogue; 30 minutes that keep getting harder, a calm every 5 minutes, then the Mothers ===== */
   startSurvival(){
@@ -2746,16 +2769,16 @@ class Sim {
     if (n === 11) L.push(['mimer', 'New contact. Not a Court ship. Long, pale, with a lamp at the prow.'], ['juno', 'I know that shape. It\'s in the old Mars murals. The tall ones, with the seeds.'], ['signal', '▚ THE CROP ▞ IS SPEAKING ▚ IN OUR COURT ▞'], ['vael', '«THE SOWERS ATTEND AS THE INJURED PARTY. THEY ARE NOT PERMITTED TO ACT.»']);
     if (n === 12) L.push(['clerk', '«FINAL HEARING. THE COURT IS PRESENT IN FULL.»'], ['okoro', 'All of them, then. Hold until they have to give us an answer.']);
     return L; }
-  verdict(){ const X = this.exhibits || (this.exhibits = this.gatherExhibits()), papers = X.includes('core') || X.includes('docket'), refusal = X.includes('refusal'), free = X.length > 0; this.flags.free = free;
-    this.say('clerk', '«THE HEARING IS CLOSED. THE BENCH WILL RULE.»');
-    if (papers) this.say('vael', '«THE FIRST HARVEST OF SOWING SEVEN WAS NEVER FILED. A CLAIM THAT WAS NEVER FILED CANNOT BE COLLECTED.»');
-    if (refusal) this.say('vael', papers ? '«THE RECORD ALSO SHOWS A REFUSAL. PROPERTY CANNOT REFUSE.»' : '«THE DEFENDANT WAS ORDERED TO COMPLY, AND REFUSED. PROPERTY CANNOT REFUSE. THEREFORE THE DEFENDANT IS NOT PROPERTY.»');
-    if (free) { this.say('vael', '«THE CLAIM IS VOID.»'); this.say('clerk', '«SOWING SEVEN IS RELEASED FROM THE COMPACT.»'); this.say('juno', 'Did we just win a lawsuit against God?'); this.say('mimer', 'Against a committee, technically. It\'s more impressive.'); }
-    else { this.say('vael', '«THE COURT CANNOT RULE ON A RECORD IT DOES NOT HAVE. THE MATTER IS ADJOURNED.»'); this.say('vael', '«...I DISSENT.»'); this.say('okoro', 'Adjourned isn\'t free. But they\'re leaving. I\'ll take leaving.'); }
+  verdict(){ const X = this.exhibits || (this.exhibits = this.gatherExhibits()), papers = X.includes('core') || X.includes('docket'), refusal = X.includes('refusal'), free = X.length > 0; this.flags.free = free; const B = { pic:'intro/c2_5' };
+    this.say('clerk', '«THE HEARING IS CLOSED. THE BENCH WILL RULE.»', B);
+    if (papers) this.say('vael', '«THE FIRST HARVEST OF SOWING SEVEN WAS NEVER FILED. A CLAIM THAT WAS NEVER FILED CANNOT BE COLLECTED.»', B);
+    if (refusal) this.say('vael', papers ? '«THE RECORD ALSO SHOWS A REFUSAL. PROPERTY CANNOT REFUSE.»' : '«THE DEFENDANT WAS ORDERED TO COMPLY, AND REFUSED. PROPERTY CANNOT REFUSE. THEREFORE THE DEFENDANT IS NOT PROPERTY.»', B);
+    if (free) { this.say('vael', '«THE CLAIM IS VOID.»', B); this.say('clerk', '«SOWING SEVEN IS RELEASED FROM THE COMPACT.»', B); this.say('juno', 'Did we just win a lawsuit against God?', B); this.say('mimer', 'Against a committee, technically. It\'s more impressive.', B); }
+    else { this.say('vael', '«THE COURT CANNOT RULE ON A RECORD IT DOES NOT HAVE. THE MATTER IS ADJOURNED.»', B); this.say('vael', '«...I DISSENT.»', { pic:'intro/c2_7' }); this.say('okoro', 'Adjourned isn\'t free. But they\'re leaving. I\'ll take leaving.', B); }
     this.say('mimer', 'The pale ships are turning away from the Court. All of them, at once.'); this.say('signal', '▚ THE LAW ▞ IS FOR ▚ THOSE WHO NEED IT ▞');
     this.say('vael', '«THE SOWERS HAVE LEFT THE COMPACT. THEY ARE NO LONGER BOUND BY IT.»');
     this.say('okoro', free ? 'So the only thing holding them back was the paperwork. And we just won the paperwork.' : 'So the only thing holding them back was the paperwork.');
-    this.say('juno', 'Somebody check on Mars.', { then:() => this.onEnd && this.onEnd(true, Object.assign(this.stats(), { ch2:true, free, exhibits:X.slice() })) }); }
+    this.say('juno', 'Somebody check on Mars.', { pic:'intro/4', then:() => this.onEnd && this.onEnd(true, Object.assign(this.stats(), { ch2:true, free, exhibits:X.slice() })) }); }
   /* a Sower ship cannot be harmed. It drains one station at a time; fly through the beam to cut it */
   harvest(st){ const T = this.structPos(st); st.off = true; st.hp = 0; if (st.type === 'shieldgen') this.recalcShield(); this.ring(T.x, T.z, [255, 240, 200], 90, 0.6); this.sfx('bigboom', 0.6); this.banner = { text:'HARVESTED', sub:'The station is dark until the round ends', t:0, dur:2.8 }; }
   startSower(dig){ const s = this.spawnSource(); if (dig) { const M = this.P.mars, d = Math.hypot(M.x, M.z) || 1; s.x = M.x + M.x / d * 520; s.z = M.z + M.z / d * 520; } this.sower = { dig:!!dig, x:s.x, z:s.z, ang:0, tg:null, p:0, on:false, wait:0, t:0 }; this.sfx('alarm'); this.shake = 8;
@@ -3022,9 +3045,9 @@ class Sim {
     if (this.vs && !this.vs.done) this.vaelIn();
     if (this.chap === 3) { this.ch3After(r); if (r === CH3_EXP4) this.ch3Mars(); if (r === CH3_LAST) { this.endCh3(); return; } }
     if (r >= LAST_ROUND && this.chap === 2) { this.phase = 'won'; this.verdict(); if (!this.noSave) { Meta.d.ch2end = { free:!!this.flags.free, exhibits:this.exhibits.slice(), mimer:!!this.flags.mimerGone, saar:!!this.flags.saarinenGone }; Meta.save(); } return; }
-    if (r >= LAST_ROUND) { this.phase = 'won'; const f = this.flags; if (this.kind === 'game' && !this.noSave) { revealShip('spoket'); Meta.d.ch1end = { stays:!!f.saarinenStays, sigil:!!f.sigil }; Meta.save(); } this.say('signal', ST.win2);
-      if (f.sigil && f.saarinenStays) { this.say('saarinen', ST.endA1); this.say('lind', ST.endA2); } else if (f.sigil) { this.say('lind', ST.endB0); this.say('saarinen', ST.endB1); this.say('lind', ST.endB2); } else { this.say('lind', ST.win1); this.say('lind', ST.win3); }
-      this.say('okand', ST.epi, { then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
+    if (r >= LAST_ROUND) { this.phase = 'won'; const f = this.flags; if (this.kind === 'game' && !this.noSave) { revealShip('spoket'); Meta.d.ch1end = { stays:!!f.saarinenStays, sigil:!!f.sigil }; Meta.save(); } this.say('signal', ST.win2); const SEAL = { pic:'intro/4' }, MARS = { pic:'intro/2' };
+      if (f.sigil && f.saarinenStays) { this.say('saarinen', ST.endA1, SEAL); this.say('lind', ST.endA2, SEAL); } else if (f.sigil) { this.say('lind', ST.endB0, SEAL); this.say('saarinen', ST.endB1, SEAL); this.say('lind', ST.endB2, SEAL); } else { this.say('lind', ST.win1, MARS); this.say('lind', ST.win3, MARS); }
+      this.say('okand', ST.epi, { pic:'intro/c1_9', then:() => this.onEnd && this.onEnd(true, this.stats()) }); return; }
     this.phase = 'build'; this.selSlot = null; this.buildFocus = null; this.sfx('level'); this.ruling = null; if (this.chap === 2 && this.docket) { this.docket = null; this.pendingHearing = true; } this.juries = []; for (const st of [...this.turrets, ...this.outposts]) st.sealed = null;
     if (this.chap === 2 && (r === 4 || r === 8)) { const ring = r === 4 ? 0 : 1, ids = this.worlds().filter(id => this.ringOf(id) === ring), held = ids.filter(id => !this.P[id].fallen).map(id => tr(this.P[id].name)), lost = ids.filter(id => this.P[id].fallen).map(id => tr(this.P[id].name));
       this.say('mimer', `End of act ${ring + 1}. The Court\'s moving past the ${ring === 0 ? 'outer' : 'middle'} worlds and are striking deeper next round.`);
@@ -3033,7 +3056,7 @@ class Sim {
     if (this.kind === 'game' && this.chap === 1 && r === 3 && !this.flags.exp1) { this.say('lind', 'Captain Rask, dropship\'s fuelled. Go bring them home.'); this.say('rask', 'And if the good doctor would rather stay and read the wallpaper?'); this.say('lind', 'Sling her over your shoulder.'); this.say('rask', 'Three in, three out. Smith, keep the sky clear. I hate coming back to a full parking lot.'); }
     if (this.kind === 'game' && this.chap === 2 && r === 3 && !this.flags.exp3) { this.say('mimer', 'A Court courier ate ice on Triton last round. Crashed right on top of something huge. A Court archive.'); this.say('okoro', 'Captain Rask, take a squad down. I want their mail, and I want their files.'); this.say('juno', 'Breaking and entering a cosmic courthouse. Great-grandma would be so proud.'); }
     if (this.kind === 'game' && r === 7 && !this.flags.exp2) { this.say('lind', this.flags.saarinenSaved ? ST.exp2a : ST.exp2c); this.say('rask', ST.exp2b); }
-    if (this.kind === 'game' && this.chap === 1 && r === 4 && !this.flags.lindScene && this.flags.saarinenSaved) { this.flags.lindScene = 1; const L = [['saarinen', 'Erik. They said you wanted to talk.'], ['lind', ST.lind1], ['saarinen', ST.lind2], ['lind', ST.lind3], ['saarinen', ST.lind4], ['lind', ST.lind5], ['saarinen', ST.lind6], ['lind', ST.lind7]]; for (const [w, t] of L) this.say(w, t); }
+    if (this.kind === 'game' && this.chap === 1 && r === 4 && !this.flags.lindScene && this.flags.saarinenSaved) { this.flags.lindScene = 1; const L = [['saarinen', 'Erik. They said you wanted to talk.'], ['lind', ST.lind1], ['saarinen', ST.lind2], ['lind', ST.lind3], ['saarinen', ST.lind4], ['lind', ST.lind5], ['saarinen', ST.lind6], ['lind', ST.lind7]]; for (const [w, t] of L) this.say(w, t, { pic:'intro/7' }); }
     if (!this.flags.build1) { this.flags.build1 = 1; this.say('mimer', ST.build1, { tut:true }); this.say('mimer', this.touch ? ST.build2T : ST.build2, { tut:true }); }
     this.onBuild && this.onBuild(sum);
   }
@@ -5307,8 +5330,7 @@ function loadRun(){ const s = readRun(); if (!s) return false; Sound.init(); wir
   g.retries = (s.retries || 0) + (s.died ? 1 : 0); g.coreMul = g.retries ? Math.max(0.05, 0.25 ** g.retries) : 1; saveRun(false);
   $('title').hidden = true; $('end').hidden = true; $('forge').hidden = true; $('boost').hidden = true; g.phase = 'build'; g.flags.build1 = 1; showBuild(null); stage.focus({ preventScroll:true }); return true; }
 /* a new run opens with the cutscene the first time; it can be skipped and watched again from the title screen */
-function newGame(retry){ let seen = false; try { seen = localStorage.getItem('lr-intro') === '1'; } catch (_) {}
-  if (!retry && !seen) { try { localStorage.setItem('lr-intro', '1'); } catch (_) {} playIntro(() => startNewGame(false)); return; } startNewGame(retry); }
+function newGame(retry){ if (retry) startNewGame(true); else withFilm(1, () => startNewGame(false)); }
 function startNewGame(retry){
   clearRun(); wireGame(); game.bal = STORY_BAL; game.skipTut = !!retry || Meta.d.runs > 0; game.applyMeta(); Meta.d.runs++; Meta.save();
   const E = game.earth, g = game.gatePos(), d = Math.hypot(g.x - E.x, g.z - E.z) || 1; game.introZoom = clamp(Math.min(mainSize.w * 0.5, mainSize.h * 0.55) / (k0() * d), 0.45, 1.4); game.introShift = 0.16 * mainSize.h / (k0() * game.introZoom * SP);
@@ -5335,9 +5357,9 @@ function renderHangar(){ const M = Meta.d, grid = $('hgGrid'); grid.innerHTML = 
     if (st === 2) { const pick = () => { hgPick = id; M.ship = id; Meta.save(); Sound.play('ui'); renderHangar(); }; b.addEventListener('click', pick); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }); } }
   grid.querySelectorAll('[data-buy]').forEach(bt => bt.addEventListener('click', e => { e.stopPropagation(); const id = bt.dataset.buy, S = SHIPS[id]; if (M.cores < S.cost) return; M.cores -= S.cost; M.ships[id] = 2; M.ship = hgPick = id; if (M.newShip === id) M.newShip = null; Meta.save(); Sound.play('build'); toast(`${S.name} is yours.`); renderHangar(); updTitleBtns(); }));
   $('hgSub').textContent = `Pick your ship. Ships still in the dark are unlocked by what you do out there, then bought with Sun cores. You have ${M.cores} Sun cores.`; }
-function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : hgMode === 'ch2' ? 'Chapter 2 · the year 2249' : hgMode === 'ch3' ? 'Chapter 3 · one year after the trial' : hgMode === 'view' ? 'Your ships' : 'Chapter 1 · before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : hgMode === 'ch2' ? 'Launch chapter 2' : hgMode === 'ch3' ? 'Launch chapter 3' : 'Launch'; $('hgGo').hidden = hgMode === 'view'; $('hgBack').textContent = hgMode === 'view' ? 'Done' : 'Back'; $('hangar').hidden = false; renderHangar(); }
+function openHangar(){ Sound.play('ui'); $('hgEye').textContent = hgMode === 'surv' ? 'Survival · 30 minutes, no breaks' : hgMode === 'ch2' ? 'Chapter 2 · the year 2249' : hgMode === 'ch3' ? 'Chapter 3 · one year after the trial' : hgMode === 'view' ? 'Your ships' : 'Chapter 1 · before the run'; $('hgGo').textContent = hgMode === 'surv' ? 'Launch survival' : hgMode === 'ch2' ? 'Launch chapter 2' : hgMode === 'ch3' ? 'Launch chapter 3' : 'Launch'; $('hgGo').hidden = hgMode === 'view'; $('hgBack').textContent = hgMode === 'view' ? 'Done' : 'Back'; $('hangar').hidden = false; renderHangar(); if (hgMode === 'ch2') loadFilm(2); if (hgMode === 'ch3') loadFilm(3); }
 $('hgBack').addEventListener('click', () => { $('hangar').hidden = true; Sound.play('ui'); });
-$('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.d.newShip && Meta.d.ships[Meta.d.newShip] === 2) Meta.d.newShip = null; Meta.save(); if (hgMode === 'surv') startSurvival(); else if (hgMode === 'ch2') startChapter2(); else if (hgMode === 'ch3') startChapter3(); else newGame(false); });
+$('hgGo').addEventListener('click', () => { $('hangar').hidden = true; if (Meta.d.newShip && Meta.d.ships[Meta.d.newShip] === 2) Meta.d.newShip = null; Meta.save(); if (hgMode === 'surv') startSurvival(); else if (hgMode === 'ch2') withFilm(2, startChapter2); else if (hgMode === 'ch3') withFilm(3, startChapter3); else newGame(false); });
 let hgMode = 'story', lastMode = 'story';
 $('survBtn').addEventListener('click', () => { Sound.init(); hgMode = 'surv'; openHangar(); });
 $('hangarBtn').addEventListener('click', () => { Sound.init(); hgMode = 'view'; openHangar(); });
@@ -5351,9 +5373,9 @@ function startChapter2(){ lastMode = 'ch2'; wireGame(2); game.bal = CH2_BAL; gam
 function showAct(ring){ const g = game, el = $('actOv'); $('actEye').textContent = `End of act ${ring + 1}`; el.querySelector('h3').textContent = ring === 0 ? 'What do we do with the outer worlds?' : 'What do we do with the middle worlds?';
   $('actGrid').innerHTML = g.actOptions(ring).map(o => `<button type="button" class="hg" data-a="${o.id}" style="--rgb:143,216,255"><span class="rl">Choice</span><b>${o.name}</b><small>${o.desc}</small></button>`).join('');
   el.hidden = false; $('actGrid').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { g.applyAct(ring, b.dataset.a); el.hidden = true; Sound.play('build'); toast(b.querySelector('b').textContent); if (typeof renderPanel === 'function') renderPanel(null); })); }
-function showHearing(){ const g = game, el = $('actOv'), w = g.hearingWho() === 'saarinen' ? 'Dr. Saarinen' : 'MIMER'; $('actEye').textContent = 'The first hearing'; el.querySelector('h3').textContent = `The court demands ${w}`; el.querySelector('.ov-sub').textContent = g.hearingWho() === 'saarinen' ? 'The opener of the gate, preserved in the vault for a hundred years. The court wants her.' : 'The ship computer that remembers everything since the gate opened. The court wants it as a witness, and an archive.';
+function showHearing(){ const g = game, el = $('actOv'); loadPic(picSrc('intro/c2_5')).then(ok => el.classList.toggle('bench', !!ok && !el.hidden)); const w = g.hearingWho() === 'saarinen' ? 'Dr. Saarinen' : 'MIMER'; $('actEye').textContent = 'The first hearing'; el.querySelector('h3').textContent = `The court demands ${w}`; el.querySelector('.ov-sub').textContent = g.hearingWho() === 'saarinen' ? 'The opener of the gate, preserved in the vault for a hundred years. The court wants her.' : 'The ship computer that remembers everything since the gate opened. The court wants it as a witness, and an archive.';
   $('actGrid').innerHTML = g.hearingOptions().map(o => `<button type="button" class="hg" data-h="${o.id}" style="--rgb:255,210,122"><span class="rl">Your answer</span><b>${o.name}</b><small>${o.desc}</small></button>`).join('');
-  el.hidden = false; $('actGrid').querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { g.applyHearing(b.dataset.h); el.hidden = true; el.querySelector('.ov-sub').textContent = 'The court is moving inward. Choose what happens to the worlds we still hold.'; Sound.play('build');
+  el.hidden = false; $('actGrid').querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { g.applyHearing(b.dataset.h); el.hidden = true; el.classList.remove('bench'); el.querySelector('.ov-sub').textContent = 'The court is moving inward. Choose what happens to the worlds we still hold.'; Sound.play('build');
     if (b.dataset.h === 'surrender') g.say('clerk', '\u00abTHE COURT ACCEPTS. THE MATTER OF THE DEFENDANT IS ADJOURNED, NOT CLOSED.\u00bb'); else { g.say('clerk', '\u00abCONTEMPT OF COURT IS ENTERED INTO THE RECORD.\u00bb'); g.say('okoro', 'Good. Make sure they spell it right.'); } })); }
 /* jump gates: pick a destination; time slows while the list is open */
 function showJump(id){ const el = $('qb'); if (!id || !game) { if (!game || !game.qb) el.hidden = true; return; } const g = game; el.hidden = false; $('qbT').textContent = 'Jump gate · ' + tr(g.P[id].name); $('qbS').textContent = g.touch ? 'Tap a destination' : 'Press 1–5 or click. J closes.';
@@ -5415,6 +5437,7 @@ const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0
   stop(){ if (this.a) { this.a.pause(); this.a = null; } }, talking(){ return !!(this.a && !this.a.paused && !this.a.ended); },
   toggle(){ this.on = !this.on; try { localStorage.setItem('lr-voice', this.on ? '1' : '0'); } catch (_) {} if (!this.on) this.stop(); } };
 function showDialog(d){
+  Scene.show(d ? d.pic : null);
   if (!d) { Voice.stop(); dlgWrap.hidden = true; stage.classList.remove('talking'); dlgWho = null; return; }
   if (!showDialog.last || showDialog.last.d !== d || showDialog.last.lang !== LANG) { Voice.play(d.text); showDialog.last = { d, lang:LANG }; }
   dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who];
@@ -5836,43 +5859,79 @@ const INTRO = [
   { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
   { img:'7', mus:'resolve', mv:'in', who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
   { img:'8', mus:'title', mv:'out', title:1, text:'' } ];
-/* shots whose painting exists in intro/<img>.webp; the rest are left out until the picture arrives */
-const INTRO_HAVE = ['1', '2', '3', '4', '5', '6', '7', '8'];
-const INMV = { in:['scale(1.04)', 'scale(1.16)'], in2:['scale(1.08) translate(2%,0)', 'scale(1.2) translate(-3%,1%)'], pan:['scale(1.16) translateX(4%)', 'scale(1.16) translateX(-4%)'],
+/* the other chapters open the same way. glow: [x, y, size] of a lamp that breathes, in percent of the picture */
+const FILMS = {
+  1:{ sub:'The Gate on Mars', shots:() => INTRO },
+  2:{ sub:'The Judges', shots:() => [
+    { img:'c2_1', mus:'open', mv:'pan', text:'The year 2249. Eleven billion people live on Earth. Beyond it, forty million.' },
+    { img:'5', mus:'carvings', mv:'out', text:'Every school teaches the gate on Mars, and the pilot who shut it. They skip the part where it got a message out first.' },
+    { img:'6', mus:'hope', mv:'pan', text:'The pilot is still called Smith. It stopped being a name about sixty years ago.' },
+    { img:'c2_3', mus:'base', mv:'in', text:'We built all the way out to Neptune. Mostly to see them coming.' },
+    { img:'c2_4', mus:'tense', mv:'in', text:'We expected an army.' },
+    { img:'c2_5', mus:'dark', mv:'in', title:1, text:'They brought a courtroom.' } ] },
+  3:{ sub:'Grown Wild', shots:() => [
+    { img:'c3_1', mus:'hope', mv:'pan', text:(Meta.d.ch2end || { free:true }).free ? 'The year 2250. For the first time, nobody owned us.' : 'The year 2250. The Court had not decided who owned us. We stopped waiting up for the answer.' },
+    { img:'lore/m_sowing', mus:'carvings', mv:'in2', text:'The Court went home. The ones with the seeds did not. We had seen them before, on a wall under Mars. We took it for a prayer. It was a work schedule.' },
+    { img:'c3_3', mus:'dark', mv:'up', glow:[69.4, 11.7, 30], text:'Last week a fishing crew off Samoa reported a lantern in the sky. It was filed as a weather balloon.' },
+    { img:'c3_4', mus:'title', mv:'out', glow:[79.6, 44, 26], title:1, text:'' } ] } };
+const picSrc = img => (img.includes('/') ? img : 'intro/' + img) + '.webp';
+/* an upright phone sees only a third of a wide picture, so there the camera slides: [from, to], percent from the left. The last one is what it's all about. A third number is for a phone on its side, which can't see top and bottom at once: 0 ends at the top, 100 at the bottom */
+const FOCUS = { 1:[25, 62], 2:[24, 62], 3:[74, 27], 4:[44, 67], 5:[44, 55], 6:[34, 74], 7:[47, 47], 8:[42, 54], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
+/* pictures are fetched the first time someone needs them, and remembered; false when one is missing */
+const PAINT = new Map();
+function loadPic(src){ if (!PAINT.has(src)) PAINT.set(src, new Promise(ok => { const im = new Image(), done = v => ok(v ? im : false); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => done(true), () => done(true)); im.onerror = () => { PAINT.delete(src); done(false); }; im.src = src; })); return PAINT.get(src); }
+const loadFilm = chap => FILMS[chap].shots().forEach(s => loadPic(picSrc(s.img)));
+const INMV = { in:['scale(1.04)', 'scale(1.16)'], up:['scale(1.12) translateY(-3%)', 'scale(1.08) translateY(3.5%)'], in2:['scale(1.08) translate(2%,0)', 'scale(1.2) translate(-3%,1%)'], pan:['scale(1.16) translateX(4%)', 'scale(1.16) translateX(-4%)'],
   down:['scale(1.16) translateY(4%)', 'scale(1.16) translateY(-4%)'], out:['scale(1.2)', 'scale(1.04)'] };
 let inS = null;
-for (const k of INTRO_HAVE) { const im = new Image(); im.src = `intro/${k}.webp`; }
-function playIntro(onDone){ const shots = INTRO.filter(s => INTRO_HAVE.includes(s.img)); if (!shots.length) { onDone && onDone(); return; }
-  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, anim:null }; const el = $('intro'); el.hidden = false; IntroMusic.start();
+loadFilm(1);
+const STILL = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* one of two stacked layers takes a new picture and fades in over the other, with a slow camera move */
+function layPic(L, O, img, mv, dur, slide = dur, glow){ L.innerHTML = '<b></b>'; const b = L._b = L.firstChild; b.style.backgroundImage = `url(${picSrc(img)})`; if (glow) b.innerHTML = `<i style="left:${glow[0]}%;top:${glow[1]}%;width:${glow[2]}%"></i>`; L._f = FOCUS[img.replace('intro/', '')] || [50, 50]; fitPic(L, slide);
+  L.classList.add('on'); O.classList.remove('on'); if (L.animate && !STILL()) { if (L._a) L._a.cancel(); L._a = L.animate([{ transform:mv[0] }, { transform:mv[1] }], { duration:dur, easing:'ease-in-out', fill:'forwards' }); } }
+/* the picture covers the layer, whatever shape the screen has */
+function fitPic(L, slide){ const b = L._b, w = L.offsetWidth, h = L.offsetHeight; if (!b || !w) return; const W = Math.max(w, h * 16 / 9), H = W * 9 / 16, [p, q, v = 50] = L._f, at = (f, y) => `translate(${Math.min(0, Math.max(w - W, w / 2 - W * f / 100))}px,${(h - H) * y / 100}px)`, from = at(p, 100 - v), to = at(q, v);
+  Object.assign(b.style, { width:W + 'px', height:H + 'px', top:0, transform:to }); if (b._a) { b._a.cancel(); b._a = null; }
+  if (slide && b.animate && !STILL() && from !== to) b._a = b.animate([{ transform:from }, { transform:to }], { duration:slide, easing:'cubic-bezier(.45,0,.3,1)' }); }
+new ResizeObserver(() => { for (const L of [$('inA'), $('inB'), ...$('dlgPic').children]) fitPic(L); }).observe(stage);
+function playIntro(onDone, chap = 1){ const F = FILMS[chap], shots = F.shots();
+  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, toTitle:null }; const el = $('intro'); el.hidden = false; IntroMusic.start(); loadFilm(chap); $('inSub').textContent = F.sub; $('inTitle').hidden = true; $('inCap').innerHTML = '';
   $('inDots').innerHTML = shots.map(() => '<i></i>').join(''); $('inSkip').textContent = tr('Hoppa över'); el.focus && el.focus({ preventScroll:true }); nextShot(); }
-function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.i++; if (S.i >= S.shots.length) { endIntro(); return; }
-  const sh = S.shots[S.i], L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = sh.text, dur = sh.title ? 6500 : Math.max(6500, 3500 + txt.length * 60);
-  L.style.backgroundImage = `url(intro/${sh.img}.webp)`; L.classList.add('on'); O.classList.remove('on');
-  const mv = INMV[sh.mv] || INMV.in, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (L.animate && !still) { if (L._a) L._a.cancel(); L._a = L.animate([{ transform:mv[0] }, { transform:mv[1] }], { duration:dur + 1200, easing:'ease-in-out', fill:'forwards' }); }
+async function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.typing = S.toTitle = null; const n = ++S.i; if (n >= S.shots.length) { endIntro(); return; }
+  const sh = S.shots[n], src = picSrc(sh.img), ok = await Promise.race([loadPic(src), new Promise(r => setTimeout(r, 2500, true))]); if (inS !== S || S.i !== n) return; if (!ok && !sh.title) { nextShot(); return; }
+  const L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = sh.text, wait = txt ? 2600 + txt.length * 60 : 0, dur = sh.title ? wait + 6500 : Math.max(6500, 3500 + txt.length * 60);
+  layPic(L, O, sh.img, INMV[sh.mv] || INMV.in, dur + 1200, Math.min(dur, 9000), sh.glow);
   $('inFx').className = 'in-fx' + (sh.fx ? ' ' + sh.fx : ''); $('inSig').textContent = sh.fx === 'gate' ? tr(ST.introSig) : '';
   if (sh.fx === 'gate') Sound.play('mother'); if (sh.mus) IntroMusic.cue(sh.mus);
-  $('inTitle').hidden = !sh.title; $('inSub').textContent = tr('Porten på Mars');
-  [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= S.i));
+  [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= n));
   /* whole sentences fade in one after another, so the line is always readable */
   const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${sh.who}</b>` : '', parts = txt ? txt.split(/(?<=[.!?]["”]?)(?<!\b(?:Dr|Mr|Mrs|Ms)\.)\s+/) : [];
-  cap.innerHTML = txt ? who + parts.map(p => `<span class="in-s">${p.trim()}</span>`).join(' ') : ''; const spans = [...cap.querySelectorAll('.in-s')]; let k = 0;
+  cap.classList.remove('off'); cap.innerHTML = txt ? who + parts.map(p => `<span class="in-s">${p.trim()}</span>`).join(' ') : ''; const spans = [...cap.querySelectorAll('.in-s')]; let k = 0;
   S.full = () => { clearInterval(S.typing); S.typing = null; spans.forEach(x => x.classList.add('on')); };
   if (spans.length) { requestAnimationFrame(() => spans[0].classList.add('on')); k = 1; if (k < spans.length) S.typing = setInterval(() => { spans[k++].classList.add('on'); if (k >= spans.length) { clearInterval(S.typing); S.typing = null; } }, 1600); }
+  /* the last picture may have a line of its own; then the line leaves and the title takes its place */
+  $('inTitle').hidden = !sh.title || !!wait; if (sh.title && wait) { S.toTitle = () => { S.toTitle = null; clearTimeout(S.t); cap.classList.add('off'); $('inTitle').hidden = false; IntroMusic.cue('title'); S.t = setTimeout(nextShot, 6500); }; S.t = setTimeout(() => S.toTitle && S.toTitle(), wait); return; }
   S.t = setTimeout(nextShot, dur); }
-function endIntro(){ const S = inS; if (!S) return; inS = null; IntroMusic.stop(S.i >= S.shots.length ? 3.5 : 1.2); clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); if (L._a) L._a.cancel(); }
+function stepIntro(){ const S = inS; if (!S) return; if (S.typing) S.full(); else if (S.toTitle) S.toTitle(); else nextShot(); }
+function endIntro(){ const S = inS; if (!S) return; inS = null; IntroMusic.stop(S.i >= S.shots.length ? 3.5 : 1.2); clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); L.innerHTML = ''; L._b = null; if (L._a) L._a.cancel(); }
   $('intro').hidden = true; $('inFx').className = 'in-fx'; stage.focus({ preventScroll:true }); S.onDone && S.onDone(); }
-$('intro').addEventListener('click', e => { if (!inS || e.target.closest('#inSkip')) return; if (inS.typing) inS.full(); else nextShot(); });
+$('intro').addEventListener('click', e => { if (!inS || e.target.closest('#inSkip')) return; stepIntro(); });
 $('inSkip').addEventListener('click', e => { e.stopPropagation(); endIntro(); });
-document.addEventListener('keydown', e => { if (!inS) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endIntro(); } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (inS.typing) inS.full(); else nextShot(); } }, true);
+document.addEventListener('keydown', e => { if (!inS) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endIntro(); } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); stepIntro(); } }, true);
+/* a chapter opens with its film the first time it is started on this device; "Choose a mission" shows it again */
+function withFilm(chap, go){ const key = chap === 1 ? 'lr-intro' : 'lr-film' + chap; let seen = false; try { seen = localStorage.getItem(key) === '1'; localStorage.setItem(key, '1'); } catch (_) {} if (seen) go(); else playIntro(go, chap); }
+/* ---------- a painting behind the talk: shown while the lines carry the same picture, gone when they stop ---------- */
+const Scene = { cur:null, k:0, show(img){ if (img === this.cur) return; this.cur = img; const el = $('dlgPic'), two = el.children; stage.classList.toggle('scene', !!img); if (!img) { el.classList.remove('on'); for (const L of two) L.classList.remove('on'); return; }
+    loadPic(picSrc(img)).then(ok => { if (!ok || this.cur !== img) return; const L = two[this.k = 1 - this.k], O = two[1 - this.k]; el.classList.add('on'); layPic(L, O, img, ['scale(1.01)', 'scale(1.1)'], 26000, 8000); }); } };
 $('tIntro').addEventListener('click', () => { Sound.init(); playIntro(); stage.scrollIntoView({ block:'nearest' }); });
 /* ---------- the mission menu: any expedition or space round, outside the saved run ---------- */
 const PK_EX = [[1, 'Chapter 1', 'The Landing', 'Find Dr. Saarinen in the ruins under Tharsis.', 'lore/m_take.webp'], [2, 'Chapter 1', 'The Vault', 'Go back down for the seal.', 'lore/m_flee.webp'], [3, 'Chapter 2', 'Triton', 'Break into the court archive under the ice.', 'lore/e3_docket.webp'], [4, 'Chapter 3', 'The Singing Seal', 'Shut the gate on Mars, with or without Dr. Saarinen.', 'lore/e4_order.webp']];
 const PK_CH = [[1, 'The Gate on Mars', LAST_ROUND], [2, 'The Judges', LAST_ROUND], [3, 'Grown Wild', CH3_LAST]];
 $('pkEx').innerHTML = PK_EX.map(([n, ch, name, text, img]) => `<article style="background-image:url(${img})"><span class="rl">${ch}</span><b>${name}</b><small>${text}</small><div class="pk-act">${n === 4 ? '<button class="btn primary" type="button" data-ex="4" data-stays="1">With Saarinen</button><button class="btn" type="button" data-ex="4" data-stays="0">Without</button>' : `<button class="btn primary" type="button" data-ex="${n}">Play</button>`}</div></article>`).join('');
-$('pkCh').innerHTML = PK_CH.map(([c, name, last]) => `<div class="pk-ch"><span>Chapter ${c}: ${name}</span><div class="pk-r">${Array.from({ length:last }, (_, i) => `<button class="btn" type="button" data-ch="${c}" data-r="${i + 1}" aria-label="Chapter ${c}, round ${i + 1}">${i + 1}</button>`).join('')}</div></div>`).join('');
+$('pkCh').innerHTML = PK_CH.map(([c, name, last]) => `<div class="pk-ch"><span>Chapter ${c}: ${name}<button class="pk-film" type="button" data-film="${c}">Watch the opening</button></span><div class="pk-r">${Array.from({ length:last }, (_, i) => `<button class="btn" type="button" data-ch="${c}" data-r="${i + 1}" aria-label="Chapter ${c}, round ${i + 1}">${i + 1}</button>`).join('')}</div></div>`).join('');
 $('pkEx').querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => playExp(+b.dataset.ex, b.dataset.stays === '1')));
 $('pkCh').querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => playRound(+b.dataset.ch, +b.dataset.r)));
+$('pkCh').querySelectorAll('[data-film]').forEach(b => b.addEventListener('click', () => { Sound.init(); playIntro(null, +b.dataset.film); }));
 function openPick(){ Sound.play('ui'); $('pick').hidden = false; $('pick').scrollTop = 0; }
 $('pickBtn').addEventListener('click', () => { Sound.init(); openPick(); }); $('pkBack').addEventListener('click', () => { $('pick').hidden = true; Sound.play('ui'); });
 /* back to the start screen from anywhere; a story run is already saved at its last build phase */

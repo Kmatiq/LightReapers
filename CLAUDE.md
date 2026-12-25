@@ -41,8 +41,8 @@ The goal is a wow game: fun, beautiful, intriguing, hard to put down. Use the sk
 | `concept/expedition-art-prompts.md` | Missing images and their prompts. Also `turret-art-prompts.md`, `sound-prompts.md` |
 | `concept/exp`, `skepp`, `torn`, `portratt`, `lore` | Art: expeditions, ships, turrets, portraits, story screens |
 | `concept/himmel` | Skies, planets, the Sun, fire, the gate: painted by the scripts in `tools`, not by hand. Credits in `CREDITS.txt` |
-| `concept/musik`, `ljud`, `vo`, `intro` | Music, sound effects, voices, intro |
-| `tools` | Python scripts (numpy, scipy, OpenCV, PIL) that paint `concept/himmel` |
+| `concept/musik`, `ljud`, `vo`, `intro` | Music, sound effects, voices, the opening films |
+| `tools` | Python scripts (numpy, scipy, OpenCV, PIL) that paint `concept/himmel` and the film pictures `concept/intro/c*_*.webp` |
 | `tests` | Bots, map checks and story checks |
 
 Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps them. Search by function name instead of reading them whole: they are large, with very long lines.
@@ -57,6 +57,7 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 - In the expeditions the scene is painted at full strength and one small light picture is multiplied over it (`drawLight`). A new light source goes in there, not as a glow on the floor. The landing sites are pictures from `tools/mark.py`; `SUN` must match in both. `references/look.md` in the skill lists the drawing order.
 - The Feedback button (`Feed`) saves the last five seconds, the state and a note as one picture on the player's device. When the owner sends such pictures, the map number in them can be replayed with `window.__seed`.
 - What happens between the shots (round names, the chain, the comet, radio lines, the last kill, the end screen, Earth's lamps) is one block in the main game, right before the comment "Expedition: a squad on foot". `references/feel.md` in the skill says which function to use for what. A new round needs a name, a line and a teaser in `ROUNDS`.
+- Films and scenes: each chapter opens with a film (`FILMS`, `playIntro`, `withFilm`) the first time it is started. A line of dialogue can carry a painting that fills the screen behind it: `say(who, text, { pic })`, or a row in `SCENES` for the talk at the start of a round. The pictures `c*_*.webp` in `concept/intro` are made by `tools/film.py`; the owner may paint over them under the same names.
 - The title screen is the `Title` object in the main game: one painted night Earth (`tools/titel.py`) with a sunrise, ships and a wave that puts the lamps out drawn on top. The stage fills the whole window; everything else on the page lies below it. The big button does the next sensible thing (`nextStep`).
 - "Choose a mission" on the title screen (`openPick`, `playExp`, `playRound`) starts any expedition or round. Those games have `noSave` and never touch the saved run. A new expedition or chapter goes into `PK_EX` / `PK_CH`, and new story flags into `freshGame`.
 - The test buttons under the game ("Test mode") are older shortcuts that the tests still use.

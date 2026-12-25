@@ -8,6 +8,27 @@ Only `prop_ice` is left (prompt under New for Expedition 3). The game draws the 
 
 What works best in ComfyUI: draw a rough guide sketch with few, big shapes, and only name what is in the sketch. Denoise about 0.6 and depth 0.7 keep the layout.
 
+## Opening films and story scenes (not missing, but you can do better)
+
+These nine pictures are made by a script (`tools/film.py`) and are in the game. Paint over any of them if you like: 1600 x 900, the same look as your eight pictures for the first film, saved under the same name in `concept/intro`. Keep the lower fifth calm, because the text sits there. On a phone held upright only the middle third or so shows, so let the most important thing stand by itself.
+
+Put this first in every prompt:
+```
+cinematic science fiction concept painting, teal black space with rust coloured dust, warm amber human light, strong silhouettes, visible brushwork, volumetric light, 16:9
+```
+
+| File | Shown | Prompt |
+|---|---|---|
+| `c2_1` | Chapter 2 film, year 2249 | the night side of Earth covered in city lights seen from orbit, a huge chain of cylindrical orbital cities with thousands of small amber windows arching from the left foreground over the horizon, a thin blue atmosphere and the first glow of sunrise |
+| `c2_3` | Chapter 2 film, Neptune | a lonely human space station with a rotating ring of lit windows, gold solar panels and an enormous listening dish pointing out into the dark, deep blue Neptune filling the right half, the Sun only a bright star |
+| `c2_4` | Chapter 2 film, "We expected an army", and the first hearing | hundreds of identical diamond shaped alien ships in perfect rows into the distance, each with one cold white light, in the middle a gigantic octagonal ship open at the top like an amphitheatre with rows of seats and thin gold lines, a small warm human station in the lower left |
+| `c2_5` | Chapter 2 film, "They brought a courtroom", the verdict and the hearing | twelve colossal hooded judges standing in a half circle in blue mist, each with a glowing lamp instead of a face, four of the lamps dark (the first, fourth, ninth and last), the seventh one gold, the eleventh far too bright, in front of them one very small human spaceship seen from behind with two warm engines |
+| `c1_9` | The last words of chapter 1 | the same twelve judges in complete darkness, only their lamps visible, the seventh one gold |
+| `c2_7` | Chapter 2, when Vael asks a question | close-up of Vael, hooded, a smooth black mirror mask with one violet crack, gold hem and collar, violet light along the edge, a tiny human ship far off to the left and its light reflected in the mask |
+| `c3_1` | Chapter 3 film, year 2250 | the ring of orbital cities again from another side, the Sun rising behind Earth, hopeful |
+| `c3_3` | Chapter 3 film, off Samoa | a small fishing boat on a calm sea at night, two people on deck pointing up, one amber light hanging much too low in the sky, its reflection in the water |
+| `c3_4` | Chapter 3 film, the title | a long row of huge alien lanterns of dark bronze with burning ember cores hanging in orbit above the night side of Asia, the nearest one very close on the right |
+
 ## Chapter 3, act 2: The Appeal
 **The Granary** (`granary.png`), green background, seen straight from above, square. The biggest thing in the game so far, and expedition 5 takes place inside it, so its look sets the style there too
 ```

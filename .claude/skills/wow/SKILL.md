@@ -89,5 +89,5 @@ Keep this list honest. Update it in the same commit as the work.
 | Expeditions: lamp shadows, wall height, landing sites, mist, the Ring of Twelve in the floor | done, first version |
 | Moments: round cards, chain of light, comet, last kill, camera, music filter, radio, film ending | done, first version |
 | Round names, teasers, Earth's lamps, the twelve stars, the lamp in Lagos | done, first version |
-| Films for chapters 2 and 3, paintings behind the big scenes | next |
+| Films for chapters 2 and 3, paintings behind the big scenes, the bench at the hearing | done, first version |
 | Expedition 5 and "The Appeals" | wait until the owner says go |

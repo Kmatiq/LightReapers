@@ -13,6 +13,9 @@ const STOPS = {
   title:async p => { await p.waitForTimeout(1200); },
   intro1:async p => { await p.click('#introBtn'); await p.waitForTimeout(3500); },
   intro2:async p => { await p.click('#introBtn'); await p.waitForTimeout(16000); },
+  film2:async p => { await film(p, 2, 5); }, film3:async p => { await film(p, 3, 4); },
+  hangar:async p => { await p.evaluate(() => document.getElementById('startBtn').click()); await p.waitForTimeout(700); }, forge:async p => { await p.evaluate(() => document.getElementById('forgeBtn').click()); await p.waitForTimeout(700); }, pick:async p => { await p.click('#pickBtn'); await p.waitForTimeout(700); },
+  scene:async p => { await p.evaluate(() => __play(2, 7)); await p.click('#startRound'); await p.waitForTimeout(7000); },
   r1:async p => { await go(p, 1, 1); await p.evaluate(FLY, { sec:14 }); },
   r3:async p => { await go(p, 1, 3); await p.evaluate(FLY, { sec:40 }); },
   r6:async p => { await go(p, 1, 6); await p.evaluate(FLY, { sec:58 }); await p.waitForTimeout(400); },
@@ -28,6 +31,8 @@ const STOPS = {
   c3r8:async p => { await go(p, 3, 8, true); await p.evaluate(FLY, { sec:40 }); },
   x1land:async p => { await exp(p, 1, 2.2); }, x2land:async p => { await exp(p, 2, 2.2); }, x3land:async p => { await exp(p, 3, 2.2); }, x4land:async p => { await exp(p, 4, 2.2); },
   x1:async p => { await fight(p, 1); }, x2:async p => { await fight(p, 2); }, x3:async p => { await fight(p, 3); }, x4:async p => { await fight(p, 4); } };
+// one picture of a chapter's opening film
+async function film(p, ch, n){ await p.evaluate(c => document.querySelector(`[data-film="${c}"]`).click(), ch); for (let i = 0; i < 30 && await p.evaluate(n => document.querySelectorAll('#inDots i.on').length < n, n); i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(250); } await p.waitForTimeout(3200); }
 async function arm(p){ await p.evaluate(() => { const g = __g(); g.res = { metal:9999, energy:9999, xeno:999 }; for (const s of g.slots) { if (!s.id || g.slotFilled && g.slotFilled(s)) continue; const T = ['laser', 'flak', 'missile', 'tesla', 'shieldgen', 'railc']; try { if (s.kind === 'orbit' && s.anchor === 'earth' && !s.plat && !g.slotLocked(s)) g.addTurret(T[g.turrets.length % 6], s.id); if (s.kind === 'outpost' && !g.slotLocked(s) && ['moonO', 'mercO', 'venusO'].includes(s.id)) g.addOutpost(s.id); } catch (_) {} } if (!g.station) { g.station = g.mkStation(); for (let i = 0; i < 4; i++) g.spawnFighter(); } g.recalcShield && g.recalcShield(); }); }
 async function go(p, ch, r, full){ await p.evaluate(([c, n]) => __play(c, n), [ch, r]); if (full) await arm(p); await p.click('#startRound'); }
 async function exp(p, n, wait){ await p.evaluate(k => __exp(k, true), n); await p.waitForTimeout(300); await p.evaluate(() => { [...document.querySelectorAll('#sqGrid .sq[data-id]')].slice(0, 2).forEach(b => b.click()); document.getElementById('sqGo').click(); }); let f = null; for (let i = 0; i < 60 && !f; i++) { await p.waitForTimeout(250); f = p.frames().find(x => x.url().includes('prototyp')); } await f.waitForFunction(() => window.__P && __P.G, null, { timeout:30000 }); await p.waitForTimeout(wait * 1000); return f; }

@@ -62,6 +62,7 @@ Everything lives in one block in the main game, right before the comment "Expedi
 | Move the camera | `lens()` for how close, `op` for the opening move, `fin` for the last kill. The film ending is in `cam` under `won` and `over` |
 | Change the mood of the music | `danger` (0 to 1) opens the filter in `Music.tone()`, `Music.dip(level, seconds)` ducks it |
 | Change Earth | `lampNow()` for the lamps, `burnNow()` for soot and fire |
+| Show a painting while people talk, or change a chapter's opening film | `SCENES` and `FILMS`, see `story.md` |
 
 New sounds are in C minor, like the fight music. Measure them against the old ones before you trust them: `pickup` peaks at about 0.055, a big explosion at 0.45.
 
@@ -69,7 +70,7 @@ What was hard to get right: rings must be thin or they look like bubbles, words 
 
 ## Checks
 
-- `node tests/feel.js` covers the rules above: names, chain, comet, last kill, radio, the star, the lost screen.
+- `node tests/feel.js` covers the rules above: names, chain, comet, last kill, radio, the star, the lost screen. `node tests/film.js` covers the films and the paintings.
 
 - Turn the sound off: is it still clear what happened? Turn the picture off: the same.
 - Watch only the ship for one minute. Is flying itself nice?

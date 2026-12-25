@@ -6,6 +6,7 @@ Three layers in concept/himmel/, all the same shape:
   titel_stad  the city lights alone on black, added by the game so they can go out
   titel_sol   what the sunrise adds, also on black
 A small width (800) gives a quick draft. Data sets: see concept/himmel/CREDITS.txt.
+Other views of the same Earth, used by tools/film.py: CAM moves the camera, OUT names the layers, WORLD=1 adds Asia and West Africa.
 """
 import json
 import os
@@ -20,6 +21,7 @@ S = W / 2400  # everything measured in pixels is written for the full size
 
 # the camera: where it hangs, how high (in Earth radii), which way it looks, and where the horizon sits in the picture
 CAM_LAT, CAM_LON, HIGH, AZ, FOV, HORIZON = [float(v) for v in os.environ.get('CAM', '31.8 15.5 0.165 -7 60 0.47').split()]
+OUT = os.environ.get('OUT', 'himmel/titel')
 AIR = 0.0034  # scale height of the air, a bit thicker than real so it can be seen
 BETA = np.array([0.055, 0.128, 0.30]) / AIR  # how much red, green and blue the air scatters
 MIE = 0.035 / AIR
@@ -128,6 +130,16 @@ BIG = """51.5 -0.1 9|48.86 2.35 11|40.42 -3.7 6.5|41.39 2.17 5|38.72 -9.14 2.9|4
 41.9 12.5 4.2|40.85 14.27 3.8|41.12 16.87 1|38.12 13.36 1|37.5 15.09 1|39.22 9.12 .4|37.98 23.73 3.5|40.64 22.94 1|44.79 20.45 1.6|45.81 15.98 1|42.7 23.32 1.4|44.43 26.1 2.2|41.01 28.98 15|38.42 27.14 3|39.93 32.86 5|50.45 30.52 3
 55.68 12.57 1.9|59.33 18.07 2.2|57.71 11.97 1|55.6 13 .7|59.91 10.75 1.5|60.17 24.94 1.4|53.35 -6.26 1.9|53.48 -2.24 2.8|52.48 -1.9 2.6|53.8 -1.55 1.9|55.86 -4.25 1.8|55.95 -3.19 .8|36.75 3.06 4|35.7 -.63 1.5|36.37 6.61 .9|36.81 10.18 2.4
 32.89 13.19 1.2|33.57 -7.59 4.3|34.02 -6.84 1.9|34.03 -5 1.2|31.63 -8 1|35.76 -5.83 1.2|34.74 10.76 .8|35.83 10.64 .7|30.04 31.24 20|31.2 29.92 5.2|32.09 34.78 3.9|33.89 35.5 2.4|33.51 36.28 2.5|31.95 35.93 4"""
+# the rest of the world, only for the film pictures
+WORLD = """35.68 139.69 37|34.69 135.5 19|35.18 136.9 9|33.59 130.4 5.5|37.57 126.98 25|35.18 129.08 7.7|39.9 116.4 21|39.13 117.2 14|31.23 121.47 28|30.27 120.15 11|32.06 118.8 9|31.3 120.6 8|30.59 114.3 9|29.56 106.55 17|30.57 104.07 16|34.34 108.94 10
+34.75 113.63 8|36.65 117 7|36.07 120.38 8|23.13 113.26 19|22.54 114.06 13|22.3 114.17 7.5|23.02 113.75 8|23.02 113.12 7|24.48 118.09 4|26.07 119.3 4|28.23 112.94 6|25.04 102.72 5|22.82 108.32 4|25.03 121.57 7|22.63 120.3 2.8|21.03 105.85 8
+10.82 106.63 10|16.05 108.2 1.2|13.76 100.5 15|18.79 98.98 1|16.87 96.2 5.3|21.96 96.09 1.5|11.56 104.92 2.2|17.97 102.6 .9|3.14 101.69 8|1.35 103.82 6|3.6 98.67 2.5|-2.98 104.75 1.7|-6.2 106.85 30|-6.92 107.61 7|-7.25 112.75 6|14.6 120.98 14
+23.81 90.41 22|22.36 91.78 5|22.57 88.36 15|28.61 77.21 32|19.08 72.88 21|12.97 77.59 13|13.08 80.27 11|17.39 78.49 10|23.02 72.57 8|18.52 73.86 7|21.17 72.83 7|26.91 75.79 4|26.85 80.95 4|26.45 80.33 3|21.15 79.09 3|25.59 85.14 2.5|22.72 75.86 3
+23.26 77.41 2.4|17.69 83.22 2.2|11.02 76.96 2.8|9.93 76.27 3|9.93 78.12 1.7|6.93 79.85 2.4|27.72 85.32 1.5|24.86 67 17|31.55 74.34 13|31.42 73.08 3.6|33.68 73.05 4|26.14 91.74 1.1|20.3 85.82 1.2|16.31 80.44 1|8.52 76.94 1.6
+6.52 3.38 21|7.38 3.95 3.8|9.06 7.49 3.8|12 8.52 4.2|4.82 7.05 3.4|6.34 5.62 1.8|6.15 6.79 1.6|6.44 7.5 .9|10.52 7.43 1.2|6.37 2.39 2.4|6.13 1.22 2|5.6 -.19 4.2|6.69 -1.62 3.6|5.36 -4.01 5.7|7.69 -5.03 1|12.37 -1.52 3|12.64 -8 2.9
+13.51 2.13 1.4|6.3 -10.8 1.6|8.48 -13.23 1.3|9.64 -13.58 2|14.72 -17.47 3.3|4.05 9.77 4|3.85 11.5 4.3|3.75 8.78 .3|.39 9.45 .9|-4.44 15.27 16|-4.26 15.24 2.5|-8.84 13.23 9|12.13 15.06 1.6"""
+if os.environ.get('WORLD'):
+    BIG += '\n' + WORLD
 
 
 def lights():
@@ -300,12 +312,12 @@ def main():
     col = np.where(HIT[..., None], earth * (0.35 + 0.65 * veil), sky() * through)
     col = col * (1 - 0.7 * edge) + blue * edge * 0.6 + blue * rim
     col += tone(night, 20, 1.5) * around(0.42, 0.03)
-    save(grain(col, 1.2, 3), 'himmel/titel.webp', 84)
+    save(grain(col, 1.2, 3), OUT + '.webp', 84)
 
     town = splat(land) * (1 - 0.9 * smooth(0.05, 0.8, cloud))[..., None]
     lit = town * 1.0 + blur(town, 1.1 * S) * 1.3 + blur(town, 3.2 * S) * 1.5 + blur(town, 11 * S) * 1.25 + blur(town, 34 * S) * 0.8
     lit = 255 * (1 - np.exp(-lit * float(os.environ.get('TOWNGAIN', 1.5))))
-    save(np.clip(lit - 2, 0, 255), 'himmel/titel_stad.webp', 82)
+    save(np.clip(lit - 2, 0, 255), OUT + '_stad.webp', 82)
 
     glow = np.clip((tone(dawn, 3.0, 1.2) @ np.array([0.4, 0.42, 0.18])) / 255, 0, 1) * around(0.36, 0.06)[..., 0]
     more = ramp(glow, [(0, (0, 0, 0)), (0.16, (26, 14, 20)), (0.38, (128, 50, 26)), (0.62, (236, 126, 48)), (0.82, (255, 202, 126)), (1, (255, 246, 226))])
@@ -317,7 +329,7 @@ def main():
     warm = (cloud * np.exp(-MU / 0.13) * ahead ** 1.6)[..., None] * np.array([255, 150, 74], np.float32) * (0.5 + 1.2 * np.clip(relief + 0.25, 0, 1)[..., None])
     sea_s = np.clip(np.einsum('ijk,ijk->ij', (s - D) / np.linalg.norm(s - D, axis=-1, keepdims=True), P), 0, 1) ** 220 * (1 - land) * (1 - cloud) * HIT
     more += warm * 1.5 + sea_s[..., None] * np.array([255, 170, 90], np.float32) * 0.55 * np.exp(-MU / 0.3)[..., None]
-    save(np.clip(more - 1.5, 0, 255), 'himmel/titel_sol.webp', 80)
+    save(np.clip(more - 1.5, 0, 255), OUT + '_sol.webp', 80)
     x, y, *_ = project_dir(s)
     print('the Sun is at', round(x / W, 4), round(y / H, 4))
 
@@ -327,4 +339,5 @@ def project_dir(d):
     return (d @ R / z / T + 1) * W / 2, H / 2 - d @ V / z / T * W / 2
 
 
-main()
+if __name__ == '__main__':
+    main()
