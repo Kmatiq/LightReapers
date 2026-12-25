@@ -2398,7 +2398,7 @@ class Sim {
   constructor(cfg = {}){
     this.kind = cfg.kind || 'game'; this.arena = cfg.arena || null; this.chap = cfg.chap || 1; this.worldR = this.chap >= 2 ? 1880 : 1250; this.ringI = 0; this.jumps = []; this.jumpCd = 0;
     this.t = 0; this.rt = 0; this.silent = false; this.hitStop = 0; this.slowT = 0; this.punch = 0; this.flash = 0;
-    this.lk = { n:0, t:0, pop:0, heat:0, note:0, word:null, gone:null }; this.mood = { calm:0, sun:0, idle:0, beat:0 }; this.radioQ = []; this.radio = null; this.gap = 0; this.card = null; this.op = null; this.fin = null; this.comet = null; this.starGone = 0; this.danger = 0; this.lowHull = 1; this.wonT = 0; this.film = 0; this.endSide = false; this.cutTo = false;
+    this.lk = { n:0, t:0, heat:0, note:0 }; this.mood = { calm:0, sun:0, idle:0, beat:0 }; this.radioQ = []; this.radio = null; this.gap = 0; this.card = null; this.op = null; this.fin = null; this.comet = null; this.starGone = 0; this.danger = 0; this.lowHull = 1; this.wonT = 0; this.film = 0; this.endSide = false; this.cutTo = false;
     this.enemies = []; this.bullets = []; this.missiles = []; this.shells = []; this.parts = []; this.nums = []; this.shards = [];
     this.fighters = []; this.cargo = []; this.bolts = []; this.rails = []; this.mines = []; this.drones = []; this.trail = []; this.turrets = []; this.outposts = []; this.rifts = [];
     this.shake = 0; this.kills = 0; this.flags = {}; this.built = {}; this.station = null;
@@ -3740,7 +3740,7 @@ class Sim {
     const quiet = this.phase === 'over' && this.film > 0.5;
     if (!quiet) { if (this.mode === 'surv' && !this.arena) this.drawQuickSlots(ctx); this.drawStructures(ctx, dpr); this.drawShards(ctx); if (this.chap >= 2) this.drawCourt(ctx, dpr); this.drawEnemies(ctx, dpr); this.drawAllies(ctx, dpr); this.drawHero(ctx, dpr); this.drawFx(ctx, dpr); } if (!this.arena) this.drawDust(ctx, cw, ch); if (this.cropDel) this.drawCropDel(ctx);
     if (o.main && !this.arena) { bloomPass(ctx); this.drawFlare(ctx, cw, ch); vignette(ctx, cw, ch); }
-    if (!quiet) { this.drawChain(ctx); this.drawNums(ctx); }
+    if (!quiet) { this.drawNums(ctx); }
     if (!this.arena) { if (!(this.phase === 'build' && !this.buildFocus) && this.film < 0.1) this.drawLabels(ctx, compact); if (this.phase === 'build') this.drawSlots(ctx, o.main, compact); this.drawHUD(ctx, cw, ch, compact, o, dpr); }
   }
   spr(ctx, sp, x, z, h, ang, mul, alpha, dpr, white, hot){
@@ -4281,7 +4281,8 @@ const LAMPS = [1, 0.96, 0.84, 0.7, 0.52, 0.4, 0.29, 0.19, 0.11, 0.05, 0, 0];
 /* steps of the chain: ships, solar charge, word */
 /* seconds into the round: the beats, and last the moment they come. The gate's heart speeds up; the Court keeps time and lets the silence do the rest */
 const BEATS = [[1.5, 2.4, 3.05, 3.5, 3.8], [1.6, 2.15, 2.7, 3.8]];
-const CHAIN = [[10, 6, 'SPARK'], [25, 10, 'FLAME'], [50, 15, 'BLAZE'], [100, 25, 'SECOND SUN']];
+// [kills in a row, solar charge]. Felt, never shown: a ring, a number and words around the ship took over the picture
+const CHAIN = [[10, 6], [25, 10], [50, 15], [100, 25]];
 /* the twelve Sowings as stars: brightness and colour. Four are gone, the seventh is our own Sun and cannot be seen from here. See references/story.md in the skill */
 const SOWN = [null, [0.85, [236, 240, 255]], [0.75, [255, 236, 214]], 'gold', [0.8, [214, 230, 255]], [0.8, [255, 214, 170], 'flicker'], null, [0.42, [236, 240, 255]], null, [0.55, [128, 176, 255]], [1.25, [255, 246, 226], 'hot'], [0.9, [240, 244, 255]]];
 
@@ -4294,7 +4295,7 @@ Object.assign(Sim.prototype, {
     if (n < B.length - 1 && this.roundT >= B[n]) { this.beatN = n + 1; this.gk = 1; if (this.chap === 2) Sound.knock(n); else Sound.gate(n); }
     if (this.roundT < B[B.length - 1]) return true; this.met = true; this.gk = 1.7; for (const p of this.chap >= 2 ? (this.entries || []).map(a => this.entryPos(a)) : [this.gatePos()]) this.ring(p.x, p.z, this.gateCol(), 150, 1.1); return false; },
   gateCol(){ return this.chap === 2 ? [143, 216, 255] : this.chap === 3 ? [255, 220, 150] : COL.pink; },
-  resetFeel(n){ const L = this.lk, c = this.chap; this.met = false; this.beatN = 0; this.gk = 0; L.n = L.t = L.heat = L.note = 0; L.word = L.gone = null; this.fin = this.comet = this.op = this.card = null; this.starGone = this.danger = this.mood.calm = 0; this.lowHull = 1; this.lagosSeen = false; this.hush(); this.openCard(n); if (this.mode === 'surv') return;
+  resetFeel(n){ const L = this.lk, c = this.chap; this.met = false; this.beatN = 0; this.gk = 0; L.n = L.t = L.heat = L.note = 0; this.fin = this.comet = this.op = this.card = null; this.starGone = this.danger = this.mood.calm = 0; this.lowHull = 1; this.lagosSeen = false; this.hush(); this.openCard(n); if (this.mode === 'surv') return;
     const p = c === 1 ? (n === 2 || n === 6 ? 1 : n === 1 || n === 5 || n === 7 || n === 12 ? 0 : 0.45) : c === 2 ? (n === 1 || n === 6 || n >= 10 ? 0 : 0.35) : n === 3 ? 0.5 : 0; if (Math.random() < p) { this.plan.push({ t:n === 6 ? 13 : rnd(16, 32), type:'comet' }); this.plan.sort((a, b) => a.t - b.t); } },
   /* how close the camera sits while flying: it backs off with speed and in front of something huge, and leans in on the last kill */
   lens(){ const h = this.hero, v = Math.hypot(h.vx, h.vz) / Math.max(1, this.speed()); let z = 1.08 - 0.11 * clamp(v, 0, 1.6); if (this.wasBig || this.boss) z *= 0.93; if (this.fin && this.fin.near && this.fin.t < 1.25) z *= 1.2; return z; },
@@ -4327,17 +4328,17 @@ Object.assign(Sim.prototype, {
     if (E.hp < E.max * 0.3) { M.beat -= dt; if (M.beat <= 0) { M.beat = E.hp < E.max * 0.15 ? 0.85 : 1.15; Sound.heart(); } } },
   /* ----- the chain of light: kills close together. Crystals keep it burning ----- */
   chainW(){ return Math.max(1.7, 3 - this.lk.n * 0.013); },
-  link(e){ if (this.kind !== 'game' || this.silent || this.phase === 'dying') return; const L = this.lk; L.n++; L.t = this.chainW(); L.pop = 1; if (L.n > (this.flags.chainBest || 0)) this.flags.chainBest = L.n; const s = CHAIN.find(q => q[0] === L.n) || (L.n > 100 && L.n % 50 === 0 ? [L.n, 15, 'SECOND SUN'] : null); if (s) this.kindle(s); },
-  kindle([n, add, word]){ const h = this.hero, k = Math.min(3, Math.max(0, CHAIN.findIndex(q => q[2] === word))); this.charge = Math.min(100, this.charge + add); this.lk.word = { text:word, n, t:0 };
-    this.part(h.x, h.z, 0, 0, 0.75 + k * 0.12, COL.gold, 130 + k * 65, 'halo'); this.part(h.x, h.z, 0, 0, 0.5 + k * 0.1, COL.white, 80 + k * 40, 'halo'); this.part(h.x, h.z, 0, 0, 0.3, COL.sun, 50 + k * 16, 'flash'); for (let i = 0; i < 14 + k * 8; i++) { const a = rnd(TAU), v = rnd(150, 330 + k * 60); this.part(h.x, h.z, Math.cos(a) * v, Math.sin(a) * v, rnd(0.3, 0.65), i % 3 ? COL.gold : COL.white, rnd(0.9, 1.6), 'spark'); }
+  link(e){ if (this.kind !== 'game' || this.silent || this.phase === 'dying') return; const L = this.lk; L.n++; L.t = this.chainW(); if (L.n > (this.flags.chainBest || 0)) this.flags.chainBest = L.n; const s = CHAIN.find(q => q[0] === L.n) || (L.n > 100 && L.n % 50 === 0 ? [L.n, 15] : null); if (s) this.kindle(s); },
+  kindle([n, add]){ const h = this.hero, k = CHAIN.filter(q => q[0] <= n).length - 1; this.charge = Math.min(100, this.charge + add);
+    for (let i = 0; i < 8 + k * 4; i++) { const a = rnd(TAU), v = rnd(150, 330 + k * 60); this.part(h.x, h.z, Math.cos(a) * v, Math.sin(a) * v, rnd(0.3, 0.65), i % 3 ? COL.gold : COL.white, rnd(0.9, 1.6), 'spark'); }
     if (k) for (const s of this.shards) if (s.type !== 'chest' && dist2(s.x, s.z, h.x, h.z) < 900 * 900) s.mag = true;
     Sound.kindle(k); if (n === 10) this.hail('c10', ['mimer', 'You\'re glowing. I checked. It isn\'t a leak.']); if (n === 50) this.hail('c50', ['mimer', 'Fifty. I\'ve stopped counting out loud.']);
     if (n === 100) { this.addCores(1); this.hail('c100', this.chap === 1 ? ['lind', 'Smith. Breathe.'] : ['juno', 'A hundred? Somebody check that ship has brakes.']); } },
-  updateChain(dt){ const L = this.lk, h = this.hero; L.pop = Math.max(0, L.pop - dt * 5); L.heat += (Math.min(1, L.n / 60) - L.heat) * Math.min(1, dt * 2.2); if (L.word && (L.word.t += dt) > 1.3) L.word = null; if (L.gone && (L.gone.t += dt) > 0.9) L.gone = null;
+  updateChain(dt){ const L = this.lk, h = this.hero; L.heat += (Math.min(1, L.n / 60) - L.heat) * Math.min(1, dt * 2.2);
     let near = false, m = 0; for (const e of this.enemies) { if (e.dead) continue; const d = dist2(e.x, e.z, h.x, h.z); if (d < 420 * 420) near = true; if (d < 620 * 620) m += e.elite ? 5 : (ET[e.type] || ET.drone).mass; }
     const E = this.es, D = this.roundDur(this.dr || this.round), want = clamp(m / 42 + (h.hp < h.max * 0.35 ? 0.3 : 0) + (E.hp < E.max * 0.3 ? 0.25 : 0) + L.heat * 0.4 + (this.mode !== 'surv' && this.phase === 'play' && this.roundT > D - 12 ? 0.3 : 0), 0, 1); this.danger += (want - this.danger) * Math.min(1, dt * (want > this.danger ? 1.4 : 0.5)); if (!L.n) return;
     L.t -= dt * (this.fin ? 0 : near ? 1 : 0.45); if (L.t <= 0) this.chainEnd(); },
-  chainEnd(quiet){ const L = this.lk; if (L.n >= 10 && !quiet) { Sound.fall(); L.gone = { n:L.n, t:0 }; } if (L.n >= 15) this.moment(L.n, `${L.n} ships in one chain, ${this.when()}.`); L.n = 0; L.note = 0; if (!this.noSave && (this.flags.chainBest || 0) > (Meta.d.chain || 0)) { Meta.d.chain = this.flags.chainBest; Meta.save(); } },
+  chainEnd(quiet){ const L = this.lk; if (L.n >= 10 && !quiet) Sound.fall(); if (L.n >= 15) this.moment(L.n, `${L.n} ships without a pause, ${this.when()}.`); L.n = 0; L.note = 0; if (!this.noSave && (this.flags.chainBest || 0) > (Meta.d.chain || 0)) { Meta.d.chain = this.flags.chainBest; Meta.save(); } },
   /* the best thing that happened this run, for the end screen. It is saved with the run */
   when(){ return this.mode === 'surv' ? `at ${fmtTime(this.survT)}` : `in round ${this.round}`; },
   moment(score, text){ const m = this.flags.moment; if (this.kind === 'game' && (!m || score > m[0])) this.flags.moment = [score, text]; },
@@ -4374,11 +4375,6 @@ Object.assign(Sim.prototype, {
       if (!S) continue; if (S === 'gold') { ctx.strokeStyle = 'rgba(255,196,96,0.3)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.stroke(); continue; }
       let b = S[0], f = 1; if (S[2] === 'flicker') b *= 0.45 + 0.55 * Math.abs(Math.sin(this.rt * 1.7) * Math.sin(this.rt * 5.3 + 1)); if (S[2] === 'hot') b *= 0.85 + 0.28 * this.chap; if (i === 11 && gone) { if (gone >= 1) continue; f = gone < 0.55 ? 1 + 3.4 * Math.sin(gone / 0.55 * Math.PI / 2) : 4.4 * Math.pow(1 - (gone - 0.55) / 0.45, 3); }
       const tw = 0.86 + 0.14 * Math.sin(this.rt * (1.1 + i * 0.13) + i * 2), z = m * 0.0155 * b * tw * f; if (i === 11) this.star12 = [x, y]; glow(ctx, S[1], x, y, z, 0.75); glow(ctx, [255, 255, 255], x, y, z * 0.42, 0.95); streak(ctx, S[1], x, y, 0.5, z * 2.3, z * 0.07, 0.6); streak(ctx, S[1], x, y, 0.5 + Math.PI / 2, z * 1.9, z * 0.07, 0.6); } },
-  drawChain(ctx){ const L = this.lk, h = this.hero; if (h.dead || this.arena || this.kind !== 'game') return; const v = this.view; v.proj(h.x, h.z, 4, P); const x = P.x, y = P.y, s = P.s;
-    if (L.n >= 5) { const f = clamp(L.t / this.chainW(), 0, 1), R = 27 * s, hot = Math.min(1, L.n / 60), col = [255, 190 + 50 * hot, 90 + 130 * hot].map(Math.round); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = rgba(col, 0.16); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x, y, R, R * SP, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = rgba(col, 0.75); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(x, y, R, R * SP, 0, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
-      ctx.save(); ctx.textAlign = 'left'; ctx.font = `700 ${(14 + Math.min(12, L.n * 0.16) + L.pop * 5).toFixed(1)}px ${FD}`; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,8,14,0.8)'; ctx.strokeText(L.n, x + R + 6, y - R * 0.45); ctx.fillStyle = rgba(col, 1); ctx.fillText(L.n, x + R + 6, y - R * 0.45); ctx.restore(); }
-    const g = L.gone; if (g) { ctx.save(); ctx.globalAlpha = 1 - g.t / 0.9; ctx.textAlign = 'left'; ctx.font = `700 16px ${FD}`; ctx.fillStyle = '#9fb0b8'; ctx.fillText(g.n, x + 27 * s + 6, y - 12 * s + g.t * 34); ctx.restore(); }
-    const w = L.word; if (w) { const u = w.t / 1.3, a = Math.min(1, w.t * 9) * Math.min(1, (1 - u) * 2.6), z = 25 * (1 + 0.5 * Math.pow(1 - Math.min(1, w.t * 5), 2)); ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.font = `700 ${z.toFixed(1)}px ${FD}`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${(4 + u * 5).toFixed(1)}px`; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(6,8,14,.55)'; ctx.strokeText(w.text, x, y - 46 * s - u * 16); ctx.shadowColor = 'rgba(255,170,60,.9)'; ctx.shadowBlur = 18; ctx.fillStyle = '#fff6df'; ctx.fillText(w.text, x, y - 46 * s - u * 16); ctx.restore(); } },
   drawBars(ctx, cw, ch){ const o = this.op; if (!o && this.film < 0.01) return; const q = ch * Math.max(0.1 * this.film, o ? 0.125 * (1 - sstep(1.35, 2.05, o.t)) : 0); if (q < 0.5) return; ctx.fillStyle = '#010204'; ctx.fillRect(0, 0, cw, q); ctx.fillRect(0, ch - q, cw, q + 1); },
   drawCard(ctx, cw, ch, compact){ const c = this.card; if (!c) return; const a = clamp(Math.min((c.t - 0.2) * 1.7, (c.dur - c.t) * 1.25), 0, 1); if (a <= 0) return; const fs = Math.min(compact ? 34 : 60, cw * 0.074), y = ch * (compact ? 0.37 : 0.35), u = 1 - Math.pow(1 - clamp((c.t - 0.2) / 2.2, 0, 1), 3), ls = 'letterSpacing' in ctx, sp = (n, f) => { if (ls) ctx.letterSpacing = `${n.toFixed(1)}px`; ctx.font = f; return ls ? n / 2 : 0; };
     ctx.save(); ctx.globalAlpha = a; ctx.save(); ctx.translate(cw / 2, y - fs * 0.1); ctx.scale(1, 0.34); const W = Math.min(cw * 0.62, 760), g = ctx.createRadialGradient(0, 0, 0, 0, 0, W); g.addColorStop(0, 'rgba(1,3,6,0.72)'); g.addColorStop(0.55, 'rgba(1,3,6,0.4)'); g.addColorStop(1, 'rgba(1,3,6,0)'); ctx.fillStyle = g; ctx.fillRect(-W, -W, 2 * W, 2 * W); ctx.restore();

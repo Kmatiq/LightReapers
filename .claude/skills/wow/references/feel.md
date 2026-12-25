@@ -19,7 +19,9 @@ Kills close together build a chain. While it lasts:
 
 - each crystal picked up plays the next note of a rising scale
 - the engine trail grows longer and hotter
-- small steps at 10, 25 and 50 give a burst of light and a little solar charge
+- steps at 10, 25, 50 and 100 give a few sparks, a sound and a little solar charge
+
+Nothing about it is written on the screen. The owner tried a ring, a number and words (SPARK, FLAME) around the ship and found that they took over without adding anything. Keep the space around the ship free.
 
 When the chain breaks, the notes fall quietly. Never punish, only celebrate.
 
