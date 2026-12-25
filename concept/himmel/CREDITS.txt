@@ -1,0 +1,5 @@
+Pictures in this folder are painted by the scripts in tools/.
+
+The coastlines on Earth come from Natural Earth (public domain, naturalearthdata.com), by way of the npm package world-atlas (ISC licence).
+The city lights on Earth are placed with GeoNames data (geonames.org), by way of the npm package cities.json, licensed under Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0). The places were turned into points of light.
+Everything else is made from noise and mathematics.

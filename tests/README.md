@@ -20,4 +20,6 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | `trial.js` | Chapter 2, rounds 10 to 12, and both verdicts |
 | `wild.js` | Chapter 3, rounds 1 to 8, played and ignored |
 
+`node tests/tour.js [stops]` is not a test but a photographer: it walks through the game and saves a picture of each kind of screen (`title r1 r9 boss build cards c2r8 c3r8 x1` and more, see the list in the file). `DIR=before` picks the folder under `tests/out/`, `SIZE=844x390` gives a phone. Use it before and after every visual change.
+
 Every test also fails on page errors and missing files. Screenshots land in `tests/out/`. The bots cannot die, so nothing here says whether the game is too hard or too easy.

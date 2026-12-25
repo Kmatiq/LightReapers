@@ -1,0 +1,95 @@
+# The story
+
+Canon is in `concept/storyn.md` and `concept/chapter3-story.md`. All spoken lines are in `concept/dialogue-full-game.md`. This file is about how to make people care and keep wondering.
+
+## The Ring of Twelve
+
+One picture runs through the whole game: a ring of twelve lights where the seventh burns gold.
+
+It is the docket: the twelve sowings the Compact planted. We are number seven. The player sees the ring for hours before anybody explains it.
+
+| No. | Docket says | How its light looks |
+|---|---|---|
+| 1 | Harvested, collector unknown | dark |
+| 2 | Growing | steady |
+| 3 | Growing | steady |
+| 4 | Harvested, filed, stored | dark, with a faint gold edge |
+| 5 | Growing | steady |
+| 6 | In harvest, overdue | flickering |
+| 7 | Us | gold, the brightest at first |
+| 8 | Planted | faint and small |
+| 9 | Harvested, collector unknown | dark |
+| 10 | In service | dim, cold blue |
+| 11 | No answer | too bright, and brighter every chapter |
+| 12 | Harvested, collector unknown | dark |
+
+Where it shows:
+
+- **The round counter.** Twelve rounds, twelve lights. Survive one and it lights up. Nobody comments on it.
+- **The rim of the gate**, from round 1, with the lamps as in the table.
+- **The vault floor, the Echo, the Court's great ring, the Granary.** Same ring, older or bigger each time.
+- **The title screen**, where the player relights it by playing.
+- **The sky.** Twelve real stars. One of them goes out while the player is watching.
+
+Each step answers one question and opens a larger one:
+
+1. What do they want? Light.
+2. Why from us? We were planted.
+3. Who else was planted? Eleven others. Look at the ring.
+4. What happened to them? Read the docket. Four are dark, and three of those have no name on the receipt.
+5. Who took them? The one that never answers.
+6. What does Eleven want? (The Appeals. Not built. Never answer this early.)
+
+Never explain the ring before chapter 2, round 6. Characters may notice it, argue about it, and be wrong.
+
+## How a beat is told
+
+Use the strongest form the moment can carry:
+
+1. **The player sees it happen** in the game: a star goes out, city lights die one by one, the gate stops pulsing.
+2. **A scene**: one painting, slow camera, two to four lines, a sound. For turning points only, about six per chapter.
+3. **Radio** during play: one or two lines. Never more than three people in a row.
+4. **A find**: a note or a mural that rewards looking.
+
+If a line describes what the player just saw, cut the line.
+
+## Round names and teasers
+
+Every round has a name, shown like a chapter title. Short, concrete, a little ominous: "First Light", "The Quiet", "Deleted Files".
+
+After each round, the build screen shows one line about what comes next. It should raise a question, not give orders. Good: "The gate has stopped pulsing. It has never done that." Bad: "Prepare for the boss."
+
+## Voices
+
+Read nearby lines first. Then check:
+
+- Would a tired person say this out loud on a radio?
+- Is there a concrete thing in it: a coffee machine, a coat, a number?
+- Can it lose three words?
+- Is it funny because of who says it, not because it is a joke?
+
+| Who | Sounds like |
+|---|---|
+| Lind | Weary, blunt. Says the kind thing last and quickly |
+| Rask (Vega) | Sarcastic, and counting heads all the time |
+| Saarinen | Precise. Guilt behind every sentence |
+| Sato | Technical, cheeky, distracted by the interesting part |
+| Osei | Calm. Jokes to steady others |
+| Hale | Practical. Beds, blood, time |
+| Volkova | Two words |
+| Berg | Nervous, says too much, notices the thing that matters |
+| MIMER | Dry. Fond of the pilot, would never say so |
+| Okoro | Grave, exact, now and then very dry |
+| Juno | Flippant, until it counts. Calls Vael "the Judge" |
+| Clerk, Vael | «ALL CAPS». The law, without anger |
+| Signal | ▚ broken caps ▞. Never threatens. States facts, like a farmer |
+
+Things that make a line feel machine-written, all of which the owner has sent back: neat threes, "not X but Y", speeches about hope, characters explaining the theme, everybody being witty in the same way, and naming the feeling instead of showing it.
+
+## Threads that may be used
+
+- The painter left one ship on the ground in the mural "The flight", dark, with its door open.
+- The cell on Triton: "We were Sowing Four. Ask them where we are now."
+- Maria and Ares-2: Lind's loss, Saarinen's guilt.
+- Three in, three out. Vega counts. When the count is wrong, it hurts.
+- The last lines of the whole game: "The queue's empty. What do we do now?" / "Leave a light on."

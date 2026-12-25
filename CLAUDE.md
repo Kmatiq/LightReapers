@@ -4,6 +4,8 @@ Browser game: a space defence roguelite with squad expeditions. Plain HTML, Java
 
 Live: https://kmatiq.github.io/LightReapers/ (the game) and `/prototyp.html` (the expedition engine on its own).
 
+The goal is a wow game: fun, beautiful, intriguing, hard to put down. Use the skill `.claude/skills/wow` for any work on how the game looks, sounds, reads or feels. It holds the art direction, the story thread and what is left to do.
+
 ## Working with the owner
 
 - Reply in the language of the owner's latest message (English or Swedish).
@@ -38,7 +40,9 @@ Live: https://kmatiq.github.io/LightReapers/ (the game) and `/prototyp.html` (th
 | `concept/dialogue-full-game.md` | All dialogue with triggers. Update it when lines change |
 | `concept/expedition-art-prompts.md` | Missing images and their prompts. Also `turret-art-prompts.md`, `sound-prompts.md` |
 | `concept/exp`, `skepp`, `torn`, `portratt`, `lore` | Art: expeditions, ships, turrets, portraits, story screens |
+| `concept/himmel` | Skies, planets, the Sun, fire, the gate: painted by the scripts in `tools`, not by hand. Credits in `CREDITS.txt` |
 | `concept/musik`, `ljud`, `vo`, `intro` | Music, sound effects, voices, intro |
+| `tools` | Python scripts (numpy, scipy, OpenCV, PIL) that paint `concept/himmel` |
 | `tests` | Bots, map checks and story checks |
 
 Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps them. Search by function name instead of reading them whole: they are large, with very long lines.
@@ -69,5 +73,5 @@ Run `node tests/run.js` (about two minutes; `tests/README.md` lists what each te
 - After map or mission changes: generate about 30 maps for each affected mission, and check that every room, objective and item can be reached.
 - After expedition changes: play each affected mission from landing to boarding with a bot, and at least one run of the others.
 - After changes to the handover: start the expedition from the game, finish it, and check the results screen, for each story variant.
-- Look at screenshots of anything visual.
+- Look at screenshots of anything visual. `node tests/tour.js` photographs every kind of screen, `SIZE=844x390` does it at phone size.
 - Bots can't judge difficulty. Say so, and ask the owner how it feels.
