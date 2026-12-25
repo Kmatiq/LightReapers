@@ -429,3 +429,8 @@ e1_r3 -> lore/  refs m_take, m_sowing, m_flee
   m_visitors_v11: right scene at last, red-haired woman left, three people with lamps going right. But it looks like a picture-book drawing, the lamps are light bulbs, and the three look seated or squat more than walking. m_visitors_v10: same, cruder figures.
   e1_r3_v5, v6: canvas is clean now, but the knife became a strap or clip and the writing is zigzag lines from the sketch. Not good. e1_r3_v3 and v4 have the better note, knife and lantern; painting out the scribbles on the canvas there is probably the shortest way.
 
+
+2026-12-26 00:45 set shipyard: starting ComfyUI, 9.1 GB RAM free
+2026-12-26 00:48 intro6 x2: done in 142s, 5.1 GB RAM free
+intro6 1 done
+    intro6 2 done
