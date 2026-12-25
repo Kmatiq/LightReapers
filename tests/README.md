@@ -16,6 +16,7 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | `murals.js` | Murals stay out of doorways, and open only when you stand in the circle with no enemies near |
 | `feedback.js` | Expeditions in fullscreen, the feedback button, radio pacing, when murals are noticed |
 | `handover.js` | Each expedition started from the game, and what comes back |
+| `menu.js [exp\|rounds]` | "Choose a mission": every expedition and round starts from it, the way back works, the saved run stays untouched |
 | `trial.js` | Chapter 2, rounds 10 to 12, and both verdicts |
 | `wild.js` | Chapter 3, rounds 1 to 8, played and ignored |
 

@@ -182,6 +182,13 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
 .mode .m-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.mode .m-act .btn{padding:9px 16px}
 .m1{--mc:255,181,71;background-image:url(intro/5.webp)}.m2{--mc:143,216,255;background-image:url(portratt/clerk.webp);background-position:center 22%}.m4{--mc:255,226,160;background-image:url(lore/m_sowing.webp)}.m4 .btn.primary{background:#ffe2a0;border-color:#ffe2a0;color:#1c1404}.m3{--mc:182,255,74;background-image:url(intro/8.webp)}
 .m2 .btn.primary{background:#8fd8ff;border-color:#8fd8ff;color:#06101c}.m3 .btn.primary{background:#b6ff4a;border-color:#b6ff4a;color:#0d1a04}
+.pk{width:min(1040px,100%)}.pk h4{margin:4px 0 0;font:700 .8rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:#ffd27a}
+.pk-ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.pk-ex article{position:relative;display:grid;align-content:end;gap:4px;min-height:190px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#0b0d22 center/cover no-repeat;overflow:hidden}
+.pk-ex article::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,7,20,.05),rgba(6,7,20,.6) 45%,rgba(6,7,20,.96))}.pk-ex article>*{position:relative}
+.pk-ex .rl{font:700 .72rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:#ffd27a}.pk-ex b{font-family:var(--display);font-size:1.1rem;color:#fff}.pk-ex small{color:#d0d4f2;line-height:1.35}
+.pk-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.pk-act .btn{padding:8px 12px}
+.pk-ch{display:grid;grid-template-columns:170px 1fr;gap:6px 12px;align-items:center}.pk-ch>span{font-weight:600}.pk-r{display:flex;flex-wrap:wrap;gap:6px}.pk-r .btn{min-width:44px;min-height:44px;padding:6px 8px;text-align:center}
+@media (max-width:860px){.pk-ex{grid-template-columns:repeat(2,minmax(0,1fr))}.pk-ex article{min-height:150px}}@media (max-width:560px){.pk-ch{grid-template-columns:1fr}}
 .t-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.tb-forge{border-color:#ffb547!important;color:#ffd27a;box-shadow:0 0 18px rgba(255,181,71,.25)}
 @media (max-width:720px){.title{justify-content:flex-start}.modes{grid-template-columns:1fr}.mode{min-height:150px}}
 .stage.short .modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stage.short .mode{min-height:0;padding:10px;gap:3px}.stage.short .mode p,.stage.short .t-tag{display:none}.stage.short .mode h3{font-size:1rem}.stage.short .mode .m-act .btn{padding:6px 10px}
@@ -427,7 +434,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <article class="mode m3"><span class="m-eye">Survival</span><h3>Thirty minutes</h3><p>No rounds, no breaks. Build on the fly and hold out.</p><span class="m-stat" id="survBest"></span>
             <div class="m-act"><button class="btn primary" id="survBtn" type="button">Play</button></div></article>
         </div>
-        <div class="t-bar" id="tbtns"><button class="btn tb-forge" id="forgeBtn" type="button">The Sunforge</button><button class="btn" id="hangarBtn" type="button">The hangar</button><button class="btn" id="introBtn" type="button">Intro</button></div>
+        <div class="t-bar" id="tbtns"><button class="btn" id="pickBtn" type="button">Choose a mission</button><button class="btn tb-forge" id="forgeBtn" type="button">The Sunforge</button><button class="btn" id="hangarBtn" type="button">The hangar</button><button class="btn" id="introBtn" type="button">Intro</button></div>
         <p class="hint">Computer: W A S D · Mobile: thumb controls · With sound</p>
         
       </div>
@@ -465,7 +472,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <p class="end-fallen" id="endFallen" hidden></p>
           <p id="endText"></p>
           <p class="cores" id="endCores"></p>
-          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">New run</button><button class="btn" id="endCheck" type="button" hidden>Try again</button><button class="btn" id="endForge" type="button">The Sunforge</button></div>
+          <div class="endbtns" id="endBtns"><button class="btn primary big" id="endRetry" type="button">New run</button><button class="btn" id="endCheck" type="button" hidden>Try again</button><button class="btn" id="endForge" type="button">The Sunforge</button><button class="btn" id="endMenu" type="button">Main menu</button></div>
         </div>
       </div>
       <div class="end" id="forge" hidden>
@@ -479,6 +486,13 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       </div>
       <div class="toast" id="toast" hidden></div>
       <div class="qb" id="qb" hidden><div class="qb-h"><b id="qbT"></b><small id="qbS"></small></div><div class="qb-row" id="qbRow"></div></div>
+      <div class="ov" id="pick" hidden><div class="ov-card pk" role="dialog" aria-labelledby="pkT">
+        <h3 id="pkT">Choose a mission</h3>
+        <p class="ov-sub">Play any part you like. Nothing here touches your saved run, and it gives no Sun cores.</p>
+        <h4>Expeditions</h4><div class="pk-ex" id="pkEx"></div>
+        <h4>Space rounds</h4><div id="pkCh" style="display:grid;gap:10px"></div>
+        <div class="ov-row"><button class="btn" id="pkBack" type="button">Back</button></div>
+      </div></div>
       <div class="ov" id="actOv" hidden><div class="ov-card">
         <p class="eyebrow" id="actEye">End of act 1</p><h3>What do we do with the outer worlds?</h3>
         <p class="ov-sub">The court is moving inward. Choose what happens to the worlds we still hold.</p>
@@ -526,7 +540,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
       <div class="ov" id="expEnd" hidden><div class="ov-card">
         <p class="eyebrow" id="eeEye">Expedition 1</p><h3 id="eeTitle">The expedition is home</h3>
         <ul class="ee-list" id="eeList"></ul>
-        <div class="ov-row"><button class="btn primary" id="eeGo" type="button">Back to Earth</button></div>
+        <div class="ov-row"><button class="btn primary" id="eeGo" type="button">Back to Earth</button><button class="btn" id="eeAgain" type="button" hidden>Play again</button></div>
       </div></div>
       <button class="menubtn" id="menuBtn" type="button" aria-label="Pause" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg></button>
       <button class="fb-btn" id="fbBtn" type="button">Feedback<b id="fbN" hidden></b></button>
@@ -548,6 +562,7 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
           <button class="btn" id="pmDlg" type="button">Dialogue: on</button>
           <button class="btn" id="pmVoice" type="button">Voices: on</button>
           <button class="btn" id="pmFull" type="button">Fullscreen</button>
+          <button class="btn" id="pmMenu" type="button">Main menu</button>
         </div>
       </div>
     </div>
@@ -1850,7 +1865,7 @@ const EN = {
 };
 const PL = s => EN[s] || s, CAP = x => x ? x[0].toUpperCase() + x.slice(1) : x;
 const ENP = [
-  [/^(.+): rensa rummet\.$/, "$1: clear the room."], [/^Tecken: (\d+) · Relik$/, "Signs: $1 · Relic"], [/^Tecken: (\d+)$/, "Signs: $1"], [/^Nytt tecken: (.+)$/, "New sign: $1"], [/^(.+) och (.+) kom inte hem från Mars\. Namnen sitter på minnesväggen nu\. Vi slåss för dem också\.$/, "$1 and $2 did not come home from Mars. Their names are on the memorial wall now. We fight for them too."], [/^(.+) kom inte hem från Mars\. Namnet sitter på minnesväggen nu\. Vi slåss för dem också\.$/, "$1 did not come home from Mars. The name is on the memorial wall now. We fight for them too."], [/^Nej! (.+) är borta\. Fortsätt framåt, vi sörjer sen\.$/, "No! $1 is gone. Keep moving, we grieve later."], [/^(.+) är nere! Rensa rummet så tar vi hand om (henne|honom)\.$/, "$1 is down! Clear the room and we'll take care of them."], [/^(.+) stupade i ruinerna\.$/, "$1 fell in the ruins."], [/^(.+) är skadad och missar nästa expedition\.$/, "$1 is injured and misses the next expedition."], [/^(.+) kom hem oskadd\.$/, "$1 came home unharmed."], [/^Jordskorpan: (\d+) %\.$/, "Earth's crust: $1%."], [/^RUNDA (\d+)\/12$/, "ROUND $1/12"], [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
+  [/^(.+): rensa rummet\.$/, "$1: clear the room."], [/^Tecken: (\d+) · Relik$/, "Signs: $1 · Relic"], [/^Tecken: (\d+)$/, "Signs: $1"], [/^Nytt tecken: (.+)$/, "New sign: $1"], [/^(.+) och (.+) kom inte hem från Mars\. Namnen sitter på minnesväggen nu\. Vi slåss för dem också\.$/, "$1 and $2 did not come home from Mars. Their names are on the memorial wall now. We fight for them too."], [/^(.+) kom inte hem från Mars\. Namnet sitter på minnesväggen nu\. Vi slåss för dem också\.$/, "$1 did not come home from Mars. The name is on the memorial wall now. We fight for them too."], [/^Nej! (.+) är borta\. Fortsätt framåt, vi sörjer sen\.$/, "No! $1 is gone. Keep moving, we grieve later."], [/^(.+) är nere! Rensa rummet så tar vi hand om (henne|honom)\.$/, "$1 is down! Clear the room and we'll take care of them."], [/^(.+) stupade i ruinerna\.$/, "$1 fell in the ruins."], [/^(.+) är skadad och missar nästa expedition\.$/, "$1 is injured and misses the next expedition."], [/^(.+) kom hem oskadd\.$/, "$1 came home unharmed."], [/^Jordskorpan: (\d+) %\.$/, "Earth's crust: $1%."], [/^RUNDA (\d+)\/(8|12)$/, "ROUND $1/$2"], [/^RUNDA (\d+)$/, 'ROUND $1'], [/^Stationerna går på (\d+) %$/, 'Stations run at $1%'], [/^Byt kort · (\d+) xeno$/, 'Reroll · $1 xeno'], [/^JORDEN · STRÖM (\d+) %$/, 'EARTH · POWER $1%'],
   [/^Drift \+(\d+) energi per runda$/, 'Upkeep +$1 energy per round'], [/^Drift nästa runda: (\d+) energi\. Du har (.+)\.$/, 'Upkeep next round: $1 energy. You have $2.'],
   [/^Drift nästa runda: (\d+) energi, men du har bara (.+)\. Stationerna går på (\d+) %\.$/, 'Upkeep next round: $1 energy, but you only have $2. Stations will run at $3%.'], [/^RUNDA (\d+)\/20$/, 'ROUND $1/20'], [/^Runda (\d+) klar$/, 'Round $1 complete'], [/^Starta runda (\d+)$/, 'Start round $1'], [/^Runda (\d+) ▸$/, 'Round $1 ▸'],
   [/^(\d+) hål öppnas samtidigt$/, '$1 rifts open at once'], [/^Nära (.+)\. Fiender om (\d+) sekunder\.$/, (m, a, b) => `Near ${PL(a)}. Enemies in ${b} seconds.`],
@@ -2029,7 +2044,7 @@ const SHIPS = {
   spoket:{ name:'The Ghost', role:'Control', rgb:'167,123,255', cost:350, play:true, cond:'Beat chapter 1: bring down the Mother in round 12.', abil:['Shadow: every dash hides you for 1.5 s, and you hit 40% harder right after', 'Q Gravity well, from level 5: pulls ships in, even slows the Mothers', 'E Phase jump, from level 10', 'Fast and fragile, quicker dash'], blurb:'Nobody will say where it came from. It is not on any shipyard list.' } };
 if (!Meta.d.ships) Meta.d.ships = { solsmeden:2 }; if (!Meta.d.ship || Meta.d.ships[Meta.d.ship] !== 2) Meta.d.ship = 'solsmeden';
 if ((Meta.d.best || 0) >= 7 && !Meta.d.ships.vaktaren) { Meta.d.ships.vaktaren = 1; Meta.d.newShip = 'vaktaren'; }
-function revealShip(id){ if (Meta.d.ships[id]) return false; Meta.d.ships[id] = 1; Meta.d.newShip = id; Meta.save(); const S = SHIPS[id];
+function revealShip(id){ if (Meta.d.ships[id] || (typeof game !== 'undefined' && game && game.noSave)) return false; Meta.d.ships[id] = 1; Meta.d.newShip = id; Meta.save(); const S = SHIPS[id];
   toast(S.play ? `New ship found: ${S.name}. Buy it in the hangar.` : `New ship found: ${S.name}. It is still being built.`); return true; }
 const UPG = [ ['hull', 'Förstärkt skrov', '+10 skrov per nivå.', [20, 35, 55, 80, 110]], ['battery', 'Solbatteri', 'Börja med 15 % mer solladdning per nivå.', [25, 45, 70]],
   ['weapon', 'Vapenfabrik', 'Låser upp ett nytt startvapen per nivå.', [30, 45, 60, 75, 90, 105, 120]], ['supply', 'Förrådslinjer', '+50 metall vid start per nivå.', [20, 35, 55, 80]],
@@ -4063,7 +4078,7 @@ class Sim {
       txt(ctx, fmtTime(T), pad + 14, pad + 53, 30, fin ? '#ff4f9a' : '#ffffff', 700); if (!fin) txt(ctx, calm ? fmtTime(35 - T % 300) : fmtTime(nx), pad + 202, pad + 52, 20, calm ? '#46e3c8' : '#ffb547', 700, 'right');
       bar(ctx, pad + 14, pad + 61, 188, 4, fin ? (this.boss ? 1 - this.finals.reduce((a, e) => a + e.hp, 0) / this.finals.reduce((a, e) => a + e.max, 0) : 1) : T / 1800, fin ? '#ff4f9a' : '#ffb547'); txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB); }
     else { panel(ctx, pad, pad, 216, 88); txt(ctx, 'RUNDA', pad + 14, pad + 21, 10.5, '#9ba2d0', 600); txt(ctx, this.bossRound ? 'BOSS' : 'KVAR', pad + 202, pad + 21, 10.5, '#9ba2d0', 600, 'right');
-    txt(ctx, String(r), pad + 14, pad + 53, 32, '#ffffff', 700); ctx.font = `700 32px ${FD}`; const rw = ctx.measureText(String(r)).width; txt(ctx, `/ ${LAST_ROUND}`, pad + 20 + rw, pad + 53, 15, '#9ba2d0', 600);
+    txt(ctx, String(r), pad + 14, pad + 53, 32, '#ffffff', 700); ctx.font = `700 32px ${FD}`; const rw = ctx.measureText(String(r)).width; txt(ctx, `/ ${this.chap === 3 ? CH3_LAST : LAST_ROUND}`, pad + 20 + rw, pad + 53, 15, '#9ba2d0', 600);
     txt(ctx, this.bossRound ? 'MODERN' : fmtTime(timeLeft), pad + 202, pad + 52, this.bossRound ? 16 : 22, this.bossRound ? '#ff4f9a' : '#ffb547', 700, 'right'); bar(ctx, pad + 14, pad + 61, 188, 4, this.bossRound ? (this.boss ? 1 - this.boss.hp / this.boss.max : 1) : this.phase === 'play' ? this.roundT / D : this.phase === 'intro' ? 0 : 1, this.bossRound ? '#ff4f9a' : '#ffb547');
     txt(ctx, this.statusLine(), pad + 14, pad + 79, 11, '#c9cdee', 500, 'left', FB); }
     const ew = Math.min(320, cw * 0.27), ex = cw / 2 - ew / 2; panel(ctx, ex - 12, pad, ew + 24, 48); if (this.ruling && this.phase === 'play') chip(ctx, cw / 2, pad + 56, 'COURT RULING · ' + RULINGS.find(x => x.id === this.ruling).sub, '#8fd8ff', 10);
@@ -4101,7 +4116,7 @@ class Sim {
   hudCompact(ctx, cw, ch, o){
     const h = this.hero, S = this.es, D = this.roundDur(this.round);
     bar(ctx, 0, 0, cw, 4, h.xp / h.xpNext, '#a77bff', 'rgba(255,255,255,0.08)');
-    if (this.mode === 'surv') { const T = this.survT || 0; txt(ctx, fmtTime(T), 10, 22, 13, T >= 1800 ? '#ff4f9a' : '#ffffff', 700); txt(ctx, T >= 1800 ? 'THE HARVEST' : this.survCalm() ? 'CALM' : `CALM IN ${fmtTime(300 - T % 300)}`, 10, 38, 11, this.survCalm() ? '#46e3c8' : '#ffb547', 700); } else { txt(ctx, `RUNDA ${this.round}/${LAST_ROUND}`, 10, 22, 12, '#ffffff', 700); txt(ctx, this.bossRound ? 'MODERN' : this.phase === 'clear' ? `${this.enemies.length} kvar` : fmtTime(this.phase === 'play' ? D - this.roundT : D), 10, 38, 12, this.bossRound ? '#ff4f9a' : '#ffb547', 700); }
+    if (this.mode === 'surv') { const T = this.survT || 0; txt(ctx, fmtTime(T), 10, 22, 13, T >= 1800 ? '#ff4f9a' : '#ffffff', 700); txt(ctx, T >= 1800 ? 'THE HARVEST' : this.survCalm() ? 'CALM' : `CALM IN ${fmtTime(300 - T % 300)}`, 10, 38, 11, this.survCalm() ? '#46e3c8' : '#ffb547', 700); } else { txt(ctx, `RUNDA ${this.round}/${this.chap === 3 ? CH3_LAST : LAST_ROUND}`, 10, 22, 12, '#ffffff', 700); txt(ctx, this.bossRound ? 'MODERN' : this.phase === 'clear' ? `${this.enemies.length} kvar` : fmtTime(this.phase === 'play' ? D - this.roundT : D), 10, 38, 12, this.bossRound ? '#ff4f9a' : '#ffb547', 700); }
     let wx = 10; for (const k of WEAPONS) { if (!this.W[k]) continue; icon2(ctx, k, wx + 6, 54, 5.5); wx += 15; }
     const ew = Math.min(130, cw * 0.32), ex = cw / 2 - ew / 2; txt(ctx, 'JORDEN', cw / 2, 18, 9, '#46e3c8', 600, 'center');
     if (S.shMax > 0) bar(ctx, ex, 23, ew, 3, S.sh / S.shMax, '#5aa0ff'); bar(ctx, ex, 28, ew, 5, S.hp / S.max, S.hp / S.max < 0.35 ? '#ff5d6c' : '#46e3c8');
@@ -4999,7 +5014,7 @@ function unfocus(){ game.buildFocus = null; game.selSlot = null; $('buildBack').
 /* new game */
 let lastSum = null, triedOnce = false;
 function wireGame(chap){ stage.classList.add('playing'); game = new Sim({ kind:'game', bal:BAL, chap:chap || 1 }); game.mainView = mainView; game.touch = isTouch;
-  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = showEnd; game.startExp = startExpedition; game.onQuick = showQuick; game.onJump = showJump; game.onAct = showAct; $('qb').hidden = true; }
+  game.onDialog = showDialog; game.onBoost = showBoost; game.onBuild = showBuild; game.onEnd = (won, st) => { showEnd(won, st); practiceEnd(); }; game.startExp = startExpedition; game.onQuick = showQuick; game.onJump = showJump; game.onAct = showAct; $('qb').hidden = true; }
 function saveRun(died){ if (!game || game.kind !== 'game' || game.noSave || game.mode === 'surv' || game.chap >= 2) return; const g = game;
   const snap = { v:1, round:g.round, W:g.W, hero:{ level:g.hero.level, xp:g.hero.xp, xpNext:g.hero.xpNext, max:g.hero.max }, res:g.res, built:g.built, reserves:g.reserves, rerollCost:g.rerollCost,
     banned:[...g.banned], lockedId:g.lockedId, flags:g.flags, kills:g.kills, q:g.qUnlocked, e:g.eUnlocked, charge:g.charge, es:{ hp:g.es.hp, max:g.es.max },
@@ -5082,7 +5097,7 @@ function renderQuick(){ const g = game, id = g && g.qb; if (!id) return; const s
 function quickPick(oid){ const g = game; if (!g || !g.qb) return; const m = g.build(g.qb, oid); if (m) { toast(m); Sound.play('build'); } $('qbRow').dataset.key = ''; renderQuick(); stage.focus({ preventScroll:true }); }
 $('tShips').addEventListener('click', () => { for (const id in SHIPS) if (SHIPS[id].play) Meta.d.ships[id] = 2; else if (!Meta.d.ships[id]) Meta.d.ships[id] = 1; Meta.save(); toast('All ships unlocked for testing'); });
 $('introBtn').addEventListener('click', () => { Sound.init(); playIntro(); });
-$('endRetry').addEventListener('click', () => { Sound.init(); if (lastMode === 'surv') startSurvival(); else if (lastMode === 'ch2') startChapter2(); else if (lastMode === 'ch3') startChapter3(); else newGame(true); });
+$('endRetry').addEventListener('click', () => { Sound.init(); if (game && game.replay) { game.replay(); return; } if (lastMode === 'surv') startSurvival(); else if (lastMode === 'ch2') startChapter2(); else if (lastMode === 'ch3') startChapter3(); else newGame(true); });
 $('endCheck').addEventListener('click', () => { loadRun(); });
 $('contBtn').addEventListener('click', () => { loadRun(); });
 $('forgeBtn').addEventListener('click', () => openForge()); $('endForge').addEventListener('click', () => openForge());
@@ -5231,8 +5246,8 @@ function showEnd(won, st){
   $('endStats').innerHTML = `<div><dt>${tr('Runda')}</dt><dd>${st.round}</dd></div><div><dt>${tr('Nivå')}</dt><dd>${st.level}</dd></div><div><dt>${tr('Nedskjutna')}</dt><dd>${fmtNum(st.kills)}</dd></div>`;
   $('endText').textContent = won ? tr(fl.sigil ? (fl.saarinenStays ? 'Saarinen stannade i valvet och stängde porten för alltid.' : 'Saarinen kom hem, men porten står på glänt.') : 'Modern är besegrad, men porten kan öppnas igen.') + ' ' + tr('Nästa kapitel: Domarna.') : tr('Använd solkärnorna i Solsmedjan för att bli starkare till nästa försök.');
   const g = game, rc = (g && g.runCores) || 0; $('endCores').textContent = tr(`+${rc} solkärnor den här omgången · totalt ${Meta.d.cores}`) + (g && g.retries ? ' ' + tr('(färre eftersom du försökte igen)') : '');
-  if (!lastEnd.done && g) { lastEnd.done = true; Meta.d.best = Math.max(Meta.d.best || 0, st.round); Meta.save(); if (won) clearRun(); else { const r = readRun(); if (r) { r.died = true; try { localStorage.setItem(RUN_KEY, JSON.stringify(r)); } catch (_) {} } } }
-  const r = readRun(), ch = $('endCheck'); ch.hidden = won || !r; if (r && !won) ch.textContent = tr(`Försök igen från runda ${r.round + 1} · färre solkärnor`); updTitleBtns();
+  if (!lastEnd.done && g && !g.noSave) { lastEnd.done = true; Meta.d.best = Math.max(Meta.d.best || 0, st.round); Meta.save(); if (won) clearRun(); else { const r = readRun(); if (r) { r.died = true; try { localStorage.setItem(RUN_KEY, JSON.stringify(r)); } catch (_) {} } } }
+  const r = readRun(), ch = $('endCheck'); ch.hidden = won || !r || !!(g && g.noSave); if (r && !won) ch.textContent = tr(`Försök igen från runda ${r.round + 1} · färre solkärnor`); updTitleBtns();
 }
 
 function showSurvEnd(won, st){ lastEnd = [won, st]; const M = Meta.d, t = Math.floor(st.time || 0), best = M.survBest || 0; if (!lastEnd.done) { lastEnd.done = true; M.survBest = Math.max(best, t); Meta.save(); }
@@ -5334,14 +5349,14 @@ function showSquad(){ sqPick = []; const grid = $('sqGrid'); grid.innerHTML = ''
     b.addEventListener('click', () => { const i = sqPick.indexOf(id); if (i >= 0) sqPick.splice(i, 1); else { if (sqPick.length >= 2) sqPick.shift(); sqPick.push(id); }
       grid.querySelectorAll('.sq[data-id]').forEach(x => x.setAttribute('aria-pressed', String(sqPick.includes(x.dataset.id)))); $('sqGo').disabled = sqPick.length < 1; Sound.play('ui'); });
     b.dataset.id = id; grid.appendChild(b); }
-  $('sqGo').textContent = n === 3 ? 'Land on Triton' : tr('Landa på Mars'); $('sqGo').disabled = true; buildEl.hidden = true; stage.classList.remove('building'); $('squad').hidden = false; }
+  $('sqGo').textContent = n === 3 ? 'Land on Triton' : tr('Landa på Mars'); $('sqGo').disabled = true; $('sqSkip').textContent = game.solo ? 'Back' : 'Send no one'; buildEl.hidden = true; stage.classList.remove('building'); $('squad').hidden = false; }
 $('sqGo').addEventListener('click', () => { $('squad').hidden = true; startExpedition(sqPick.slice()); });
-$('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (expNum() === 4) { game.flags.exp4 = true; game.say('okoro', 'Then the gate stays as it is. I hope we don\'t regret that.'); game.endAct1(); showBuild(lastSum); return; } if (expNum() === 3) { game.flags.exp3 = true; game.say('okoro', 'Then the archive stays frozen. We fight blind.'); } else if (expNum() === 2) { game.flags.exp2 = true; game.say('lind', 'Then the vault waits. We dance with what we brought.'); } else { game.flags.exp1 = true; game.say('lind', 'Then Saarinen sits tight a little longer. We need every warm body up here.'); } showBuild(lastSum); });
+$('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (game.solo) { toMenu(); openPick(); return; } if (expNum() === 4) { game.flags.exp4 = true; game.say('okoro', 'Then the gate stays as it is. I hope we don\'t regret that.'); game.endAct1(); showBuild(lastSum); return; } if (expNum() === 3) { game.flags.exp3 = true; game.say('okoro', 'Then the archive stays frozen. We fight blind.'); } else if (expNum() === 2) { game.flags.exp2 = true; game.say('lind', 'Then the vault waits. We dance with what we brought.'); } else { game.flags.exp1 = true; game.say('lind', 'Then Saarinen sits tight a little longer. We need every warm body up here.'); } showBuild(lastSum); });
 /* Expeditions 1 and 2 run on the new expedition engine as its own page laid over the game; it hands the result back with postMessage */
 let expFrame = null;
 /* the frame lives inside the stage: in fullscreen only the stage and what is in it can be seen */
 function startNewExp(squad){ const g = game; let pw = 0; for (const t of g.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (g.station) pw += 1.5;
-  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round), saar:g.flags.saarinenSaved ? '1' : '0', fallen:(g.fallen || []).length ? g.fallen[g.fallen.length - 1].name.split(' ')[0] : '', ai:g.flags.mimerGone ? 'okoro' : 'mimer', stays:g.past && g.past.stays ? '1' : '0', dug:g.dug ? '1' : '0' });
+  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(g.solo ? 0.0004 : 0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round), saar:g.flags.saarinenSaved ? '1' : '0', fallen:(g.fallen || []).length ? g.fallen[g.fallen.length - 1].name.split(' ')[0] : '', ai:g.flags.mimerGone ? 'okoro' : 'mimer', stays:g.past && g.past.stays ? '1' : '0', dug:g.dug ? '1' : '0' });
   const page = /galaxy-defence-koncept\.html$/.test(location.pathname) ? 'prototyp-expedition.html' : 'prototyp.html';
   g.phase = 'expedition'; g.exp = null; g.selSlot = null; g.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   expFrame = document.createElement('iframe'); expFrame.src = `${page}?${q}`; expFrame.title = 'Expedition'; expFrame.setAttribute('allow', 'autoplay; fullscreen'); expFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000';
@@ -5352,7 +5367,7 @@ function endNewExp(d){ const g = game; g.es.hp = clamp(+d.es || 0, 0, 1) * g.es.
   const kind = d.kind === 'done' ? 'done' : d.kind === 'earth' ? 'earth' : d.kind === 'abort' ? 'abort' : 'leader';
   const n = d.n || 1, ex = { n, kind, decoded:d.decoded, relic:!!d.relic, sigil:!!d.sigil, stays:!!d.stays, core:!!d.core, bossDead:!!d.bossDead, closed:!!d.closed, stays4:!!d.stays4, seal:!!d.seal, rescued:[...(d.saarinen ? ['saarinen'] : []), ...(d.berg ? ['berg'] : [])], roomAt:() => null,
     squad:[{ id:'rask', name:n >= 3 ? 'Juno Rask' : 'Vega Rask', down:kind === 'leader' }, ...(d.squad || []).map(m => { const R = (n >= 3 ? RECRUITS2 : RECRUITS)[m.id] || {}; return { id:m.id, name:R.name || m.id, role:R.role || '', dead:!!m.dead, down:!!m.down, kills:m.kills || 0, diedIn:m.room || '' }; })] };
-  endExpedition(ex); }
+  endExpedition(ex); soloEnd(); }
 function startExpedition(squad){ if (expNum() <= 4) { startNewExp(squad); return; } cv.style.cursor = 'none'; const ex = new Expedition(game, squad, expNum()); game.exp = ex; game.phase = 'expedition'; game.selSlot = null; game.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   ex.onDecode = showDecode; ex.onWarn = showExpWarn; ex.onEnd = endExpedition; ex.onChoice = showChoice; ex.onMural = showMural; Sound.play('build'); stage.focus({ preventScroll:true }); }
 /* the inscription: match the wall's glyphs to the ones found on the way */
@@ -5442,7 +5457,7 @@ function endExpedition2(ex, li, ok){ const g = game, f = g.flags, saved = ok && 
   g.addCores((ok ? 10 : 0) + (ex.decoded ? 5 : 0) + (saved ? 5 : 0));
   f.exp2 = true; g.exp = null; g.phase = 'build'; $('eeEye').textContent = tr('Expedition 2');
   $('eeTitle').textContent = tr(ok ? 'Expeditionen är hemma' : ex.kind === 'abort' ? 'Expeditionen avbröts' : 'Kapten Rask föll'); $('eeList').innerHTML = li.map(([c, t]) => `<li class="${c}">${tr(t)}</li>`).join(''); $('expEnd').hidden = false; }
-$('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; if (game && game.chap === 3 && game.flags.exp4) game.endAct1(); showBuild(lastSum); stage.focus({ preventScroll:true }); });
+$('eeGo').addEventListener('click', () => { $('expEnd').hidden = true; if (game && game.solo) { toMenu(); openPick(); return; } if (game && game.chap === 3 && game.flags.exp4) game.endAct1(); showBuild(lastSum); stage.focus({ preventScroll:true }); });
 
 /* ---------- intro theme: a synth score in D minor that changes with every shot
    layers: choir pad (formant-filtered saws), theremin-like lead with the main motif, glass arpeggio, gongs, strings, organ ostinato, heartbeat, final hit ---------- */
@@ -5553,6 +5568,39 @@ $('intro').addEventListener('click', e => { if (!inS || e.target.closest('#inSki
 $('inSkip').addEventListener('click', e => { e.stopPropagation(); endIntro(); });
 document.addEventListener('keydown', e => { if (!inS) return; if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endIntro(); } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); if (inS.typing) inS.full(); else nextShot(); } }, true);
 $('tIntro').addEventListener('click', () => { Sound.init(); playIntro(); stage.scrollIntoView({ block:'nearest' }); });
+/* ---------- the mission menu: any expedition or space round, outside the saved run ---------- */
+const PK_EX = [[1, 'Chapter 1', 'The Landing', 'Find Dr. Saarinen in the ruins under Tharsis.', 'lore/m_take.webp'], [2, 'Chapter 1', 'The Vault', 'Go back down for the seal.', 'lore/m_flee.webp'], [3, 'Chapter 2', 'Triton', 'Break into the court archive under the ice.', 'lore/e3_docket.webp'], [4, 'Chapter 3', 'The Singing Seal', 'Shut the gate on Mars, with or without Dr. Saarinen.', 'lore/e4_order.webp']];
+const PK_CH = [[1, 'The Gate on Mars', LAST_ROUND], [2, 'The Judges', LAST_ROUND], [3, 'Grown Wild', CH3_LAST]];
+$('pkEx').innerHTML = PK_EX.map(([n, ch, name, text, img]) => `<article style="background-image:url(${img})"><span class="rl">${ch}</span><b>${name}</b><small>${text}</small><div class="pk-act">${n === 4 ? '<button class="btn primary" type="button" data-ex="4" data-stays="1">With Saarinen</button><button class="btn" type="button" data-ex="4" data-stays="0">Without</button>' : `<button class="btn primary" type="button" data-ex="${n}">Play</button>`}</div></article>`).join('');
+$('pkCh').innerHTML = PK_CH.map(([c, name, last]) => `<div class="pk-ch"><span>Chapter ${c}: ${name}</span><div class="pk-r">${Array.from({ length:last }, (_, i) => `<button class="btn" type="button" data-ch="${c}" data-r="${i + 1}" aria-label="Chapter ${c}, round ${i + 1}">${i + 1}</button>`).join('')}</div></div>`).join('');
+$('pkEx').querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => playExp(+b.dataset.ex, b.dataset.stays === '1')));
+$('pkCh').querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => playRound(+b.dataset.ch, +b.dataset.r)));
+function openPick(){ Sound.play('ui'); $('pick').hidden = false; $('pick').scrollTop = 0; }
+$('pickBtn').addEventListener('click', () => { Sound.init(); openPick(); }); $('pkBack').addEventListener('click', () => { $('pick').hidden = true; Sound.play('ui'); });
+/* back to the start screen from anywhere; a story run is already saved at its last build phase */
+function toMenu(){ if (paused) togglePause(); if (expFrame) { expFrame.remove(); expFrame = null; if (Sound.master) Sound.master.gain.value = Sound.on ? 0.55 : 0; } showDialog(null); game = null; cv.style.cursor = '';
+  for (const id of ['boost', 'build', 'end', 'forge', 'actOv', 'hangar', 'squad', 'decode', 'expWarn', 'memorial', 'choice', 'expEnd', 'qb', 'mCard', 'pick', 'pmenu']) $(id).hidden = true;
+  stage.classList.remove('building', 'playing', 'inexp', 'talking'); keys.clear(); $('title').hidden = false; updTitleBtns(); }
+$('endMenu').addEventListener('click', () => { Sound.play('ui'); toMenu(); });
+{ const b = $('pmMenu'); let armed = 0; const off = () => { armed = 0; b.textContent = 'Main menu'; };
+  b.addEventListener('click', () => { if (!armed && game && !game.noSave) { b.textContent = game.chap === 1 && game.mode !== 'surv' ? 'Leave? This round starts over' : 'Leave? This run is not saved'; armed = setTimeout(off, 4000); return; } clearTimeout(armed); off(); Sound.play('ui'); toMenu(); }); }
+/* a clean game of the right chapter, with the story so far filled in as if it had gone well */
+function freshGame(chap, n){ Sound.init(); if (paused) togglePause(); for (const id of ['pick', 'title', 'end', 'forge', 'boost', 'expEnd']) $(id).hidden = true; wireGame(chap); const g = game, f = g.flags; g.noSave = true; g.bal = Object.assign({}, chap === 1 ? STORY_BAL : CH2_BAL); g.skipTut = true; g.applyMeta(); g.introView = false; f.build1 = 1;
+  const c1 = Meta.d.ch1end || { stays:true };
+  if (chap === 1) { f.exp1 = n > 3; f.exp2 = n > 7; if (n > 3) { f.exp1ok = f.saarinenSaved = g.recruitsBerg = true; g.know = { sun:true }; } if (n > 7) { f.sigil = true; f.saarinenStays = !!c1.stays; } }
+  if (chap === 2) { g.setupChapter2(); if (n > 3) { f.exp3 = f.core = f.seeRuling = true; } if (n > 4) g.applyAct(0, 'hold'); if (n > 6) g.applyHearing('refuse'); if (n > 8) g.applyAct(1, 'hold'); }
+  if (chap === 3) { g.setupChapter3(); if (n > 1) g.counted = 6; if (n > 2) { f.docketWhole = 1; f.mimerGone = 0; } if (n > 4) f.exp4 = f.marsClosed = true; if (n > 5) f.docketRead = f.four = 1; if (n > 6) { f.filed = 1; if (g.past.free) g.watch = 0; } if (n > 7) f.trailFound = 1; }
+  return g; }
+function playExp(n, stays){ const g = freshGame([1, 1, 2, 3][n - 1], [3, 7, 3, 4][n - 1]); g.solo = n; g.replay = () => playExp(n, stays); g.round = [3, 7, 3, 4][n - 1]; g.phase = 'build'; if (n === 4) g.past.stays = stays; lastSum = null; g.buildZoom = fitBuildZoom(); showSquad(); }
+function playRound(chap, n){ const g = freshGame(chap, n), h = g.hero; g.replay = () => playRound(chap, n);
+  const lv = [1, 1, 4, 6, 8, 10, 12, 13, 15, 16, 18, 19, 21][n]; while (h.level < lv) { h.level++; h.xpNext = Math.round(h.xpNext * 1.2 + 8); const ch = g.pickChoices('level'), pick = ch.find(b => b.kind === 'weapon' && g.W[b.id] > 0) || ch.find(b => b.kind === 'weapon') || ch[0]; g.applyBoost(pick); } h.xp = 0;
+  g.qUnlocked = h.level >= 5; g.eUnlocked = h.level >= 10; h.hp = h.max; g.es.hp = g.es.max; g.charge = 60; const k = n - 1;
+  if (chap === 1) { g.res.metal = Math.max(g.res.metal, 150 + 140 * k); g.res.energy = Math.max(g.res.energy, 60 + 50 * k); g.res.xeno = Math.max(g.res.xeno, 10 * k); } else { g.res.metal += 140 * k; g.res.energy += 60 * k; g.res.xeno += 10 * k; }
+  g.round = k; g.phase = 'build'; g.overlay = null; showBuild(null); stage.focus({ preventScroll:true }); }
+/* the results of an expedition on its own: no talk of supplies or the next expedition */
+function soloEnd(){ const s = !!(game && game.solo); $('eeAgain').hidden = !s; $('eeGo').textContent = s ? 'Choose another' : 'Back to Earth'; if (!s) return; for (const li of [...$('eeList').children]) { if (/\+\d+ metal|crust/i.test(li.textContent)) li.remove(); else if (/next expedition/i.test(li.textContent) && li.className === 'bad') li.textContent = li.textContent.split(' ').slice(0, 2).join(' ') + ' came home wounded.'; else if (/evidence/.test(li.textContent)) li.textContent = li.textContent.split(/: \+1|\. \+1/)[0].replace(/\.?$/, '.'); } }
+$('eeAgain').addEventListener('click', () => { $('expEnd').hidden = true; if (game && game.replay) game.replay(); });
+function practiceEnd(){ const p = !!(game && game.replay); $('endForge').hidden = p; if (!p) return; $('endRetry').textContent = 'Try again'; $('endCores').textContent = 'Played from the mission menu. Your saved run is untouched.'; }
 /* test tools */
 const needGame = () => { if (!game || game.phase === 'over' || game.phase === 'won') { toast('Starta spelet först'); return false; } return true; };
 $('tEnd').addEventListener('click', () => { if (!needGame()) return; if (game.phase !== 'play' && game.phase !== 'clear') { toast('Det går bara under en runda'); return; } for (const e of game.enemies) e.dead = true; game.enemies.length = 0; game.boss = null; game.bossBoom = null; game.plan = []; game.bossRound = false; game.phase = 'clear'; });
