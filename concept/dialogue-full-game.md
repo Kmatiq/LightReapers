@@ -38,6 +38,15 @@ Every spoken line in the game, in roughly the order you meet them. This is the t
 | S-08 | Signal | ▚▞ HARVEST ▚ BEGUN ▞▚ | The first enemies come through the gate (Chapter 1) |
 | S-09 | Clerk | «THE COURT HAS ARRIVED. THE DEFENDANT WILL REMAIN WHERE IT IS.» | The first enemies arrive (Chapter 2) |
 
+The line under the logo on the title screen follows the story. Nobody says it.
+
+| # | Line | Shown |
+|---|---|---|
+| S-10 | They come for the light. | From the start |
+| S-11 | Something answered. | After Chapter 1 |
+| S-12 | Somebody check on Mars. | After Chapter 2 |
+| S-13 | Stored. Not dead. Stored. | After act 2 of Chapter 3 |
+
 ## 2. Tutorial lines (each said once, the first time something happens)
 
 | # | Who | Line | Trigger |

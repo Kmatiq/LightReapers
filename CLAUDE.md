@@ -55,6 +55,7 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 - Murals: the squad comments, then the player stands in a circle with no enemies near, and only then the picture opens (`openLore`). They must not open from afar or stick out into hallways.
 - The expedition frame must stay inside `#stage`, or it is invisible in fullscreen.
 - The Feedback button (`Feed`) saves the last five seconds, the state and a note as one picture on the player's device. When the owner sends such pictures, the map number in them can be replayed with `window.__seed`.
+- The title screen is the `Title` object in the main game: one painted night Earth (`tools/titel.py`) with a sunrise, ships and a wave that puts the lamps out drawn on top. The stage fills the whole window; everything else on the page lies below it. The big button does the next sensible thing (`nextStep`).
 - "Choose a mission" on the title screen (`openPick`, `playExp`, `playRound`) starts any expedition or round. Those games have `noSave` and never touch the saved run. A new expedition or chapter goes into `PK_EX` / `PK_CH`, and new story flags into `freshGame`.
 - The test buttons under the game ("Test mode") are older shortcuts that the tests still use.
 
