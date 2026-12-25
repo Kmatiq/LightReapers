@@ -7,7 +7,7 @@ A round should breathe: calm, build-up, storm, relief. Silence and space are par
 | Beat | What happens |
 |---|---|
 | Opening | The camera starts wide on Earth and glides down to the ship. The round's name fades in and out. About three seconds, and the player can already fly |
-| First contact | The gate's heartbeat quickens a second or two before ships come through |
+| First contact | An empty sky for almost four seconds. The gate's heart beats faster and faster, light swells from its direction, and then they are there. The Court knocks three times instead and lets the silence do the rest |
 | Middle | One thing worth leaving Earth for: a comet, a wreck, an elite, a convoy |
 | Peak | Music opens up fully. The biggest wave has a shape: a wall, a spiral, a pincer |
 | Last kill | Time slows, sound drops away, a slow zoom, then one big release |
@@ -43,6 +43,8 @@ When the chain breaks, the notes fall quietly. Never punish, only celebrate.
 - **After a win:** what it gave, and what it unlocked or how close the next unlock is.
 - **After a loss:** no blame. Show the ring with the lamps they lit, the best moment of the run in one line, and the two things that were nearly within reach. The button to go again is the biggest thing on the screen and answers at once.
 - **Between runs:** the title screen changes with what the player has done.
+- **Closing the game costs at most the round being played.** Every chapter keeps its own run, with what was built, and a finished expedition counts even if the results were never read. The title screen says where each run stands. A player who loses an evening to a closed tab does not come back.
+- **The dead are remembered by name**, in the next round and on the wall, with the right face and the right place. Never a line that could be about anybody.
 
 ## Things to chase
 
@@ -59,6 +61,7 @@ Everything lives in one block in the main game, right before the comment "Expedi
 | React to where the player flies or how it goes | add a line in `notice` |
 | Remember something for the end screen | `moment(score, text)`: only the highest score is kept |
 | Mark a reward | `kindle` shows the pattern: word, two thin rings (`'halo'`), sparks, sound, solar charge |
+| Warn that something is coming | `BEATS` and `firstContact` for the start of a round. `this.gk = 1` makes the gate, and its mark at the edge of the screen, swell once; `Sound.gate(n)` and `Sound.knock(n)` are the heart and the gavel |
 | Move the camera | `lens()` for how close, `op` for the opening move, `fin` for the last kill. The film ending is in `cam` under `won` and `over` |
 | Change the mood of the music | `danger` (0 to 1) opens the filter in `Music.tone()`, `Music.dip(level, seconds)` ducks it |
 | Change Earth | `lampNow()` for the lamps, `burnNow()` for soot and fire |

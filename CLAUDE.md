@@ -60,6 +60,7 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 - Films and scenes: each chapter opens with a film (`FILMS`, `playIntro`, `withFilm`) the first time it is started. A line of dialogue can carry a painting that fills the screen behind it: `say(who, text, { pic })`, or a row in `SCENES` for the talk at the start of a round. The pictures `c*_*.webp` in `concept/intro` are made by `tools/film.py`; the owner may paint over them under the same names.
 - The title screen is the `Title` object in the main game: one painted night Earth (`tools/titel.py`) with a sunrise, ships and a wave that puts the lamps out drawn on top. The stage fills the whole window; everything else on the page lies below it. The big button does the next sensible thing (`nextStep`).
 - "Choose a mission" on the title screen (`openPick`, `playExp`, `playRound`) starts any expedition or round. Those games have `noSave` and never touch the saved run. A new expedition or chapter goes into `PK_EX` / `PK_CH`, and new story flags into `freshGame`.
+- Runs are saved between rounds, one per chapter (`saveRun`, `loadRun`), also when the page is hidden (`keepRun`) and as soon as an expedition ends. A new field that must last from round to round goes into `saveRun` and `loadRun`, or for chapters 2 and 3 into `CARRY` (the run) or `HELD` (each world). `tests/save.js` compares everything before and after and names what was forgotten.
 - The test buttons under the game ("Test mode") are older shortcuts that the tests still use.
 
 ## Adding art
@@ -71,7 +72,7 @@ Both HTML files are fragments without `<html>` or `<body>`; the workflow wraps t
 
 ## Checks before pushing
 
-Run `node tests/run.js` (about two minutes; `tests/README.md` lists what each test covers). It wraps the pages the way the workflow does. `window.__P` in the expedition engine exposes state, and `tests/lib.js` adds handles into the main game. Add or update a test when the rules change.
+Run `node tests/run.js` (about five minutes, so run it in the background; `tests/README.md` lists what each test covers). It wraps the pages the way the workflow does. `window.__P` in the expedition engine exposes state, and `tests/lib.js` adds handles into the main game. Add or update a test when the rules change.
 
 - Both scripts parse, and there are no page errors or 404s.
 - After map or mission changes: generate about 30 maps for each affected mission, and check that every room, objective and item can be reached.

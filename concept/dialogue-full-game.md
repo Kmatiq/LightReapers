@@ -169,7 +169,7 @@ Story lines play at the start of each round.
 | C1-73 | Lind | It had us dead to rights. Why'd it let go? | Same event |
 | C1-74 | Saarinen | Because we're not ready. It wants us stronger. That's how you farm. | Same event |
 | C1-75 | Rask | Fine. Then we grow bigger thorns. | Same event |
-| C1-76 | Lind | *(Name)* didn't make it back from Mars. Their name's on the wall now. Make it count, Smith. | The round after a squad member died on an expedition |
+| C1-76 | Lind | *(Name)* didn't make it back from Mars. Their name's on the wall now. Make it count, Smith. | The round after a squad member died on Expedition 1 or 2 |
 | C1-77 | Saarinen | The seal's tuned! Her shield is gone for good. Hit her, Smith! *(if not fully tuned: "The seal's answering, but it's unstable! Her shield's down. Don't waste it!")* | Boss fight: the Tharsis seal hits the Mother |
 | C1-78 | Rask | You heard the doctor, Smith. Empty the magazines! | Right after C1-77 |
 | C1-79 | Lind | The Mother's down. Hell of a shot, Smith. | You kill the Mother (the boss) |
@@ -257,6 +257,7 @@ Story lines play at the start of each round.
 | C2-46 | Clerk | «THE COURT ACCEPTS. THE MATTER OF THE DEFENDANT IS ADJOURNED, NOT CLOSED.» | End-of-act choice: you surrender the worlds |
 | C2-47 | Clerk | «CONTEMPT OF COURT IS ENTERED INTO THE RECORD.» | End-of-act choice: you defy the court |
 | C2-48 | Okoro | Good. Make sure they spell it right. | After C2-47 |
+| C2-49 | Okoro | We left *(Name)* on Triton. Nobody in the mess will sit in that chair. No more empty ones, Smith. *(several: We left (Name) and (Name) on Triton. Nobody in the mess will sit in those chairs.)* | The round after a squad member died on Triton |
 
 ---
 
@@ -616,6 +617,7 @@ The five story pages (*The visitors*, *On top of the crates*, *Recording*, *Last
 | C3-30 | Signal | ▚ THE CROP ▞ IS AT ▚ THE DOOR ▞ | The first lock breaks |
 | C3-31 | Juno | It's open. Funny. I was hoping it would take longer. | The last lock breaks |
 | C3-32 | Okoro, Juno | Rask. Get inside that thing. Find out what we're dealing with before we decide what to do with it. / Three in, three out. And then we talk about everyone else who's in there. | End of act 2 |
+| C3-33 | Okoro | *(Name)* is still under Tharsis. I've started the letter home four times. Give me something to put in it, Smith. *(several: (Name) and (Name) are still under Tharsis. I've started the letters home four times.)* | The round after a squad member died on Expedition 4 |
 
 **The docket, as shown under Vael's ship:** 1 HARVESTED. COLLECTOR UNKNOWN. · 2 GROWING. · 3 GROWING. · 4 HARVESTED. FILED. STORED. · 5 GROWING. · 6 IN HARVEST. OVERDUE. · 7 RELEASED. *(or ADJOURNED.)* · 8 PLANTED. · 9 HARVESTED. COLLECTOR UNKNOWN. · 10 IN SERVICE. · 11 NO ANSWER. · 12 HARVESTED. COLLECTOR UNKNOWN. One, Nine and Twelve are the ones Sowing Eleven took (see The Appeals in `chapter3-story.md`).
 

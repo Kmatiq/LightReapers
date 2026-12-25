@@ -90,4 +90,5 @@ Keep this list honest. Update it in the same commit as the work.
 | Moments: round cards, chain of light, comet, last kill, camera, music filter, radio, film ending | done, first version |
 | Round names, teasers, Earth's lamps, the twelve stars, the lamp in Lagos | done, first version |
 | Films for chapters 2 and 3, paintings behind the big scenes, the bench at the hearing | done, first version |
+| A saved run for every chapter, the memorial wall for both crews | done |
 | Expedition 5 and "The Appeals" | wait until the owner says go |
