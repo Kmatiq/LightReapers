@@ -63,3 +63,14 @@ One picture, one name, one button. Earth asleep with its city lights on, the Sun
 - Walls stand up. They lean away from the middle of the screen, dark on top, lit on the face that sees the lamp.
 - Landing sites are the first thing you see of a new world, so give them a horizon feeling: low sun, long shadows, rocks, tracks, dust blowing past, a shadow shaped like the ship.
 - Mars is rust and teal. Triton is blue white with black cracks. They must never look like the same place in another tint.
+
+How it is drawn now (`concept/prototyp-expedition.html`), in this order:
+
+1. **Floor** from painted chunks (`chunk`), with cracks, contact shadows and carvings baked in.
+2. **Landing site** from pictures made by `tools/mark.py` (`land`, `topPic`), under a low sun. `SUN` in the engine and the light in the script must point the same way.
+3. **Things with height**: pillars, gates and walls lean away from the middle of the screen (`rise`, `drawWalls`, `RISE`).
+4. **Light** (`drawLight`): one picture a third of the screen's size, multiplied over everything. Rays stop at walls, closed gates and tall props (`sight`, `fan`). Lamps and fires that don't move are baked once (`stillLight`). Creatures throw their own outline as a shadow (`throwShadow`).
+5. **Haze** (`drawHaze`): mist and the lamp's beam, made small and laid over the frame once. Skipped when `lean()` says the device is weak.
+6. **What shines by itself**: muzzle flashes, eyes, crystals, the lamps of the Ring of Twelve.
+
+To add a light, call `lite` or `add` inside `drawLight`. Do not paint a glow on the floor: a glow brightens the air, a light shows the stone.

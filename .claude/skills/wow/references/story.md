@@ -27,7 +27,8 @@ Where it shows:
 
 - **The round counter.** Twelve rounds, twelve lights. Survive one and it lights up. Nobody comments on it.
 - **The rim of the gate**, from round 1, with the lamps as in the table.
-- **The vault floor, the Echo, the Court's great ring, the Granary.** Same ring, older or bigger each time.
+- **The vault floor (expeditions 2 and 4) and the archive on Triton.** The ring is cut into the floor. When the squad walks in, the lamps wake one by one, clockwise, each with its own note. The dead ones only click. Number eleven is brighter in every later expedition.
+- **The Granary.** The biggest one, still to be built.
 - **The title screen**, where the player relights it by playing.
 - **The sky.** Twelve real stars. One of them goes out while the player is watching.
 

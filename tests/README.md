@@ -12,7 +12,7 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | Test | Checks |
 |---|---|
 | `maps.js <mission> [count]` | Random maps: every room, objective and item can be reached |
-| `bot.js <mission> [runs] [seeds]` | A bot plays a mission from landing to boarding |
+| `bot.js <mission> [runs] [seeds]` | A bot plays a mission from landing to boarding. The Ring of Twelve must wake on the way in missions 2 to 4 |
 | `murals.js` | Murals stay out of doorways, and open only when you stand in the circle with no enemies near |
 | `feedback.js` | Expeditions in fullscreen, the feedback button, radio pacing, when murals are noticed |
 | `handover.js` | Each expedition started from the game, and what comes back |

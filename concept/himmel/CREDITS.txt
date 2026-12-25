@@ -3,3 +3,4 @@ Pictures in this folder are painted by the scripts in tools/.
 The two pictures of Earth (the globe in the game and the night side on the title screen) use free map data. The coastlines come from Natural Earth (public domain, naturalearthdata.com), by way of the npm package world-atlas (ISC licence).
 The city lights are placed with GeoNames data (geonames.org), by way of the npm package cities.json, licensed under Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0). The places were turned into points of light.
 Everything else is made from noise and mathematics.
+The landing sites of the expeditions (mark_mars*, mark_triton*) and the mist (dis.webp) are made by tools/mark.py the same way.

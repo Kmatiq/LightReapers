@@ -86,7 +86,7 @@ Keep this list honest. Update it in the same commit as the work.
 | Space: skies, Sun, planets, crisp ships, light on ships | done, first version |
 | Space: shots, explosions, hero, labels, glass panels, round dial | done, first version |
 | Title screen: dawn over Europe, the blackout wave, the ring of lamps | done, first version |
-| Expeditions: lamp shadows, wall height, landing sites | planned |
+| Expeditions: lamp shadows, wall height, landing sites, mist, the Ring of Twelve in the floor | done, first version |
 | Moments, camera, music, end screen | planned |
 | Ring of Twelve, round names, teasers, story scenes | planned |
 | Expedition 5 and "The Appeals" | wait until the owner says go |
