@@ -459,3 +459,6 @@ intro1 1 done
 2026-12-26 01:36 intro8b x2: done in 180s, 6.4 GB RAM free
 intro8b 1 done
     intro8b 2 done
+
+2026-12-26 01:36 notes: intro8b (title, stronger light and flames, scripts/title2.py) replaces intro8. v2 is the pick: cleaner round core, bright flames, right ship. v1 is close, heavier flames and a little teal along the nose. Small flaw in both: a thin dark, slightly rough outline in places. Owner has not chosen yet.
+
