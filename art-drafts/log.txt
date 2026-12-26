@@ -439,3 +439,8 @@ intro6 1 done
 2026-12-26 01:17 intro8 x2: done in 123s, 6.8 GB RAM free
 intro8 1 done
     intro8 2 done
+
+2026-12-26 01:17 set earth: starting ComfyUI, 9.2 GB RAM free
+2026-12-26 01:18 intro1 x2: done in 70s, 6.5 GB RAM free
+intro1 1 done
+    intro1 2 done
