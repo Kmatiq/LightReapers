@@ -21,7 +21,7 @@ def make(c,n,i):
         im,m=C.ship6(p); return paint(c,im,m,(230,203,1465,893),SHIP+", parked on three landing legs on a lunar landing pad, soft shadow under it, cold floodlight",", people, tail fin, gun turret, solar panels, extra engines",.36,s+1,n+"_b")
     if n=="intro8":
         p,m=C.plate8(); p=paint(c,p,m,full,"bright warm sun glare in deep space, dark teal and rust orange nebula, soft light rays, stars",", ship, planet, trails",.5,s,n+"_a")
-        im,m=C.ship8(p); return paint(c,im,m,(100,170,1300,840),SHIP+", flying through space towards a planet, seen from behind and above, two bright orange engine flames, warm rim light",", tail fins, extra engines, gun turret",.36,s+1,n+"_b")
+        im,m=C.ship8(p); return paint(c,im,m,(100,170,1300,840),SHIP+", flying through space towards a planet, seen from behind and above, two bright orange engine flames, warm rim light",", tail fins, extra engines, gun turret, writing on the wing",.31,s+1,n+"_b")
     p,m=C.earth(); return paint(c,p,m,full,"planet earth from space at night, dark Atlantic ocean, thin soft clouds, blue glowing atmosphere at the edge",", land, city lights, islands, ship",.48,s,n)
 if __name__=="__main__":
     c=G.Comfy("http://127.0.0.1:8188"); d=OUT/"intro"; d.mkdir(parents=True,exist_ok=True); bad=[]
