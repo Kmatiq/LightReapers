@@ -720,7 +720,7 @@ Each chapter opens with a short film the first time it is started. "Choose a mis
 | F1-4b | The seal opens by itself, a beam rises | **Dr. Saarinen, log 214:** It's opening. All of it, by itself. And it's singing. God help me, I think it's been waiting for us. |
 | F1-5 | The gate from space | By morning you could see it from Earth. |
 | F1-6 | The Sunsmith in the lunar shipyard | Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight. |
-| F1-7 | Lind with a screen showing the Sunsmith | **Admiral Lind:** Smith, it's Lind. The Martian gate just blew wide open, and whatever's pouring out isn't friendly. Keep them away from Earth. |
+| F1-7 | Lind with a screen showing the Sunsmith | *(recorded voice, `vo/081a7e06.mp3`)* **Admiral Lind:** Smith, it's Lind. The Martian gate just blew wide open, and whatever's pouring out isn't friendly. Keep them away from Earth. |
 | F1-8 | The title | |
 
 **Chapter 2: The Judges**

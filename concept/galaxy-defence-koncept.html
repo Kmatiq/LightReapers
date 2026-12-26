@@ -5463,11 +5463,13 @@ let dlgFull = '', dlgShown = 0, dlgWho = null;
 const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova:'portratt/volkova.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', rask:'portratt/rask.webp', lind:'portratt/lind.webp', signal:'portratt/modern.webp', modern:'portratt/modern.webp', saarinen:'portratt/saarinen.webp', rask:'portratt/rask.webp', osei:'portratt/osei.webp', sato:'portratt/sato.webp', ekot:'portratt/ekot.webp', clerk:'portratt/clerk.webp', novak:'portratt/novak.webp', mendez:'portratt/mendez.webp', okafor:'portratt/okafor.webp', lund:'portratt/lund.webp', vael:'portratt/vael.webp', okoro:'portratt/okoro.webp', juno:'portratt/juno.webp', kade:'portratt/kade.webp', mira:'portratt/mira.webp', ruth:'portratt/ruth.webp', ivo:'portratt/ivo.webp', mimer:'portratt/mimer.webp' }, RADIO = { saarinen:1, signal:1, modern:1, okand:1, clerk:1, vael:1 };
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
-/* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<Swedish line>" */
-const VO_KEYS = new Set(["508f5a62", "b423f75f"]);
+/* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<line>". The name comes from the words: a line that changes needs a new recording under a new name */
+const VO_KEYS = new Set(["508f5a62", "b423f75f", "081a7e06"]);
 const voHash = t => { let h = 5381; for (const b of new TextEncoder().encode(t)) h = (Math.imul(h, 33) ^ b) >>> 0; return h.toString(16).padStart(8, '0'); };
-const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } })(), a:null,
-  play(text){ this.stop(); if (!this.on || !Sound.on || !text) return; const k = voHash(LANG + '|' + text); if (!VO_KEYS.has(k)) return; const a = new Audio(`vo/${k}.mp3`); a.volume = 0.95; a.play().catch(() => {}); this.a = a; },
+const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } })(), a:null, ready:new Map(),
+  /* fetches a line ahead of time. Called from a press: an iPhone only lets a sound start later if it was loaded by one */
+  load(text){ const k = voHash(LANG + '|' + text); if (!this.on || !Sound.on || !VO_KEYS.has(k)) return; const a = new Audio(`vo/${k}.mp3`); a.preload = 'auto'; a.load(); this.ready.set(k, a); },
+  play(text){ this.stop(); if (!this.on || !Sound.on || !text) return; const k = voHash(LANG + '|' + text); if (!VO_KEYS.has(k)) return; const a = this.ready.get(k) || new Audio(`vo/${k}.mp3`), lost = () => { if (this.a === a) this.a = null; }; this.ready.delete(k); a.volume = 0.95; this.a = a; a.addEventListener('error', lost); a.play().catch(e => { if (e.name !== 'AbortError') lost(); }); },
   stop(){ if (this.a) { this.a.pause(); this.a = null; } }, talking(){ return !!(this.a && !this.a.paused && !this.a.ended); },
   toggle(){ this.on = !this.on; try { localStorage.setItem('lr-voice', this.on ? '1' : '0'); } catch (_) {} if (!this.on) this.stop(); } };
 function showDialog(d){
@@ -5831,14 +5833,14 @@ const IM = {
 const IntroMusic = {
   N:null,
   start(){ Sound.init(); const ac = Sound.ac; if (!ac || !Sound.master || this.N) return; const t = ac.currentTime;
-    const out = ac.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(0.9, t + 3); out.connect(Sound.master);
+    const out = ac.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.linearRampToValueAtTime(0.9, t + 3); const low = ac.createGain(); out.connect(low); low.connect(Sound.master);
     const rv = ac.createConvolver(), L = Math.floor(ac.sampleRate * 5), ib = ac.createBuffer(2, L, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ib.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.4); } rv.buffer = ib;
     const wet = ac.createGain(); wet.gain.value = 0.7; rv.connect(wet); wet.connect(out); const dry = ac.createGain(); dry.gain.value = 0.42; dry.connect(out);
     const dl = ac.createDelay(2), fb = ac.createGain(), dlp = ac.createBiquadFilter(), dw = ac.createGain(); dl.delayTime.value = 0.43; fb.gain.value = 0.42; dlp.type = 'lowpass'; dlp.frequency.value = 2600; dw.gain.value = 0.5;
     dl.connect(dlp); dlp.connect(fb); fb.connect(dl); dlp.connect(dw); dw.connect(out); dw.connect(rv);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = IM.open.cut; lp.Q.value = 0.5; lp.connect(dry); lp.connect(rv);
-    this.N = { ac, out, rv, dry, dl, lp, mood:'open', next:t + 0.05, ci:0, arp:0, arpI:0, gong:t + 1.5, lead:0, leadI:0, beat:0, pound:0, poundGap:1, breath:0, oscs:[], cur:null, lastLead:0 };
+    this.N = { ac, out, low, rv, dry, dl, lp, mood:'open', next:t + 0.05, ci:0, arp:0, arpI:0, gong:t + 1.5, lead:0, leadI:0, beat:0, pound:0, poundGap:1, breath:0, oscs:[], cur:null, lastLead:0 };
     this.drone(t); this.iv = setInterval(() => this.tick(), 50); },
   osc(type, f, t0, t1){ const o = this.N.ac.createOscillator(); o.type = type; o.frequency.value = f; o.start(t0); o.stop(t1); return o; },
   env(peak, t, att, hold, rel){ const g = this.N.ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.setValueAtTime(peak, t + att + hold); g.gain.exponentialRampToValueAtTime(0.0001, t + att + hold + rel); return g; },
@@ -5875,6 +5877,8 @@ const IntroMusic = {
     if (M.breath && t >= N.breath) { this.noise(t + 0.02, 2.2, 600, 1500, 0.035, 3); N.breath = t + 3 + Math.random() * 2; }
     if (M.pound && t >= N.pound) { this.thump(t + 0.02, 0.55); N.poundGap = Math.max(0.28, N.poundGap * 0.88); N.pound = t + N.poundGap; }
     if (M.beat && t >= N.beat) { this.thump(t + 0.02, 0.42); this.thump(t + 0.3, 0.28); N.beat = t + M.beat; } },
+  /* steps back while somebody speaks */
+  duck(on){ const N = this.N; if (!N || !!N.ducked === on) return; N.ducked = on; const t = N.ac.currentTime, g = N.low.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 0.45 : 1, t + (on ? 0.35 : 1.2)); },
   cue(mood){ const N = this.N; if (!N || N.mood === mood) return; const t = N.ac.currentTime, M = IM[mood]; N.mood = mood; N.ci = 0; N.leadI = 0; N.arpI = 0; N.arp = t + 0.3;
     if (M) { N.lp.frequency.cancelScheduledValues(t); N.lp.frequency.setValueAtTime(N.lp.frequency.value, t); N.lp.frequency.linearRampToValueAtTime(M.cut, t + 2.5); N.drone.gain.cancelScheduledValues(t); N.drone.gain.setValueAtTime(N.drone.gain.value, t); N.drone.gain.linearRampToValueAtTime(M.drone, t + 2);
       if (mood !== 'base' && mood !== 'carvings') N.next = t + 0.25; N.lead = t + (mood === 'carvings' ? 1.5 : 1); N.gong = t + 0.4; N.breath = t + 1; N.pound = t + 0.6; N.poundGap = 1.1; N.beat = t + 0.5; }
@@ -5887,6 +5891,7 @@ const IntroMusic = {
   stop(fade = 2){ const N = this.N; if (!N) return; this.N = null; clearInterval(this.iv); const t = N.ac.currentTime;
     N.out.gain.cancelScheduledValues(t); N.out.gain.setValueAtTime(N.out.gain.value, t); N.out.gain.linearRampToValueAtTime(0.0001, t + fade); setTimeout(() => { try { N.out.disconnect(); } catch (_) {} for (const o of N.oscs) { try { o.stop(); } catch (_) {} } }, fade * 1000 + 300); } };
 /* ---------- intro: a slideshow of painted shots with slow camera moves and captions ---------- */
+/* cues: a recorded line, and the second in it where each sentence starts */
 const INTRO = [
   { img:'1', mus:'open', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
   { img:'2', mus:'base', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
@@ -5895,7 +5900,7 @@ const INTRO = [
   { img:'4b', mus:'tense', mv:'out', who:'Dr. Saarinen · log 214', text:'It\'s opening. All of it, by itself. And it\'s singing. God help me, I think it\'s been waiting for us.' },
   { img:'5', mus:'tense', mv:'in', fx:'gate', text:'By morning you could see it from Earth.' },
   { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
-  { img:'7', mus:'resolve', mv:'in', focus:[47, 47, 60], who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
+  { img:'7', mus:'resolve', mv:'in', focus:[47, 47, 60], cues:[0, 2.1, 7.1], who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
   { img:'8', mus:'title', mv:'out', title:1, text:'' } ];
 /* the other chapters open the same way. glow: [x, y, size] of a lamp that breathes, in percent of the picture */
 const FILMS = {
@@ -5934,9 +5939,10 @@ function fitPic(L, slide){ const b = L._b, w = L.offsetWidth, h = L.offsetHeight
   if (slide && b.animate && !STILL() && from !== to) b._a = b.animate([{ transform:from }, { transform:to }], { duration:slide, easing:'cubic-bezier(.45,0,.3,1)' }); }
 new ResizeObserver(() => { for (const L of [$('inA'), $('inB'), ...$('dlgPic').children]) fitPic(L); }).observe(stage);
 function playIntro(onDone, chap = 1){ const F = FILMS[chap], shots = F.shots();
-  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, toTitle:null }; const el = $('intro'); el.hidden = false; IntroMusic.start(); loadFilm(chap); $('inSub').textContent = F.sub; $('inTitle').hidden = true; $('inCap').innerHTML = '';
+  inS = { shots, i:-1, onDone, layer:0, typing:null, t:null, toTitle:null }; const el = $('intro'); el.hidden = false; IntroMusic.start(); loadFilm(chap); shots.forEach(s => s.cues && Voice.load(s.text)); $('inSub').textContent = F.sub; $('inTitle').hidden = true; $('inCap').innerHTML = '';
   $('inDots').innerHTML = shots.map(() => '<i></i>').join(''); $('inSkip').textContent = tr('Hoppa över'); el.focus && el.focus({ preventScroll:true }); nextShot(); }
-async function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.typing = S.toTitle = null; const n = ++S.i; if (n >= S.shots.length) { endIntro(); return; }
+const hush = S => { clearInterval(S.watch); Voice.stop(); IntroMusic.duck(false); };
+async function nextShot(){ const S = inS; if (!S) return; hush(S); clearTimeout(S.t); clearInterval(S.typing); S.typing = S.toTitle = null; const n = ++S.i; if (n >= S.shots.length) { endIntro(); return; }
   const sh = S.shots[n], src = picSrc(sh.img), ok = await Promise.race([loadPic(src), new Promise(r => setTimeout(r, 2500, true))]); if (inS !== S || S.i !== n) return; if (!ok && !sh.title) { nextShot(); return; }
   const L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = sh.text, wait = txt ? 2600 + txt.length * 60 : 0, dur = sh.title ? wait + 6500 : Math.max(6500, 3500 + txt.length * 60);
   layPic(L, O, sh.img, INMV[sh.mv] || INMV.in, dur + 1200, Math.min(dur, 9000), sh.glow, sh.focus);
@@ -5947,12 +5953,20 @@ async function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); cle
   const cap = $('inCap'), who = sh.who ? `<b class="${sh.lind ? 'lind' : ''}">${sh.who}</b>` : '', parts = txt ? txt.split(/(?<=[.!?]["”]?)(?<!\b(?:Dr|Mr|Mrs|Ms)\.)\s+/) : [];
   cap.classList.remove('off'); cap.innerHTML = txt ? who + parts.map(p => `<span class="in-s">${p.trim()}</span>`).join(' ') : ''; const spans = [...cap.querySelectorAll('.in-s')]; let k = 0;
   S.full = () => { clearInterval(S.typing); S.typing = null; spans.forEach(x => x.classList.add('on')); };
-  if (spans.length) { requestAnimationFrame(() => spans[0].classList.add('on')); k = 1; if (k < spans.length) S.typing = setInterval(() => { spans[k++].classList.add('on'); if (k >= spans.length) { clearInterval(S.typing); S.typing = null; } }, 1600); }
+  const pace = () => { S.typing = k < spans.length ? setInterval(() => { spans[k++].classList.add('on'); if (k >= spans.length) { clearInterval(S.typing); S.typing = null; } }, 1600) : null; };
+  if (sh.cues) Voice.play(txt); const vo = sh.cues ? Voice.a : null;
+  if (spans.length) { requestAnimationFrame(() => spans[0].classList.add('on')); k = 1; if (!vo) pace(); }
+  /* the sentences follow the voice. If it never comes, breaks off or gets switched off, the rest go on at the usual pace */
+  if (vo) { let seen = 0, since = performance.now(); if (k < spans.length) S.typing = -1; IntroMusic.duck(true); S.watch = setInterval(() => { const now = performance.now(), at = vo.currentTime;
+    if (at !== seen || vo.paused) { seen = at; since = now; } else if (now - since > 4000 && Voice.a === vo) Voice.stop();
+    if (S.typing) { while (k < spans.length && at >= sh.cues[k]) spans[k++].classList.add('on'); if (k >= spans.length) S.typing = null; }
+    if (Voice.a !== vo || vo.ended) { clearInterval(S.watch); IntroMusic.duck(false); if (S.typing) pace(); } }, 50); }
   /* the last picture may have a line of its own; then the line leaves and the title takes its place */
   $('inTitle').hidden = !sh.title || !!wait; if (sh.title && wait) { S.toTitle = () => { S.toTitle = null; clearTimeout(S.t); cap.classList.add('off'); $('inTitle').hidden = false; IntroMusic.cue('title'); S.t = setTimeout(nextShot, 6500); }; S.t = setTimeout(() => S.toTitle && S.toTitle(), wait); return; }
-  S.t = setTimeout(nextShot, dur); }
+  /* the picture stays until the voice is done */
+  let late = false; const on = () => { if (vo && Voice.a === vo && !vo.ended) { late = true; S.t = setTimeout(on, 100); } else if (late) { late = false; S.t = setTimeout(on, 900); } else nextShot(); }; S.t = setTimeout(on, dur); }
 function stepIntro(){ const S = inS; if (!S) return; if (S.typing) S.full(); else if (S.toTitle) S.toTitle(); else nextShot(); }
-function endIntro(){ const S = inS; if (!S) return; inS = null; IntroMusic.stop(S.i >= S.shots.length ? 3.5 : 1.2); clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); L.innerHTML = ''; L._b = null; if (L._a) L._a.cancel(); }
+function endIntro(){ const S = inS; if (!S) return; inS = null; hush(S); IntroMusic.stop(S.i >= S.shots.length ? 3.5 : 1.2); clearTimeout(S.t); clearInterval(S.typing); for (const L of [$('inA'), $('inB')]) { L.classList.remove('on'); L.innerHTML = ''; L._b = null; if (L._a) L._a.cancel(); }
   $('intro').hidden = true; $('inFx').className = 'in-fx'; stage.focus({ preventScroll:true }); S.onDone && S.onDone(); }
 $('intro').addEventListener('click', e => { if (!inS || e.target.closest('#inSkip')) return; stepIntro(); });
 $('inSkip').addEventListener('click', e => { e.stopPropagation(); endIntro(); });

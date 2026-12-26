@@ -8,7 +8,7 @@ const folders = yml.match(/cp -r (.*) _site\//)[1].split(/\s+/).map(f => f.repla
 const wrap = (head, file) => `${head}\n${fs.readFileSync(path.join(ROOT, 'concept', file), 'utf8')}\n</body></html>`;
 const game = wrap(heads[0], 'galaxy-defence-koncept.html'), expedition = wrap(heads[1], 'prototyp-expedition.html');
 // test.html is the game with a few handles into its closure. The published page has none of these.
-const HOOK = 'window.__g = () => game; window.__ch2 = () => startChapter2(); window.__ch3 = () => startChapter3(); window.__meta = Meta; window.__play = (c, n) => playRound(c, n); window.__exp = (n, s) => playExp(n, s); window.__title = Title; window.__audio = () => [Sound, Music]; window.__story = () => ({ ROUNDS, TRIPS, CHAPTERS, LAMPS, FILMS, SCENES, picSrc, planets:PS });\n';
+const HOOK = 'window.__g = () => game; window.__ch2 = () => startChapter2(); window.__ch3 = () => startChapter3(); window.__meta = Meta; window.__play = (c, n) => playRound(c, n); window.__exp = (n, s) => playExp(n, s); window.__title = Title; window.__audio = () => [Sound, Music]; window.__voice = () => ({ Voice, voHash, VO_KEYS, IntroMusic }); window.__story = () => ({ ROUNDS, TRIPS, CHAPTERS, LAMPS, FILMS, SCENES, picSrc, planets:PS });\n';
 const hooked = game.replace(/^function startChapter2\(\)\{/m, m => HOOK + m);
 if (hooked === game) throw new Error('startChapter2 not found: update HOOK in tests/lib.js');
 const PAGES = { '/index.html':game, '/':game, '/prototyp.html':expedition, '/test.html':hooked };
