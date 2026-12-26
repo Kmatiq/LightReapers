@@ -25,7 +25,8 @@ def raw(name,q,k):
     for i,s in enumerate(j['result']['sounds'][:k]):
         d=u.urlopen('http://127.0.0.1:17494'+call('sounds/'+(s if isinstance(s,str) else s['id']))['file'],timeout=60).read(); open(f[i],'wb').write(d); r.append(f[i])
     print(name,round(time.time()-t),'s, free',round(free(),1),'GB',flush=True); return r
-raw.warm=call('health').get('loaded_model')==('audiocpp-stable-audio-3-sfx' if kind=='effects' else 'audiocpp-ace-step')  # already in memory: the check was made when it was loaded
+try: raw.warm=call('health').get('loaded_model')==('audiocpp-stable-audio-3-sfx' if kind=='effects' else 'audiocpp-ace-step')  # already in memory: the check was made when it was loaded
+except OSError: raw.warm=False  # no engine: earlier takes can still be cut again
 def read(f):
     b=open(f,'rb').read(); i=b.find(b'fmt '); t,ch,sr,_,_,bits=struct.unpack('<HHIIHH',b[i+8:i+24]); d=b.find(b'data'); r=b[d+8:]
     if bits==24: q=np.frombuffer(r[:len(r)//3*3],dtype='u1').reshape(-1,3).astype('i4'); x=((q[:,0]<<8|q[:,1]<<16|q[:,2]<<24)>>8)/2**23; return x[:len(x)//ch*ch].reshape(-1,ch),sr
@@ -47,6 +48,6 @@ for name,q in S.items():
         x,sr=read(raw(name,q,1)[0]); e=np.sqrt((x**2).mean(1)); w=int(.05*sr); env=np.convolve(e,np.ones(w)/w,'same'); on=np.where(env>env.max()*.04)[0]; x=x[on[0]:on[-1]].copy()
         g=.12/math.sqrt((x**2).mean()); x*=min(g,.95/np.abs(x).max())
         if q['loop']:  # the end melts into the start, and a little extra on both sides hides the gap that mp3 adds
-            c=int(3*sr); t=np.linspace(0,1,c)[:,None]; L=x[:-c].copy(); L[:c]=x[:c]*np.sqrt(t)+x[-c:]*np.sqrt(1-t); m=int(.2*sr); y=np.concatenate([L[-m:],L,L[:m]]); loops[name]=[.2,round(.2+len(L)/sr,3)]
+            c=int(3*sr); t=np.linspace(0,1,c)[:,None]; L=x[:-c].copy(); L[:c]=x[:c]*np.sqrt(t)+x[-c:]*np.sqrt(1-t); m=int(.2*sr); y=np.concatenate([L[-m:],L,L[:m]]); loops[name]=[.2,round(m/sr+len(L)/sr,6)]
         else: y=x; f=int(4*sr); y[-f:]*=np.linspace(1,0,f)[:,None]
         mp3(y,sr,f'{concept}/musik/{name}.mp3',112); print(name,round(len(y)/sr,1),'s rms %.3f'%math.sqrt((y**2).mean()),loops.get(name),flush=True)

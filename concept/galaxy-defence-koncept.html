@@ -6125,13 +6125,15 @@ const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42, lp:null, bus:n
   dip(l, sec){ const ac = Sound.ac, b = this.bus; if (!ac || !b) return; const t = ac.currentTime; if (t + sec < this.dipT) return; this.dipT = t + sec; b.gain.cancelScheduledValues(t); b.gain.setTargetAtTime(l, t, 0.05); b.gain.setTargetAtTime(1, t + sec, 0.4); },
   tone(){ const g = game, talk = dlgWrap && !dlgWrap.hidden, c = !g || g.exp ? 18000 : paused ? 520 : talk ? 1500 : g.phase === 'build' ? 18000 : g.card && g.card.t < 1.6 ? 620 : g.overlay ? 1100 : 2600 * Math.pow(7, clamp(g.danger || 0, 0, 1)); if (!this.lp || Math.abs(c - this.cut) < this.cut * 0.04) return; this.cut = c; this.lp.frequency.setTargetAtTime(c, Sound.ac.currentTime, 0.28); },
   load(n){ if (this.buf[n] || this.loading[n] || !Sound.ac) return; this.loading[n] = 1; fetch(`musik/${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => Sound.ac.decodeAudioData(a, ok, no))).then(b => { this.buf[n] = b; }).catch(() => {}); },
-  want(){ if (typeof inS !== 'undefined' && inS) return null; const g = game; if (!g) return $('title').hidden ? null : 'bygg'; if (expFrame) return null; if (g.exp) return 'ruiner';
-    const ph = g.phase; if (ph === 'over' || ph === 'won' || ph === 'dying' || g.cropDel) return null; if (ph === 'build') return 'bygg';
+  want(){ if (typeof inS !== 'undefined' && inS) return null; const g = game; if (!g) return $('title').hidden ? null : 'titel'; if (expFrame) return null; if (g.exp) return 'ruiner';
+    const ph = g.phase; if ((ph === 'over' || ph === 'won') && !$('end').hidden) return ph === 'won' ? 'seger' : 'forlust'; if (ph === 'over' || ph === 'won' || ph === 'dying' || g.cropDel) return null; if (ph === 'build') return 'bygg';
     if (g.mode === 'surv') { if (g.finalOn) return 'skorden'; if (g.boss) return 'boss'; if (g.survCalm()) return 'bygg'; return 'strid'; }
-    if (g.boss || g.horror) return 'boss'; return 'strid'; },
+    if (g.boss || g.horror) return 'boss'; return ['strid', 'strid', 'domstol', 'vild'][g.chap] || 'strid'; },
+  /* pieces with a place to loop from and to, in seconds; the ones in ONCE play a single time */
+  LOOP:{ titel:[0.2, 52.523229], domstol:[0.2, 52.726562], vild:[0.2, 55.090854] }, ONCE:{ seger:1, forlust:1 },
   update(){ const ac = Sound.ac; if (!ac || !Sound.master) return; const w = this.want(); if (w) this.load(w);
     if (w !== this.cur && (!w || this.buf[w])) { const t = ac.currentTime; if (this.cur && this.nodes[this.cur]) { const o = this.nodes[this.cur]; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0.0001, t + 1.6); try { o.src.stop(t + 1.7); } catch (_) {} delete this.nodes[this.cur]; }
-      this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = true; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(this.out()); src.start(t); this.nodes[w] = { src, g }; } }
+      this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = !this.ONCE[w]; if (this.LOOP[w]) [src.loopStart, src.loopEnd] = this.LOOP[w]; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(this.out()); src.start(t); this.nodes[w] = { src, g }; } }
     this.tone();
     const n = this.cur && this.nodes[this.cur]; if (n) { const target = this.vol * (paused ? 0.35 : !game ? 0.8 : 1) * (dlgWrap && !dlgWrap.hidden ? 0.6 : Voice.talking() ? 0.65 : 1); if (Math.abs(n.g.gain.value - target) > 0.02 && n.g.gain.value > 0.001) n.g.gain.setTargetAtTime(target, ac.currentTime, 0.3); } } };
 function loop(now){

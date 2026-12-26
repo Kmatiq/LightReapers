@@ -9,7 +9,7 @@ Prompts for every sound in the game, ready to paste into a sound generator. When
 - **Make again:** `boom` and `bigboom`. The first version sounded wrong. Aim for something short and punchy, for example: *short punchy sci-fi explosion, quick bright blast, small debris crackle, under one second, no long rumble*.
 - **Voices:** every line is spoken, see `tools/voices/README.md`. The expeditions now use the recorded guns and larva sounds, and `ruiner` as walking music.
 - **Effects:** 26 new ones are in the game, both in space and in the expeditions.
-- **Next:** 8 pieces of music. The prompts for both are in `tools/sounds/sounds.json`, made by `tools/sounds/make.py`.
+- **Music:** 8 new pieces: title, chapter 2 and 3 battles, Mars, Triton, The Singing Seal, victory and defeat. The prompts for both are in `tools/sounds/sounds.json`, made by `tools/sounds/make.py`.
 - **Everything else** below still uses the built-in synth sound.
 - **New sounds** for the weapons, buildings and expedition features added since this file was written are in section 9 at the end.
 

@@ -17,6 +17,10 @@ test(`lines, ${part}`, async t => {
     t.check(rad.sec > 1 && rad.dur > rad.sec, 'a radio line leaves the screen before it is said: ' + JSON.stringify(rad)); t.check(rad.off, 'the radio voice goes on after the line is gone');
     // the talks that open each round, in all three chapters
     for (const [c, n] of [[1, 12], [2, 12], [3, 8]]) for (let r = 1; r <= n; r++) await p.evaluate(([c, r]) => { __play(c, r); document.getElementById('startRound').click(); const g = __g(); if (!g.dlg) g.nextDialog(); let k = 0; if (g.dlg) window.talks = (window.talks || 0) + 1; while (g.dlg && k++ < 60) { LrVo.sec(g.dlg.who, g.dlg.text); g.nextDialog(); } }, [c, r]);
+    // the music of each chapter, and that every piece is there
+    const mus = await p.evaluate(async () => { const M = __audio()[1], out = {}; for (const c of [1, 2, 3]) { __play(c, 2); const g = __g(); g.phase = 'play'; g.boss = null; g.horror = false; out[c] = M.want(); }
+      out.bad = []; for (const n of ['titel', 'bygg', 'strid', 'domstol', 'vild', 'boss', 'skorden', 'seger', 'forlust', 'mars', 'triton', 'sigill']) { const r = await fetch(`musik/${n}.mp3`); if (!r.ok) { out.bad.push(n); continue; } if (M.LOOP[n]) { const b = await __audio()[0].ac.decodeAudioData(await r.arrayBuffer()); if (!(M.LOOP[n][1] < b.duration)) out.bad.push(n + ' is shorter than its loop'); } } return out; });
+    t.check(mus[1] === 'strid' && mus[2] === 'domstol' && mus[3] === 'vild', 'wrong music in a chapter: ' + JSON.stringify(mus)); t.check(!mus.bad.length, 'music missing: ' + mus.bad);
     const miss = await p.evaluate(() => [...LrVo.miss]); for (const m of miss) t.log('no voice: ' + m); const talks = await p.evaluate(() => window.talks); t.check(talks > 25, `only ${talks} of 32 rounds open with a talk`); t.check(!miss.length, `${miss.length} lines without a voice`);
   } else {
     const p = await t.open('prototyp.html'); await p.evaluate(() => __P.setMission(1)); await p.click('#go');
