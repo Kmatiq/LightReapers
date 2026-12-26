@@ -444,3 +444,10 @@ intro8 1 done
 2026-12-26 01:18 intro1 x2: done in 70s, 6.5 GB RAM free
 intro1 1 done
     intro1 2 done
+
+2026-12-26 01:18 notes: intro pictures with the ship from the game (scripts/ship3d.py, scenes.py, repaint.py). Everything outside the repainted area is the old picture.
+  intro6 replaces intro/6.webp (shipyard). v1 is the closest match to skepp/solsmeden.webp, v2 has a tidier pad but the gold core looks like a window. Both: hull a bit smeared, scribble on the wing, two workers became posts.
+  intro8 replaces intro/8.webp (title). v1 is the closest match, round glowing core, two engines, no tail fins. v2: core became a star shape. Both: slightly jagged dark outline, plain straight engine trails, less dramatic light than the old picture.
+  intro1 replaces intro/1.webp (Earth). India is gone from the Atlantic, checked against real coastlines. Europe and Africa are only a thin strip at the edge.
+  Not chosen by the owner yet.
+
