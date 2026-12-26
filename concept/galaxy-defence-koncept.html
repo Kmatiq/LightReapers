@@ -5912,7 +5912,7 @@ const FILMS = {
     { img:'c3_4', mus:'title', mv:'out', glow:[79.6, 44, 26], title:1, text:'' } ] } };
 const picSrc = img => (img.includes('/') ? img : 'intro/' + img) + '.webp';
 /* an upright phone sees only a third of a wide picture, so there the camera slides: [from, to], percent from the left. The last one is what it's all about. A third number is for a phone on its side, which can't see top and bottom at once: 0 ends at the top, 100 at the bottom */
-const FOCUS = { 1:[25, 62], 2:[24, 62], 3:[74, 27], 4:[44, 67], 5:[44, 55], 6:[34, 68], 7:[47, 47], 8:[40, 49], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
+const FOCUS = { 1:[62, 19], 2:[24, 62], 3:[74, 27], 4:[44, 67], 5:[44, 55], 6:[34, 68], 7:[47, 47], 8:[40, 49], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
 /* pictures are fetched the first time someone needs them, and remembered; false when one is missing */
 const PAINT = new Map();
 function loadPic(src){ if (!PAINT.has(src)) PAINT.set(src, new Promise(ok => { const im = new Image(), done = v => ok(v ? im : false); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => done(true), () => done(true)); im.onerror = () => { PAINT.delete(src); done(false); }; im.src = src; })); return PAINT.get(src); }
