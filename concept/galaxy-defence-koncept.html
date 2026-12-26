@@ -2090,7 +2090,8 @@ function drawFace(ctx, who, s, t, talk){
 const SFX_FILES = { mother:{ v:0.5, gap:2 }, nova:{ v:0.4, gap:0.3 }, dash:{ v:0.28, gap:0.2, pr:0.06 }, shield:{ v:0.2, gap:0.12, pr:0.08 }, zap:{ v:0.17, gap:0.09, pr:0.12 }, hurt:{ v:0.16, gap:0.45 },
   shot:{ v:0.1, gap:0.05, pr:0.08 }, hit:{ v:0.09, gap:0.04, pr:0.12 }, boom:{ v:0.2, gap:0.07, pr:0.12 }, pickup:{ v:0.1, gap:0.04, pr:0.1 }, level:{ v:0.3, gap:0.3 },
   carbine:{ v:0.14, gap:0.06, pr:0.06 }, shotgun:{ v:0.3, gap:0.2, pr:0.05 }, mg:{ v:0.1, gap:0.05, pr:0.08 }, smg:{ v:0.1, gap:0.05, pr:0.08 }, pistol:{ v:0.14, gap:0.1, pr:0.05 }, sniper:{ v:0.35, gap:0.3, pr:0.04 },
-  larva_warn:{ v:0.25, gap:0.15, pr:0.12 }, larva_die:{ v:0.22, gap:0.06, pr:0.15 }, guardian_shot:{ v:0.35, gap:0.3, pr:0.05 } };
+  larva_warn:{ v:0.25, gap:0.15, pr:0.12 }, larva_die:{ v:0.22, gap:0.06, pr:0.15 }, guardian_shot:{ v:0.35, gap:0.3, pr:0.05 },
+  bigboom:{ v:0.75, gap:0.15, pr:0.08, dip:1 }, beam:{ v:0.3, gap:0.5 }, coin:{ v:0.06, gap:0.07, pr:0.05 }, alarm:{ v:0.16, gap:1 }, earth:{ v:0.3, gap:0.25, pr:0.08 }, missile:{ v:0.08, gap:0.08, pr:0.1 }, eshot:{ v:0.04, gap:0.09, pr:0.12 }, build:{ v:0.15, gap:0.1, pr:0.04 }, warn:{ v:0.22, gap:0.8 }, charge:{ v:0.1, gap:0.3, pr:0.06 } };
 /* permanent progress between runs (saved on this device) */
 const META_KEY = 'lr-meta', RUN_KEY = 'lr-run', runKey = chap => RUN_KEY + (chap > 1 ? chap : '');
 const Meta = { d:{ cores:0, up:{}, wpn:'pulse', best:0, runs:0 },
@@ -2140,7 +2141,7 @@ const Sound = {
     f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); this.env(g, t, 0.005, vol, dur); s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.05); },
   play(name, vol = 1){
     if (!this.ac || !this.on) return;
-    if (this.buf[name]) { if (this.ok(name, SFX_FILES[name].gap)) this.sample(name, vol); return; }
+    if (this.buf[name]) { if (this.ok(name, SFX_FILES[name].gap)) { if (SFX_FILES[name].dip) Music.dip(0.55, 0.12); this.sample(name, vol); } return; }
     switch (name) {
       case 'shot': if (this.ok(name, 0.05)) this.osc('square', rnd(820, 900), 190, 0.08, 0.045 * vol); break;
       case 'hit': if (this.ok(name, 0.035)) this.nz(0.04, 0.07 * vol, 'highpass', 2600, 1800); break;

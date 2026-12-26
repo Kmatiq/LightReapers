@@ -25,9 +25,10 @@ def raw(name,q,k):
     for i,s in enumerate(j['result']['sounds'][:k]):
         d=u.urlopen('http://127.0.0.1:17494'+call('sounds/'+(s if isinstance(s,str) else s['id']))['file'],timeout=60).read(); open(f[i],'wb').write(d); r.append(f[i])
     print(name,round(time.time()-t),'s, free',round(free(),1),'GB',flush=True); return r
-raw.warm=False
+raw.warm=call('health').get('loaded_model')==('audiocpp-stable-audio-3-sfx' if kind=='effects' else 'audiocpp-ace-step')  # already in memory: the check was made when it was loaded
 def read(f):
     b=open(f,'rb').read(); i=b.find(b'fmt '); t,ch,sr,_,_,bits=struct.unpack('<HHIIHH',b[i+8:i+24]); d=b.find(b'data'); r=b[d+8:]
+    if bits==24: q=np.frombuffer(r[:len(r)//3*3],dtype='u1').reshape(-1,3).astype('i4'); x=((q[:,0]<<8|q[:,1]<<16|q[:,2]<<24)>>8)/2**23; return x[:len(x)//ch*ch].reshape(-1,ch),sr
     x=np.frombuffer(r[:len(r)//(bits//8)*(bits//8)],dtype={16:'<i2',32:'<f4' if t!=1 else '<i4'}[bits]).astype('f8'); x=x/(1 if bits==32 and t!=1 else 2**(bits-1)); return x[:len(x)//ch*ch].reshape(-1,ch),sr
 def mp3(x,sr,f,rate):
     e=lameenc.Encoder(); e.set_bit_rate(rate); e.set_in_sample_rate(sr); e.set_channels(x.shape[1]); e.set_quality(2); e.silence(); open(f,'wb').write(bytes(e.encode((np.clip(x,-1,1)*32767).astype('<i2').tobytes())+e.flush()))

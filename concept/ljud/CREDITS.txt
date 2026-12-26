@@ -1,0 +1,3 @@
+Made for Lightreapers with Stable Audio 3 SFX (Stability AI Community License, free to use commercially under 1 M USD yearly revenue):
+bigboom beam coin alarm earth missile eshot build warn charge flame launch pierce spit sizzle hive grind ram growl door vent turret heal flare rumble reload
+Prompts: tools/sounds/sounds.json

@@ -7,7 +7,8 @@ test(`lines, ${part}`, async t => {
     const p = await t.open('test.html'), keys = await p.evaluate(() => [...LrVo.keys()]), on = await p.evaluate(() => [...__voice().VO_KEYS]);
     const files = fs.readdirSync(VO).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)), have = new Set(files), known = new Set([...keys, ...on]);
     t.check(keys.length > 1000, `only ${keys.length} recordings in vo/keys.js`); const gone = keys.filter(k => !have.has(k)), odd = files.filter(k => !known.has(k)); t.check(!gone.length, 'missing files: ' + gone.slice(0, 5)); t.check(!odd.length, 'files nobody plays: ' + odd.slice(0, 5));
-    await p.mouse.click(5, 5); await p.evaluate(() => { __audio()[0].init(); __play(1, 1); }); await p.click('#startRound');
+    await p.mouse.click(5, 5); await p.evaluate(() => __audio()[0].init()); t.check(await until(p, () => Object.keys(__audio()[0].buf).length >= 30), 'recorded effects are missing');
+    await p.evaluate(() => { __play(1, 1); }); await p.click('#startRound');
     t.check(await until(p, () => __g() && __g().dlg && __voice().Voice.talking() && __voice().Voice.a.currentTime > 0.3), 'the first talk is silent');
     const first = await p.evaluate(() => { const V = __voice().Voice; window.a1 = V.a; V.a.pause(); const at = V.a.currentTime; return new Promise(ok => setTimeout(() => { const still = V.a.currentTime === at && !V.talking(); V.a.play(); setTimeout(() => ok({ still, on:V.talking() && V.a.currentTime >= at }), 250); }, 300)); });
     t.check(first.still, 'pausing does not hold the voice'); t.check(first.on, 'the voice does not go on after a pause');
