@@ -27,6 +27,12 @@ def make(c,n,i):
         p,m=C.plate8(); p=paint(c,p,m,full,"bright warm sun glare in deep space, dark teal and rust orange nebula, stars",", ship, planet, trails, rain, drops",.5,G.seed_for("intro8",i),n+"_a")
         p,m=T.back(p); p=paint(c,p,m,full,"two roaring turbulent rocket exhaust flames with white hot cores and flying glowing sparks, streaking to the lower left, blazing sun burst with soft volumetric light rays in deep space",", ship, planet, comic, rain, smoke",.42,s+1,n+"_b")
         im,m=T.front(p); return paint(c,im,m,(170,130,1290,757),SHIP+", flying towards a planet, seen from behind and above, dramatic backlight, warm golden rim light along the edges, high contrast",", tail fins, extra engines, gun turret, writing on the wing",.29,s+2,n+"_c")
+    if n=="intro7b":
+        import scenes2 as Q
+        p,m=Q.lind(); return paint(c,p,m,(560,440,1080,731),"close-up of a hand holding a small rugged military tablet, dark metal frame, glowing teal screen showing a small white starfighter with orange stripes, black leather uniform behind",", photograph, portrait, face, person on the screen, paper",.3,s,n)
+    if n=="intro4b":
+        import scenes2 as Q
+        p,m=Q.seal(); return paint(c,p,m,full,"a colossal ancient carved stone seal opening in a dark underground cavern on Mars, heavy concentric stone rings lifting into the air above each other, blinding pink and magenta energy bursting up from the hole below, a column of pink light with rings of light travelling up it, broken stones floating, fog, tall pillars, dramatic",", person, people, spaceship, cartoon, flat",.42,s,n)
     p,m=C.earth(); return paint(c,p,m,full,"planet earth from space at night, dark Atlantic ocean, thin soft clouds, blue glowing atmosphere at the edge",", land, city lights, islands, ship",.48,s,n)
 if __name__=="__main__":
     c=G.Comfy("http://127.0.0.1:8188"); d=OUT/"intro"; d.mkdir(parents=True,exist_ok=True); bad=[]
