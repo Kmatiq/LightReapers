@@ -28,7 +28,7 @@ Every spoken line in the game, in roughly the order you meet them. This is the t
 
 | # | Who | Line | Trigger |
 |---|---|---|---|
-| S-01 | Saarinen (log 214) | The seal is answering. It's singing. God help me, I think it's been waiting for us. | Intro screen before the first game |
+| S-01 | Saarinen (log 214) | It's opening. All of it, by itself. And it's singing. God help me, I think it's been waiting for us. | The opening film, picture F1-4b |
 | S-02 | Lind | Smith, it's Lind. The Martian gate just blew wide open, and whatever's pouring out isn't friendly. | Intro screen before the first game |
 | S-03 | Signal | ▚ THE CROP ▞ IS ▚ RIPE ▞ | A new game starts |
 | S-04 | Lind | Smith, wake up. Something massive just crossed the Martian gate, and it's making a beeline for Earth. | A new game starts |
@@ -717,9 +717,10 @@ Each chapter opens with a short film the first time it is started. "Choose a mis
 | F1-2 | The base on Mars at dusk | On Mars, by the Tharsis volcano, they dig for water. And for answers. |
 | F1-3 | Saarinen's lamp on the carvings | Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing. |
 | F1-4 | The seal | Beneath the carvings lay a seal. She was ordered to wait. She did not wait. |
-| F1-5 | The gate opens | **Dr. Saarinen, log 214:** The seal is answering. It's singing. God help me, I think it's been waiting for us. |
+| F1-4b | The seal opens by itself, a beam rises | **Dr. Saarinen, log 214:** It's opening. All of it, by itself. And it's singing. God help me, I think it's been waiting for us. |
+| F1-5 | The gate from space | By morning you could see it from Earth. |
 | F1-6 | The Sunsmith in the lunar shipyard | Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight. |
-| F1-7 | Lind with an old photo | **Admiral Lind:** Smith, it's Lind. The Martian gate just blew wide open, and whatever's pouring out isn't friendly. Keep them away from Earth. |
+| F1-7 | Lind with a screen showing the Sunsmith | **Admiral Lind:** Smith, it's Lind. The Martian gate just blew wide open, and whatever's pouring out isn't friendly. Keep them away from Earth. |
 | F1-8 | The title | |
 
 **Chapter 2: The Judges**
@@ -747,7 +748,7 @@ Each chapter opens with a short film the first time it is started. "Choose a mis
 | Where | Painting |
 |---|---|
 | Chapter 1, round 2, when Saarinen calls | Her lamp on the carvings |
-| Chapter 1, after round 4, Lind and Saarinen | Lind with the old photo |
+| Chapter 1, after round 4, Lind and Saarinen | Lind with the screen showing the Sunsmith |
 | Chapter 1, round 5, "You are the sowing" | The mural "The taking" |
 | Chapter 1, round 7, the deleted logs | The seal |
 | Chapter 1, the endings | The seal, or the base on Mars at dusk |

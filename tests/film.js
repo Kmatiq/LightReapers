@@ -2,7 +2,7 @@
 // can be skipped and watched again, and a painting is gone as soon as the talking is. Also that the buttons on the way in are in sight
 const { test } = require('./lib');
 const fs = require('fs'), path = require('path'), CONCEPT = path.join(__dirname, '..', 'concept');
-const SAVE = { v:1, round:5, marker:'mine' }, NAME = { 2:'The Judges', 3:'Grown Wild' }, LEN = { 2:6, 3:4 };
+const SAVE = { v:1, round:5, marker:'mine' }, NAME = { 2:'The Judges', 3:'Grown Wild' }, LEN = { 1:9, 2:6, 3:4 };
 const look = p => p.evaluate(() => { const id = x => document.getElementById(x), g = __g(); return { film:!id('intro').hidden, shot:document.querySelectorAll('#inDots i.on').length, of:document.querySelectorAll('#inDots i').length, cap:id('inCap').textContent, capOn:!id('inCap').classList.contains('off'),
   title:!id('inTitle').hidden, sub:id('inSub').textContent, pic:(document.querySelector('.in-layer.on b')?.style.backgroundImage || '').replace(/.*?\(["']?|["']?\)$/g, ''), chap:g && g.chap, round:g && g.round, phase:g && g.phase, menu:!id('pick').hidden }; });
 const until = (p, fn, arg) => p.waitForFunction(fn, arg, { timeout:15000, polling:50 }).then(() => true, () => false);
@@ -31,6 +31,9 @@ test('film' + (PART ? ' ' + PART : ''), async t => { const films = [
     await p.click('#intro', { position:{ x:300, y:200 } }); await p.waitForTimeout(250); s = await look(p); t.check(!s.film && s.chap === 2, `after film 2 chapter 2 should begin ${JSON.stringify(s)}`);
     await leave(p); await launch(p, 2); await p.waitForTimeout(250); s = await look(p); t.check(!s.film && s.chap === 2, `the film plays again the second time ${JSON.stringify(s)}`); await p.context().close(); },
   // chapter 3 after an adjourned trial; skipping leads to the game
+  // film 1: the seal opens under Mars in Saarinen's words, and only then the gate is seen from space
+  async () => { const p = await t.open('test.html'); await p.click('#pickBtn'); await p.click('[data-film="1"]'); const s = await walk(p, LEN[1], async p => Object.assign(await look(p), { fx:await p.evaluate(() => document.getElementById('inFx').className), who:await p.evaluate(() => (document.querySelector('#inCap b') || {}).textContent || '') }));
+    t.check(s.length === LEN[1] && s[0].of === LEN[1], `film 1 has ${s.length} pictures`); t.check(s.map(x => x.pic.replace(/.*\/|\.webp/g, '')).join() === '1,2,3,4,4b,5,6,7,8', `film 1 in the wrong order: ${s.map(x => x.pic)}`); t.check(/Saarinen/.test(s[4].who) && /It's opening/.test(s[4].cap) && !/gate/.test(s[4].fx), `the seal does not open right ${JSON.stringify(s[4])}`); t.check(!s[5].who && /see it from Earth/.test(s[5].cap) && /gate/.test(s[5].fx), `the gate from space is wrong ${JSON.stringify(s[5])}`); await p.context().close(); },
   async () => { const p = await t.open('test.html'); await p.evaluate(() => { __meta.d.ch2end = { free:false, exhibits:[] }; }); await launch(p, 3); t.check(await onShot(p, 1), 'film 3 did not start'); let s = await look(p); t.check(s.of === LEN[3] && /had not decided/.test(s.cap), `film 3 starts wrong ${JSON.stringify(s)}`);
     const seen = await walk(p, LEN[3]), last = seen[seen.length - 1]; t.check(seen.length === LEN[3] && last.title && last.sub === NAME[3], `film 3 ends wrong ${JSON.stringify(last)}`); t.check(await p.evaluate(() => !!document.querySelector('.in-layer.on b i')), 'the lanterns in film 3 do not glow'); await p.waitForTimeout(900); await t.shot(p, 'film3_title');
     await p.click('#inSkip'); await p.waitForTimeout(250); s = await look(p); t.check(!s.film && s.chap === 3, `Skip should lead to chapter 3 ${JSON.stringify(s)}`); await p.context().close(); },

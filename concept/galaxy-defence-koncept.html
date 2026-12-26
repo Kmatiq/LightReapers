@@ -2229,7 +2229,6 @@ const RESCOL = { metal:COL.metal, energy:COL.energy, xeno:COL.violet };
 const DLG = { on:(() => { try { return localStorage.getItem('lr-dlg') !== '0'; } catch (_) { return true; } })(), set(v){ this.on = v; try { localStorage.setItem('lr-dlg', v ? '1' : '0'); } catch (_) {} } };
 const CHAR = { vael:{ name:'Assessor Vael', role:'The Court of the Compact', col:'#ffd27a' }, okoro:{ name:'Admiral Okoro', role:'Lightreapers Command', col:'#46e3c8' }, juno:{ name:'Captain Juno Rask', role:'Expeditions', col:'#ff8a3d' }, clerk:{ name:'Clerk Seventeen', role:'The Court of the Compact', col:'#8fd8ff' }, lind:{ name:'Admiral Lind', role:'Earth Space Defence', col:'#46e3c8' }, mimer:{ name:'MIMER', role:'Sunsmith ship computer', col:'#93a7b1' }, saarinen:{ name:'Dr. Saarinen', role:'Utgrävningen på Mars', col:'#ff9a3c' }, signal:{ name:'Okänd signal', role:'Porten', col:'#ff4f9a' }, okand:{ name:'Okänd röst', role:'Långt utanför solsystemet', col:'#c9ced8' }, rask:{ name:'Kapten Rask', role:'Expeditionen', col:'#ff8a3d' }, osei:{ name:'Sergeant Osei', role:'Expeditionen', col:'#ff8a3d' }, sato:{ name:'Ingenjör Sato', role:'Expeditionen', col:'#ff8a3d' }, hale:{ name:'Dr. Hale', role:'Expeditionen', col:'#ff8a3d' }, volkova:{ name:'Korpral Volkova', role:'Expeditionen', col:'#ff8a3d' }, berg:{ name:'Jonas Berg', role:'Saarinens team', col:'#ff9a3c' }, ekot:{ name:'Ekot', role:'Förfäderna', col:'#7fe8ff' } };
 const ST = {
-  intro1:"Log 214. The seal is answering. It\'s singing. God help me, I think it\'s been waiting for us.",
   intro2:"Smith, wake up. Something massive just crossed the Martian gate, and it\'s making a beeline for Earth.",
   intro3:"Everything else we\'ve got out there is a radar dish or a glorified toaster. You\'re flying the only rig with a cutting laser. Keep them off Earth.",
   introSig:"▚ THE CROP ▞ IS ▚ RIPE ▞",
@@ -5891,9 +5890,10 @@ const INTRO = [
   { img:'2', mus:'base', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
   { img:'3', mus:'carvings', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
   { img:'4', mus:'dark', mv:'down', text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
-  { img:'5', mus:'tense', mv:'in', fx:'gate', who:'Dr. Saarinen · log 214', text:'The seal is answering. It\'s singing. God help me, I think it\'s been waiting for us.' },
+  { img:'4b', mus:'tense', mv:'out', who:'Dr. Saarinen · log 214', text:'It\'s opening. All of it, by itself. And it\'s singing. God help me, I think it\'s been waiting for us.' },
+  { img:'5', mus:'tense', mv:'in', fx:'gate', text:'By morning you could see it from Earth.' },
   { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
-  { img:'7', mus:'resolve', mv:'in', who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
+  { img:'7', mus:'resolve', mv:'in', focus:[47, 47, 80], who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
   { img:'8', mus:'title', mv:'out', title:1, text:'' } ];
 /* the other chapters open the same way. glow: [x, y, size] of a lamp that breathes, in percent of the picture */
 const FILMS = {
@@ -5911,8 +5911,9 @@ const FILMS = {
     { img:'c3_3', mus:'dark', mv:'up', glow:[69.4, 11.7, 30], text:'Last week a fishing crew off Samoa reported a lantern in the sky. It was filed as a weather balloon.' },
     { img:'c3_4', mus:'title', mv:'out', glow:[79.6, 44, 26], title:1, text:'' } ] } };
 const picSrc = img => (img.includes('/') ? img : 'intro/' + img) + '.webp';
+/* a shot can bring its own focus when the same picture also hangs behind a talk */
 /* an upright phone sees only a third of a wide picture, so there the camera slides: [from, to], percent from the left. The last one is what it's all about. A third number is for a phone on its side, which can't see top and bottom at once: 0 ends at the top, 100 at the bottom */
-const FOCUS = { 1:[62, 19], 2:[24, 62], 3:[74, 27], 4:[44, 67], 5:[44, 55], 6:[34, 68], 7:[47, 47], 8:[40, 49], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
+const FOCUS = { 1:[62, 19], 2:[24, 62], 3:[74, 27], 4:[44, 67], '4b':[50, 59, 100], 5:[44, 55], 6:[34, 68], 7:[47, 47], 8:[40, 49], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
 /* pictures are fetched the first time someone needs them, and remembered; false when one is missing */
 const PAINT = new Map();
 function loadPic(src){ if (!PAINT.has(src)) PAINT.set(src, new Promise(ok => { const im = new Image(), done = v => ok(v ? im : false); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => done(true), () => done(true)); im.onerror = () => { PAINT.delete(src); done(false); }; im.src = src; })); return PAINT.get(src); }
@@ -5923,7 +5924,7 @@ let inS = null;
 loadFilm(1);
 const STILL = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* one of two stacked layers takes a new picture and fades in over the other, with a slow camera move */
-function layPic(L, O, img, mv, dur, slide = dur, glow){ L.innerHTML = '<b></b>'; const b = L._b = L.firstChild; b.style.backgroundImage = `url(${picSrc(img)})`; if (glow) b.innerHTML = `<i style="left:${glow[0]}%;top:${glow[1]}%;width:${glow[2]}%"></i>`; L._f = FOCUS[img.replace('intro/', '')] || [50, 50]; fitPic(L, slide);
+function layPic(L, O, img, mv, dur, slide = dur, glow, focus){ L.innerHTML = '<b></b>'; const b = L._b = L.firstChild; b.style.backgroundImage = `url(${picSrc(img)})`; if (glow) b.innerHTML = `<i style="left:${glow[0]}%;top:${glow[1]}%;width:${glow[2]}%"></i>`; L._f = focus || FOCUS[img.replace('intro/', '')] || [50, 50]; fitPic(L, slide);
   L.classList.add('on'); O.classList.remove('on'); if (L.animate && !STILL()) { if (L._a) L._a.cancel(); L._a = L.animate([{ transform:mv[0] }, { transform:mv[1] }], { duration:dur, easing:'ease-in-out', fill:'forwards' }); } }
 /* the picture covers the layer, whatever shape the screen has */
 function fitPic(L, slide){ const b = L._b, w = L.offsetWidth, h = L.offsetHeight; if (!b || !w) return; const W = Math.max(w, h * 16 / 9), H = W * 9 / 16, [p, q, v = 50] = L._f, at = (f, y) => `translate(${Math.min(0, Math.max(w - W, w / 2 - W * f / 100))}px,${(h - H) * y / 100}px)`, from = at(p, 100 - v), to = at(q, v);
@@ -5936,7 +5937,7 @@ function playIntro(onDone, chap = 1){ const F = FILMS[chap], shots = F.shots();
 async function nextShot(){ const S = inS; if (!S) return; clearTimeout(S.t); clearInterval(S.typing); S.typing = S.toTitle = null; const n = ++S.i; if (n >= S.shots.length) { endIntro(); return; }
   const sh = S.shots[n], src = picSrc(sh.img), ok = await Promise.race([loadPic(src), new Promise(r => setTimeout(r, 2500, true))]); if (inS !== S || S.i !== n) return; if (!ok && !sh.title) { nextShot(); return; }
   const L = [$('inA'), $('inB')][S.layer = 1 - S.layer], O = S.layer ? $('inA') : $('inB'), txt = sh.text, wait = txt ? 2600 + txt.length * 60 : 0, dur = sh.title ? wait + 6500 : Math.max(6500, 3500 + txt.length * 60);
-  layPic(L, O, sh.img, INMV[sh.mv] || INMV.in, dur + 1200, Math.min(dur, 9000), sh.glow);
+  layPic(L, O, sh.img, INMV[sh.mv] || INMV.in, dur + 1200, Math.min(dur, 9000), sh.glow, sh.focus);
   $('inFx').className = 'in-fx' + (sh.fx ? ' ' + sh.fx : ''); $('inSig').textContent = sh.fx === 'gate' ? tr(ST.introSig) : '';
   if (sh.fx === 'gate') Sound.play('mother'); if (sh.mus) IntroMusic.cue(sh.mus);
   [...$('inDots').children].forEach((d, j) => d.classList.toggle('on', j <= n));
