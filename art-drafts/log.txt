@@ -451,3 +451,6 @@ intro1 1 done
   intro1 replaces intro/1.webp (Earth). India is gone from the Atlantic, checked against real coastlines. Europe and Africa are only a thin strip at the edge.
   Not chosen by the owner yet.
 
+
+2026-12-26 01:19 notes: intro1_v3 is the one to use for the Earth. v1 and v2 have a hard-edged grey wedge near the edge of the globe. v3 is v2 with the old painting put back everywhere except where India was (scripts/earthfix.py).
+
