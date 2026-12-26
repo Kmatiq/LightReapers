@@ -82,13 +82,17 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 .in-fx.gate{background:radial-gradient(circle at 57% 34%,rgba(255,79,154,.5),rgba(255,79,154,0) 55%);animation:inPulse 1.2s ease-in-out infinite}
 .in-sig{position:absolute;left:0;right:0;top:16%;margin:0;text-align:center;font:700 clamp(1rem,3vw,2rem) var(--display);letter-spacing:.2em;color:#ff4f9a;text-shadow:0 0 18px rgba(255,79,154,.9)}
 .in-fx.gate .in-sig{animation:inGlitch 2.4s steps(1) infinite}
-.in-title{position:absolute;inset:0;margin:0;display:grid;place-content:end center;padding-bottom:9%;gap:8px;text-align:center;pointer-events:none}
-.in-logo{font:700 clamp(2rem,8vw,5.2rem)/1 var(--display);letter-spacing:.16em;padding-left:.16em;color:#fff;text-shadow:0 0 34px rgba(255,160,80,.8);animation:inTitle 2.6s ease-out both}
+.in-title{position:absolute;inset:0;margin:0;display:grid;place-content:end center;padding-bottom:9%;gap:8px;text-align:center;pointer-events:none;isolation:isolate}
+/* a dusk rises behind the title, so the letters read against a bright picture */
+.in-title::before{content:'';position:absolute;inset:38% 0 0;z-index:-1;background:linear-gradient(0deg,rgba(3,7,12,.86),rgba(3,7,12,.62) 45%,transparent);animation:inDusk 2.2s ease-out both}
+@keyframes inDusk{from{opacity:0}}
+@media (min-aspect-ratio:1/1){.in-title{padding-bottom:4.5%}}
+.in-logo{font:700 clamp(2rem,8vw,5.2rem)/1 var(--display);letter-spacing:.16em;padding-left:.16em;color:#fff;text-shadow:0 2px 10px rgba(3,7,12,.75),0 0 34px rgba(255,160,80,.8);animation:inTitle 2.6s ease-out both}
 .in-sub{font:600 clamp(.9rem,2.4vw,1.5rem) var(--display);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);animation:inTitle 2.6s .8s ease-out both}
 @keyframes inPulse{50%{opacity:.45}}
 @keyframes inGlitch{0%{opacity:1;transform:none}8%{opacity:.2;transform:translateX(-6px)}12%{opacity:1;transform:translateX(4px)}16%{transform:none}55%{opacity:0}62%{opacity:1}}
 @keyframes inTitle{from{opacity:0;letter-spacing:.6em;filter:blur(6px)}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.in-fx.gate,.in-fx.gate .in-sig,.in-logo,.in-sub,.in-layer b i{animation:none}}
+@media (prefers-reduced-motion:reduce){.in-fx.gate,.in-fx.gate .in-sig,.in-logo,.in-sub,.in-title::before,.in-layer b i{animation:none}}
 .mem-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:52vh;overflow:auto}.mem-list li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(60,40,26,.55),rgba(14,14,30,.7));border:1px solid rgba(255,200,120,.25)}.mem-list img,.mem-list .av{width:52px;height:52px;border-radius:50%;object-fit:cover;filter:grayscale(.85) sepia(.3);display:grid;place-items:center;background:#2a2234;color:#e8dcc8;font-weight:700}.mem-list b{display:block;color:#ffe2b0}.mem-list small{display:block;color:#b8b0c8;line-height:1.35}.mem-list .cn{width:10px;height:10px;border-radius:50%;background:#ffd08a;box-shadow:0 0 10px 4px rgba(255,190,110,.6);animation:cnf 2.2s ease-in-out infinite}@keyframes cnf{50%{opacity:.6;transform:scale(.85)}}@media (prefers-reduced-motion:reduce){.mem-list .cn{animation:none}}
 .mcard{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:5;width:min(620px,88%);background:rgba(6,11,15,.92);border:1px solid rgba(127,232,255,.4);border-radius:12px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:pointer;animation:mcIn .5s ease-out}.mcard img{display:block;width:100%;height:auto;border-radius:8px}.mcard p{margin:8px 4px 2px;color:#dffaff;font-size:.9rem;line-height:1.4}@keyframes mcIn{from{opacity:0;transform:translate(-50%,-10px)}}@media (prefers-reduced-motion:reduce){.mcard{animation:none}}
 .ov{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,5,8,.8)}
@@ -5908,7 +5912,7 @@ const FILMS = {
     { img:'c3_4', mus:'title', mv:'out', glow:[79.6, 44, 26], title:1, text:'' } ] } };
 const picSrc = img => (img.includes('/') ? img : 'intro/' + img) + '.webp';
 /* an upright phone sees only a third of a wide picture, so there the camera slides: [from, to], percent from the left. The last one is what it's all about. A third number is for a phone on its side, which can't see top and bottom at once: 0 ends at the top, 100 at the bottom */
-const FOCUS = { 1:[25, 62], 2:[24, 62], 3:[74, 27], 4:[44, 67], 5:[44, 55], 6:[34, 74], 7:[47, 47], 8:[42, 54], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
+const FOCUS = { 1:[25, 62], 2:[24, 62], 3:[74, 27], 4:[44, 67], 5:[44, 55], 6:[34, 68], 7:[47, 47], 8:[40, 49], c1_9:[88, 54], c2_1:[14, 68], c2_3:[18, 47], c2_4:[12, 58], c2_5:[50, 50], c2_7:[20, 63], c3_1:[76, 48], c3_3:[29, 69, 0], c3_4:[40, 82], 'lore/m_sowing':[27, 70], 'lore/m_take':[50, 50] };
 /* pictures are fetched the first time someone needs them, and remembered; false when one is missing */
 const PAINT = new Map();
 function loadPic(src){ if (!PAINT.has(src)) PAINT.set(src, new Promise(ok => { const im = new Image(), done = v => ok(v ? im : false); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => done(true), () => done(true)); im.onerror = () => { PAINT.delete(src); done(false); }; im.src = src; })); return PAINT.get(src); }
