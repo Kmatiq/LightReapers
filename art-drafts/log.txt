@@ -470,3 +470,7 @@ intro7b 1 done
 2026-12-26 08:31 intro4b x2: done in 69s, 6.0 GB RAM free
 intro4b 1 done
     intro4b 2 done
+
+2026-12-26 08:31 notes: intro7b (Lind, replaces concept/intro/7.webp): the old photo is now a small screen showing the Sunsmith, the rest of the picture is unchanged. v2 is the pick: sharper ship. v1 has a softer ship.
+intro4b (NEW picture, the seal opening, same cave and same Saarinen as 4.webp): v1 is the pick: straight beam, carvings closest to the closed seal. v2 has a slightly tilted beam and knot-like carvings. Do not overwrite 4.webp, it is used elsewhere. Owner has not chosen yet.
+
