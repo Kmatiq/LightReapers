@@ -130,6 +130,8 @@ h1{font:700 clamp(28px,4vw,40px)/1.1 'Chakra Petch',system-ui,sans-serif;margin:
   <div class="row"><span></span><button class="btn" id="again" type="button">Play again</button></div>
 </div></div>
 
+<script src="vo/keys.js"></script>
+<script src="vo/player.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), cv = $('cv'), ctx = cv.getContext('2d', { alpha:false });
@@ -520,16 +522,20 @@ const isSeen = (x, y) => seen[(y / SC | 0) * SW + (x / SC | 0)] === 1;
 function composeMini(){ seenDirty = false; const sg = seenCv.getContext('2d'), d = sg.createImageData(SW, SH); for (let k = 0; k < SW * SH; k++) if (seen[k]) { d.data[k * 4] = d.data[k * 4 + 1] = d.data[k * 4 + 2] = 255; d.data[k * 4 + 3] = 255; } sg.putImageData(d, 0, 0);
   const g = miniC.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, GW, GH); g.drawImage(mini, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.drawImage(seenCv, 0, 0, GW, GH); g.globalCompositeOperation = 'source-over'; }
 
-/* ---------- sound: a small synth, no files. Layered guns, creature voices, an ambient bed and a combat pulse ---------- */
-let AC = null, MST = null, noiseBuf = null, AMB = null; const lastS = {}, THR = { flame:0.1, step:0.09, sand:0.09, shell:0.05, chitter:0.4, hive:0.3, grind:0.2, crackle:0.05, radio:0.15, sizzle:0.2, drip:0.3, heart:0.3 };
-function audio(){ try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 12; cp.ratio.value = 4; cp.attack.value = 0.004; cp.release.value = 0.25; MST = AC.createGain(); MST.gain.value = 0.9; MST.connect(cp); cp.connect(AC.destination);
-      noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambInit(); }
+/* ---------- sound: recorded guns and creatures where there are files, a small synth for the rest. Layered guns, creature voices, an ambient bed and a combat pulse ---------- */
+const SND = EMB.get('snd') !== '0'; let AC = null, MST = null, noiseBuf = null, AMB = null; const lastS = {}, THR = { flame:0.1, step:0.09, sand:0.09, shell:0.05, chitter:0.4, hive:0.3, grind:0.2, crackle:0.05, radio:0.15, sizzle:0.2, drip:0.3, heart:0.3 };
+function audio(){ try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.knee.value = 12; cp.ratio.value = 4; cp.attack.value = 0.004; cp.release.value = 0.25; MST = AC.createGain(); MST.gain.value = SND ? 0.9 : 0; MST.connect(cp); cp.connect(AC.destination);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ambInit(); loadSmp(); }
     if (AC.state === 'suspended') AC.resume(); } catch (_) { AC = null; } }
 function nz(t, dur, f0, f1, vol, type = 'lowpass', q = 1, at = 0.002){ const so = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); so.buffer = noiseBuf; so.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); so.connect(f); f.connect(g); g.connect(MST); so.start(t, Math.random() * 0.8); so.stop(t + dur + 0.05); }
 function tn(t, dur, f0, f1, vol, type = 'sine', at = 0.003){ const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(MST); o.start(t); o.stop(t + dur + 0.05); }
-function sfx(kind, vol = 1){ if (!AC || !MST) return; const now = AC.currentTime; if (lastS[kind] && now - lastS[kind] < (THR[kind] || 0.035)) return; lastS[kind] = now; const t = now + 0.005, v = vol, j = () => 0.9 + Math.random() * 0.2;
+/* recorded sounds, shared with the main game: kind:[file in ljud/, volume, pitch spread]. Anything not listed, or not loaded yet, uses the synth below */
+const SMP = { shot:['carbine', 0.2, 0.06], mg:['mg', 0.15, 0.08], smg:['smg', 0.15, 0.08], pistol:['pistol', 0.2, 0.05], sniper:['sniper', 0.45, 0.04], shotgun:['shotgun', 0.4, 0.05], bolt:['guardian_shot', 0.4, 0.05], kill:['larva_die', 0.28, 0.15], screech:['larva_warn', 0.28, 0.12] }, smp = {};
+function loadSmp(){ for (const f of new Set(Object.values(SMP).map(q => q[0]))) fetch(`ljud/${f}.mp3`).then(q => q.ok ? q.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).then(b => { smp[f] = b; }).catch(() => {}); }
+function playSmp([f, v, pr], vol){ const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = smp[f]; s.playbackRate.value = 1 + (Math.random() * 2 - 1) * pr; g.gain.value = v * vol; s.connect(g); g.connect(MST); s.start(); }
+function sfx(kind, vol = 1){ if (!AC || !MST) return; const now = AC.currentTime; if (lastS[kind] && now - lastS[kind] < (THR[kind] || 0.035)) return; lastS[kind] = now; if (SMP[kind] && smp[SMP[kind][0]]) { playSmp(SMP[kind], vol); return; } const t = now + 0.005, v = vol, j = () => 0.9 + Math.random() * 0.2;
   switch (kind) {
     case 'shot': nz(t, 0.07, 5200, 1400, 0.16 * v, 'bandpass', 0.8); tn(t, 0.09, 150 * j(), 45, 0.22 * v); nz(t, 0.2, 1300, 160, 0.06 * v); break;
     case 'mg': nz(t, 0.06, 4200, 1000, 0.1 * v, 'bandpass', 0.9); tn(t, 0.07, 120 * j(), 45, 0.13 * v); break;
@@ -587,7 +593,7 @@ function ambInit(){ const lp = AC.createBiquadFilter(), dg = AC.createGain(); lp
   const wl = AC.createOscillator(), wlg = AC.createGain(); wl.frequency.value = 0.13; wlg.gain.value = 260; wl.connect(wlg); wlg.connect(wf.frequency); wl.start();
   const es = AC.createBufferSource(), ef = AC.createBiquadFilter(), eg = AC.createGain(), eo = AC.createOscillator(), eog = AC.createGain(); es.buffer = noiseBuf; es.loop = true; ef.type = 'lowpass'; ef.frequency.value = 200; eg.gain.value = 0; es.connect(ef); ef.connect(eg); eg.connect(MST); es.start(); eo.type = 'sawtooth'; eo.frequency.value = 40; eog.gain.value = 0.25; eo.connect(eog); eog.connect(ef); eo.start();
   AMB = { dg, wg, eg, ef, eo, tick:0, next:3 }; }
-function ambient(dt){ if (!AC || !AMB) return; AMB.tick -= dt; if (AMB.tick > 0) return; AMB.tick = 0.1; const t = AC.currentTime, live = !!(G && !G.over && !G.paused);
+function ambient(dt){ if (!AC || !AMB) return; AMB.tick -= dt; if (AMB.tick > 0) return; AMB.tick = 0.1; Mus.tick(); const t = AC.currentTime, live = !!(G && !G.over && !G.paused);
   const outside = live && inRoom({ x:G.camX, y:G.camY }, ROOMS[0], 1.3);
   AMB.dg.gain.setTargetAtTime(live ? 0.07 : 0, t, 0.6); AMB.wg.gain.setTargetAtTime(live ? (outside ? 0.08 : 0.014) : 0, t, 0.8);
   const S = live ? G.ship : null, eng = S && S.vis ? S.eng * clamp(1.2 - hyp(S.x - G.camX, S.y - G.camY) / 1200, 0, 1) : 0;
@@ -595,6 +601,10 @@ function ambient(dt){ if (!AC || !AMB) return; AMB.tick -= dt; if (AMB.tick > 0)
   if (!live || G.cine || G.dlgQ.length) return; const L = leader();
   AMB.next -= 0.1; if (AMB.next <= 0) { AMB.next = rnd(2.5, 7); const q = Math.random(); if (!outside) sfx(q < 0.5 ? 'drip' : q < 0.75 ? 'rumble' : 'chitter', q < 0.5 ? 1 : q < 0.75 ? 0.8 : 0.35); }
   if (Math.random() < 0.6 && G.props.some(p => p.type === 'brazier' && hyp(p.x - L.x, p.y - L.y) < 260)) sfx('crackle', rnd(0.4, 1)); }
+/* recorded music for walking (musik/<name>.mp3 by mission). It gives way when a fight builds, sinks under a voice, and is silent once the ship leaves */
+const MUS = { 1:'ruiner', 2:'ruiner', 3:'ruiner', 4:'ruiner' }, Mus = { name:null, g:null, src:null, tick(){ if (!AC || !MST || !G || !LAY) return; const n = MUS[LAY.mission], t = AC.currentTime;
+  if (n !== this.name) { this.name = n; if (this.src) { this.g.gain.setTargetAtTime(0, t, 0.5); this.src.stop(t + 3); this.src = null; } fetch(`musik/${n}.mp3`).then(q => q.ok ? q.arrayBuffer() : Promise.reject()).then(a => new Promise((ok, no) => AC.decodeAudioData(a, ok, no))).then(b => { if (this.name !== n) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(MST); s.start(); this.src = s; this.g = g; }).catch(() => {}); }
+  if (this.g) this.g.gain.setTargetAtTime(G.over ? 0 : 0.26 * (1 - 0.8 * clamp(G.thr || 0, 0, 1)) * (G.paused ? 0.3 : Vo.talking() ? 0.5 : 1), t, 0.8); } };
 /* combat pulse: a bass line and drums that rise with the number of awake enemies close to Rask */
 const BASS = [55, 55, 65.41, 55, 49, 55, 73.42, 65.41];
 function bass(t, f, dur, vol, cut){ const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain(); o.type = 'sawtooth'; o.frequency.value = f; fl.type = 'lowpass'; fl.Q.value = 6; fl.frequency.setValueAtTime(cut, t); fl.frequency.exponentialRampToValueAtTime(120, t + dur);
@@ -655,7 +665,7 @@ function ventWave(i, list, tag){ const v = G.vents[i]; v.pulse = 1.6; sfxAt('ven
 /* say: a short radio bark that never stops the game. talk: a story line that pauses until the player clicks */
 /* one voice at a time: a line waits for the one before it, and is dropped if it would come too late to make sense */
 const airTime = text => clamp(1.8 + text.length * 0.05, 2.8, 6.5), radioBusy = () => G.radio.length > 0 || G.radioQ.length > 0 || G.dlgQ.length > 0 || G.quiet > 0;
-const onAir = r => { G.radio = [r]; sfx('radio', 0.5); };
+const onAir = r => { G.radio = [r]; const sec = Vo.on() ? LrVo.sec(spk(r.who), r.text) : 0; if (sec) r.t = Math.max(r.t, sec + 0.5); sfx('radio', 0.5); };
 const say = (who, text, chat) => { const r = { who, text, t:airTime(text), at:G.t, chat }; if (G.radio.some(q => q.text === text) || G.radioQ.some(q => q.text === text)) return; if (!radioBusy()) onAir(r); else { G.radioQ.push(r); if (G.radioQ.length > 2) G.radioQ.shift(); } };
 function radioTick(dt){ if (G.radio.length) { G.radio[0].t -= dt; if (G.radio[0].t <= 0) { G.radio = []; G.quiet = 0.7; } return; } if (G.quiet > 0) { G.quiet -= dt; return; } while (G.radioQ.length) { const r = G.radioQ.shift(); if (G.t - r.at < 7) { onAir(r); return; } } }
 /* bark: said once per expedition. quip: small talk with several versions, seldom. Both keep quiet while anyone else is talking */
@@ -663,8 +673,13 @@ const bark = (key, who, text) => { if (G.said[key] || radioBusy()) return; G.sai
 const quip = (key, who, list, wait = 45) => { const q = G.quips[key] || (G.quips[key] = { n:Math.floor(Math.random() * list.length), at:-1e9 }); if (radioBusy() || G.t - q.at < wait) return; q.at = G.t; say(who, list[q.n++ % list.length], 1); };
 /* tip: how a control works. Never spoken, and shown once per player, not once per expedition */
 const tip = (key, text) => { try { if (localStorage.getItem('lr-tip-' + key)) return; localStorage.setItem('lr-tip-' + key, '1'); } catch (_) { if (G.said['tip' + key]) return; G.said['tip' + key] = 1; } G.tip = { text, t:7 }; };
-const talk = (who, text) => { if (!G.dlgQ.length) sfx('radio'); if (G.radio[0] && G.radio[0].chat) G.radio = []; G.radioQ = G.radioQ.filter(r => !r.chat); G.dlgQ.push({ who, text }); };
+const talk = (who, text) => { if (!G.dlgQ.length) sfx('radio'); if (G.radio[0] && G.radio[0].chat) G.radio = []; G.radioQ = G.radioQ.filter(r => !r.chat); G.dlgQ.push({ who, text }); if (Vo.on()) LrVo.sec(spk(who), text); };
 function advance(){ if (!G || !G.dlgQ.length) return; G.dlgQ.shift(); sfx(G.dlgQ.length ? 'radio' : 'ui'); mouse.down = false; }
+/* voices: whatever line is on screen is also spoken. It stops with the line, and holds its breath when the game is paused */
+const Vo = { cur:null, a:null, on(){ if (!SND || typeof LrVo === 'undefined') return false; try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } },
+  stop(){ if (this.a) this.a.pause(); this.a = null; this.cur = null; }, talking(){ return !!(this.a && !this.a.ended && !this.a.paused); },
+  tick(){ const q = G && !G.over ? G.dlgQ[0] || G.radio[0] : null; if (q !== this.cur) { this.stop(); this.cur = q; if (q && this.on()) { this.a = LrVo.line(AC, spk(q.who), q.text, { radio:!G.dlgQ[0], vol:G.dlgQ[0] ? 0.95 : 0.8 }); const n = G.dlgQ[0] ? G.dlgQ[1] : G.radioQ[0]; if (n) LrVo.load(AC, spk(n.who), n.text); } }
+    if (this.a) { if (G.paused && !this.a.held) this.a.pause(); else if (!G.paused && this.a.held) this.a.play(); } } };
 const inRoom = (o, R, f = 1) => R.blob ? ((o.x - R.x) / (R.w / 2 * f)) ** 2 + ((o.y - R.y) / (R.h / 2 * f)) ** 2 < 1 : Math.abs(o.x - R.x) < R.w / 2 * f && Math.abs(o.y - R.y) < R.h / 2 * f;
 const room = id => ROOMS.find(r => r.id === id);
 const leader = () => G.squad[0];
@@ -1792,7 +1807,7 @@ let last = 0;
 function loop(now){ const raw = Math.min(0.1, (now - (last || now)) / 1000), dt = Math.min(0.033, raw); last = now;
   if (G && !G.paused && !G.over && raw > 0) { ema += (raw - ema) * 0.05; perfT += raw; if (perfT > 1.5) { perfT = 0; if (ema > 0.024 && rs > 0.55) { rs = Math.max(0.55, rs - 0.15); resize(); } } }
   if (G && !G.paused && !G.over) { if (G.hitStop > 0) G.hitStop -= dt; else update(dt); }
-  if (G) render(); ambient(raw); requestAnimationFrame(loop); }
+  if (G) render(); Vo.tick(); ambient(raw); requestAnimationFrame(loop); }
 
 /* ---------- menus ---------- */
 function drawPick(){ $('pick').innerHTML = Object.entries(REC).map(([id, r]) => `<button class="rc" type="button" data-id="${id}" aria-pressed="${pick.includes(id)}"><img src="portratt/${id}.webp" alt=""><div><b style="color:${r.col}">${r.name}</b><small>${r.role}. ${r.txt}</small></div></button>`).join('');
@@ -1814,6 +1829,6 @@ applyMap(genMap(1)); resize(); buildMap(); makeArt();
 for (const id of LORE_ART) if (id.startsWith('m_')) { SRC['L' + id] = `lore/${id}.webp`; left++; }
 for (const key in SRC) { const im = new Image(); im.onload = im.onerror = () => { left--; $('load').textContent = left ? `Loading images … ${Object.keys(SRC).length - left} of ${Object.keys(SRC).length}` : 'Ready. Choose two and land.'; if (!left) { $('go').disabled = pick.length < 1; if (EMBED) { const sq = (EMB.get('squad') || '').split(',').filter(id => REC[id] || ALIAS[id]).slice(0, 2); pick = sq; $('menu').hidden = true; start(sq); } } }; im.src = SRC[key]; IM[key] = im; }
 requestAnimationFrame(loop);
-window.__P = { say, get G(){ return G; }, setMission(n){ MISSION = n; }, chooseSeal, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
+window.__P = { say, Vo, Mus, smp, get AC(){ return AC; }, get G(){ return G; }, setMission(n){ MISSION = n; }, chooseSeal, decodeSkip(ok){ if (dec && !dec.done) { dec.done = true; clearInterval(dec.iv); $('decode').hidden = true; dec = null; decodeDone(ok); } }, get LAY(){ return LAY; }, walk, free, spawn, start, update:dt => update(dt), render:() => render(), act, walk, free, view, mouse, keys, skip:skipCine, advance, tryPerfect, DECOR, flowDir, los, steer, buildFlow, get AC(){ return AC; }, get ROOMS(){ return ROOMS; }, get VENTS(){ return VENTS; }, get PROPS(){ return PROPS; } };
 }
 </script>

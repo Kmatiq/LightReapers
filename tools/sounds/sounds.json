@@ -1,0 +1,210 @@
+{
+ "effects": {
+  "bigboom": {
+   "prompt": "large starship exploding, one deep heavy punch, then short metal debris and crackle, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 3,
+   "keep": 1.8,
+   "seed": 21
+  },
+  "beam": {
+   "prompt": "powerful solar laser beam firing, instant attack, roaring stream of bright energy that fades out, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 3,
+   "keep": 1.8,
+   "seed": 22
+  },
+  "coin": {
+   "prompt": "picking up scrap metal, one short pleasant metallic chime, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.35,
+   "seed": 23
+  },
+  "alarm": {
+   "prompt": "spaceship cockpit alarm, two short urgent low horn tones, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 0.9,
+   "seed": 24
+  },
+  "earth": {
+   "prompt": "planet surface struck from orbit, distant deep thud and low rumble, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 0.9,
+   "seed": 25
+  },
+  "missile": {
+   "prompt": "small homing missile launch, quick whoosh with a short rocket hiss, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.6,
+   "seed": 26
+  },
+  "eshot": {
+   "prompt": "alien energy weapon, short organic wet pulse with a buzzing tone, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.25,
+   "seed": 27
+  },
+  "build": {
+   "prompt": "building completed on a space station, heavy mechanical clunk and locking latch, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.7,
+   "seed": 28
+  },
+  "warn": {
+   "prompt": "short deep warning pulse, single low synth brass stab with metal resonance, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 0.9,
+   "seed": 29
+  },
+  "charge": {
+   "prompt": "alien ship charging up before ramming, fast rising buzzing whine, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 0.8,
+   "seed": 30
+  },
+  "flame": {
+   "prompt": "flamethrower burst, short roaring jet of fire, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.45,
+   "seed": 31
+  },
+  "launch": {
+   "prompt": "grenade launcher shot, hollow thump and click, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.5,
+   "seed": 32
+  },
+  "pierce": {
+   "prompt": "giant electromagnetic sniper rifle shot, sharp crack with a long low tail, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 1.2,
+   "seed": 33
+  },
+  "spit": {
+   "prompt": "alien insect spitting acid, short wet squirt, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.35,
+   "seed": 34
+  },
+  "sizzle": {
+   "prompt": "acid burning into metal, short hiss and bubbling, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.8,
+   "seed": 35
+  },
+  "hive": {
+   "prompt": "alien nest pulsing, wet fleshy squelch and slow heartbeat, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 0.9,
+   "seed": 36
+  },
+  "grind": {
+   "prompt": "huge stone statue dragging its foot over a stone floor, heavy grinding, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.7,
+   "seed": 37
+  },
+  "ram": {
+   "prompt": "heavy stone golem charging, fast rumbling stomps and grinding rock, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 1.1,
+   "seed": 38
+  },
+  "growl": {
+   "prompt": "large alien creature, low guttural threatening growl, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 1.4,
+   "seed": 39
+  },
+  "door": {
+   "prompt": "ancient giant stone door sliding open, deep grinding rock, final heavy thud, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 3,
+   "keep": 2.4,
+   "seed": 40
+  },
+  "vent": {
+   "prompt": "creatures scratching and scuttling inside a metal air duct, hollow metallic rattle, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 1.4,
+   "seed": 41
+  },
+  "turret": {
+   "prompt": "small automatic gun turret unfolding, servo motors and a metal click, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.8,
+   "seed": 42
+  },
+  "heal": {
+   "prompt": "medical field device switching on, soft warm shimmering hum, gentle, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 1.0,
+   "seed": 43
+  },
+  "flare": {
+   "prompt": "signal flare ignited, sharp strike and burning hiss, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 2,
+   "keep": 1.4,
+   "seed": 44
+  },
+  "rumble": {
+   "prompt": "distant underground rumble in a cave, falling pebbles, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 3,
+   "keep": 2.4,
+   "seed": 45
+  },
+  "reload": {
+   "prompt": "rifle magazine pushed in, metal click, and bolt snapping forward, sci-fi video game sound effect, clean, dry, close, no music, no voice, no background noise",
+   "ask": 1,
+   "keep": 0.5,
+   "seed": 46
+  }
+ },
+ "music": {
+  "titel": {
+   "prompt": "slow majestic cinematic sci-fi theme in C minor, lonely solo cello over warm analog synth pads, distant choir, the night side of Earth seen from orbit, hopeful but sad, no drums, 70 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 60,
+   "seed": 11,
+   "loop": true
+  },
+  "domstol": {
+   "prompt": "tense orchestral battle music in C minor, a cosmic courtroom, pounding ceremonial timpani, church organ, strict staccato strings, low brass, cold and formal, 120 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 60,
+   "seed": 12,
+   "loop": true
+  },
+  "vild": {
+   "prompt": "wild sci-fi battle music in C minor, organic tribal percussion, distorted growling synth bass, eerie bending strings, something growing out of control, 130 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 60,
+   "seed": 13,
+   "loop": true
+  },
+  "mars": {
+   "prompt": "dark ambient exploration music, ancient temple under Mars, deep warm drones, sparse stone percussion, a lonely duduk melody, dust and torchlight, mysterious, 60 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 60,
+   "seed": 14,
+   "loop": true
+  },
+  "triton": {
+   "prompt": "cold dark ambient exploration music, cave of ice on a frozen moon, glassy bells, bowed metal, low sub drone, slow and tense, 60 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 60,
+   "seed": 15,
+   "loop": true
+  },
+  "sigill": {
+   "prompt": "haunting ambient exploration music, slow five note melody sung by glass and stone tones, singing bowls, very deep drone, huge ancient cave, beautiful and eerie, no drums, 60 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 60,
+   "seed": 16,
+   "loop": true
+  },
+  "seger": {
+   "prompt": "short triumphant but tired ending cue in C major, warm strings and french horn swelling, soft piano, relief at sunrise, 80 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 30,
+   "seed": 17,
+   "loop": false
+  },
+  "forlust": {
+   "prompt": "short sorrowful ending cue in C minor, solo cello and low piano notes, empty space, slowly fading, no drums, 60 bpm, instrumental video game soundtrack, no vocals, seamless loop, high quality mix",
+   "ask": 30,
+   "seed": 18,
+   "loop": false
+  }
+ }
+}

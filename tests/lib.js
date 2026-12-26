@@ -12,7 +12,7 @@ const HOOK = 'window.__g = () => game; window.__ch2 = () => startChapter2(); win
 const hooked = game.replace(/^function startChapter2\(\)\{/m, m => HOOK + m);
 if (hooked === game) throw new Error('startChapter2 not found: update HOOK in tests/lib.js');
 const PAGES = { '/index.html':game, '/':game, '/prototyp.html':expedition, '/test.html':hooked };
-const TYPE = { webp:'image/webp', png:'image/png', jpg:'image/jpeg', mp3:'audio/mpeg', ogg:'audio/ogg', wav:'audio/wav', json:'application/json', mp4:'video/mp4' };
+const TYPE = { webp:'image/webp', png:'image/png', jpg:'image/jpeg', mp3:'audio/mpeg', ogg:'audio/ogg', wav:'audio/wav', json:'application/json', mp4:'video/mp4', js:'text/javascript' };
 
 function serve(){ return new Promise(ok => { const s = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
   if (PAGES[u]) { r.writeHead(200, { 'content-type':'text/html; charset=utf-8' }); return r.end(PAGES[u]); }

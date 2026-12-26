@@ -1,0 +1,3 @@
+const fs=require('fs'),s=fs.readFileSync(process.argv[2]+'/concept/galaxy-defence-koncept.html','utf8'),a=s.indexOf('const INTRO = ['),b=s.indexOf('const picSrc'),h=t=>{let h=5381;for(const c of new TextEncoder().encode(t))h=(Math.imul(h,33)^c)>>>0;return h.toString(16).padStart(8,'0');};
+const T=new Set(),run=free=>{const F=new Function('Meta',s.slice(a,b)+';return FILMS')({d:{ch2end:{free}}});for(const f of Object.values(F))for(const x of f.shots())if(x.text&&!x.who)T.add(x.text);};run(true);run(false);
+fs.writeFileSync(__dirname+'/films.json',JSON.stringify([...T].map(t=>({key:h('en|'+t),who:'narrator',text:t,film:true})),0,1));console.log(T.size);

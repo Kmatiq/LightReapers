@@ -5,7 +5,7 @@ const wait = (p, f, arg, ms = 25000) => p.waitForFunction(f, arg, { timeout:ms, 
 const shot = p => p.evaluate(() => document.querySelectorAll('#inDots i.on').length);
 // opens film 1 and steps to Lind; notes where in the voice each sentence came, and what the voice did
 async function lind(t, prep){ const p = await t.open('test.html'); if (prep) await prep(p);
-  await p.evaluate(() => { const V = __voice().Voice, play = V.play; window.got = { at:[], ms:[], plays:0 }; V.play = function(x){ play.call(this, x); if (this.a) { got.plays++; got.a = this.a; if (window.rate) this.a.playbackRate = rate; } };
+  await p.evaluate(() => { const V = __voice().Voice, play = V.play; window.got = { at:[], ms:[], plays:0 }; V.play = function(x){ play.call(this, x); if (this.a && /Smith, it's Lind/.test(x)) { got.plays++; got.a = this.a; if (window.rate) this.a.playbackRate = rate; } };
     window.see = () => { const s = [...document.querySelectorAll('#inCap .in-s')]; if (/Smith, it's Lind/.test(document.getElementById('inCap').textContent)) { got.t0 = got.t0 || performance.now(); s.forEach((x, i) => { if (x.classList.contains('on') && got.at[i] == null) { got.at[i] = got.a ? got.a.currentTime : -1; got.ms[i] = performance.now() - got.t0; } }); } }; setInterval(see, 25); });
   await p.click('#pickBtn'); await p.click('[data-film="1"]'); for (let i = 0; i < 60 && await shot(p) < SHOT; i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(120); }
   await wait(p, () => got.t0); return p; }
@@ -13,7 +13,7 @@ const low = p => p.evaluate(() => { const N = __voice().IntroMusic.N; return N ?
 const speaks = p => p.evaluate(() => !!(got.a && !got.a.paused && !got.a.ended));
 test('voice', async t => { await Promise.all([
   // names and sentences
-  async () => { const p = await t.open('test.html'), L = await p.evaluate(() => { const { voHash, VO_KEYS } = __voice(), F = __story().FILMS; return { keys:[...VO_KEYS], shots:Object.values(F).flatMap(f => f.shots()).filter(s => s.cues).map(s => ({ key:voHash('en|' + s.text), n:s.text.split(/(?<=[.!?])\s+/).length, cues:s.cues })) }; });
+  async () => { const p = await t.open('test.html'), L = await p.evaluate(() => { const { voHash, VO_KEYS } = __voice(), F = __story().FILMS; return { keys:[...VO_KEYS], shots:Object.values(F).flatMap(f => f.shots()).filter(s => s.cues).map(s => ({ key:voHash('en|' + s.text), n:s.text.split(/(?<=[.!?]["”]?)(?<!\b(?:Dr|Mr|Mrs|Ms)\.)\s+/).length, cues:s.cues })) }; });
     t.check(L.shots.length > 0, 'no picture has a voice'); for (const s of L.shots) { t.check(L.keys.includes(s.key), `a spoken line was changed: it needs a new recording named ${s.key}.mp3`); t.check(s.n === s.cues.length, `${s.key}: ${s.n} sentences but ${s.cues.length} cues`); }
     for (const k of L.keys) t.check(fs.existsSync(path.join(__dirname, '../concept/vo', k + '.mp3')), `vo/${k}.mp3 is missing`); await p.context().close(); },
   // the whole line, then on by itself

@@ -888,6 +888,8 @@ kbd{font-family:var(--display);font-size:.8rem;font-weight:600;padding:1px 7px;m
   <p class="foot">Prototype for Lightreapers: The Gate on Mars. Numbers and balance are working proposals. The rounds are shorter here than in the planned game, so the build phases come often.</p>
 </div>
 
+<script src="vo/keys.js"></script>
+<script src="vo/player.js"></script>
 <script>
 (() => {
 'use strict';
@@ -5333,8 +5335,8 @@ function wireGame(chap){ stage.classList.add('playing'); game = new Sim({ kind:'
 function cutIn(){ const c = $('cut'); if (c.animate && !REDUCED) c.animate([{ opacity:1 }, { opacity:1, offset:0.12 }, { opacity:0 }], { duration:1200, easing:'ease-out' }); }
 /* radio: who, and one line, in the corner. It never stops the game */
 let radT = 0;
-function showRadio(m){ const el = $('radio'); clearTimeout(radT); if (!m) { if (el.hidden) return; el.classList.add('out'); radT = setTimeout(() => { el.hidden = true; }, 240); return; }
-  const c = CHAR[m.who] || CHAR.mimer, im = $('radPf'), src = pfReady[m.who] ? PORTRAIT[m.who] : ''; im.hidden = !src; if (src && im.getAttribute('src') !== src) im.src = src; el.style.setProperty('--rc', c.col); $('radWho').textContent = tr(c.name); $('radText').textContent = m.text; el.classList.remove('out'); el.hidden = true; void el.offsetWidth; el.hidden = false; Sound.squelch(); }
+function showRadio(m){ const el = $('radio'); clearTimeout(radT); if (!m) { if (Voice.a && Voice.a.radio) Voice.stop(); if (el.hidden) return; el.classList.add('out'); radT = setTimeout(() => { el.hidden = true; }, 240); return; }
+  const c = CHAR[m.who] || CHAR.mimer, im = $('radPf'), src = pfReady[m.who] ? PORTRAIT[m.who] : ''; im.hidden = !src; if (src && im.getAttribute('src') !== src) im.src = src; el.style.setProperty('--rc', c.col); $('radWho').textContent = tr(c.name); $('radText').textContent = m.text; el.classList.remove('out'); el.hidden = true; void el.offsetWidth; el.hidden = false; Sound.squelch(); const sec = Voice.say(m.who, m.text, true); if (sec) { Voice.a.radio = true; m.dur = Math.max(m.dur, sec + 0.8); } }
 /* what chapters 2 and 3 carry from round to round besides the ship and the base: the front, the court's rulings, the choices, the evidence. And how each world is doing */
 const CARRY = ['jumps', 'ringI', 'entries', 'noRulingUntil', 'lastRuling', 'nextRulingFor', 'nextRuling', 'evidence', 'exhibits', 'immNext', 'pendingAct', 'pendingHearing', 'past', 'counted', 'dug', 'lanG', 'watch', 'gran', 'act1'], HELD = ['ctrl', 'ctrlMax', 'fallen', 'abandoned', 'w1', 'w3', 'warned'];
 const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
@@ -5464,18 +5466,21 @@ const PORTRAIT = { berg:'portratt/berg.webp', hale:'portratt/hale.webp', volkova
 const pfReady = {}; for (const k in PORTRAIT) { const im = new Image(); im.onload = () => { pfReady[k] = true; }; im.src = PORTRAIT[k]; }
 const dlgPf = $('dlgPf'), dlgImg = $('dlgImg');
 /* recorded voices: vo/<hash>.mp3, where hash = djb2 of "<lang>|<line>". The name comes from the words: a line that changes needs a new recording under a new name */
-const VO_KEYS = new Set(["508f5a62", "b423f75f", "081a7e06"]);
+const VO_KEYS = new Set(["508f5a62", "b423f75f", "081a7e06", "fb38d47f", "6e79a637", "05ccd1a1", "1a70ffa2", "0edd5d99", "0f1c615a", "6d2f4c5b", "386172ee", "29b2a29b", "c07fc938", "fb8773b8", "c3a5004c", "d02066c0", "5d574aba", "520fefaf", "f7dee595", "cb63428e"]);
 const voHash = t => { let h = 5381; for (const b of new TextEncoder().encode(t)) h = (Math.imul(h, 33) ^ b) >>> 0; return h.toString(16).padStart(8, '0'); };
 const Voice = { on:(() => { try { return localStorage.getItem('lr-voice') !== '0'; } catch (_) { return true; } })(), a:null, ready:new Map(),
   /* fetches a line ahead of time. Called from a press: an iPhone only lets a sound start later if it was loaded by one */
   load(text){ const k = voHash(LANG + '|' + text); if (!this.on || !Sound.on || !VO_KEYS.has(k)) return; const a = new Audio(`vo/${k}.mp3`); a.preload = 'auto'; a.load(); this.ready.set(k, a); },
   play(text){ this.stop(); if (!this.on || !Sound.on || !text) return; const k = voHash(LANG + '|' + text); if (!VO_KEYS.has(k)) return; const a = this.ready.get(k) || new Audio(`vo/${k}.mp3`), lost = () => { if (this.a === a) this.a = null; }; this.ready.delete(k); a.volume = 0.95; this.a = a; a.addEventListener('error', lost); a.play().catch(e => { if (e.name !== 'AbortError') lost(); }); },
+  /* what the crew says in talks and over the radio: the words on screen, in the speaker's own voice (vo/player.js) */
+  say(who, text, radio){ this.stop(); if (!this.on || !Sound.on || !text || typeof LrVo === 'undefined') return 0; const l = LrVo.line(Sound.ac, who, tr(text), { radio, vol:radio ? 0.8 : 0.95 }); this.a = l; return l ? l.sec : 0; },
+  next(d){ if (d && this.on && Sound.on && typeof LrVo !== 'undefined') LrVo.load(Sound.ac, d.who, tr(d.text)); },
   stop(){ if (this.a) { this.a.pause(); this.a = null; } }, talking(){ return !!(this.a && !this.a.paused && !this.a.ended); },
   toggle(){ this.on = !this.on; try { localStorage.setItem('lr-voice', this.on ? '1' : '0'); } catch (_) {} if (!this.on) this.stop(); } };
 function showDialog(d){
   Scene.show(d ? d.pic : null);
   if (!d) { Voice.stop(); dlgWrap.hidden = true; stage.classList.remove('talking'); dlgWho = null; return; }
-  if (!showDialog.last || showDialog.last.d !== d || showDialog.last.lang !== LANG) { Voice.play(d.text); showDialog.last = { d, lang:LANG }; }
+  if (!showDialog.last || showDialog.last.d !== d || showDialog.last.lang !== LANG) { Voice.say(d.who, d.text, d.who === 'saarinen'); showDialog.last = { d, lang:LANG }; Voice.next(game && game.dlgQ[0]); }
   dlgWrap.hidden = false; stage.classList.add('talking'); dlgWho = d.who; const c = CHAR[d.who];
   const pic = pfReady[d.who] ? PORTRAIT[d.who] : null; dlgPf.hidden = !pic; faceCv.hidden = !!pic; if (pic) { if (dlgImg.getAttribute('src') !== pic) dlgImg.src = pic; dlgImg.alt = tr(c.name); dlgPf.style.setProperty('--pc', c.col); dlgPf.classList.toggle('radio', !!RADIO[d.who]); } $('dlgWho').textContent = `${tr(c.name)} · ${tr(c.role)}`; $('dlgWho').style.color = c.col;
   dlgFull = tr(d.text).replace(/ ([▚▞]+)$/, '\u00a0$1'); dlgShown = 0; dlgText.textContent = ''; dlgText.classList.toggle('glitch', d.who === 'signal');
@@ -5714,7 +5719,7 @@ $('sqSkip').addEventListener('click', () => { $('squad').hidden = true; if (game
 let expFrame = null;
 /* the frame lives inside the stage: in fullscreen only the stage and what is in it can be seen */
 function startNewExp(squad){ const g = game; let pw = 0; for (const t of g.turrets) pw += ({ laser:1, flak:0.8, missile:1.2, shieldgen:0.6 }[t.type] || 1) * (1 + 0.5 * (t.lvl - 1)); if (g.station) pw += 1.5;
-  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(g.solo ? 0.0004 : 0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round), saar:g.flags.saarinenSaved ? '1' : '0', fallen:(g.fallen || []).length ? g.fallen[g.fallen.length - 1].name.split(' ')[0] : '', ai:g.flags.mimerGone ? 'okoro' : 'mimer', stays:g.past && g.past.stays ? '1' : '0', dug:g.dug ? '1' : '0' });
+  const q = new URLSearchParams({ embed:'1', n:String(expNum()), squad:squad.join(','), es:(g.es.hp / g.es.max).toFixed(4), sh:((g.es.sh || 0) / g.es.max).toFixed(4), siege:(g.solo ? 0.0004 : 0.0014 / (1 + 0.5 * pw)).toFixed(6), round:String(g.round), saar:g.flags.saarinenSaved ? '1' : '0', fallen:(g.fallen || []).length ? g.fallen[g.fallen.length - 1].name.split(' ')[0] : '', ai:g.flags.mimerGone ? 'okoro' : 'mimer', stays:g.past && g.past.stays ? '1' : '0', dug:g.dug ? '1' : '0', snd:Sound.on ? '1' : '0' });
   const page = /galaxy-defence-koncept\.html$/.test(location.pathname) ? 'prototyp-expedition.html' : 'prototyp.html';
   g.phase = 'expedition'; g.exp = null; g.selSlot = null; g.buildFocus = null; buildEl.hidden = true; stage.classList.remove('building');
   expFrame = document.createElement('iframe'); expFrame.src = `${page}?${q}`; expFrame.title = 'Expedition'; expFrame.setAttribute('allow', 'autoplay; fullscreen'); expFrame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000';
@@ -5893,29 +5898,29 @@ const IntroMusic = {
 /* ---------- intro: a slideshow of painted shots with slow camera moves and captions ---------- */
 /* cues: a recorded line, and the second in it where each sentence starts */
 const INTRO = [
-  { img:'1', mus:'open', mv:'in', text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
-  { img:'2', mus:'base', mv:'pan', text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
-  { img:'3', mus:'carvings', mv:'in2', text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
-  { img:'4', mus:'dark', mv:'down', text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
-  { img:'4b', mus:'tense', mv:'out', who:'Dr. Saarinen · log 214', text:'It\'s opening. All of it, by itself. And it\'s singing. God help me, I think it\'s been waiting for us.' },
-  { img:'5', mus:'tense', mv:'in', fx:'gate', text:'By morning you could see it from Earth.' },
-  { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
+  { img:'1', mus:'open', mv:'in', cues:[0, 3.19, 6.54], text:'The year 2149. Ten billion people live on Earth. Beyond it, barely two thousand.' },
+  { img:'2', mus:'base', mv:'pan', cues:[0, 4.38], text:'On Mars, by the Tharsis volcano, they dig for water. And for answers.' },
+  { img:'3', mus:'carvings', mv:'in2', cues:[0, 6.18, 9.22], text:'Three years ago, Dr. Aino Saarinen found carvings deep beneath the mountain. They were older than humankind. And they looked like our oldest writing.' },
+  { img:'4', mus:'dark', mv:'down', cues:[0, 3.12, 5.27], text:'Beneath the carvings lay a seal. She was ordered to wait. She did not wait.' },
+  { img:'4b', mus:'tense', mv:'out', who:'Dr. Saarinen · log 214', cues:[0, 1.8, 3.9, 5.8], text:'It\'s opening. All of it, by itself. And it\'s singing. God help me, I think it\'s been waiting for us.' },
+  { img:'5', mus:'tense', mv:'in', fx:'gate', cues:[0], text:'By morning you could see it from Earth.' },
+  { img:'6', mus:'hope', mv:'pan', cues:[0, 2.32, 5.04], text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
   { img:'7', mus:'resolve', mv:'in', focus:[47, 47, 60], cues:[0, 2.1, 7.1], who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
   { img:'8', mus:'title', mv:'out', title:1, text:'' } ];
 /* the other chapters open the same way. glow: [x, y, size] of a lamp that breathes, in percent of the picture */
 const FILMS = {
   1:{ sub:'The Gate on Mars', shots:() => INTRO },
   2:{ sub:'The Judges', shots:() => [
-    { img:'c2_1', mus:'open', mv:'pan', text:'The year 2249. Eleven billion people live on Earth. Beyond it, forty million.' },
-    { img:'5', mus:'carvings', mv:'out', text:'Every school teaches the gate on Mars, and the pilot who shut it. They skip the part where it got a message out first.' },
-    { img:'6', mus:'hope', mv:'pan', text:'The pilot is still called Smith. It stopped being a name about sixty years ago.' },
-    { img:'c2_3', mus:'base', mv:'in', text:'We built all the way out to Neptune. Mostly to see them coming.' },
-    { img:'c2_4', mus:'tense', mv:'in', text:'We expected an army.' },
-    { img:'c2_5', mus:'dark', mv:'in', title:1, text:'They brought a courtroom.' } ] },
+    { img:'c2_1', mus:'open', mv:'pan', cues:[0, 3.27, 6.86], text:'The year 2249. Eleven billion people live on Earth. Beyond it, forty million.' },
+    { img:'5', mus:'carvings', mv:'out', cues:[0, 4.94], text:'Every school teaches the gate on Mars, and the pilot who shut it. They skip the part where it got a message out first.' },
+    { img:'6', mus:'hope', mv:'pan', cues:[0, 2.95], text:'The pilot is still called Smith. It stopped being a name about sixty years ago.' },
+    { img:'c2_3', mus:'base', mv:'in', cues:[0, 2.94], text:'We built all the way out to Neptune. Mostly to see them coming.' },
+    { img:'c2_4', mus:'tense', mv:'in', cues:[0], text:'We expected an army.' },
+    { img:'c2_5', mus:'dark', mv:'in', title:1, cues:[0], text:'They brought a courtroom.' } ] },
   3:{ sub:'Grown Wild', shots:() => [
-    { img:'c3_1', mus:'hope', mv:'pan', text:(Meta.d.ch2end || { free:true }).free ? 'The year 2250. For the first time, nobody owned us.' : 'The year 2250. The Court had not decided who owned us. We stopped waiting up for the answer.' },
-    { img:'lore/m_sowing', mus:'carvings', mv:'in2', text:'The Court went home. The ones with the seeds did not. We had seen them before, on a wall under Mars. We took it for a prayer. It was a work schedule.' },
-    { img:'c3_3', mus:'dark', mv:'up', glow:[69.4, 11.7, 30], text:'Last week a fishing crew off Samoa reported a lantern in the sky. It was filed as a weather balloon.' },
+    { img:'c3_1', mus:'hope', mv:'pan', cues:(Meta.d.ch2end || { free:true }).free ? [0, 2.71] : [0, 2.71, 6.03], text:(Meta.d.ch2end || { free:true }).free ? 'The year 2250. For the first time, nobody owned us.' : 'The year 2250. The Court had not decided who owned us. We stopped waiting up for the answer.' },
+    { img:'lore/m_sowing', mus:'carvings', mv:'in2', cues:[0, 2.15, 5.13, 9, 11.17], text:'The Court went home. The ones with the seeds did not. We had seen them before, on a wall under Mars. We took it for a prayer. It was a work schedule.' },
+    { img:'c3_3', mus:'dark', mv:'up', glow:[69.4, 11.7, 30], cues:[0, 5.43], text:'Last week a fishing crew off Samoa reported a lantern in the sky. It was filed as a weather balloon.' },
     { img:'c3_4', mus:'title', mv:'out', glow:[79.6, 44, 26], title:1, text:'' } ] } };
 const picSrc = img => (img.includes('/') ? img : 'intro/' + img) + '.webp';
 /* a shot can bring its own focus when the same picture also hangs behind a talk */
@@ -6127,7 +6132,7 @@ const Music = { buf:{}, loading:{}, cur:null, nodes:{}, vol:0.42, lp:null, bus:n
     if (w !== this.cur && (!w || this.buf[w])) { const t = ac.currentTime; if (this.cur && this.nodes[this.cur]) { const o = this.nodes[this.cur]; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0.0001, t + 1.6); try { o.src.stop(t + 1.7); } catch (_) {} delete this.nodes[this.cur]; }
       this.cur = w; if (w) { const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = this.buf[w]; src.loop = true; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(this.vol, t + 1.6); src.connect(g); g.connect(this.out()); src.start(t); this.nodes[w] = { src, g }; } }
     this.tone();
-    const n = this.cur && this.nodes[this.cur]; if (n) { const target = this.vol * (paused ? 0.35 : !game ? 0.8 : 1) * (dlgWrap && !dlgWrap.hidden ? 0.6 : 1); if (Math.abs(n.g.gain.value - target) > 0.02 && n.g.gain.value > 0.001) n.g.gain.setTargetAtTime(target, ac.currentTime, 0.3); } } };
+    const n = this.cur && this.nodes[this.cur]; if (n) { const target = this.vol * (paused ? 0.35 : !game ? 0.8 : 1) * (dlgWrap && !dlgWrap.hidden ? 0.6 : Voice.talking() ? 0.65 : 1); if (Math.abs(n.g.gain.value - target) > 0.02 && n.g.gain.value > 0.001) n.g.gain.setTargetAtTime(target, ac.currentTime, 0.3); } } };
 function loop(now){
   if (expFrame) { last = now; requestAnimationFrame(loop); return; }
   const rawDt = Math.min(0.5, Math.max(0, (now - last) / 1000)), dt = Math.min(0.05, rawDt) || 0.016; last = now; frame++;
@@ -6141,7 +6146,7 @@ function loop(now){
   if (visPhone && frame % 2 === 0) attract.render(phoneCtx, phoneSize.w, phoneSize.h, phoneSize.dpr, { view:phoneView, compact:true, phone:true });
   for (const a of arenas) if (a.vis) { if (!REDUCED) a.sim.update(dt); a.sim.render(a.ctx, a.size.w, a.size.h, a.size.dpr, { view:a.view }); }
   if (frame % 2 === 0) for (const g of gallery) if (g.vis) drawGallery(g, REDUCED ? 0 : now / 1000);
-  if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { const vt = Voice.talking(); dlgShown = Math.min(dlgFull.length, dlgShown + dt * (vt ? 17 : 55)); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (!vt && Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
+  if (dlgWho && !dlgWrap.hidden) { const before = Math.floor(dlgShown); if (dlgShown < dlgFull.length) { const vt = Voice.talking(); dlgShown = Math.min(dlgFull.length, dlgShown + dt * (vt ? (Voice.a.sec ? dlgFull.length / Voice.a.sec * 1.08 : 17) : 55)); dlgText.textContent = dlgFull.slice(0, Math.floor(dlgShown)); if (!vt && Math.floor(dlgShown) !== before && Math.floor(dlgShown) % 3 === 0) Sound.play('blip'); }
     if (faceCv.hidden) dlgPf.classList.toggle('speaking', dlgShown < dlgFull.length); else drawFace(faceCtx, dlgWho, faceCv.width, now / 1000, dlgShown < dlgFull.length); }
   if (frame % 6 === 0) Music.update();
   if (game && game.pendingAct != null && game.phase === 'build' && !game.dlg && !(game.dlgQ && game.dlgQ.length) && !game.overlay && $('actOv').hidden) showAct(game.pendingAct);

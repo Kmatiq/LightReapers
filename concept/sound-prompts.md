@@ -7,6 +7,8 @@ Prompts for every sound in the game, ready to paste into a sound generator. When
 ## Status (December 2026)
 - **In the game:** `mother`, `nova`, `dash`, `shield`, `zap`, `hurt`.
 - **Make again:** `boom` and `bigboom`. The first version sounded wrong. Aim for something short and punchy, for example: *short punchy sci-fi explosion, quick bright blast, small debris crackle, under one second, no long rumble*.
+- **Voices:** every line is spoken, see `tools/voices/README.md`. The expeditions now use the recorded guns and larva sounds, and `ruiner` as walking music.
+- **Next:** 26 effects and 8 pieces of music, with their prompts in `tools/sounds/sounds.json`, made by `tools/sounds/make.py`.
 - **Everything else** below still uses the built-in synth sound.
 - **New sounds** for the weapons, buildings and expedition features added since this file was written are in section 9 at the end.
 

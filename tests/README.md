@@ -21,6 +21,7 @@ LINES=1 node tests/wild.js     also prints the dialogue
 | `menu.js [exp\|rounds]` | "Choose a mission": every expedition and round starts from it, the way back works, the saved run stays untouched |
 | `save.js` | Saved runs: every chapter has its own, everything that matters comes back after each round, an unanswered choice is asked again, a finished expedition counts even if the browser closes on the results, and the fallen are remembered |
 | `voice.js` | The recorded voices in the films: file names fit the words, sentences follow the voice, the picture waits for it, skip and next stop it, and the film works with voices off or the file gone |
+| `lines.js [game\|exp]` | The crew's voices: every recording exists, talks and radio are spoken, pausing and closing stop them, sound off means silence, and the talks of every round have a voice. `bot.js` checks the same for each mission |
 | `trial.js` | Chapter 2, rounds 10 to 12, and both verdicts |
 | `wild.js` | Chapter 3, rounds 1 to 8, played and ignored |
 

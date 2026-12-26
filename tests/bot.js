@@ -45,4 +45,5 @@ test(`bot, mission ${MIS}`, async t => { const p = await t.open('prototyp.html')
     t.check(r.over && !/STUCK/.test(r.log), `seed ${r.seed} never finished`);
     t.check(r.lamps === (MIS === 1 ? 0 : 12), `seed ${r.seed}: the Ring of Twelve in the floor woke ${r.lamps} lamps`);
     if (MIS === 2) t.check(r.sigil, `seed ${r.seed}: no sigil`); if (MIS === 3) t.check(r.boss && r.copied, `seed ${r.seed}: archive not copied`); if (MIS === 4) t.check(r.stays4 || r.bad === 2, `seed ${r.seed}: two wrong rings expected, got ${r.bad}`); if (MIS === 4) t.check(r.closed, `seed ${r.seed}: gate not closed`);
-    await t.shot(p, `bot_${MIS}_${n}`); } });
+    await t.shot(p, `bot_${MIS}_${n}`); }
+  const miss = await p.evaluate(() => [...LrVo.miss]); for (const m of miss) t.log('no voice: ' + m); t.check(miss.length < 3, `${miss.length} lines without a voice`); });
