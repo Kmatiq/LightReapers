@@ -76,6 +76,8 @@ html.pseudofs,html.pseudofs body{overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){.in-s{transition:none}}
 .in-cap b{display:block;font-family:var(--display);color:#ff9a3c;font-size:.72em;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
 .in-cap b.lind{color:var(--teal)}
+/* a phone on its side is low: a thin strip at the very bottom, with the name on the same line, so the picture stays in view */
+@media (max-height:480px) and (min-aspect-ratio:1/1){.in-cap{bottom:8px;width:max-content;max-width:min(780px,calc(100% - 32px));padding:6px 16px;font-size:14px;line-height:1.35;border-radius:10px}.in-cap b{display:inline;margin:0 8px 0 0}}
 .in-skip{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.45)}
 .in-dots{position:absolute;top:22px;left:16px;display:flex;gap:6px}.in-dots i{width:18px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}.in-dots i.on{background:var(--gold)}
 .in-fx{position:absolute;inset:0;pointer-events:none}
@@ -5893,7 +5895,7 @@ const INTRO = [
   { img:'4b', mus:'tense', mv:'out', who:'Dr. Saarinen · log 214', text:'It\'s opening. All of it, by itself. And it\'s singing. God help me, I think it\'s been waiting for us.' },
   { img:'5', mus:'tense', mv:'in', fx:'gate', text:'By morning you could see it from Earth.' },
   { img:'6', mus:'hope', mv:'pan', text:'Earth has no warships. No one has ever needed any. But at the lunar shipyard lies the Sunsmith, a ship built to cut asteroids apart with concentrated sunlight.' },
-  { img:'7', mus:'resolve', mv:'in', focus:[47, 47, 80], who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
+  { img:'7', mus:'resolve', mv:'in', focus:[47, 47, 60], who:'Admiral Lind', lind:1, text:'Smith, it\'s Lind. The Martian gate just blew wide open, and whatever\'s pouring out isn\'t friendly. Keep them away from Earth.' },
   { img:'8', mus:'title', mv:'out', title:1, text:'' } ];
 /* the other chapters open the same way. glow: [x, y, size] of a lamp that breathes, in percent of the picture */
 const FILMS = {
